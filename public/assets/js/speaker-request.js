@@ -21,13 +21,14 @@
 
   // Keep the user's dashboard context when leaving this page. The href remains
   // a safe fallback for direct visits or when the browser has no same-site entry.
-  document.querySelectorAll('[data-history-back]').forEach((link) => {
-    link.addEventListener('click', (event) => {
+  document.querySelectorAll('[data-history-back]').forEach(link => {
+    link.addEventListener('click', event => {
       let sameSiteReferrer = false;
       try {
-        sameSiteReferrer = Boolean(document.referrer)
-          && new URL(document.referrer).origin === window.location.origin;
-      } catch (_) { /* Use the link's safe fallback. */ }
+        sameSiteReferrer = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+      } catch (_) {
+        /* Use the link's safe fallback. */
+      }
       if (sameSiteReferrer && window.history.length > 1) {
         event.preventDefault();
         window.history.back();
@@ -52,7 +53,11 @@
     inviteButton.disabled = true;
     showMessage(inviteMessage, rotate ? 'Creating a new permanent link…' : 'Preparing your permanent link…');
     try {
-      const invite = await requestJson('/api/club/speaker-invites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rotate }) });
+      const invite = await requestJson('/api/club/speaker-invites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rotate })
+      });
       const url = new URL(invite.url, location.origin).href;
       inviteUrl.value = url;
       inviteQr.replaceChildren();
@@ -67,23 +72,35 @@
         : `This link expires ${new Date(invite.expiresAt).toLocaleDateString()}.`;
       inviteResult.hidden = false;
       showMessage(inviteMessage, invite.reused ? 'Your link is ready.' : 'Link created.', 'success');
-    } catch (error) { showMessage(inviteMessage, error.message, 'error'); }
-    finally { inviteButton.disabled = false; }
+    } catch (error) {
+      showMessage(inviteMessage, error.message, 'error');
+    } finally {
+      inviteButton.disabled = false;
+    }
   }
 
   inviteButton.addEventListener('click', () => generateSpeakerInvite(false));
   document.getElementById('revokeSpeakerInvite').addEventListener('click', () => generateSpeakerInvite(true));
   document.getElementById('copySpeakerInvite').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(inviteUrl.value); showMessage(inviteMessage, 'Speaker form link copied.', 'success'); }
-    catch { inviteUrl.focus(); inviteUrl.select(); showMessage(inviteMessage, 'Select and copy the link above.', ''); }
+    try {
+      await navigator.clipboard.writeText(inviteUrl.value);
+      showMessage(inviteMessage, 'Speaker form link copied.', 'success');
+    } catch {
+      inviteUrl.focus();
+      inviteUrl.select();
+      showMessage(inviteMessage, 'Select and copy the link above.', '');
+    }
   });
   document.getElementById('downloadSpeakerInviteQr').addEventListener('click', () => {
     const canvas = inviteQr.querySelector('canvas');
     const image = inviteQr.querySelector('img');
     const dataUrl = canvas?.toDataURL('image/png') || image?.src;
-    if (!dataUrl || !dataUrl.startsWith('data:image/')) return showMessage(inviteMessage, 'Generate the QR code before downloading it.', 'error');
+    if (!dataUrl || !dataUrl.startsWith('data:image/'))
+      return showMessage(inviteMessage, 'Generate the QR code before downloading it.', 'error');
     const link = document.createElement('a');
-    link.href = dataUrl; link.download = 'miu-speaker-invitation-qr.png'; link.click();
+    link.href = dataUrl;
+    link.download = 'miu-speaker-invitation-qr.png';
+    link.click();
   });
 
   function addText(parent, tag, text, className = '') {
@@ -101,14 +118,16 @@
 
   function renderRequests() {
     list.replaceChildren();
-    if (!requests.length) return addText(list, 'p', identity?.type === 'club' ? 'No speaker requests yet.' : 'No speaker requests yet.', 'speaker-help');
+    if (!requests.length)
+      return addText(list, 'p', identity?.type === 'club' ? 'No speaker requests yet.' : 'No speaker requests yet.', 'speaker-help');
     for (const item of requests) {
       const card = document.createElement('article');
       card.className = 'speaker-request-card';
       addText(card, 'h3', item.speakerName);
       addText(card, 'p', `${item.clubName} · ${item.proposedTopic}`, 'speaker-request-meta');
       if (item.speakerEmail) addText(card, 'p', `Speaker email: ${item.speakerEmail}`);
-      if (item.jobTitleCompany || item.professionalDetails) addText(card, 'p', `Current position & company: ${item.jobTitleCompany || item.professionalDetails}`);
+      if (item.jobTitleCompany || item.professionalDetails)
+        addText(card, 'p', `Current position & company: ${item.jobTitleCompany || item.professionalDetails}`);
       if (item.shortBio) addText(card, 'p', `Short bio: ${item.shortBio}`);
       if (item.linkedinProfile) addText(card, 'p', `LinkedIn profile: ${item.linkedinProfile}`);
       if (item.speakerSelectionReason) addText(card, 'p', `Why this speaker was chosen: ${item.speakerSelectionReason}`);
@@ -116,15 +135,24 @@
       if (item.sessionFormat) addText(card, 'p', `Preferred session format: ${item.sessionFormat}`);
       if (item.availability) addText(card, 'p', `Availability: ${item.availability}`);
       if (item.specialRequirements) addText(card, 'p', `Special requirements: ${item.specialRequirements}`);
-      const statusLabel = item.status === 'pending' || item.status === 'pending_club' ? 'pending club review'
-        : item.status === 'pending_dean' ? 'pending Dean of Student Life review' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status);
+      const statusLabel =
+        item.status === 'pending' || item.status === 'pending_club'
+          ? 'pending club review'
+          : item.status === 'pending_dean'
+            ? 'pending Dean of Student Life review'
+            : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status);
       const status = addText(card, 'span', statusLabel, `speaker-status ${item.status}`);
-      status.setAttribute('aria-label', `Request status: ${(window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status)}`);
+      status.setAttribute(
+        'aria-label',
+        `Request status: ${(window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status)}`
+      );
       if (item.clubReviewerComment) addText(card, 'p', `Club feedback: ${item.clubReviewerComment}`);
       if (item.reviewerComment) addText(card, 'p', `Dean’s feedback: ${item.reviewerComment}`);
       for (const attachment of requestAttachments(item)) {
         const cv = document.createElement('button');
-        cv.className = 'secondary-btn'; cv.type = 'button'; cv.textContent = `Download ${attachment.name || 'attachment'}`;
+        cv.className = 'secondary-btn';
+        cv.type = 'button';
+        cv.textContent = `Download ${attachment.name || 'attachment'}`;
         cv.addEventListener('click', async () => {
           cv.disabled = true;
           try {
@@ -132,36 +160,66 @@
             params.set('attachmentIndex', String(attachment.index));
             const result = await requestJson(`/api/speaker-requests/${encodeURIComponent(item.id)}/cv?${params}`);
             window.location.assign(result.url);
-          } catch (error) { showMessage(formMessage, error.message, 'error'); }
-          finally { cv.disabled = false; }
+          } catch (error) {
+            showMessage(formMessage, error.message, 'error');
+          } finally {
+            cv.disabled = false;
+          }
         });
         card.append(cv);
       }
       const isStudentOwner = identity?.type === 'student' && item.requesterType === 'student' && item.requesterId === identity.id;
-      const isClubOwner = identity?.type === 'club' && Number(item.clubId) === Number(identity.clubId)
-        && (identity.role === 'president' || item.requesterId === `club:${identity.clubId}:${identity.email}`
-          || item.assignedHeadEmail && item.assignedHeadEmail.toLowerCase() === identity.email.toLowerCase());
+      const isClubOwner =
+        identity?.type === 'club' &&
+        Number(item.clubId) === Number(identity.clubId) &&
+        (identity.role === 'president' ||
+          item.requesterId === `club:${identity.clubId}:${identity.email}` ||
+          (item.assignedHeadEmail && item.assignedHeadEmail.toLowerCase() === identity.email.toLowerCase()));
       if (identity?.type === 'club' && ['pending_club', 'pending'].includes(item.status)) {
-        const canReview = ['president', 'head'].includes(identity.role)
-          && identity.email.toLowerCase() !== String(item.requesterEmail || '').toLowerCase()
-          && (identity.role === 'president' || !item.assignedHeadEmail || item.assignedHeadEmail.toLowerCase() === identity.email.toLowerCase());
+        const canReview =
+          ['president', 'head'].includes(identity.role) &&
+          identity.email.toLowerCase() !== String(item.requesterEmail || '').toLowerCase() &&
+          (identity.role === 'president' ||
+            !item.assignedHeadEmail ||
+            item.assignedHeadEmail.toLowerCase() === identity.email.toLowerCase());
         if (canReview) {
           const comment = document.createElement('textarea');
-          comment.maxLength = 2000; comment.rows = 2; comment.placeholder = 'Optional note for the Faculty Advisor; required if rejecting';
-          comment.setAttribute('aria-label', `Club review note for ${item.speakerName}`); card.append(comment);
-          const actions = document.createElement('div'); actions.className = 'speaker-form-actions';
-          for (const [action, label, className] of [['accept', 'Accept and send to Faculty Advisor', 'primary-btn'], ['reject', 'Reject', 'secondary-btn']]) {
-            const button = document.createElement('button'); button.type = 'button'; button.className = className; button.textContent = label;
+          comment.maxLength = 2000;
+          comment.rows = 2;
+          comment.placeholder = 'Optional note for the Faculty Advisor; required if rejecting';
+          comment.setAttribute('aria-label', `Club review note for ${item.speakerName}`);
+          card.append(comment);
+          const actions = document.createElement('div');
+          actions.className = 'speaker-form-actions';
+          for (const [action, label, className] of [
+            ['accept', 'Accept and send to Faculty Advisor', 'primary-btn'],
+            ['reject', 'Reject', 'secondary-btn']
+          ]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = className;
+            button.textContent = label;
             button.addEventListener('click', async () => {
               button.disabled = true;
               try {
                 const updated = await requestJson(`/api/club/speaker-requests/${encodeURIComponent(item.id)}/decision`, {
-                  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, comment: comment.value })
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action, comment: comment.value })
                 });
-                requests = requests.map((request) => request.id === updated.id ? updated : request);
+                requests = requests.map(request => (request.id === updated.id ? updated : request));
                 renderRequests();
-                showMessage(formMessage, action === 'accept' ? 'Accepted by the club and forwarded to the Faculty Advisor.' : 'The club rejected this speaker request.', 'success');
-              } catch (error) { button.disabled = false; showMessage(formMessage, error.message, 'error'); }
+                showMessage(
+                  formMessage,
+                  action === 'accept'
+                    ? 'Accepted by the club and forwarded to the Faculty Advisor.'
+                    : 'The club rejected this speaker request.',
+                  'success'
+                );
+              } catch (error) {
+                button.disabled = false;
+                showMessage(formMessage, error.message, 'error');
+              }
             });
             actions.append(button);
           }
@@ -170,7 +228,9 @@
       }
       if (item.status === 'changes_requested' && (isStudentOwner || isClubOwner)) {
         const edit = document.createElement('button');
-        edit.className = 'primary-btn'; edit.type = 'button'; edit.textContent = 'Update and resubmit';
+        edit.className = 'primary-btn';
+        edit.type = 'button';
+        edit.textContent = 'Update and resubmit';
         edit.addEventListener('click', () => startEdit(item));
         card.append(edit);
       }
@@ -179,7 +239,10 @@
   }
 
   function startEdit(item) {
-    if (item.workflow) { window.location.assign(`/pages/workflow.html?kind=speaker&id=${encodeURIComponent(item.id)}`); return; }
+    if (item.workflow) {
+      window.location.assign(`/pages/workflow.html?kind=speaker&id=${encodeURIComponent(item.id)}`);
+      return;
+    }
     editingId = item.id;
     const clubSelect = form.elements.clubId;
     if (clubSelect) {
@@ -194,19 +257,26 @@
     form.elements.expectedStudentBenefit.value = item.expectedStudentBenefit || '';
     fileInput.value = '';
     document.getElementById('speakerFormTitle').textContent = 'Update speaker request';
-    submitButton.textContent = item.hostingType === 'miu' ? 'Resubmit to Dean of Student Life' : item.clubReviewedAt ? 'Resubmit for Faculty Advisor review' : 'Resubmit for club review';
+    submitButton.textContent =
+      item.hostingType === 'miu'
+        ? 'Resubmit to Dean of Student Life'
+        : item.clubReviewedAt
+          ? 'Resubmit for Faculty Advisor review'
+          : 'Resubmit for club review';
     if (hostingHelp) hostingHelp.textContent = 'The hosting organization stays the same when you resubmit a request.';
     cancelButton.hidden = false;
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function clearEdit() {
-    editingId = ''; form.reset();
+    editingId = '';
+    form.reset();
     const clubSelect = form.elements.clubId;
     if (clubSelect) clubSelect.disabled = false;
     if (hostingHelp) hostingHelp.textContent = '';
     document.getElementById('speakerFormTitle').textContent = 'Propose a speaker';
-    submitButton.textContent = 'Submit request'; cancelButton.hidden = true;
+    submitButton.textContent = 'Submit request';
+    cancelButton.hidden = true;
   }
 
   async function uploadAttachment(file) {
@@ -214,7 +284,8 @@
     if (!extension) throw new Error('Choose a PDF, DOC, DOCX, PPT, or PPTX file.');
     if (!file.size || file.size > 5 * 1024 * 1024) throw new Error('Each attachment must be no larger than 5 MB.');
     const mimeByExtension = {
-      pdf: 'application/pdf', doc: 'application/msword',
+      pdf: 'application/pdf',
+      doc: 'application/msword',
       docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       ppt: 'application/vnd.ms-powerpoint',
       pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
@@ -226,13 +297,14 @@
       reader.readAsDataURL(file);
     });
     const setup = await requestJson('/api/speaker-requests/cv-upload', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ requesterType: identity.type, fileData })
     });
     return { uploadId: setup.uploadId, name: file.name };
   }
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     submitButton.disabled = true;
     showMessage(formMessage, '');
@@ -257,15 +329,23 @@
       if (!/^[a-f0-9]{24}$/i.test(saved?.id || '') || (editingId && saved.id !== editingId) || !/^pending_/.test(saved.status || '')) {
         throw new Error('Could not confirm your speaker request was submitted. Check your requests before retrying.');
       }
-      requests = editingId ? requests.map((item) => item.id === saved.id ? saved : item) : [saved, ...requests];
-      clearEdit(); renderRequests();
-      showMessage(formMessage, saved.hostingType === 'miu'
-        ? 'Your official MIU university request was sent directly to the Dean of Student Life for review.'
-        : saved.status === 'pending_supervisor'
-          ? 'Your request was sent to the Faculty Advisor for approval.'
-          : 'Your request was sent to the hosting club for review.', 'success');
-    } catch (error) { showMessage(formMessage, error.message, 'error'); }
-    finally { submitButton.disabled = false; }
+      requests = editingId ? requests.map(item => (item.id === saved.id ? saved : item)) : [saved, ...requests];
+      clearEdit();
+      renderRequests();
+      showMessage(
+        formMessage,
+        saved.hostingType === 'miu'
+          ? 'Your official MIU university request was sent directly to the Dean of Student Life for review.'
+          : saved.status === 'pending_supervisor'
+            ? 'Your request was sent to the Faculty Advisor for approval.'
+            : 'Your request was sent to the hosting club for review.',
+        'success'
+      );
+    } catch (error) {
+      showMessage(formMessage, error.message, 'error');
+    } finally {
+      submitButton.disabled = false;
+    }
   });
   cancelButton.addEventListener('click', clearEdit);
 
@@ -273,12 +353,16 @@
     try {
       const context = await requestJson(`/api/speaker-requests/context${accountQuery}`);
       identity = context.identity;
-      if (identity?.type !== 'club' || !['president', 'head'].includes(identity.role)) throw new Error('Speaker requests are available only to authorized club managers.');
-      document.getElementById('speakerIdentity').textContent = identity.type === 'student' ? `${identity.name} (student)` : `${identity.name} (${identity.role})`;
+      if (identity?.type !== 'club' || !['president', 'head'].includes(identity.role))
+        throw new Error('Speaker requests are available only to authorized club managers.');
+      document.getElementById('speakerIdentity').textContent =
+        identity.type === 'student' ? `${identity.name} (student)` : `${identity.name} (${identity.role})`;
       const clubSelect = form.elements.clubId;
       if (identity.type === 'club') {
         const club = context.club;
-        document.getElementById('speakerClubField').replaceChildren(document.createTextNode(`Hosting club: ${club?.name || `Club ${identity.clubId}`}`));
+        document
+          .getElementById('speakerClubField')
+          .replaceChildren(document.createTextNode(`Hosting club: ${club?.name || `Club ${identity.clubId}`}`));
         clubSelect.remove();
         if (['president', 'head'].includes(identity.role)) invitePanel.hidden = false;
         if (identity.role === 'president') {
@@ -291,13 +375,16 @@
         clubSelect.add(new Option('MIU — Official University (all students)', 'miu'));
         clubSelect.addEventListener('change', () => {
           if (!hostingHelp) return;
-          hostingHelp.textContent = clubSelect.value === 'miu'
-            ? 'This is an official university event, open to all MIU students. Requests go directly to the Dean of Student Life for review.'
-            : '';
+          hostingHelp.textContent =
+            clubSelect.value === 'miu'
+              ? 'This is an official university event, open to all MIU students. Requests go directly to the Dean of Student Life for review.'
+              : '';
         });
       }
       requests = context.requests || [];
-      renderRequests(); content.hidden = false; message.textContent = '';
+      renderRequests();
+      content.hidden = false;
+      message.textContent = '';
     } catch (error) {
       showMessage(message, `${error.message} Use your assigned Club Dashboard account to access speaker requests.`, 'error');
     }

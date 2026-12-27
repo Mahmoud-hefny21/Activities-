@@ -8,7 +8,10 @@ import { Body as EnglishDashboard } from '../../client/views/dashboards/english-
 let stop;
 beforeEach(() => {
   const media = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', vi.fn(() => media));
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => media)
+  );
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
 afterEach(() => {
@@ -23,7 +26,9 @@ afterEach(() => {
 function mount(body, path) {
   history.replaceState(null, '', path);
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(body) }} />);
-  act(() => { stop = initializeBottomBar(); });
+  act(() => {
+    stop = initializeBottomBar();
+  });
   const bar = document.querySelector('.bottom-bar');
   return { container, bar };
 }
@@ -31,7 +36,13 @@ function mount(body, path) {
 test('the home bar keeps the same actions and leaves destinations already in it out of Menu', async () => {
   const { bar } = mount(<Home />, '/');
   expect(bar.getAttribute('aria-label')).toBe('Quick navigation');
-  expect([...bar.querySelectorAll('.bottom-bar-label')].map(item => item.textContent)).toEqual(['Home', 'MIU Hub', 'Events', 'Feed', 'Menu']);
+  expect([...bar.querySelectorAll('.bottom-bar-label')].map(item => item.textContent)).toEqual([
+    'Home',
+    'MIU Hub',
+    'Events',
+    'Feed',
+    'Menu'
+  ]);
   expect(bar.querySelector('a[aria-current="page"]').getAttribute('href')).toBe('/');
   const trigger = bar.querySelector('[data-site-menu]');
   fireEvent.click(trigger);
@@ -52,10 +63,14 @@ test('the button of the open page is lit at once after a page change or a swipe 
   const lit = () => bar.querySelector('a[aria-current="page"]').textContent;
   expect(lit()).toBe('MIU Hub');
   history.replaceState(null, '', '/pages/events.html');
-  act(() => { window.dispatchEvent(new Event('miu:swipe-arrived')); });
+  act(() => {
+    window.dispatchEvent(new Event('miu:swipe-arrived'));
+  });
   expect(lit()).toBe('Events');
   history.replaceState(null, '', '/pages/feed.html');
-  await act(async () => { window.dispatchEvent(new CustomEvent('miu:route-change')); });
+  await act(async () => {
+    window.dispatchEvent(new CustomEvent('miu:route-change'));
+  });
   expect(lit()).toBe('Feed');
 });
 
@@ -92,20 +107,27 @@ test('the bar returns to the bottom when the iPhone keyboard leaves the page shi
     const { bar } = mount(<Home />, '/');
     const input = document.body.appendChild(document.createElement('input'));
     input.focus();
-    view.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(1000);
+    view.dispatchEvent(new Event('resize'));
+    vi.advanceTimersByTime(1000);
     expect(window.scrollTo).not.toHaveBeenCalled();
-    input.blur(); vi.advanceTimersByTime(100);
+    input.blur();
+    vi.advanceTimersByTime(100);
     expect(window.scrollTo).toHaveBeenCalled();
     expect(bar.style.getPropertyValue('--bar-shift')).toBe('317px');
-    view.offsetTop = 0; view.dispatchEvent(new Event('scroll')); vi.advanceTimersByTime(100);
+    view.offsetTop = 0;
+    view.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(100);
     expect(bar.style.getPropertyValue('--bar-shift')).toBe('0px');
     input.remove();
-  } finally { vi.useRealTimers(); }
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('a page that is left closes its menu at once, so Back never finds it open', () => {
   const { bar } = mount(<Home />, '/');
-  const trigger = bar.querySelector('[data-site-menu]'), menu = document.getElementById('bottomBarMenu');
+  const trigger = bar.querySelector('[data-site-menu]'),
+    menu = document.getElementById('bottomBarMenu');
   fireEvent.click(trigger);
   expect(menu.hidden).toBe(false);
   window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'leaving' }));

@@ -15,7 +15,10 @@ function attributes(type, props, context) {
     if (type === 'select' && key === 'defaultValue') continue;
     if (value === false || value == null) continue;
     let name = HTML_NAME[key] || key;
-    if (key === 'defaultValue') { if (type === 'textarea') continue; name = 'value'; }
+    if (key === 'defaultValue') {
+      if (type === 'textarea') continue;
+      name = 'value';
+    }
     if (key === 'defaultChecked') name = 'checked';
     if (typeof value === 'function') throw new Error(`Event handler ${key} on <${type}> cannot be rendered statically.`);
     if (typeof value === 'object') throw new Error(`Object prop ${key} on <${type}> is not supported in static markup.`);

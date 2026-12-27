@@ -8,7 +8,8 @@ const ICONS = {
   permit: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
   members: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/>',
   feedback: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
-  attendance: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h.01"/>',
+  attendance:
+    '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h.01"/>',
   sheet: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/>',
   report: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/>',
@@ -50,16 +51,22 @@ const SECTIONS = [
 const FIRST_TOOL = /^(pending requests|club requests|attendance (approvals|lists))/i;
 // Tracking lists repeat items already counted by the tool above, so they do not add to the section's number.
 const TRACKING = /^(all requests|entry permits|event attendance|all attendance history)/i;
-const labelOf = (item) => (item.querySelector('.sidebar-label')?.textContent || item.childNodes[0]?.textContent || item.textContent).replace(/\s+/g, ' ').trim();
-const toolsOf = (sidebar) => [...sidebar.children].filter((child) => child.matches('a, button') && !child.matches('.dashboard-drawer-close, .staff-section-link'));
-const badgeOf = (item) => { const badge = item.querySelector('[data-unread-badge]'); return badge && !badge.hidden ? badge.textContent.trim() : ''; };
-const iconSvg = (icon) => `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`;
+const labelOf = item =>
+  (item.querySelector('.sidebar-label')?.textContent || item.childNodes[0]?.textContent || item.textContent).replace(/\s+/g, ' ').trim();
+const toolsOf = sidebar =>
+  [...sidebar.children].filter(child => child.matches('a, button') && !child.matches('.dashboard-drawer-close, .staff-section-link'));
+const badgeOf = item => {
+  const badge = item.querySelector('[data-unread-badge]');
+  return badge && !badge.hidden ? badge.textContent.trim() : '';
+};
+const iconSvg = icon =>
+  `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`;
 
 function decorate(item) {
   if (item.querySelector('.sidebar-icon')) return;
   const [, icon] = RULES.find(([pattern]) => pattern.test(labelOf(item))) || [];
   // Keep badges and other child elements; wrap the text label so it can be styled.
-  const textNode = [...item.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+  const textNode = [...item.childNodes].find(node => node.nodeType === 3 && node.textContent.trim());
   if (textNode) {
     const label = document.createElement('span');
     label.className = 'sidebar-label';
@@ -71,7 +78,8 @@ function decorate(item) {
 
 // Keep the original sidebar nodes because other dashboard controllers bind to them.
 function connectStaffSidebar(sidebar, setSection) {
-  let arranging = false, frame;
+  let arranging = false,
+    frame;
   function arrange() {
     frame = undefined;
     arranging = true;
@@ -79,19 +87,26 @@ function connectStaffSidebar(sidebar, setSection) {
     const heading = sidebar.querySelector(':scope > h2');
     items.forEach(decorate);
     // The sections below replace the group headings.
-    sidebar.querySelectorAll(':scope > h3').forEach((node) => node.remove());
+    sidebar.querySelectorAll(':scope > h3').forEach(node => node.remove());
     const after = heading || sidebar.querySelector(':scope > .dashboard-drawer-heading');
     const fragment = document.createDocumentFragment();
-    const sectionOf = (item) => (item === items[0] ? -1 : SECTIONS.findIndex(([, , pattern]) => pattern.test(labelOf(item))));
-    const order = (item) => { const index = sectionOf(item); return (index < 0 ? (item === items[0] ? -1 : SECTIONS.length) : index) * 2 + (FIRST_TOOL.test(labelOf(item)) ? 0 : 1); };
+    const sectionOf = item => (item === items[0] ? -1 : SECTIONS.findIndex(([, , pattern]) => pattern.test(labelOf(item))));
+    const order = item => {
+      const index = sectionOf(item);
+      return (index < 0 ? (item === items[0] ? -1 : SECTIONS.length) : index) * 2 + (FIRST_TOOL.test(labelOf(item)) ? 0 : 1);
+    };
     items.sort((a, b) => order(a) - order(b));
     for (const item of items) {
       const section = sections[sectionOf(item)];
-      if (section && !fragment.contains(section.button)) { section.tools = []; fragment.append(section.button); }
+      if (section && !fragment.contains(section.button)) {
+        section.tools = [];
+        fragment.append(section.button);
+      }
       section?.tools.push(item);
       fragment.append(item);
     }
-    if (after) after.after(fragment); else sidebar.append(fragment);
+    if (after) after.after(fragment);
+    else sidebar.append(fragment);
     sidebar.classList.add('is-arranged');
     syncSections();
     observer?.takeRecords();
@@ -106,36 +121,49 @@ function connectStaffSidebar(sidebar, setSection) {
     button.innerHTML = `${iconSvg(icon)}<span class="sidebar-label">${name}</span><span class="sidebar-unread-badge" data-unread-badge="section" hidden></span>`;
     const section = { name, button, tools: [] };
     // The tool's own click does the work (panel, badges, history); this one must not reach the sidebar's handler.
-    button.addEventListener('click', (event) => { event.stopPropagation(); section.tools.find((tool) => !tool.hidden)?.click(); });
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      section.tools.find(tool => !tool.hidden)?.click();
+    });
     return section;
   });
   function syncSections() {
     let open = null;
     for (const { name, button, tools } of sections) {
-      const visible = tools.filter((tool) => !tool.hidden);
+      const visible = tools.filter(tool => !tool.hidden);
       const merged = visible.length > 1;
       if (button.hidden === merged) button.hidden = !merged;
-      tools.forEach((tool) => tool.classList.toggle('is-in-section', merged));
-      const active = merged ? visible.find((tool) => tool.matches('.is-active')) : null;
+      tools.forEach(tool => tool.classList.toggle('is-in-section', merged));
+      const active = merged ? visible.find(tool => tool.matches('.is-active')) : null;
       button.classList.toggle('is-active', Boolean(active));
       if (active && !button.hasAttribute('aria-current')) button.setAttribute('aria-current', 'page');
       if (!active) button.removeAttribute('aria-current');
       const counts = visible.map((tool, index) => (index && TRACKING.test(labelOf(tool)) ? '' : badgeOf(tool)));
-      const total = counts.some((count) => count.includes('+')) ? '99+' : String(counts.reduce((sum, count) => sum + (Number(count) || 0), 0));
+      const total = counts.some(count => count.includes('+'))
+        ? '99+'
+        : String(counts.reduce((sum, count) => sum + (Number(count) || 0), 0));
       const badge = button.querySelector('.sidebar-unread-badge');
       if (badge.textContent !== total) badge.textContent = total;
       if (badge.hidden !== (total === '0')) badge.hidden = total === '0';
-      if (active) open = { name, tools: visible.map((tool) => ({ tool, label: labelOf(tool), count: badgeOf(tool), active: tool === active })) };
+      if (active)
+        open = { name, tools: visible.map(tool => ({ tool, label: labelOf(tool), count: badgeOf(tool), active: tool === active })) };
     }
     setSection?.(open);
   }
   let sectionFrame;
   const sectionObserver = new MutationObserver(() => {
-    sectionFrame ??= requestAnimationFrame(() => { sectionFrame = undefined; syncSections(); });
+    sectionFrame ??= requestAnimationFrame(() => {
+      sectionFrame = undefined;
+      syncSections();
+    });
   });
   // Re-arrange only when a new, not-yet-decorated link appears; our own moves are ignored,
   // otherwise the sidebar would rebuild itself every frame and swallow clicks.
-  const hasNewItem = () => [...sidebar.children].some((child) => child.matches('a, button') && !child.matches('.dashboard-drawer-close') && !child.querySelector('.sidebar-icon, .sidebar-label'));
+  const hasNewItem = () =>
+    [...sidebar.children].some(
+      child =>
+        child.matches('a, button') && !child.matches('.dashboard-drawer-close') && !child.querySelector('.sidebar-icon, .sidebar-label')
+    );
   const queue = () => {
     if (!arranging && !frame && hasNewItem()) frame = requestAnimationFrame(arrange);
   };
@@ -143,7 +171,13 @@ function connectStaffSidebar(sidebar, setSection) {
   observer.observe(sidebar, { childList: true });
   arrange();
   observer.takeRecords();
-  sectionObserver.observe(sidebar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  sectionObserver.observe(sidebar, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['class', 'hidden']
+  });
 
   return () => {
     observer.disconnect();
@@ -164,12 +198,16 @@ export function StaffSidebar() {
     document.querySelector('.committee-dashboard-layout .committee-top')?.after(strip);
     setHost(strip);
     const disconnect = connectStaffSidebar(sidebar, setSection);
-    return () => { disconnect(); strip.remove(); };
+    return () => {
+      disconnect();
+      strip.remove();
+    };
   }, []);
-  const active = section?.tools.find((tool) => tool.active)?.label;
+  const active = section?.tools.find(tool => tool.active)?.label;
   // On phones the strip scrolls sideways: keep the open tab in view without moving the page.
   useLayoutEffect(() => {
-    const nav = host?.querySelector('.staff-tabs'), tab = nav?.querySelector('[aria-current]');
+    const nav = host?.querySelector('.staff-tabs'),
+      tab = nav?.querySelector('[aria-current]');
     if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
   }, [host, active]);
   if (!host || !section) return null;
@@ -177,7 +215,8 @@ export function StaffSidebar() {
     <nav className="staff-tabs" aria-label={section.name}>
       {section.tools.map(({ tool, label, count, active }) => (
         <button key={label} type="button" aria-current={active ? 'page' : undefined} onClick={() => tool.click()}>
-          {label}{count && <span className="staff-tab-count">{count}</span>}
+          {label}
+          {count && <span className="staff-tab-count">{count}</span>}
         </button>
       ))}
     </nav>,

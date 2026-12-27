@@ -2,16 +2,26 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 export function ApplicationSlots({ slots, currentId, currentLabel }) {
   const kept = currentId && !slots.some(slot => slot.id === currentId) && currentLabel;
-  return <>
-    <option value="">Choose an interview time</option>
-    {kept ? <option value={String(currentId)}>{currentLabel} (your current time)</option> : null}
-    {slots.map((slot, index) => {
-      const own = slot.id === currentId;
-      const seats = own ? 'your current time' : slot.seatsLeft > 0 ? `${slot.seatsLeft} seat${slot.seatsLeft === 1 ? '' : 's'} left` : 'full';
-      const label = `${slot.label}${slot.location ? ' \u00b7 ' + slot.location : ''} \u2014 ${seats}`;
-      return <option key={index} value={String(slot.id)} disabled={!own && slot.seatsLeft <= 0}>{label}</option>;
-    })}
-  </>;
+  return (
+    <>
+      <option value="">Choose an interview time</option>
+      {kept ? <option value={String(currentId)}>{currentLabel} (your current time)</option> : null}
+      {slots.map((slot, index) => {
+        const own = slot.id === currentId;
+        const seats = own
+          ? 'your current time'
+          : slot.seatsLeft > 0
+            ? `${slot.seatsLeft} seat${slot.seatsLeft === 1 ? '' : 's'} left`
+            : 'full';
+        const label = `${slot.label}${slot.location ? ' \u00b7 ' + slot.location : ''} \u2014 ${seats}`;
+        return (
+          <option key={index} value={String(slot.id)} disabled={!own && slot.seatsLeft <= 0}>
+            {label}
+          </option>
+        );
+      })}
+    </>
+  );
 }
 
 function splitSlotLabel(slot) {
@@ -23,11 +33,23 @@ function splitSlotLabel(slot) {
 
 export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentLabel, select, clubId }) {
   const [liveSlots, setLiveSlots] = useState(initialSlots);
-  useEffect(() => { setLiveSlots(initialSlots); }, [initialSlots]);
+  useEffect(() => {
+    setLiveSlots(initialSlots);
+  }, [initialSlots]);
   const kept = currentId && !liveSlots.some(slot => slot.id === currentId) && currentLabel;
   const items = useMemo(() => {
     const list = [];
-    if (kept) list.push({ id: String(currentId), date: 'current', label: currentLabel, location: '', seatsLeft: 1, own: true, day: 'Your booked time', time: currentLabel });
+    if (kept)
+      list.push({
+        id: String(currentId),
+        date: 'current',
+        label: currentLabel,
+        location: '',
+        seatsLeft: 1,
+        own: true,
+        day: 'Your booked time',
+        time: currentLabel
+      });
     for (const slot of liveSlots) {
       const { day, time } = splitSlotLabel(slot);
       list.push({ ...slot, id: String(slot.id), own: slot.id === currentId, day, time });
@@ -62,10 +84,10 @@ export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentL
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = (event) => {
+    const onPointerDown = event => {
       if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
     };
-    const onKeyDown = (event) => {
+    const onKeyDown = event => {
       if (event.key === 'Escape') setOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
@@ -96,7 +118,9 @@ export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentL
           window.mountApplicationSlots?.(select, fresh, currentId, currentLabel);
           if (prevVal && [...select.options].some(o => o.value === prevVal && !o.disabled)) select.value = prevVal;
         }
-      } catch { /* Keep current slots visible on transient network failure. */ }
+      } catch {
+        /* Keep current slots visible on transient network failure. */
+      }
     };
     const timer = window.setInterval(sync, 12000);
     window.addEventListener('focus', sync);
@@ -115,7 +139,7 @@ export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentL
   const currentGroup = groups.find(([day]) => day === activeDay) || groups[0];
   const chosenItem = items.find(item => item.id === selectedId);
 
-  const pick = (item) => {
+  const pick = item => {
     setSelectedId(item.id);
     setOpen(false);
     if (select) {
@@ -126,21 +150,33 @@ export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentL
 
   return (
     <div ref={rootRef} className={'slot-picker-dropdown' + (open ? ' is-open' : '')}>
-      <button type="button" className={'slot-picker-trigger' + (chosenItem ? ' has-value' : '')}
-        aria-expanded={open} aria-haspopup="listbox" onClick={() => setOpen(v => !v)}>
+      <button
+        type="button"
+        className={'slot-picker-trigger' + (chosenItem ? ' has-value' : '')}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        onClick={() => setOpen(v => !v)}
+      >
         <span className="slot-picker-trigger-text">
           {chosenItem ? `${chosenItem.label}${chosenItem.location ? ` · ${chosenItem.location}` : ''}` : 'Choose an interview time'}
         </span>
-        <span className="slot-picker-caret" aria-hidden="true">▾</span>
+        <span className="slot-picker-caret" aria-hidden="true">
+          ▾
+        </span>
       </button>
       {open ? (
         <div className="slot-picker-shell">
           {groups.length > 1 ? (
             <div className="slot-picker-days" role="tablist" aria-label="Interview days">
               {groups.map(([day, list]) => (
-                <button key={day} type="button" role="tab" aria-selected={currentGroup?.[0] === day}
+                <button
+                  key={day}
+                  type="button"
+                  role="tab"
+                  aria-selected={currentGroup?.[0] === day}
                   className={'slot-picker-day' + (currentGroup?.[0] === day ? ' is-active' : '')}
-                  onClick={() => setActiveDay(day)}>
+                  onClick={() => setActiveDay(day)}
+                >
                   <span>{day}</span>
                   <small>{list.filter(item => item.own || item.seatsLeft > 0).length}</small>
                 </button>
@@ -153,14 +189,20 @@ export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentL
             </div>
           )}
           <div className="slot-picker-grid" role="listbox" aria-label="Interview time choices">
-            {(currentGroup?.[1] || []).map((item) => {
+            {(currentGroup?.[1] || []).map(item => {
               const disabled = !item.own && item.seatsLeft <= 0;
               const active = selectedId === item.id;
               const badge = item.own ? 'Your time' : disabled ? 'Full' : `${item.seatsLeft} left`;
               return (
-                <button key={item.id} type="button" role="option" aria-selected={active} disabled={disabled}
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  disabled={disabled}
                   className={'slot-picker-pill' + (active ? ' is-selected' : '') + (disabled ? ' is-full' : '')}
-                  onClick={() => pick(item)}>
+                  onClick={() => pick(item)}
+                >
                   <strong className="slot-picker-time">{item.time}</strong>
                   <span className="slot-picker-meta">
                     {item.location ? <span className="slot-picker-loc">{item.location}</span> : null}
@@ -191,7 +233,9 @@ export async function loadApplicationSlots(clubId, currentId = '', currentLabel 
   try {
     const response = await fetch(`/api/clubs/${encodeURIComponent(clubId)}/interview-slots`, { cache: 'no-store' });
     if (response.ok) slots = (await response.json()).slots || [];
-  } catch { /* The application still works; the club arranges interviews directly. */ }
+  } catch {
+    /* The application still works; the club arranges interviews directly. */
+  }
   if (state.selectedClub?.id !== clubId) return;
   window.mountApplicationSlots(select, slots, currentId, currentLabel);
   if (select.options.length <= 1) return;
@@ -202,7 +246,5 @@ export async function loadApplicationSlots(clubId, currentId = '', currentLabel 
     window.mountApplicationSlotPicker(picker, slots, currentId, currentLabel, select, clubId);
     select.classList.add('has-slot-picker');
   }
-  if (hint) hint.textContent = slots.every(slot => slot.seatsLeft <= 0) && !currentId
-    ? 'All interview times are full.'
-    : 'Choose a time';
+  if (hint) hint.textContent = slots.every(slot => slot.seatsLeft <= 0) && !currentId ? 'All interview times are full.' : 'Choose a time';
 }

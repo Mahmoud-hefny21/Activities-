@@ -2,14 +2,14 @@
 import { useEffect, useState } from 'react';
 import { Board, Detail, request } from '../../components/staff/requests-board.jsx';
 import { asset, CoreScripts, SiteFont } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export function Head() {
   return (
     <>
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <title>{"Request workflow · MIU Activities"}</title>
+      <title>{'Request workflow · MIU Activities'}</title>
       <CoreScripts />
       <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
@@ -45,7 +45,9 @@ export function App({ standalone = true } = {}) {
   const [context, setContext] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    request('/api/workflow/context').then(setContext).catch(failure => setError(failure.message));
+    request('/api/workflow/context')
+      .then(setContext)
+      .catch(failure => setError(failure.message));
   }, []);
   const params = new URLSearchParams(location.search);
   const showDetail = standalone && params.has('kind') && params.has('id');
@@ -53,16 +55,24 @@ export function App({ standalone = true } = {}) {
     <>
       {standalone ? (
         <header className="workflow-hero">
-          <a href={context?.dashboardUrl || '/club-dashboard'} className="workflow-back-pill" data-history-back="">← Back to dashboard</a>
+          <a href={context?.dashboardUrl || '/club-dashboard'} className="workflow-back-pill" data-history-back="">
+            ← Back to dashboard
+          </a>
           <h1>Approval requests</h1>
         </header>
       ) : (
         <h1>Approval requests</h1>
       )}
       <div id="workflowWorkspace" aria-live="polite">
-        {error ? error : !context ? <p>Loading your requests…</p>
-          : showDetail ? <Detail kind={params.get('kind')} id={params.get('id')} onError={failure => setError(failure.message)} />
-            : <Board context={context} />}
+        {error ? (
+          error
+        ) : !context ? (
+          <p>Loading your requests…</p>
+        ) : showDetail ? (
+          <Detail kind={params.get('kind')} id={params.get('id')} onError={failure => setError(failure.message)} />
+        ) : (
+          <Board context={context} />
+        )}
       </div>
     </>
   );

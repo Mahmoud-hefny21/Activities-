@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react';
 import { api as requestJson, dateTime, semesterSoFar } from '../../lib/helpers.js';
 import { ToolHead } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
-export const Head = () => <ToolHead title="Semester event reports · MIU Activities" styles={['pages/event-reports']} scripts={['layout']} />;
+export const Head = () => (
+  <ToolHead title="Semester event reports · MIU Activities" styles={['pages/event-reports']} scripts={['layout']} />
+);
 
 export function Body() {
   return (
@@ -18,8 +20,14 @@ export function Body() {
 
 // React logic: renders into <main data-react-root>. Dashboards embed it through window.mountEventReports.
 export const panel = 'mountEventReports';
-const FIELDS = { summary: 'Event summary', objectives: 'Objectives', activities: 'Activities', outcomes: 'Outcomes', lessonsLearned: 'Lessons learned' };
-const count = value => value === null ? 'Unavailable' : String(value);
+const FIELDS = {
+  summary: 'Event summary',
+  objectives: 'Objectives',
+  activities: 'Activities',
+  outcomes: 'Outcomes',
+  lessonsLearned: 'Lessons learned'
+};
+const count = value => (value === null ? 'Unavailable' : String(value));
 const when = dateTime;
 
 const api = (path, options) => requestJson('/api/event-reports' + path, options, 'Reporting request failed.');
@@ -36,35 +44,75 @@ function EventReport({ event, role, onSave }) {
     body.status = e.nativeEvent.submitter.value;
     body.revision = report?.revision || 0;
     setBusy(true);
-    try { await onSave(event.key, body); }
-    finally { setBusy(false); }
+    try {
+      await onSave(event.key, body);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <article className="event-report">
       <h2>{event.title}</h2>
-      <p>{event.date} · {report?.status || 'No report'}</p>
-      <p>Registered attendees: {count(event.statistics.registered)} · Verified attendance: {count(event.statistics.verified)}</p>
+      <p>
+        {event.date} · {report?.status || 'No report'}
+      </p>
+      <p>
+        Registered attendees: {count(event.statistics.registered)} · Verified attendance: {count(event.statistics.verified)}
+      </p>
       <p>From check-ins</p>
-      {report && <p>Submitted: {report.submittedAt ? when(report.submittedAt) : 'Not submitted'} · Updated: {when(report.updatedAt)}</p>}
-      {!editable && Object.entries(FIELDS).map(([key, title]) => (
-        <dl key={key}><dt>{title}</dt><dd>{report?.[key] || 'No report supplied'}</dd></dl>
-      ))}
+      {report && (
+        <p>
+          Submitted: {report.submittedAt ? when(report.submittedAt) : 'Not submitted'} · Updated: {when(report.updatedAt)}
+        </p>
+      )}
+      {!editable &&
+        Object.entries(FIELDS).map(([key, title]) => (
+          <dl key={key}>
+            <dt>{title}</dt>
+            <dd>{report?.[key] || 'No report supplied'}</dd>
+          </dl>
+        ))}
       {report?.history?.length > 0 && (
         <details>
           <summary>Report history</summary>
-          {report.history.map((h, index) => <p key={index}>{when(h.at)} · {h.action} · {h.actor}{h.note ? ': ' + h.note : ''}</p>)}
+          {report.history.map((h, index) => (
+            <p key={index}>
+              {when(h.at)} · {h.action} · {h.actor}
+              {h.note ? ': ' + h.note : ''}
+            </p>
+          ))}
         </details>
       )}
       {(editable || review) && (
         <form onSubmit={submit}>
-          {editable && Object.entries(FIELDS).map(([key, title]) => (
-            <label key={key}>{title}<textarea name={key} maxLength={5000} defaultValue={report?.[key] || ''} /></label>
-          ))}
-          {review && <label>Review note<textarea name="note" required maxLength={2000} /></label>}
+          {editable &&
+            Object.entries(FIELDS).map(([key, title]) => (
+              <label key={key}>
+                {title}
+                <textarea name={key} maxLength={5000} defaultValue={report?.[key] || ''} />
+              </label>
+            ))}
+          {review && (
+            <label>
+              Review note
+              <textarea name="note" required maxLength={2000} />
+            </label>
+          )}
           <div className="report-actions">
-            {(review ? [['reviewed', 'Mark reviewed'], ['changes_requested', 'Request changes']] : [['draft', 'Save draft'], ['submitted', 'Submit report']]).map(([status, title]) => (
-              <button key={status} type="submit" value={status} className="primary-btn" disabled={busy}>{title}</button>
+            {(review
+              ? [
+                  ['reviewed', 'Mark reviewed'],
+                  ['changes_requested', 'Request changes']
+                ]
+              : [
+                  ['draft', 'Save draft'],
+                  ['submitted', 'Submit report']
+                ]
+            ).map(([status, title]) => (
+              <button key={status} type="submit" value={status} className="primary-btn" disabled={busy}>
+                {title}
+              </button>
             ))}
           </div>
         </form>
@@ -82,12 +130,15 @@ export function App({ standalone, onReady }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    api('/clubs').then(result => {
-      setRole(result.role);
-      setClubs(result.clubs);
-      if (result.clubs.length) setFilters(current => ({ ...current, clubId: String(result.clubs[0].id) }));
-      setFeedback(result.clubs.length ? '' : 'No authorized clubs are available.');
-    }).catch(error => setFeedback(error.message)).finally(onReady);
+    api('/clubs')
+      .then(result => {
+        setRole(result.role);
+        setClubs(result.clubs);
+        if (result.clubs.length) setFilters(current => ({ ...current, clubId: String(result.clubs[0].id) }));
+        setFeedback(result.clubs.length ? '' : 'No authorized clubs are available.');
+      })
+      .catch(error => setFeedback(error.message))
+      .finally(onReady);
   }, []);
 
   async function load(query) {
@@ -102,14 +153,24 @@ export function App({ standalone, onReady }) {
     e.preventDefault();
     const query = { ...filters };
     setLoaded(query);
-    try { await load(query); } catch (error) { setFeedback(error.message); }
+    try {
+      await load(query);
+    } catch (error) {
+      setFeedback(error.message);
+    }
   }
 
   async function saveReport(key, body) {
     try {
-      await api(`/clubs/${loaded.clubId}/events/${encodeURIComponent(key)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      await api(`/clubs/${loaded.clubId}/events/${encodeURIComponent(key)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
       await load(loaded);
-    } catch (error) { setFeedback(error.message); }
+    } catch (error) {
+      setFeedback(error.message);
+    }
   }
 
   const set = key => e => setFilters(current => ({ ...current, [key]: e.target.value }));
@@ -118,26 +179,53 @@ export function App({ standalone, onReady }) {
     <>
       <h1>Semester event reports</h1>
       <form id="reportFilters" className="report-filters" onSubmit={submitFilters}>
-        <label>Club<select id="reportClub" required disabled={!clubs?.length} value={filters.clubId} onChange={set('clubId')}>
-          {clubs?.map(club => <option key={club.id} value={club.id}>{club.name}</option>)}
-        </select></label>
-        <label>From<input id="reportStart" type="date" required value={filters.start} onChange={set('start')} /></label>
-        <label>To<input id="reportEnd" type="date" required value={filters.end} onChange={set('end')} /></label>
-        <button className="primary-btn" type="submit">Show reports</button>
+        <label>
+          Club
+          <select id="reportClub" required disabled={!clubs?.length} value={filters.clubId} onChange={set('clubId')}>
+            {clubs?.map(club => (
+              <option key={club.id} value={club.id}>
+                {club.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          From
+          <input id="reportStart" type="date" required value={filters.start} onChange={set('start')} />
+        </label>
+        <label>
+          To
+          <input id="reportEnd" type="date" required value={filters.end} onChange={set('end')} />
+        </label>
+        <button className="primary-btn" type="submit">
+          Show reports
+        </button>
       </form>
-      <p id="reportFeedback" role="status" aria-live="polite">{feedback}</p>
+      <p id="reportFeedback" role="status" aria-live="polite">
+        {feedback}
+      </p>
       <div id="reportOverview">
-        {o && <>
-          <div className="report-metrics">
-            <span>{o.events} events</span><span>{o.reported} reports submitted</span>
-            <span>{o.registered} registrations in available records</span><span>{o.verified} verified check-ins in available records</span>
-          </div>
-          <p>{o.missingRegistration} events lack registration data; {o.missingAttendance} lack attendance data. Totals count event participations, not unique students. {data.undatedEvents} club events have missing or invalid dates and cannot be assigned to this period.</p>
-        </>}
+        {o && (
+          <>
+            <div className="report-metrics">
+              <span>{o.events} events</span>
+              <span>{o.reported} reports submitted</span>
+              <span>{o.registered} registrations in available records</span>
+              <span>{o.verified} verified check-ins in available records</span>
+            </div>
+            <p>
+              {o.missingRegistration} events lack registration data; {o.missingAttendance} lack attendance data. Totals count event
+              participations, not unique students. {data.undatedEvents} club events have missing or invalid dates and cannot be assigned to
+              this period.
+            </p>
+          </>
+        )}
       </div>
       <div id="reportEvents">
         {data && !data.events.length && <p>No events fall within this period.</p>}
-        {data?.events.map(event => <EventReport key={event.key + ':' + (event.report?.revision || 0)} event={event} role={role} onSave={saveReport} />)}
+        {data?.events.map(event => (
+          <EventReport key={event.key + ':' + (event.report?.revision || 0)} event={event} role={role} onSave={saveReport} />
+        ))}
       </div>
     </>
   );

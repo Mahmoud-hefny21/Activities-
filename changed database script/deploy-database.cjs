@@ -16,15 +16,22 @@ async function deploy({ connect, disconnect, database, fix, missing, starting = 
   const pool = await connect({ readiness: false }); // an older database is not ready for the site yet
   let result;
   try {
-    const { recordset: [may] } = await pool.request().query("SELECT HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'ALTER') AS alterTables;");
+    const {
+      recordset: [may]
+    } = await pool.request().query("SELECT HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'ALTER') AS alterTables;");
     result = await sync(pool, { database, script, apply: may.alterTables === 1, log });
     if (result === 'pending') {
       // This login cannot read the text of a rule, so that line says nothing here. The other lines cover the same update.
       const lines = (await missing()).filter(line => !line.startsWith('scheduled publishing'));
-      if (lines.length) throw new Error(`this login may not change tables. Give the pipeline SQLSERVER_OPERATIONS_USER and SQLSERVER_OPERATIONS_PASSWORD. Missing: ${lines.join('; ')}`);
+      if (lines.length)
+        throw new Error(
+          `this login may not change tables. Give the pipeline SQLSERVER_OPERATIONS_USER and SQLSERVER_OPERATIONS_PASSWORD. Missing: ${lines.join('; ')}`
+        );
       log(`${database}: has everything this version needs.`);
     }
-  } finally { await disconnect(); }
+  } finally {
+    await disconnect();
+  }
   if (starting && result !== 'updated') return result;
   if (!fix()) log('WARNING: some data could not be fixed. Read the lines above. The next deployment tries again.');
   return result;
@@ -36,13 +43,21 @@ async function main() {
   loadEnvironment();
   if (provider() !== 'sqlserver') throw new Error('Only SQL Server is updated by the deployment. Update an Azure database by hand.');
   process.env.SQLSERVER_REQUEST_TIMEOUT_MS = '120000'; // the backup and the update take longer than a page
-  await deploy({ ...require('../database/runtime'), database: sqlConfig().database,
-    missing: require('./database-structure.cjs').missingStructure, starting: process.argv.includes('--start'),
-    fix: () => spawnSync(process.execPath, [path.join(__dirname, 'fix-club-data.cjs'), '--auto'], { stdio: 'inherit' }).status === 0 });
+  await deploy({
+    ...require('../database/runtime'),
+    database: sqlConfig().database,
+    missing: require('./database-structure.cjs').missingStructure,
+    starting: process.argv.includes('--start'),
+    fix: () => spawnSync(process.execPath, [path.join(__dirname, 'fix-club-data.cjs'), '--auto'], { stdio: 'inherit' }).status === 0
+  });
 }
 
 module.exports = { deploy };
-if (require.main === module) main().then(() => process.exit(0), error => {
-  console.error('DATABASE NOT UPDATED:', [...(error.precedingErrors || []), error].map(item => item.message).join(' '));
-  process.exit(1);
-});
+if (require.main === module)
+  main().then(
+    () => process.exit(0),
+    error => {
+      console.error('DATABASE NOT UPDATED:', [...(error.precedingErrors || []), error].map(item => item.message).join(' '));
+      process.exit(1);
+    }
+  );

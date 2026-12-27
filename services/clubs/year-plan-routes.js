@@ -10,8 +10,7 @@ const { site } = require('../platform/site-state');
 const { dynamicWorkflowEngine } = require('../workflow/site-workflow');
 
 async function readClubYearPlan(clubId) {
-  const club = await Club.findOne({ id: clubId, archivedAt: null })
-    .select('id yearPlan yearPlanUpdatedAt').lean();
+  const club = await Club.findOne({ id: clubId, archivedAt: null }).select('id yearPlan yearPlanUpdatedAt').lean();
   if (!club) return null;
   return { entries: Array.isArray(club.yearPlan) ? club.yearPlan : [], updatedAt: club.yearPlanUpdatedAt || null };
 }
@@ -20,15 +19,25 @@ const YEAR_PLAN_IN_REVIEW = ['pending_supervisor', 'pending_pr', 'pending_englis
 
 function yearPlanReviewSummary(entries) {
   // Reviewers read the activities as plain lines in the request description.
-  return entries.map((entry) => `${entry.date}: ${entry.title} — ${entry.description}`).join('\n').slice(0, 20000);
+  return entries
+    .map(entry => `${entry.date}: ${entry.title} — ${entry.description}`)
+    .join('\n')
+    .slice(0, 20000);
 }
 
 async function latestYearPlanRequest(clubId) {
   const record = await ContentRequest.findOne({ clubId, type: 'year_plan', status: { $ne: 'deleted' } })
-    .sort({ id: -1 }).select('id status clubNotice createdAt yearPlanEntries').lean();
+    .sort({ id: -1 })
+    .select('id status clubNotice createdAt yearPlanEntries')
+    .lean();
   if (!record) return null;
-  return { id: record.id, status: record.status, notice: record.clubNotice || '', submittedAt: record.createdAt,
-    count: Array.isArray(record.yearPlanEntries) ? record.yearPlanEntries.length : 0 };
+  return {
+    id: record.id,
+    status: record.status,
+    notice: record.clubNotice || '',
+    submittedAt: record.createdAt,
+    count: Array.isArray(record.yearPlanEntries) ? record.yearPlanEntries.length : 0
+  };
 }
 
 function registerYearPlans(app) {
@@ -50,9 +59,7 @@ function registerYearPlans(app) {
   app.get('/api/club/year-plan', requireClubAuth, requireClubPermission('events'), async (req, res) => {
     if (!requireLiveDatabase(res)) return;
     try {
-      const [plan, request] = await Promise.all([
-        readClubYearPlan(req.clubAccount.clubId), latestYearPlanRequest(req.clubAccount.clubId)
-      ]);
+      const [plan, request] = await Promise.all([readClubYearPlan(req.clubAccount.clubId), latestYearPlanRequest(req.clubAccount.clubId)]);
       if (!plan) return res.status(404).json({ message: 'Club not found.' });
       res.setHeader('Cache-Control', 'no-store');
       res.json({ ...plan, request });
@@ -87,10 +94,13 @@ function registerYearPlans(app) {
     if (!requireLiveDatabase(res)) return;
     try {
       const clubId = req.clubAccount.clubId;
-      const inReview = await ContentRequest.findOne({ clubId, type: 'year_plan', status: { $in: YEAR_PLAN_IN_REVIEW } }).select('id').lean();
+      const inReview = await ContentRequest.findOne({ clubId, type: 'year_plan', status: { $in: YEAR_PLAN_IN_REVIEW } })
+        .select('id')
+        .lean();
       if (inReview) return res.status(409).json({ message: 'A year plan is already waiting for approval.' });
-      const club = site.clubs.find((item) => item.id === clubId);
-      const first = parsed.entries[0].date, finish = parsed.entries[parsed.entries.length - 1];
+      const club = site.clubs.find(item => item.id === clubId);
+      const first = parsed.entries[0].date,
+        finish = parsed.entries[parsed.entries.length - 1];
       const values = {
         clubId,
         clubName: club?.name || '',
@@ -105,9 +115,11 @@ function registerYearPlans(app) {
       };
       // Same review chain as other club content: supervisor, PR, English, then the Dean publishes.
       const managed = typeof dynamicWorkflowEngine !== 'undefined';
-      const record = await createWithNextContentId(id => managed
-        ? dynamicWorkflowEngine.createNew('content', { id, ...values }, { email: req.clubAccount.email, role: req.clubAccount.role })
-        : ContentRequest.create({ id, ...values }));
+      const record = await createWithNextContentId(id =>
+        managed
+          ? dynamicWorkflowEngine.createNew('content', { id, ...values }, { email: req.clubAccount.email, role: req.clubAccount.role })
+          : ContentRequest.create({ id, ...values })
+      );
       if (!managed) {
         appendWorkflowEvent(record, 'club', 'submitted', 'draft', 'pending_supervisor', '', req.clubAccount);
         await record.save();
@@ -127,7 +139,9 @@ function registerYearPlans(app) {
         { id: req.clubAccount.clubId },
         { $set: { yearPlan: [], yearPlanUpdatedAt: new Date() } },
         { new: true }
-      ).select('id').lean();
+      )
+        .select('id')
+        .lean();
       if (!saved) return res.status(404).json({ message: 'Club not found.' });
       res.json({ entries: [] });
     } catch (error) {

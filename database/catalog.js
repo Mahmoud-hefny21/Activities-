@@ -12,14 +12,17 @@ function catalog() {
     ...require('../services/attendance/attendance-device-model'),
     ...require('../services/attendance/circle-pass-model'),
     ...require('../services/graduates/graduate-models'),
-    ChatMessage: require('../services/platform/chats').ChatMessage, ChatFile: require('../services/platform/chats').ChatFile,
+    ChatMessage: require('../services/platform/chats').ChatMessage,
+    ChatFile: require('../services/platform/chats').ChatFile,
     ...require('../services/staff/custom-staff-role-model')
   };
   // Parent order is explicit; references cannot be inferred from field names.
   const parents = ['Club', 'StudentAccount', 'ClubAccount', 'SpeakerInvite', 'AttendanceSession'];
-  return Object.values(models).sort((a, b) => {
-    const rank = m => parents.includes(m.modelName) ? parents.indexOf(m.modelName) : 100;
-    return rank(a) - rank(b) || a.modelName.localeCompare(b.modelName);
-  }).map(require('./schema').describe);
+  return Object.values(models)
+    .sort((a, b) => {
+      const rank = m => (parents.includes(m.modelName) ? parents.indexOf(m.modelName) : 100);
+      return rank(a) - rank(b) || a.modelName.localeCompare(b.modelName);
+    })
+    .map(require('./schema').describe);
 }
 module.exports = { catalog };

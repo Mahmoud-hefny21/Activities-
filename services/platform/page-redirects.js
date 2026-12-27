@@ -33,7 +33,9 @@ function registerPageRedirects(app) {
 
   app.get('/attendance', (req, res) => sendPage(res, '/attendance.html'));
 
-  app.get('/assets/vendor/exceljs.min.js', (req, res) => res.sendFile(path.join(root, 'node_modules', 'exceljs', 'dist', 'exceljs.min.js')));
+  app.get('/assets/vendor/exceljs.min.js', (req, res) =>
+    res.sendFile(path.join(root, 'node_modules', 'exceljs', 'dist', 'exceljs.min.js'))
+  );
 }
 
 module.exports = { registerPageRedirects };

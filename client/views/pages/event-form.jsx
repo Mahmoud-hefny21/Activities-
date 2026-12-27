@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import { ContentStudio, StudioHead, PickerInput } from '../../components/content/content-studio.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => <StudioHead title="Event Studio" scripts={['cloudinary-upload']} />;
 
@@ -18,29 +18,58 @@ export function App() {
     if (file) {
       say('Uploading image…');
       input.disabled = true;
-      try { image.current = (await window.uploadImageToCloudinary(file, 'feed')).url; input.value = ''; }
-      finally { input.disabled = false; }
+      try {
+        image.current = (await window.uploadImageToCloudinary(file, 'feed')).url;
+        input.value = '';
+      } finally {
+        input.disabled = false;
+      }
     }
     const value = id => form.elements[id].value;
     return {
-      title: value('titleInput'), date: value('dateInput'), time: value('timeInput'), endTime: value('endTimeInput'), location: value('locationInput'),
+      title: value('titleInput'),
+      date: value('dateInput'),
+      time: value('timeInput'),
+      endTime: value('endTimeInput'),
+      location: value('locationInput'),
       registrationEnabled: value('registrationEnabledInput') === 'true',
       // Attendance can be taken with or without registration (without it, any student in the audience checks in).
       attendanceEnabled: value('registrationEnabledInput') === 'true' && value('attendanceEnabledInput') === 'true',
-      attendanceAudience: value('eventAudienceInput'), budget: value('budgetInput'), description: value('descInput'), image: image.current
+      attendanceAudience: value('eventAudienceInput'),
+      budget: value('budgetInput'),
+      description: value('descInput'),
+      image: image.current
     };
   }
   function fill(form, item) {
-    const set = (id, value) => { form.elements[id].value = value; };
-    set('titleInput', item.title || ''); set('dateInput', item.date || ''); set('timeInput', item.time || ''); set('endTimeInput', item.endTime || ''); set('locationInput', item.location || '');
+    const set = (id, value) => {
+      form.elements[id].value = value;
+    };
+    set('titleInput', item.title || '');
+    set('dateInput', item.date || '');
+    set('timeInput', item.time || '');
+    set('endTimeInput', item.endTime || '');
+    set('locationInput', item.location || '');
     set('registrationEnabledInput', item.registrationEnabled === false ? 'false' : 'true');
     set('attendanceEnabledInput', item.attendanceEnabled === true ? 'true' : 'false');
     set('eventAudienceInput', ['members', 'all_students'].includes(item.attendanceAudience) ? item.attendanceAudience : '');
-    set('budgetInput', item.budget || ''); set('descInput', item.description || '');
+    set('budgetInput', item.budget || '');
+    set('descInput', item.description || '');
     image.current = item.image || '';
   }
   return (
-    <ContentStudio type="event" pageTitle="Event Studio" label="EVENT MODULE" formTitle="New event" listTitle="Your events" collect={collect} fill={fill} reset={() => { image.current = ''; }}>
+    <ContentStudio
+      type="event"
+      pageTitle="Event Studio"
+      label="EVENT MODULE"
+      formTitle="New event"
+      listTitle="Your events"
+      collect={collect}
+      fill={fill}
+      reset={() => {
+        image.current = '';
+      }}
+    >
       <label htmlFor="titleInput">Title</label>
       <input id="titleInput" required />
       <label htmlFor="dateInput">Event date</label>
@@ -58,7 +87,9 @@ export function App() {
       </select>
       <label htmlFor="eventAudienceInput">Who can attend this event?</label>
       <select id="eventAudienceInput" defaultValue="">
-        <option value="" disabled>Choose the event audience</option>
+        <option value="" disabled>
+          Choose the event audience
+        </option>
         <option value="all_students">All university students</option>
         <option value="members">Club members only</option>
       </select>
@@ -74,9 +105,7 @@ export function App() {
       <label htmlFor="descInput">Description</label>
       <textarea id="descInput" />
       <label htmlFor="imageInput">Image (required for review)</label>
-      <input id="imageInput" type="file" accept="image/*" />
-      {' '}
-      <small className="meta">Required to submit; optional for drafts.</small>
+      <input id="imageInput" type="file" accept="image/*" /> <small className="meta">Required to submit; optional for drafts.</small>
     </ContentStudio>
   );
 }

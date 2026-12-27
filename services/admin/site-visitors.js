@@ -25,21 +25,32 @@ function getVisitorTrackingSecret() {
 async function identifySiteVisitor(req, res = null) {
   try {
     if (await isAdminSessionValid(req, res)) {
-      return { accountType: 'admin', accountEmail: getConfiguredAdminEmail() || '', accountName: 'Global Admin', accountLabel: 'Administrator' };
+      return {
+        accountType: 'admin',
+        accountEmail: getConfiguredAdminEmail() || '',
+        accountName: 'Global Admin',
+        accountLabel: 'Administrator'
+      };
     }
     const clubAccount = await getClubAccountFromRequest(req, res);
     if (clubAccount) {
-      const club = site.clubs.find((item) => Number(item.id) === Number(clubAccount.clubId));
+      const club = site.clubs.find(item => Number(item.id) === Number(clubAccount.clubId));
       const role = ROLE_NAMES[clubAccount.role] || 'Club account';
       return {
-        accountType: 'club', accountEmail: clubAccount.email,
+        accountType: 'club',
+        accountEmail: clubAccount.email,
         accountName: club?.name || 'Club account',
         accountLabel: clubAccount.committee ? `${role} · ${clubAccount.committee}` : role
       };
     }
     const student = await getStudentAccountFromRequest(req, res);
     if (student) {
-      return { accountType: 'student', accountEmail: student.email, accountName: student.name || 'Student', accountLabel: 'Student account' };
+      return {
+        accountType: 'student',
+        accountEmail: student.email,
+        accountName: student.name || 'Student',
+        accountLabel: 'Student account'
+      };
     }
   } catch (error) {
     console.error('Visitor identity check failed:', error.name);
@@ -61,8 +72,7 @@ function registerSiteVisitors(app) {
       return res.status(503).json({ message: 'Visitor analytics are temporarily unavailable.' });
     }
     const visitorToken = getVisitorToken(req);
-    const visitorId = crypto.createHmac('sha256', getVisitorTrackingSecret())
-      .update(`visitor-token:${visitorToken}`).digest('hex');
+    const visitorId = crypto.createHmac('sha256', getVisitorTrackingSecret()).update(`visitor-token:${visitorToken}`).digest('hex');
     const ipAddress = getVisitorIpAddress(req);
     const ipHash = getVisitorIpHash(ipAddress);
     const device = describeVisitorDevice(req.headers['user-agent']);

@@ -7,7 +7,9 @@
   const MAX_TERMS = 12;
 
   function normalizeSearch(value) {
-    return String(value ?? '').normalize('NFKC').toLowerCase()
+    return String(value ?? '')
+      .normalize('NFKC')
+      .toLowerCase()
       .replace(/[ً-ٰٟـ]/g, '')
       .replace(/[أإآٱ]/g, 'ا')
       .replace(/ة/g, 'ه')
@@ -15,7 +17,7 @@
       .replace(/ؤ/g, 'و')
       .replace(/ئ/g, 'ي')
       .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
-      .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06F0))
+      .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0))
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -28,7 +30,12 @@
   function matchesSearch(query, ...values) {
     const terms = Array.isArray(query) ? query : searchTerms(query);
     if (!terms.length) return true;
-    const haystack = normalizeSearch(values.flat(Infinity).filter(value => value !== null && value !== undefined).join(' '));
+    const haystack = normalizeSearch(
+      values
+        .flat(Infinity)
+        .filter(value => value !== null && value !== undefined)
+        .join(' ')
+    );
     return terms.every(term => haystack.includes(term));
   }
 

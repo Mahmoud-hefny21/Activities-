@@ -6,15 +6,28 @@ const { cairoDay } = require('../platform/helpers');
 const pageSizes = Object.freeze({ feed: 10, events: 8, sponsors: 8, booths: 10, updates: 10 });
 function positive(value, fallback, maximum = 1000000000) {
   return /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) > 0
-    ? Math.min(Number(value), maximum) : fallback;
+    ? Math.min(Number(value), maximum)
+    : fallback;
 }
 function options(section, query = {}) {
   if (!Object.hasOwn(pageSizes, section)) return null;
-  return { section, page: positive(query.page, 1), pageSize: positive(query.pageSize, pageSizes[section], 50),
-    filter: (section === 'feed' && query.filter === 'my-clubs') || (section === 'events' && query.filter === 'upcoming')
-      || ['all', 'events', 'announcements', 'activities'].includes(query.filter) ? query.filter : 'all',
-    q: String(query.q || '').trim().slice(0, 200), clubId: positive(query.clubId, 0, Number.MAX_SAFE_INTEGER),
-    post: positive(query.post, 0, Number.MAX_SAFE_INTEGER), today: cairoDay() };
+  return {
+    section,
+    page: positive(query.page, 1),
+    pageSize: positive(query.pageSize, pageSizes[section], 50),
+    filter:
+      (section === 'feed' && query.filter === 'my-clubs') ||
+      (section === 'events' && query.filter === 'upcoming') ||
+      ['all', 'events', 'announcements', 'activities'].includes(query.filter)
+        ? query.filter
+        : 'all',
+    q: String(query.q || '')
+      .trim()
+      .slice(0, 200),
+    clubId: positive(query.clubId, 0, Number.MAX_SAFE_INTEGER),
+    post: positive(query.post, 0, Number.MAX_SAFE_INTEGER),
+    today: cairoDay()
+  };
 }
 function metadata(total, requested, pageSize) {
   const totalPages = Math.ceil(total / pageSize);
@@ -28,21 +41,37 @@ function serialize(row, section) {
     item = toPublicUniversityContent(item);
   } else {
     item = sanitizePublicClub({ [row.collection]: [item] })[row.collection][0];
-    for (const field of ['image', 'sponsorLogo']) if (/^data:[\w.+/-]+;base64,/.test(item[field] || '')) {
-      item[field] = `/api/public-club-media/${row.clubId}/${row.collection}/${row.index}/${field}?v=${new Date(row.updatedAt || 0).getTime()}`;
-    }
+    for (const field of ['image', 'sponsorLogo'])
+      if (/^data:[\w.+/-]+;base64,/.test(item[field] || '')) {
+        item[field] =
+          `/api/public-club-media/${row.clubId}/${row.collection}/${row.index}/${field}?v=${new Date(row.updatedAt || 0).getTime()}`;
+      }
   }
   const club = {
     id: Number(row.clubId),
     name: row.university ? item.organization.name : row.clubName,
     image: row.university ? item.organization.image : row.clubImage
   };
-  return { club, item,
-    index: Number(row.index), collection: row.collection, university: Boolean(row.university),
-    ...(['feed', 'events'].includes(section) && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {}) };
+  return {
+    club,
+    item,
+    index: Number(row.index),
+    collection: row.collection,
+    university: Boolean(row.university),
+    ...(['feed', 'events'].includes(section) && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {})
+  };
 }
 
-function registerPublicContentPagination(app, { readPage = require('../../database/public-content-query').readPublicContentPage, ensureReady, requireLiveDatabase, getMemberClubIds, errorReason = error => error?.name || 'Database operation failed' }) {
+function registerPublicContentPagination(
+  app,
+  {
+    readPage = require('../../database/public-content-query').readPublicContentPage,
+    ensureReady,
+    requireLiveDatabase,
+    getMemberClubIds,
+    errorReason = error => error?.name || 'Database operation failed'
+  }
+) {
   app.get('/api/public-content/:section', async (req, res) => {
     const o = options(req.params.section, req.query);
     if (!o) return res.status(404).json({ message: 'Unknown content section.' });

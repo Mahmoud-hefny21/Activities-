@@ -28,11 +28,18 @@ function verifyTyped(secret, type, payload, signature) {
 
 const readCookie = (req, name) => {
   const prefix = `${name}=`;
-  return String(req?.headers?.cookie || '').split(';').map(part => part.trim()).find(part => part.startsWith(prefix))?.slice(prefix.length) || '';
+  return (
+    String(req?.headers?.cookie || '')
+      .split(';')
+      .map(part => part.trim())
+      .find(part => part.startsWith(prefix))
+      ?.slice(prefix.length) || ''
+  );
 };
 
-const hasSoftwareDevelopment = account => Boolean(account) && (account.role === 'software_development'
-  || staffRoleAssignments(account).some(item => item.role === 'software_development'));
+const hasSoftwareDevelopment = account =>
+  Boolean(account) &&
+  (account.role === 'software_development' || staffRoleAssignments(account).some(item => item.role === 'software_development'));
 
 // A role choice is only ever a role, a club and a committee. Anything else is rejected.
 function normalizeSelection(value) {
@@ -41,7 +48,9 @@ function normalizeSelection(value) {
   if (!ACTABLE_ROLES.includes(role) && !isCustomRole(role)) return null;
   const clubId = Number(value.clubId || 0);
   if (!Number.isSafeInteger(clubId) || clubId < 0) return null;
-  const committee = String(value.committee || '').trim().slice(0, 100);
+  const committee = String(value.committee || '')
+    .trim()
+    .slice(0, 100);
   if (CLUB_ROLES.includes(role)) {
     if (clubId < 1) return null;
     if (role === 'head' && !committee) return null;
@@ -53,8 +62,14 @@ function normalizeSelection(value) {
 function actingCookieValue(secret, selection, identity, now = Date.now()) {
   const normalized = normalizeSelection(selection);
   if (!normalized || !identity?.email) return '';
-  const payload = [normalized.role, normalized.clubId, Buffer.from(normalized.committee).toString('base64url'),
-    Buffer.from(String(identity.email).toLowerCase()).toString('base64url'), Number(identity.version) || 0, now + ACT_TTL_MS].join('.');
+  const payload = [
+    normalized.role,
+    normalized.clubId,
+    Buffer.from(normalized.committee).toString('base64url'),
+    Buffer.from(String(identity.email).toLowerCase()).toString('base64url'),
+    Number(identity.version) || 0,
+    now + ACT_TTL_MS
+  ].join('.');
   return `${ACT_TYPE}.${payload}.${signTyped(secret, 'admin-acting:v2', payload)}`;
 }
 
@@ -63,15 +78,23 @@ function parseActingCookie(secret, value, identity, now = Date.now()) {
   const parts = String(value || '').split('.');
   if (parts.length !== 8 || parts[0] !== ACT_TYPE || !identity?.email) return null;
   const [, role, clubIdText, committeeText, emailText, versionText, expiresText, signature] = parts;
-  if (!/^[a-z_]{2,40}$/.test(role) || !/^\d{1,12}$/.test(clubIdText) || !/^\d{1,12}$/.test(versionText)
-    || !/^\d{1,16}$/.test(expiresText) || Number(expiresText) < now) return null;
+  if (
+    !/^[a-z_]{2,40}$/.test(role) ||
+    !/^\d{1,12}$/.test(clubIdText) ||
+    !/^\d{1,12}$/.test(versionText) ||
+    !/^\d{1,16}$/.test(expiresText) ||
+    Number(expiresText) < now
+  )
+    return null;
   const payload = parts.slice(1, 7).join('.');
   if (!verifyTyped(secret, 'admin-acting:v2', payload, signature)) return null;
   let committee, email;
   try {
     committee = Buffer.from(committeeText, 'base64url').toString('utf8');
     email = Buffer.from(emailText, 'base64url').toString('utf8').toLowerCase();
-  } catch { return null; }
+  } catch {
+    return null;
+  }
   if (email !== String(identity.email).toLowerCase() || Number(versionText) !== (Number(identity.version) || 0)) return null;
   return normalizeSelection({ role, clubId: Number(clubIdText), committee });
 }
@@ -85,8 +108,13 @@ function actingCookieHeader(value, secureSuffix = '') {
 function virtualAccount(selection, identity, { allClubIds = [], customRole = null } = {}) {
   const base = identity.base || null;
   const assignment = {
-    role: selection.role, clubId: selection.clubId, committee: selection.committee,
-    assignedClubIds: selection.role === 'supervisor' || isCustomRole(selection.role) ? [...new Set(allClubIds.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))] : []
+    role: selection.role,
+    clubId: selection.clubId,
+    committee: selection.committee,
+    assignedClubIds:
+      selection.role === 'supervisor' || isCustomRole(selection.role)
+        ? [...new Set(allClubIds.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))]
+        : []
   };
   return {
     _id: base?._id || `site-admin:${identity.email}`,
@@ -106,18 +134,43 @@ function virtualAccount(selection, identity, { allClubIds = [], customRole = nul
 // "My dashboards" menu shows them without new markup.
 function adminDashboardOptions({ clubs = [], committeesByClub = new Map(), customRoles = [], adminRole = 'admin' } = {}) {
   const options = [{ role: adminRole, clubId: 0, committee: '', label: 'Admin Dashboard', href: '/admin', clubName: '' }];
-  const ordered = [...clubs].filter(club => Number(club?.id) > 0).sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')) || a.id - b.id);
+  const ordered = [...clubs]
+    .filter(club => Number(club?.id) > 0)
+    .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')) || a.id - b.id);
   for (const club of ordered) {
     const clubId = Number(club.id);
-    options.push({ role: 'president', clubId, committee: '', label: STAFF_ROLE_LABELS.president, href: staffRoute('president'), clubName: club.name || '' });
-    options.push({ role: 'vice_president', clubId, committee: '', label: STAFF_ROLE_LABELS.vice_president, href: staffRoute('vice_president'), clubName: club.name || '' });
+    options.push({
+      role: 'president',
+      clubId,
+      committee: '',
+      label: STAFF_ROLE_LABELS.president,
+      href: staffRoute('president'),
+      clubName: club.name || ''
+    });
+    options.push({
+      role: 'vice_president',
+      clubId,
+      committee: '',
+      label: STAFF_ROLE_LABELS.vice_president,
+      href: staffRoute('vice_president'),
+      clubName: club.name || ''
+    });
     for (const committee of committeesByClub.get(clubId) || []) {
       options.push({ role: 'head', clubId, committee, label: STAFF_ROLE_LABELS.head, href: staffRoute('head'), clubName: club.name || '' });
     }
   }
-  for (const role of SINGLE_ROLES) options.push({ role, clubId: 0, committee: '', label: STAFF_ROLE_LABELS[role], href: staffRoute(role), clubName: '' });
+  for (const role of SINGLE_ROLES)
+    options.push({ role, clubId: 0, committee: '', label: STAFF_ROLE_LABELS[role], href: staffRoute(role), clubName: '' });
   for (const custom of customRoles) {
-    if (isCustomRole(custom?.key)) options.push({ role: custom.key, clubId: 0, committee: '', label: custom.name || custom.key, href: customDashboardUrl(custom.key), clubName: '' });
+    if (isCustomRole(custom?.key))
+      options.push({
+        role: custom.key,
+        clubId: 0,
+        committee: '',
+        label: custom.name || custom.key,
+        href: customDashboardUrl(custom.key),
+        clubName: ''
+      });
   }
   return options;
 }
@@ -125,9 +178,13 @@ function adminDashboardOptions({ clubs = [], committeesByClub = new Map(), custo
 // Pages that belong to one family of roles. Opening one as the administrator switches to a fitting role
 // when the current one cannot use the page, so no page ends in "use your assigned dashboard".
 const PAGE_ROLES = {
-  '/dashboards/dean-dashboard.html': 'dean', '/dashboards/pr-dashboard.html': 'pr', '/dashboards/sso-dashboard.html': 'sso',
-  '/dashboards/security-dashboard.html': 'security', '/dashboards/english-dashboard.html': 'english',
-  '/dashboards/supervisor-dashboard.html': 'supervisor', '/dashboards/miu-events-dashboard.html': 'miu_events'
+  '/dashboards/dean-dashboard.html': 'dean',
+  '/dashboards/pr-dashboard.html': 'pr',
+  '/dashboards/sso-dashboard.html': 'sso',
+  '/dashboards/security-dashboard.html': 'security',
+  '/dashboards/english-dashboard.html': 'english',
+  '/dashboards/supervisor-dashboard.html': 'supervisor',
+  '/dashboards/miu-events-dashboard.html': 'miu_events'
 };
 function pageRoleFamily(path, query = {}) {
   if (Object.hasOwn(PAGE_ROLES, path)) {
@@ -136,15 +193,22 @@ function pageRoleFamily(path, query = {}) {
   }
   if (path === '/club-dashboard' || path === '/speaker-request.html') {
     const wanted = Number(query.club);
-    return { accepts: account => CLUB_ROLES.includes(account?.role) && Number(account?.clubId) > 0
-        && (!(Number.isSafeInteger(wanted) && wanted > 0) || Number(account.clubId) === wanted),
+    return {
+      accepts: account =>
+        CLUB_ROLES.includes(account?.role) &&
+        Number(account?.clubId) > 0 &&
+        (!(Number.isSafeInteger(wanted) && wanted > 0) || Number(account.clubId) === wanted),
       selection: async ({ firstClubId, clubExists }) => {
-        const clubId = Number.isSafeInteger(wanted) && wanted > 0 && await clubExists(wanted) ? wanted : await firstClubId();
+        const clubId = Number.isSafeInteger(wanted) && wanted > 0 && (await clubExists(wanted)) ? wanted : await firstClubId();
         return clubId ? { role: 'president', clubId, committee: '' } : null;
-      } };
+      }
+    };
   }
   if (path === '/pages/event-reports.html') {
-    return { accepts: account => ['president', 'vice_president', 'supervisor'].includes(account?.role), selection: async () => ({ role: 'supervisor', clubId: 0, committee: '' }) };
+    return {
+      accepts: account => ['president', 'vice_president', 'supervisor'].includes(account?.role),
+      selection: async () => ({ role: 'supervisor', clubId: 0, committee: '' })
+    };
   }
   if (path === '/dashboards/custom-role.html' && isCustomRole(query.role)) {
     return { accepts: account => account?.role === query.role, selection: async () => ({ role: query.role, clubId: 0, committee: '' }) };
@@ -153,6 +217,19 @@ function pageRoleFamily(path, query = {}) {
 }
 
 module.exports = {
-  ACT_COOKIE, ACTABLE_ROLES, CLUB_ROLES, SINGLE_ROLES, signTyped, verifyTyped, readCookie, hasSoftwareDevelopment,
-  normalizeSelection, actingCookieValue, parseActingCookie, actingCookieHeader, virtualAccount, adminDashboardOptions, pageRoleFamily
+  ACT_COOKIE,
+  ACTABLE_ROLES,
+  CLUB_ROLES,
+  SINGLE_ROLES,
+  signTyped,
+  verifyTyped,
+  readCookie,
+  hasSoftwareDevelopment,
+  normalizeSelection,
+  actingCookieValue,
+  parseActingCookie,
+  actingCookieHeader,
+  virtualAccount,
+  adminDashboardOptions,
+  pageRoleFamily
 };

@@ -3,10 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ContentStudio, StudioHead, PickerInput } from '../../components/content/content-studio.jsx';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
-export const Head = () => <StudioHead title="Feed Studio" styles={['pages/content-form', 'story-share-card']}
-  scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']} />;
+export const Head = () => (
+  <StudioHead
+    title="Feed Studio"
+    styles={['pages/content-form', 'story-share-card']}
+    scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']}
+  />
+);
 
 export const Body = () => pageFrame('app-container', false);
 
@@ -16,7 +21,9 @@ export const Body = () => pageFrame('app-container', false);
 // A story shows at the top of the Feed for 24 hours; its caption is optional.
 const MAX_ITEMS = 10;
 const isVideoFile = file => ['video/mp4', 'video/webm'].includes(file.type);
-const release = item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); };
+const release = item => {
+  if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+};
 const mediaUrl = entry => (typeof entry === 'string' ? entry : entry?.url || '');
 
 export function App() {
@@ -35,9 +42,16 @@ export function App() {
     input.value = '';
     const next = [...itemsRef.current];
     for (const file of files) {
-      if (next.length >= MAX_ITEMS) { say(`A post can have up to ${MAX_ITEMS} photos or videos.`); break; }
+      if (next.length >= MAX_ITEMS) {
+        say(`A post can have up to ${MAX_ITEMS} photos or videos.`);
+        break;
+      }
       const video = isVideoFile(file);
-      if ((!video && !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) || file.size > (video ? 50 : 10) * 1024 * 1024 || !file.size) {
+      if (
+        (!video && !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) ||
+        file.size > (video ? 50 : 10) * 1024 * 1024 ||
+        !file.size
+      ) {
         say('Choose PNG, JPG or WebP images up to 10 MB, or MP4 / WebM videos up to 50 MB.');
         continue;
       }
@@ -47,7 +61,13 @@ export function App() {
   }
   async function collect(form, say) {
     const value = id => form.elements[id].value;
-    const payload = { format, title: value('titleInput').trim() || (story ? 'Story' : ''), date: value('dateInput'), time: value('timeInput'), description: value('descInput') };
+    const payload = {
+      format,
+      title: value('titleInput').trim() || (story ? 'Story' : ''),
+      date: value('dateInput'),
+      time: value('timeInput'),
+      description: value('descInput')
+    };
     const list = itemsRef.current.map(item => ({ ...item }));
     const waiting = list.filter(item => item.file);
     if (waiting.length) {
@@ -59,71 +79,138 @@ export function App() {
           say(`Uploading ${video ? 'video' : 'photo'} ${step + 1} of ${waiting.length}…`);
           const uploaded = video ? await window.uploadFeedVideo(item.file) : await window.uploadImageToCloudinary(item.file, 'feed');
           release(item);
-          delete item.file; delete item.previewUrl;
-          item.url = uploaded.url; item.publicId = video ? uploaded.publicId : '';
+          delete item.file;
+          delete item.previewUrl;
+          item.url = uploaded.url;
+          item.publicId = video ? uploaded.publicId : '';
         }
         say('');
-      } finally { input.disabled = list.length >= MAX_ITEMS; itemsRef.current = list; setItems(list); }
+      } finally {
+        input.disabled = list.length >= MAX_ITEMS;
+        itemsRef.current = list;
+        setItems(list);
+      }
     }
     const [first, ...rest] = list;
-    return { ...payload, image: first?.url || '', videoPublicId: first?.publicId || '', images: rest.map(item => ({ url: item.url, ...(item.publicId ? { publicId: item.publicId } : {}) })) };
+    return {
+      ...payload,
+      image: first?.url || '',
+      videoPublicId: first?.publicId || '',
+      images: rest.map(item => ({ url: item.url, ...(item.publicId ? { publicId: item.publicId } : {}) }))
+    };
   }
   function fill(form, item) {
     itemsRef.current.forEach(release);
     setFormat(item.format === 'story' ? 'story' : 'post');
-    for (const [id, key] of [['titleInput', 'title'], ['dateInput', 'date'], ['timeInput', 'time'], ['descInput', 'description']]) form.elements[id].value = item[key] || '';
+    for (const [id, key] of [
+      ['titleInput', 'title'],
+      ['dateInput', 'date'],
+      ['timeInput', 'time'],
+      ['descInput', 'description']
+    ])
+      form.elements[id].value = item[key] || '';
     const rest = Array.isArray(item.images) ? item.images : [];
-    setItems([item.image, ...rest].map(mediaUrl).filter(Boolean).map((url, index) => ({ url, publicId: index ? (rest[index - 1]?.publicId || '') : (item.videoPublicId || '') })));
+    setItems(
+      [item.image, ...rest]
+        .map(mediaUrl)
+        .filter(Boolean)
+        .map((url, index) => ({ url, publicId: index ? rest[index - 1]?.publicId || '' : item.videoPublicId || '' }))
+    );
   }
-  function reset() { itemsRef.current.forEach(release); setItems([]); setFormat('post'); }
+  function reset() {
+    itemsRef.current.forEach(release);
+    setItems([]);
+    setFormat('post');
+  }
 
   return (
-    <ContentStudio type="feed" pageTitle="Feed Studio" label="FEED MODULE" formTitle="New feed post" listTitle="Your feed"
-      collect={collect} fill={fill} reset={reset} after={ready => <>{' '}<StorySharePanel mode="club" enabled={ready} /></>}>
-      {say => <>
-        <fieldset className="feed-format-choice">
-          <legend>Share as</legend>
-          <label>
-            <input type="radio" name="feedFormat" value="post" checked={!story} onChange={() => setFormat('post')} />
-            <span>
-              <strong>Post</strong>
-              <small>Stays on the Feed</small>
-            </span>
+    <ContentStudio
+      type="feed"
+      pageTitle="Feed Studio"
+      label="FEED MODULE"
+      formTitle="New feed post"
+      listTitle="Your feed"
+      collect={collect}
+      fill={fill}
+      reset={reset}
+      after={ready => (
+        <>
+          {' '}
+          <StorySharePanel mode="club" enabled={ready} />
+        </>
+      )}
+    >
+      {say => (
+        <>
+          <fieldset className="feed-format-choice">
+            <legend>Share as</legend>
+            <label>
+              <input type="radio" name="feedFormat" value="post" checked={!story} onChange={() => setFormat('post')} />
+              <span>
+                <strong>Post</strong>
+                <small>Stays on the Feed</small>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="feedFormat" value="story" checked={story} onChange={() => setFormat('story')} />
+              <span>
+                <strong>Story</strong>
+                <small>24 hours</small>
+              </span>
+            </label>
+          </fieldset>
+          <label htmlFor="titleInput" id="titleLabel">
+            {story ? 'Caption (optional)' : 'Title'}
           </label>
-          <label>
-            <input type="radio" name="feedFormat" value="story" checked={story} onChange={() => setFormat('story')} />
-            <span>
-              <strong>Story</strong>
-              <small>24 hours</small>
-            </span>
-          </label>
-        </fieldset>
-        <label htmlFor="titleInput" id="titleLabel">{story ? 'Caption (optional)' : 'Title'}</label>
-        <input id="titleInput" required={!story} />
-        <label htmlFor="dateInput">Post date (optional)</label>
-        <PickerInput id="dateInput" label="Post date" />
-        <label htmlFor="timeInput">Time (optional)</label>
-        <PickerInput id="timeInput" type="time" label="Time" />
-        <label htmlFor="descInput">Description (optional)</label>
-        <textarea id="descInput" />
-        <label htmlFor="imageInput">Photos or videos (required for review)</label>
-        <input id="imageInput" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" aria-describedby="feedMediaHint" disabled={items.length >= MAX_ITEMS} onChange={event => add(event, say)} />
-        {' '}
-        <small id="feedMediaHint" className="meta">Up to 10 photos or videos.</small>
-        <div id="feedMediaPreview">
-          {items.map((item, index) => {
-            const video = item.file ? isVideoFile(item.file) : window.FeedMedia.isVideo(item.url);
-            const src = item.previewUrl || item.url;
-            return (
-              <div className="feed-form-tile" key={src}>
-                {video ? <video className="feed-form-media" src={src} muted playsInline preload="metadata" /> : <img className="feed-form-media" src={src} alt={`Post media ${index + 1}`} />}
-                <button type="button" className="feed-form-remove" aria-label={`Remove item ${index + 1}`} onClick={() => { release(item); setItems(list => list.filter(entry => entry !== item)); }}>×</button>
-                {index === 0 && <span className="feed-form-first">Cover</span>}
-              </div>
-            );
-          })}
-        </div>
-      </>}
+          <input id="titleInput" required={!story} />
+          <label htmlFor="dateInput">Post date (optional)</label>
+          <PickerInput id="dateInput" label="Post date" />
+          <label htmlFor="timeInput">Time (optional)</label>
+          <PickerInput id="timeInput" type="time" label="Time" />
+          <label htmlFor="descInput">Description (optional)</label>
+          <textarea id="descInput" />
+          <label htmlFor="imageInput">Photos or videos (required for review)</label>
+          <input
+            id="imageInput"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+            aria-describedby="feedMediaHint"
+            disabled={items.length >= MAX_ITEMS}
+            onChange={event => add(event, say)}
+          />{' '}
+          <small id="feedMediaHint" className="meta">
+            Up to 10 photos or videos.
+          </small>
+          <div id="feedMediaPreview">
+            {items.map((item, index) => {
+              const video = item.file ? isVideoFile(item.file) : window.FeedMedia.isVideo(item.url);
+              const src = item.previewUrl || item.url;
+              return (
+                <div className="feed-form-tile" key={src}>
+                  {video ? (
+                    <video className="feed-form-media" src={src} muted playsInline preload="metadata" />
+                  ) : (
+                    <img className="feed-form-media" src={src} alt={`Post media ${index + 1}`} />
+                  )}
+                  <button
+                    type="button"
+                    className="feed-form-remove"
+                    aria-label={`Remove item ${index + 1}`}
+                    onClick={() => {
+                      release(item);
+                      setItems(list => list.filter(entry => entry !== item));
+                    }}
+                  >
+                    ×
+                  </button>
+                  {index === 0 && <span className="feed-form-first">Cover</span>}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </ContentStudio>
   );
 }

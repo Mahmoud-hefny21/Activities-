@@ -8,18 +8,27 @@ export const ClubOverviewPanel = () => (
         <span className="admin-eyebrow">CLUB DASHBOARD</span>
         <h3>Overview</h3>
       </div>
-      <button id="toggleInterviewFormBtn" className="secondary-btn interview-form-toggle" type="button" aria-expanded="false" aria-controls="interviewFormManager">
+      <button
+        id="toggleInterviewFormBtn"
+        className="secondary-btn interview-form-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="interviewFormManager"
+      >
         {' '}
-        Manage interview questions
-        {' '}
+        Manage interview questions{' '}
       </button>
-    </div>
-    {' '}
-    {/* Quick actions first: the club's main jobs, one tap away. */}
-    {' '}
+    </div>{' '}
+    {/* Quick actions first: the club's main jobs, one tap away. */}{' '}
     <section className="president-quick-actions" aria-label="Quick actions">
       <div className="president-quick-grid">
-        <a className="president-quick-card" href="/pages/event-form.html" data-president-only="" data-content-manager="" data-permission="events">
+        <a
+          className="president-quick-card"
+          href="/pages/event-form.html"
+          data-president-only=""
+          data-content-manager=""
+          data-permission="events"
+        >
           <LineIcon className="president-quick-icon">
             <rect x="3" y="4" width="18" height="17" rx="2"></rect>
             <path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"></path>
@@ -50,7 +59,13 @@ export const ClubOverviewPanel = () => (
             <span>Accept or reject new applications</span>
           </span>
         </button>
-        <a className="president-quick-card" href="/pages/post-event-reports.html" data-president-only="" data-content-manager="" data-permission="events">
+        <a
+          className="president-quick-card"
+          href="/pages/post-event-reports.html"
+          data-president-only=""
+          data-content-manager=""
+          data-permission="events"
+        >
           <LineIcon className="president-quick-icon">
             <rect x="3" y="5" width="18" height="14" rx="2"></rect>
             <circle cx="9" cy="11" r="2"></circle>
@@ -61,7 +76,12 @@ export const ClubOverviewPanel = () => (
             <span>Report on events that have ended</span>
           </span>
         </a>
-        <a className="president-quick-card" href="/pages/report-downloads.html?type=reports" data-president-only="" data-permission="events">
+        <a
+          className="president-quick-card"
+          href="/pages/report-downloads.html?type=reports"
+          data-president-only=""
+          data-permission="events"
+        >
           <LineIcon className="president-quick-icon">
             <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
           </LineIcon>
@@ -92,7 +112,13 @@ export const ClubOverviewPanel = () => (
             <span>QR for applying</span>
           </span>
         </button>
-        <button className="president-quick-card" type="button" data-president-only="" data-permission="events media" data-collab-dialog-open="">
+        <button
+          className="president-quick-card"
+          type="button"
+          data-president-only=""
+          data-permission="events media"
+          data-collab-dialog-open=""
+        >
           <LineIcon className="president-quick-icon">
             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>
@@ -109,7 +135,9 @@ export const ClubOverviewPanel = () => (
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"></path>
           </LineIcon>
           <span className="president-quick-text">
-            <strong>Messages <b className="sidebar-unread-badge" data-chat-badge="club" hidden></b></strong>
+            <strong>
+              Messages <b className="sidebar-unread-badge" data-chat-badge="club" hidden></b>
+            </strong>
             <span>Contact the MIU offices</span>
           </span>
         </button>
@@ -178,7 +206,15 @@ export const ClubOverviewPanel = () => (
             <span id="headCompletionLabel">Recruitment completion</span>
             <strong id="headCompletionValue">0%</strong>
           </div>
-          <div className="head-completion-track" role="progressbar" aria-labelledby="headCompletionLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="headCompletionBar">
+          <div
+            className="head-completion-track"
+            role="progressbar"
+            aria-labelledby="headCompletionLabel"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="headCompletionBar"
+          >
             <span></span>
           </div>
         </div>
@@ -193,16 +229,16 @@ export const ClubOverviewPanel = () => (
             Next interviews
           </h3>
           <button id="headViewScheduleBtn" className="head-card-link" type="button" aria-haspopup="dialog">
-            View schedule
-            {' '}
-            <span aria-hidden="true">→</span>
+            View schedule <span aria-hidden="true">→</span>
           </button>
         </header>
         <div id="headNextInterviewsList" className="head-next-list" aria-live="polite"></div>
       </section>
     </section>
     <section id="presidentTodo" className="president-todo" aria-labelledby="presidentTodoTitle">
-      <h4 id="presidentTodoTitle" className="president-quick-title">Needs your attention</h4>
+      <h4 id="presidentTodoTitle" className="president-quick-title">
+        Needs your attention
+      </h4>
       <ul id="presidentTodoList" className="president-todo-list" aria-live="polite">
         <li className="president-todo-loading">Checking your club…</li>
       </ul>

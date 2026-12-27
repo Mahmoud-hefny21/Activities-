@@ -3,7 +3,10 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { App } from '../../client/views/attendance.jsx';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test('the Check out button posts a check-out, not a new check-in, and shows the time stayed', async () => {
   const token = 'a'.repeat(44);
@@ -17,13 +20,23 @@ test('the Check out button posts a check-out, not a new check-in, and shows the 
   });
   vi.stubGlobal('MiuUI', { createJsonClient: () => api });
   vi.stubGlobal('formatSiteTime', value => value);
-  await act(async () => { render(<main><App /></main>); });
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+  await act(async () => {
+    render(
+      <main>
+        <App />
+      </main>
+    );
+  });
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
 
   const checkout = document.getElementById('attendanceCheckoutButton');
   expect(checkout.textContent).toBe('Check out');
   expect(document.getElementById('attendanceCheckinForm').className).not.toContain('hidden');
-  await act(async () => { checkout.click(); });
+  await act(async () => {
+    checkout.click();
+  });
 
   const [url, options] = calls.find(([, call]) => call.method === 'POST');
   expect(url).toBe(`/api/attendance/${token}`);

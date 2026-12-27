@@ -8,7 +8,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let root, host;
 afterEach(() => {
-  act(() => { root?.unmount(); });
+  act(() => {
+    root?.unmount();
+  });
   host?.remove();
   root = host = null;
 });
@@ -20,13 +22,17 @@ test('Permissions opens in a popup dialog, submits selected permissions, and clo
   const head = { committee: 'PR', title: 'Head', email: 'head.pr@miuegypt.edu.eg', permissions: ['events', 'media'] };
   const onSavePermissions = vi.fn(async () => '');
   act(() => {
-    root.render(<CommitteeHeads heads={[head]} onSave={vi.fn()} onSavePermissions={onSavePermissions} onDelete={vi.fn()} onCancel={vi.fn()} />);
+    root.render(
+      <CommitteeHeads heads={[head]} onSave={vi.fn()} onSavePermissions={onSavePermissions} onDelete={vi.fn()} onCancel={vi.fn()} />
+    );
   });
   expect(host.querySelector('.committee-head-perms')?.textContent).toContain('Events');
   expect(host.querySelector('dialog.site-dialog')).toBeNull();
 
   const permBtn = [...host.querySelectorAll('button')].find(btn => btn.textContent === 'Permissions');
-  act(() => { permBtn.click(); });
+  act(() => {
+    permBtn.click();
+  });
   const dialog = host.querySelector('dialog.site-dialog');
   expect(dialog).not.toBeNull();
   expect(dialog.hasAttribute('open')).toBe(true);
@@ -43,7 +49,9 @@ test('Permissions opens in a popup dialog, submits selected permissions, and clo
   expect(onSavePermissions).toHaveBeenCalledTimes(1);
   expect(onSavePermissions).toHaveBeenCalledWith(head, ['events', 'media', 'sponsors']);
 
-  act(() => { dialog.querySelector('.site-dialog-close').click(); });
+  act(() => {
+    dialog.querySelector('.site-dialog-close').click();
+  });
   expect(host.querySelector('dialog.site-dialog')).toBeNull();
 });
 
@@ -52,11 +60,16 @@ test('ClubCommittees groups multiple leaders into a compact summary peek and kee
   document.body.append(host);
   root = createRoot(host);
   const committees = [
-    { committee: 'Event Planning', status: 'open', members: 4, heads: [
-      { email: 'salma@miuegypt.edu.eg', title: 'Head' },
-      { email: 'logain@miuegypt.edu.eg', title: 'Co-Head' },
-      { email: 'malak@miuegypt.edu.eg', title: 'Co-Head' }
-    ] },
+    {
+      committee: 'Event Planning',
+      status: 'open',
+      members: 4,
+      heads: [
+        { email: 'salma@miuegypt.edu.eg', title: 'Head' },
+        { email: 'logain@miuegypt.edu.eg', title: 'Co-Head' },
+        { email: 'malak@miuegypt.edu.eg', title: 'Co-Head' }
+      ]
+    },
     { committee: 'Delegate', status: null, members: 23, heads: [] }
   ];
   act(() => {
@@ -69,10 +82,14 @@ test('ClubCommittees groups multiple leaders into a compact summary peek and kee
   expect(host.textContent).not.toContain('General');
 
   // Members outside every committee are counted too, in a card without buttons.
-  act(() => { root.render(<ClubCommittees committees={committees} general={110} onOffer={vi.fn()} onRemove={vi.fn()} />); });
+  act(() => {
+    root.render(<ClubCommittees committees={committees} general={110} onOffer={vi.fn()} onRemove={vi.fn()} />);
+  });
   const card = [...host.querySelectorAll('.committee-summary-row')].at(-1);
   expect(card.textContent).toBe('General110 members');
   expect(card.querySelector('button, select')).toBeNull();
-  act(() => { root.render(<ClubCommittees committees={[]} general={1} onOffer={vi.fn()} onRemove={vi.fn()} />); });
+  act(() => {
+    root.render(<ClubCommittees committees={[]} general={1} onOffer={vi.fn()} onRemove={vi.fn()} />);
+  });
   expect(host.textContent).toBe('General1 memberNo committees yet.');
 });

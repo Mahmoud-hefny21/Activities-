@@ -10,15 +10,25 @@ afterEach(() => vi.unstubAllGlobals());
 
 test('the student club loader shows the next eligible event and opens its existing modal', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
-  render(<><StudentNextEvent /><StudentClubs /></>);
+  render(
+    <>
+      <StudentNextEvent />
+      <StudentClubs />
+    </>
+  );
   const list = container.querySelector('#studentClubsList');
   const clubPreview = container.querySelector('#studentClubsPreview');
   const count = container.querySelector('#studentDashboardClubCount');
   const preview = container.querySelector('#studentNextEvent');
   const button = container.querySelector('#studentNextEventButton');
   const event = {
-    clubId: '6', date: '2035-06-04', time: '09:00', location: 'Main Hall',
-    title: 'Arts & Crafts', clubName: 'Arts Club', clubImage: '/arts.png'
+    clubId: '6',
+    date: '2035-06-04',
+    time: '09:00',
+    location: 'Main Hall',
+    title: 'Arts & Crafts',
+    clubName: 'Arts Club',
+    clubImage: '/arts.png'
   };
   vi.stubGlobal('startOfLocalDay', () => new Date(2035, 5, 3));
   vi.stubGlobal('parseEventDate', value => new Date(value + 'T00:00:00'));
@@ -34,7 +44,8 @@ test('the student club loader shows the next eligible event and opens its existi
   vi.stubGlobal('openClubDetail', openClubDetail);
   vi.stubGlobal('openEventModal', openEventModal);
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Unavailable' }) })
     .mockResolvedValueOnce({ ok: true, json: async () => ({ clubs: [] }) })
     .mockResolvedValueOnce({ ok: true, json: async () => ({ clubs: [{ id: 6, name: 'Arts Club' }] }) })
@@ -59,7 +70,9 @@ test('the student club loader shows the next eligible event and opens its existi
   expect(openClubDetail).toHaveBeenCalledWith(6);
   expect(button.querySelector('img').getAttribute('src')).toBe('/arts.png');
   expect([...button.querySelector('.miu-featured-copy').children].map(node => node.textContent)).toEqual([
-    'Arts & Crafts', 'Arts Club', 'Jun 4 \u00b7 9:00 AM \u00b7 Main Hall'
+    'Arts & Crafts',
+    'Arts Club',
+    'Jun 4 \u00b7 9:00 AM \u00b7 Main Hall'
   ]);
   expect(button.querySelector('.miu-featured-arrow').getAttribute('aria-hidden')).toBe('true');
   fireEvent.click(button);

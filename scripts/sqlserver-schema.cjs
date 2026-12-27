@@ -3,8 +3,12 @@ const path = require('node:path');
 const { catalog } = require('../database/catalog');
 const { createTable, foreignKeys } = require('../database/schema');
 // The table of club members has no model: its migration is also its definition.
-const clubMembers = () => fs.readFileSync(path.join(__dirname, '../database/migrations/023-club-members.sql'), 'utf8').replace(/\r\n/g, '\n')
-  .replace(/^(?:--.*|SET .*|BEGIN TRANSACTION;|COMMIT TRANSACTION;)\n/gm, '').trim();
+const clubMembers = () =>
+  fs
+    .readFileSync(path.join(__dirname, '../database/migrations/023-club-members.sql'), 'utf8')
+    .replace(/\r\n/g, '\n')
+    .replace(/^(?:--.*|SET .*|BEGIN TRANSACTION;|COMMIT TRANSACTION;)\n/gm, '')
+    .trim();
 function schemaSql() {
   const specs = catalog();
   return `-- University Clubs SQL Server schema v1. Generated from declared schemas.
@@ -45,7 +49,8 @@ COMMIT TRANSACTION;
 }
 if (require.main === module) {
   const out = path.resolve(__dirname, '../database/migrations/001-platform.sql');
-  fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, schemaSql());
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, schemaSql());
   console.log('Generated database/migrations/001-platform.sql (offline; not applied).');
 }
 module.exports = { schemaSql };

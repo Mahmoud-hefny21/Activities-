@@ -8,12 +8,16 @@ const root = path.resolve(__dirname, '..');
 test('all tools have an administration navbar, shared footer and local dependencies without legacy dashboard links or dialogs', () => {
   for (const tool of ['', ...toolIds]) {
     const html = renderDashboardPage(root, tool);
-    assert.match(html, /id="adminWorkspaceHeader"/); assert.match(html, /id="site-footer"/);
-    assert.doesNotMatch(html, /class="v2-brand"/); assert.match(html, /id="adminNavSignout"/);
-    assert.match(html, /site-loading\.js/); assert.match(html, /pwa-register\.js/);
+    assert.match(html, /id="adminWorkspaceHeader"/);
+    assert.match(html, /id="site-footer"/);
+    assert.doesNotMatch(html, /class="v2-brand"/);
+    assert.match(html, /id="adminNavSignout"/);
+    assert.match(html, /site-loading\.js/);
+    assert.match(html, /pwa-register\.js/);
     assert.ok(html.includes(`data-tool="${tool}"`));
     assert.doesNotMatch(html, /<dialog\b|href="\/admin\/global"/);
-    for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)[^"\s]*"/g)) assert.ok(fs.existsSync(path.join(root, 'public', match[1])), match[1]);
+    for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)[^"\s]*"/g))
+      assert.ok(fs.existsSync(path.join(root, 'public', match[1])), match[1]);
   }
 });
 test('the live data module loads before the dashboard, after the loading screen', () => {
@@ -33,14 +37,14 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   assert.match(importer, /workbook\.xlsx\.load\(await file\.arrayBuffer\(\)\)/);
   assert.match(importer, /rows\.length\s*>\s*2000/);
   assert.match(importer, /all .* rows checked locally/i);
-  assert.match(importer, /uploadImageToCloudinary\(item\.imageFile,'club'\)/);
+  assert.match(importer, /uploadImageToCloudinary\(item\.imageFile, 'club'\)/);
   assert.match(importer, /Review and import clubs/);
   assert.match(importer, /Undo latest import/);
   assert.match(importer, /\/api\/admin\/clubs\/import\/undo/);
-  assert.match(importer, /\['miu theatre','theater'\]/);
-  assert.match(importer, /\['tuners','tunners'\]/);
-  assert.match(importer, /\['ieee miu sb','ieee'\]/);
-  assert.match(importer, /\['miu-munal','mun'\]/);
+  assert.match(importer, /\['miu theatre', 'theater'\]/);
+  assert.match(importer, /\['tuners', 'tunners'\]/);
+  assert.match(importer, /\['ieee miu sb', 'ieee'\]/);
+  assert.match(importer, /\['miu-munal', 'mun'\]/);
   assert.match(importer, /use workbook name/);
   assert.match(server, /app\.post\('\/api\/admin\/clubs\/import'/);
   assert.match(server, /knownClubAliases/);
@@ -48,12 +52,18 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   assert.match(server, /afterFingerprint/);
   assert.match(server, /records\.length > 25/);
   assert.match(importer, /rows\.length\s*>\s*2000/);
-  assert.match(importer, /const chunkSize=25/);
+  assert.match(importer, /const chunkSize = 25/);
   assert.ok(shell.includes("tool === 'excel-review'"), 'Automatic data refreshes must preserve the selected workbook and import progress');
-  assert.ok(shell.includes("$('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled"), 'A selected workbook or active import must be treated as unsaved work');
+  assert.ok(
+    shell.includes("$('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled"),
+    'A selected workbook or active import must be treated as unsaved work'
+  );
   const live = fs.readFileSync(path.join(root, 'services/admin/admin-dashboard-live.js'), 'utf8');
   assert.ok(live.includes("'excel-review': ['Club', 'ClubAccount']"), 'Unrelated database updates must not reset the workbook review');
-  assert.match(server, /assignNewClubRole\(\{ ClubAccount, session, email: row\.vicePresidentEmail, clubId: club\.id, role: 'vice_president' \}\)/);
+  assert.match(
+    server,
+    /assignNewClubRole\(\{ ClubAccount, session, email: row\.vicePresidentEmail, clubId: club\.id, role: 'vice_president' \}\)/
+  );
   const html = renderDashboardPage(root, 'excel-review');
   assert.match(html, /data-tool="excel-review"/);
   assert.match(html, /pages\/admin-excel-import\.js/);
@@ -71,7 +81,8 @@ test('revisions invalidate only tools affected by their data, including deletion
   const before = revisionsFromModels({ Club: 'a', Application: 'b', ClubAccount: 'c', SiteSetting: 'd' });
   assert.deepEqual(changedTools(before, before), []);
   const homepage = revisionsFromModels({ Club: 'a', Application: 'b', ClubAccount: 'c', SiteSetting: 'e' });
-  assert.ok(changedTools(before, homepage).includes('homepage')); assert.ok(changedTools(before, homepage).includes('data'));
+  assert.ok(changedTools(before, homepage).includes('homepage'));
+  assert.ok(changedTools(before, homepage).includes('data'));
   assert.ok(!changedTools(before, homepage).includes('applications'));
   const deleted = revisionsFromModels({ Club: 'empty', Application: 'b', ClubAccount: 'c', SiteSetting: 'd' });
   assert.ok(changedTools(before, deleted).includes('clubs'));
@@ -80,33 +91,59 @@ test('revisions invalidate only tools affected by their data, including deletion
 });
 test('SQL revision reads use only ID/version metadata and coalesce concurrent viewers', async () => {
   let queries = 0;
-  const runtime = { request: () => ({ query: async query => {
-    queries++; assert.doesNotMatch(query, /_payload|INSERT|UPDATE|DELETE|CREATE/);
-    assert.match(query, /CHECKSUM_AGG/); assert.match(query, /COUNT_BIG/); assert.match(query, /_version/);
-    return { recordset: [{ model: 'Club', revision: 'abc' }] };
-  } }) };
+  const runtime = {
+    request: () => ({
+      query: async query => {
+        queries++;
+        assert.doesNotMatch(query, /_payload|INSERT|UPDATE|DELETE|CREATE/);
+        assert.match(query, /CHECKSUM_AGG/);
+        assert.match(query, /COUNT_BIG/);
+        assert.match(query, /_version/);
+        return { recordset: [{ model: 'Club', revision: 'abc' }] };
+      }
+    })
+  };
   const read = createRevisionReader({ database: { isSqlProvider: true }, models: [{ name: 'Club', table: '[dbo].[Club]' }], runtime });
   const result = await Promise.all([read(), read(), read()]);
-  assert.equal(queries, 1); assert.equal(Object.keys(result[0]).length, toolIds.length);
-  assert.deepEqual(result[0], result[1]); await read(); assert.equal(queries, 1);
+  assert.equal(queries, 1);
+  assert.equal(Object.keys(result[0]).length, toolIds.length);
+  assert.deepEqual(result[0], result[1]);
+  await read();
+  assert.equal(queries, 1);
 });
 
 test('a table whose migration has not run yet does not stop the dashboard revisions', async () => {
   const queries = [];
-  const runtime = { request: () => ({ query: async query => {
-    queries.push(query);
-    if (query.includes('sys.tables')) return { recordset: [{ name: '[dbo].[Club]' }] };
-    if (query.includes('[dbo].[SavedContent]')) throw new Error("Invalid object name 'dbo.SavedContent'.");
-    return { recordset: [{ model: 'Club', revision: 'abc' }] };
-  } }) };
-  const models = [{ name: 'Club', table: '[dbo].[Club]' }, { name: 'SavedContent', table: '[dbo].[SavedContent]' }];
-  const warn = console.warn; console.warn = () => {};
+  const runtime = {
+    request: () => ({
+      query: async query => {
+        queries.push(query);
+        if (query.includes('sys.tables')) return { recordset: [{ name: '[dbo].[Club]' }] };
+        if (query.includes('[dbo].[SavedContent]')) throw new Error("Invalid object name 'dbo.SavedContent'.");
+        return { recordset: [{ model: 'Club', revision: 'abc' }] };
+      }
+    })
+  };
+  const models = [
+    { name: 'Club', table: '[dbo].[Club]' },
+    { name: 'SavedContent', table: '[dbo].[SavedContent]' }
+  ];
+  const warn = console.warn;
+  console.warn = () => {};
   try {
     const result = await createRevisionReader({ models, runtime })();
     assert.equal(Object.keys(result).length, toolIds.length);
     assert.equal(queries.length, 3);
     assert.doesNotMatch(queries[2], /SavedContent/);
-  } finally { console.warn = warn; }
-  const other = { request: () => ({ query: async () => { throw new Error('Login failed'); } }) };
+  } finally {
+    console.warn = warn;
+  }
+  const other = {
+    request: () => ({
+      query: async () => {
+        throw new Error('Login failed');
+      }
+    })
+  };
   await assert.rejects(createRevisionReader({ models, runtime: other })(), /Login failed/);
 });

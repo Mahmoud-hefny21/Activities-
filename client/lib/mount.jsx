@@ -22,10 +22,11 @@ export function startPage({ App, panel, panelProps, pageProps }, autoMount = tru
   const root = autoMount ? document.querySelector('[data-react-root]') : null;
   const standalone = !root?.hasAttribute('data-embedded');
   if (panel) {
-    window[panel] = (target, ...args) => new Promise(resolve => {
-      const props = panelProps ? panelProps(...args) : { standalone: args[0]?.standalone === true };
-      mount(target, <App onReady={resolve} {...props} />);
-    });
+    window[panel] = (target, ...args) =>
+      new Promise(resolve => {
+        const props = panelProps ? panelProps(...args) : { standalone: args[0]?.standalone === true };
+        mount(target, <App onReady={resolve} {...props} />);
+      });
   }
   if (root) mount(root, <App onReady={() => {}} {...(pageProps ? pageProps({ standalone }) : { standalone })} />);
 }

@@ -10,15 +10,23 @@ test('opening a club mounts the same content sections and preserves the original
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const host = container.querySelector('#clubDetail');
   const club = {
-    id: 9, name: 'Arts & Design', image: '/logo.png', status: 'open', socialLinks: ['https://instagram.com/arts'],
-    events: [{ title: 'Later', date: '2035-06-05' }, { title: 'Sooner', date: '2035-06-04', location: 'Room 1' }],
+    id: 9,
+    name: 'Arts & Design',
+    image: '/logo.png',
+    status: 'open',
+    socialLinks: ['https://instagram.com/arts'],
+    events: [
+      { title: 'Later', date: '2035-06-05' },
+      { title: 'Sooner', date: '2035-06-04', location: 'Room 1' }
+    ],
     posts: [{ title: 'News', text: 'News copy', image: '/news.png' }],
     sponsors: [{ title: 'Sponsor title', sponsorCompany: 'Sponsor name', sponsorLogo: '/sponsor.png' }],
     booths: [{ title: 'Booth title' }]
   };
   const empty = { id: 10, name: 'New club', image: '/logo.png', status: 'closed' };
   const yearPlan = [{ title: 'Workshop' }];
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: true })
     .mockResolvedValueOnce({ ok: true, json: async () => ({ entries: yearPlan }) })
     .mockResolvedValueOnce({ ok: true });
@@ -26,7 +34,7 @@ test('opening a club mounts the same content sections and preserves the original
   vi.stubGlobal('miuEventPictures', () => [{ src: '/event.png' }]);
   vi.stubGlobal('formatSiteTime', () => '');
   vi.stubGlobal('FeedMedia', { isVideo: () => false });
-  vi.stubGlobal('getClubStatusLabel', status => status === 'open' ? 'Open' : 'Closed');
+  vi.stubGlobal('getClubStatusLabel', status => (status === 'open' ? 'Open' : 'Closed'));
   vi.stubGlobal('getClubActionLabel', () => 'Applications closed');
   vi.stubGlobal('openClubCalendar', calendar);
 
@@ -58,7 +66,9 @@ test('opening a club mounts the same content sections and preserves the original
   fireEvent.scroll(track);
   fireEvent.click(sections[0].querySelector('[data-carousel-direction="1"]'));
   expect(track.scrollBy).toHaveBeenCalledWith({ left: 85, behavior: 'smooth' });
-  await act(async () => { fireEvent.click(host.querySelector('[data-action="show-year-plan"]')); });
+  await act(async () => {
+    fireEvent.click(host.querySelector('[data-action="show-year-plan"]'));
+  });
   expect(calendar).toHaveBeenCalledWith(club, yearPlan);
 
   act(() => window.openClubDetail(10));

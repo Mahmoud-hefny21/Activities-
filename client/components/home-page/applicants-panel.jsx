@@ -13,14 +13,11 @@ export const ApplicantsPanel = () => (
     </div>
     <div className="applicant-filter-bar filter-fold" role="search" aria-label="Filter applicants">
       <label>
-        Search applicants
-        {' '}
-        <input id="applicantSearchFilter" type="search" placeholder="Name, email, or student ID" autoComplete="off" />
+        Search applicants <input id="applicantSearchFilter" type="search" placeholder="Name, email, or student ID" autoComplete="off" />
       </label>
       <div id="applicantFilterButton"></div>
       <label>
-        Status
-        {' '}
+        Status{' '}
         <select id="applicantStatusFilter">
           <option value="all">All statuses</option>
           <option value="pending">Pending</option>
@@ -31,9 +28,10 @@ export const ApplicantsPanel = () => (
         </select>
       </label>
       <label>
-        Committee
-        {' '}
-        <select id="applicantCommitteeFilter"><option value="all">All committees</option></select>
+        Committee{' '}
+        <select id="applicantCommitteeFilter">
+          <option value="all">All committees</option>
+        </select>
       </label>
     </div>
     <div id="applicationsList" className="applications-list" aria-live="polite"></div>

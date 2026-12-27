@@ -17,7 +17,9 @@ site.lastHttpActivityAt = Date.now();
 
 const dataDirectory = process.env.LOCAL_DATA_DIRECTORY
   ? path.resolve(process.env.LOCAL_DATA_DIRECTORY)
-  : process.env.VERCEL ? path.join(require('node:os').tmpdir(), 'miu-clubs-data') : path.join(root, 'data');
+  : process.env.VERCEL
+    ? path.join(require('node:os').tmpdir(), 'miu-clubs-data')
+    : path.join(root, 'data');
 const clubsFile = path.join(dataDirectory, 'clubs.json');
 const homepageFile = path.join(dataDirectory, 'homepage.json');
 const adminCredentialsFile = path.join(dataDirectory, 'admin.json');
@@ -49,15 +51,19 @@ site.clubs = readJsonFile(clubsFile, defaultClubs).map((club, index) => ({
   sortOrder: Number.isFinite(Number(club.sortOrder)) ? Number(club.sortOrder) : index + 1,
   pinned: club.pinned === true && club.status === 'open'
 }));
-site.clubAccounts = readJsonFile(clubAccountsFile, []).map((account) => ({
+site.clubAccounts = readJsonFile(clubAccountsFile, []).map(account => ({
   ...account,
-  role: ['vice_president', 'head', 'pr', 'english', 'security', 'sso', 'dean', 'supervisor', 'miu_events', 'software_development'].includes(account.role) ? account.role : 'president',
+  role: ['vice_president', 'head', 'pr', 'english', 'security', 'sso', 'dean', 'supervisor', 'miu_events', 'software_development'].includes(
+    account.role
+  )
+    ? account.role
+    : 'president',
   committee: typeof account.committee === 'string' ? account.committee : ''
 }));
 
 function writePrivateClubAccountsFile() {
   // Passwords are never stored in plaintext — only the scrypt salt and hash.
-  const privateAccounts = site.clubAccounts.map((account) => {
+  const privateAccounts = site.clubAccounts.map(account => {
     const { password, ...rest } = account;
     return rest;
   });

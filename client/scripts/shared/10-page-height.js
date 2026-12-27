@@ -12,14 +12,22 @@
         if (tall) localStorage.removeItem(key);
         else if (localStorage.getItem(key)) root.removeAttribute('data-scrolls');
         else if (settled) localStorage.setItem(key, '1');
-      } catch { /* Not remembered. */ }
+      } catch {
+        /* Not remembered. */
+      }
       if (tall) root.setAttribute('data-scrolls', '');
     };
-    const settle = () => setTimeout(() => { settled = true; mark(); }, 1500);
-    if (document.readyState === 'complete') settle(); else window.addEventListener('load', settle);
+    const settle = () =>
+      setTimeout(() => {
+        settled = true;
+        mark();
+      }, 1500);
+    if (document.readyState === 'complete') settle();
+    else window.addEventListener('load', settle);
     if (typeof ResizeObserver === 'function') new ResizeObserver(mark).observe(document.body);
     window.addEventListener('resize', mark);
     mark();
   };
-  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
 })();

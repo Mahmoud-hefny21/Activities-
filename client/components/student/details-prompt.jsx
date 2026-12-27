@@ -19,38 +19,64 @@ function photoWanted() {
   window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
   return true;
 }
-const send = (method, url, body) => fetch(url, { method, headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body) });
+const send = (method, url, body) =>
+  fetch(url, { method, headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body) });
 async function askLater(photo) {
   try {
     const { last } = await (await send('POST', '/api/my-details/later', {})).json();
     // The last time: their phone gets the one reminder of where to add the photo.
     if (last && photo) await send('PUT', '/api/site/account-photo', { promptDismissed: true });
-  } catch { /* asked again at the next visit */ }
+  } catch {
+    /* asked again at the next visit */
+  }
 }
 
 function PhotoField({ required }) {
   const [photo, setPhoto] = useState(null); // { name, url }
-  useEffect(() => () => { if (photo?.url) URL.revokeObjectURL(photo.url); }, [photo]);
+  useEffect(
+    () => () => {
+      if (photo?.url) URL.revokeObjectURL(photo.url);
+    },
+    [photo]
+  );
   const choose = file => setPhoto(file ? { name: file.name, url: URL.createObjectURL?.(file) } : null);
   return (
     <div className="field-group">
       <label htmlFor="missing-photo">Profile photo{!required && <small className="photo-picker-optional"> Optional</small>}</label>
       <div className="photo-picker">
-        <input id="missing-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" required={required}
-          aria-describedby="missing-photo-hint" onChange={event => choose(event.target.files[0])} />
-        <span className="photo-picker-preview" aria-hidden="true">{photo?.url
-          ? <img src={photo.url} alt="" />
-          : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>}</span>
+        <input
+          id="missing-photo"
+          name="photo"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          required={required}
+          aria-describedby="missing-photo-hint"
+          onChange={event => choose(event.target.files[0])}
+        />
+        <span className="photo-picker-preview" aria-hidden="true">
+          {photo?.url ? (
+            <img src={photo.url} alt="" />
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21a8 8 0 0 1 16 0" />
+            </svg>
+          )}
+        </span>
         <span className="photo-picker-text">
           <strong>{photo ? 'Change photo' : 'Add your photo'}</strong>
           <small id="missing-photo-hint">{photo ? photo.name : 'Show your face clearly, max 10 MB'}</small>
         </span>
       </div>
-    </div>);
+    </div>
+  );
 }
 
 export function DetailsPrompt() {
-  const [missing, setMissing] = useState([]), [busy, setBusy] = useState(false), [error, setError] = useState(''), done = useRef(false);
+  const [missing, setMissing] = useState([]),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    done = useRef(false);
   useEffect(() => {
     const wanted = photoWanted();
     let live = true;
@@ -60,9 +86,13 @@ export function DetailsPrompt() {
         if (response.status !== 200) return;
         const found = await response.json();
         if (live && Array.isArray(found.missing)) setMissing(found.missing);
-      } catch { /* asked again at the next visit */ }
+      } catch {
+        /* asked again at the next visit */
+      }
     })();
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
   if (!missing.length) return null;
   const onlyPhoto = missing.length === 1 && missing[0] === 'photo';
@@ -73,41 +103,63 @@ export function DetailsPrompt() {
   async function save(event, closeDialog) {
     event.preventDefault();
     const { photo, ...answers } = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       const response = await send('PUT', '/api/my-details/missing', answers);
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || !Array.isArray(result.missing)) throw new Error(result.message || 'Your profile was not saved. Please try again.');
+      if (!response.ok || !Array.isArray(result.missing))
+        throw new Error(result.message || 'Your profile was not saved. Please try again.');
       if (photo?.size) await window.saveAccountPhoto(photo);
       // Saved without the optional photo: that is a "Later" for the photo.
       done.current = !missing.includes('photo') || Boolean(photo?.size);
       closeDialog();
       window.loadStudentProfileView?.();
-    } catch (failure) { setError(failure.message); setBusy(false); }
+    } catch (failure) {
+      setError(failure.message);
+      setBusy(false);
+    }
   }
   // On the body: the home page's React root is hidden, and a popup inside it would open without being seen.
   return createPortal(
-    <SiteDialog queue="missing-details" eyebrow="YOUR PROFILE" title="Complete your profile" onClose={close}>{closeDialog => (
-      <form className="site-dialog-form" onSubmit={event => save(event, closeDialog)}>
-        <div className="site-dialog-body">
-          <p className="site-dialog-intro">{onlyPhoto ? 'Add your photo.' : 'Add your missing details.'}</p>
-          {FIELDS.filter(([key]) => missing.includes(key)).map(([key, label, props]) => (
-            <div className="field-group" key={key}>
-              <label htmlFor={`missing-${key}`}>{label}</label>
-              {key === 'major'
-                ? <select id="missing-major" name="major" required defaultValue="">
+    <SiteDialog queue="missing-details" eyebrow="YOUR PROFILE" title="Complete your profile" onClose={close}>
+      {closeDialog => (
+        <form className="site-dialog-form" onSubmit={event => save(event, closeDialog)}>
+          <div className="site-dialog-body">
+            <p className="site-dialog-intro">{onlyPhoto ? 'Add your photo.' : 'Add your missing details.'}</p>
+            {FIELDS.filter(([key]) => missing.includes(key)).map(([key, label, props]) => (
+              <div className="field-group" key={key}>
+                <label htmlFor={`missing-${key}`}>{label}</label>
+                {key === 'major' ? (
+                  <select id="missing-major" name="major" required defaultValue="">
                     <option value="">Choose your faculty</option>
-                    {(window.MiuStudentFields?.faculties || []).map(faculty => <option key={faculty.key} value={faculty.name}>{faculty.name}</option>)}
+                    {(window.MiuStudentFields?.faculties || []).map(faculty => (
+                      <option key={faculty.key} value={faculty.name}>
+                        {faculty.name}
+                      </option>
+                    ))}
                   </select>
-                : <input id={`missing-${key}`} name={key} required {...props} />}
-            </div>))}
-          {missing.includes('photo') && <PhotoField required={onlyPhoto} />}
-          <p className="admin-feedback is-error" role="alert" hidden={!error}>{error}</p>
-        </div>
-        <div className="site-dialog-footer">
-          <button type="button" className="secondary-btn" disabled={busy} onClick={closeDialog}>Later</button>
-          <button type="submit" className="primary-btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-        </div>
-      </form>)}
-    </SiteDialog>, document.body);
+                ) : (
+                  <input id={`missing-${key}`} name={key} required {...props} />
+                )}
+              </div>
+            ))}
+            {missing.includes('photo') && <PhotoField required={onlyPhoto} />}
+            <p className="admin-feedback is-error" role="alert" hidden={!error}>
+              {error}
+            </p>
+          </div>
+          <div className="site-dialog-footer">
+            <button type="button" className="secondary-btn" disabled={busy} onClick={closeDialog}>
+              Later
+            </button>
+            <button type="submit" className="primary-btn" disabled={busy}>
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </form>
+      )}
+    </SiteDialog>,
+    document.body
+  );
 }

@@ -3,7 +3,14 @@ const { cleanText } = require('../platform/helpers');
 
 // Dedicated content types. Each module (Event, Feed, Sponsor, Booth) assigns its own type.
 const CONTENT_TYPES = ['event', 'feed', 'sponsor', 'booth', 'entry_permit'];
-const contentSingular = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'entry permit', year_plan: 'year plan' };
+const contentSingular = {
+  event: 'event',
+  feed: 'feed post',
+  sponsor: 'sponsor request',
+  booth: 'booth request',
+  entry_permit: 'entry permit',
+  year_plan: 'year plan'
+};
 
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
@@ -47,12 +54,21 @@ function extractBoothFields(body) {
 }
 
 function validEntryPermitItems(items) {
-  return Array.isArray(items) && items.length > 0 && items.length <= 100 && items.every((item) => {
-    const quantity = Number(item?.quantity);
-    return Number.isInteger(quantity) && quantity >= 1 && quantity <= 10000
-      && Boolean(cleanText(item?.number, 80))
-      && Boolean(cleanText(item?.details, 1000));
-  });
+  return (
+    Array.isArray(items) &&
+    items.length > 0 &&
+    items.length <= 100 &&
+    items.every(item => {
+      const quantity = Number(item?.quantity);
+      return (
+        Number.isInteger(quantity) &&
+        quantity >= 1 &&
+        quantity <= 10000 &&
+        Boolean(cleanText(item?.number, 80)) &&
+        Boolean(cleanText(item?.details, 1000))
+      );
+    })
+  );
 }
 
 // Type-specific fields attached to every content request.
@@ -60,11 +76,16 @@ function extractContentFields(type, body) {
   if (type === 'sponsor') return extractSponsorFields(body);
   if (type === 'booth') return extractBoothFields(body);
   if (type === 'entry_permit') {
-    const permitItems = Array.isArray(body.permitItems) ? body.permitItems.slice(0, 100).map((item) => ({
-      quantity: Math.max(1, Math.min(10000, Math.floor(Number(item?.quantity) || 1))),
-      number: cleanText(item?.number, 80),
-      details: cleanText(item?.details, 1000)
-    })).filter((item) => item.number || item.details) : [];
+    const permitItems = Array.isArray(body.permitItems)
+      ? body.permitItems
+          .slice(0, 100)
+          .map(item => ({
+            quantity: Math.max(1, Math.min(10000, Math.floor(Number(item?.quantity) || 1))),
+            number: cleanText(item?.number, 80),
+            details: cleanText(item?.details, 1000)
+          }))
+          .filter(item => item.number || item.details)
+      : [];
     return { permitItems };
   }
   return {};
@@ -89,5 +110,15 @@ function missingRequiredPublicContentImage(type, content) {
   return false;
 }
 
-module.exports = { CONTENT_TYPES, isContentType, contentSingularLabel, extractSponsorFields, extractBoothFields, validEntryPermitItems, extractContentFields,
-  contentTitle, contentRequiresTitle, missingRequiredPublicContentImage };
+module.exports = {
+  CONTENT_TYPES,
+  isContentType,
+  contentSingularLabel,
+  extractSponsorFields,
+  extractBoothFields,
+  validEntryPermitItems,
+  extractContentFields,
+  contentTitle,
+  contentRequiresTitle,
+  missingRequiredPublicContentImage
+};

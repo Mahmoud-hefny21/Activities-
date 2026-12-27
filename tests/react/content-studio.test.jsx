@@ -13,7 +13,16 @@ const reply = (body, status = 200) => ({ ok: status < 400, status, json: async (
 beforeEach(() => {
   session = { authenticated: true, club: { name: 'Robotics', role: 'president' } };
   content = [
-    { id: 1, type: 'event', title: 'Expo', status: 'draft', date: '2026-12-10', location: 'Hall', attendanceAudience: 'members', registrationEnabled: false },
+    {
+      id: 1,
+      type: 'event',
+      title: 'Expo',
+      status: 'draft',
+      date: '2026-12-10',
+      location: 'Hall',
+      attendanceAudience: 'members',
+      registrationEnabled: false
+    },
     { id: 2, type: 'booth', title: 'Booth', status: 'published' },
     { id: 3, type: 'event', title: 'Review', status: 'pending_pr' }
   ];
@@ -26,7 +35,10 @@ beforeEach(() => {
   window.miuConfirmAction = async () => true;
   window.fetch = async (url, init = {}) => {
     const path = String(url);
-    if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, headers: init.headers, body: init.body && JSON.parse(init.body) }); return reply(mutationResult); }
+    if (init.method && init.method !== 'GET') {
+      sent.push({ path, method: init.method, headers: init.headers, body: init.body && JSON.parse(init.body) });
+      return reply(mutationResult);
+    }
     reads.push(path);
     if (path === '/api/club-auth/session') return reply(session);
     if (path === '/api/club/heads') return reply([{ committee: 'Media', email: 'm@x.test' }]);
@@ -35,7 +47,10 @@ beforeEach(() => {
   };
 });
 afterEach(cleanup);
-const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+const settle = () =>
+  act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  });
 const $ = selector => document.querySelector(selector);
 
 test('the list of a request form stays closed until its button is pressed; a head sees the assigned tasks at once', async () => {
@@ -80,21 +95,29 @@ test.each([
   expect(reads).toContain(endpoint);
 });
 
-test('a president sees only this module\'s content, edits it and saves a draft with the head assignment', async () => {
+test("a president sees only this module's content, edits it and saves a draft with the head assignment", async () => {
   render(<EventForm />);
   await settle();
   expect($('#studioTitle').textContent).toBe('Robotics — Event Studio');
   expect([...document.querySelectorAll('.content-card strong:first-child')].map(node => node.textContent)).toEqual(['Expo', 'Review']);
   expect($('#assignedHeadInput')).not.toBeNull();
-  await act(async () => { fireEvent.click($('[data-edit="1"]')); });
+  await act(async () => {
+    fireEvent.click($('[data-edit="1"]'));
+  });
   await settle();
   expect($('#formTitle').textContent).toBe('Edit Event');
   expect($('#titleInput').value).toBe('Expo');
   expect($('#registrationEnabledInput').value).toBe('false');
   fireEvent.change($('#assignedHeadInput'), { target: { value: 'm@x.test' } });
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   await settle();
-  expect(sent[0]).toMatchObject({ path: '/api/club/content/1', method: 'PUT', body: { title: 'Expo', location: 'Hall', submit: false, assignedHeadEmail: 'm@x.test', attendanceAudience: 'members' } });
+  expect(sent[0]).toMatchObject({
+    path: '/api/club/content/1',
+    method: 'PUT',
+    body: { title: 'Expo', location: 'Hall', submit: false, assignedHeadEmail: 'm@x.test', attendanceAudience: 'members' }
+  });
   expect($('#formFeedback').textContent).toBe('Draft saved.');
   expect($('#formTitle').textContent).toBe('New event');
 });
@@ -104,7 +127,9 @@ test('an unconfirmed event write preserves the draft form and shows no success',
   render(<EventForm />);
   await settle();
   fireEvent.change($('#titleInput'), { target: { value: 'Still editing' } });
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   expect(sent[0].headers['X-Miu-Silent']).toBe('1');
   expect($('#titleInput').value).toBe('Still editing');
   expect($('#formFeedback').textContent).toContain('Could not confirm');
@@ -114,11 +139,21 @@ test('an event missing something needed is refused before any request; a draft i
   render(<EventForm />);
   await settle();
   const set = (id, value) => fireEvent.change($(id), { target: { value } });
-  const submit = async () => { await act(async () => { fireEvent.click($('#submitReviewBtn')); }); return $('#formFeedback').textContent; };
+  const submit = async () => {
+    await act(async () => {
+      fireEvent.click($('#submitReviewBtn'));
+    });
+    return $('#formFeedback').textContent;
+  };
   set('#titleInput', 'New');
   for (const [id, value, message] of [
-    ['#dateInput', '2020-01-01', 'Event date is required.'], ['#timeInput', '14:00', 'Start time is required.'], ['#endTimeInput', '13:00', 'End time is required.'],
-    ['#locationInput', 'Hall', 'Location is required.'], ['#eventAudienceInput', 'members', 'Who can attend is required.'], ['#descInput', 'Text', 'Description is required.']]) {
+    ['#dateInput', '2020-01-01', 'Event date is required.'],
+    ['#timeInput', '14:00', 'Start time is required.'],
+    ['#endTimeInput', '13:00', 'End time is required.'],
+    ['#locationInput', 'Hall', 'Location is required.'],
+    ['#eventAudienceInput', 'members', 'Who can attend is required.'],
+    ['#descInput', 'Text', 'Description is required.']
+  ]) {
     expect(await submit()).toBe(message);
     expect(document.activeElement).toBe($(id));
     set(id, value);
@@ -129,7 +164,9 @@ test('an event missing something needed is refused before any request; a draft i
   expect(await submit()).toBe('Add an image before submitting this content for review.');
   expect(sent).toEqual([]);
   set('#locationInput', '');
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   await settle();
   expect(sent[0].body).toMatchObject({ submit: false, time: '14:00', endTime: '15:00', location: '' });
 });
@@ -142,7 +179,9 @@ test.each([
   render(<Form />);
   await settle();
   fireEvent.change($(name), { target: { value: 'New' } });
-  await act(async () => { fireEvent.click($('#submitReviewBtn')); });
+  await act(async () => {
+    fireEvent.click($('#submitReviewBtn'));
+  });
   expect($('#formFeedback').textContent).toBe(message);
   expect(sent).toEqual([]);
 });
@@ -152,7 +191,9 @@ test('"All content" says why a draft was not sent', async () => {
   await settle();
   const answer = window.fetch;
   window.fetch = async (url, init) => (init?.method === 'PUT' ? reply({ message: 'End time is required.' }, 422) : answer(url, init));
-  await act(async () => { fireEvent.click($('[data-submit="1"]')); });
+  await act(async () => {
+    fireEvent.click($('[data-submit="1"]'));
+  });
   await settle();
   expect($('#formFeedback').textContent).toBe('End time is required.');
 });
@@ -168,7 +209,9 @@ test('entry permit rows can be added, cleared and are sent with the request', as
   fireEvent.click(rows()[1].querySelector('button'));
   expect(rows().length).toBe(1);
   fireEvent.change($('#titleInput'), { target: { value: 'Parts' } });
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   await settle();
   expect(sent[0].body).toMatchObject({ title: 'Parts', permitItems: [{ quantity: 1, number: 'A1', details: '' }] });
   expect(sent[0].path).toBe('/api/club/content/entry_permit');
@@ -205,10 +248,14 @@ test('the Head of Media works in the studio like the president, without assignin
   render(<EventForm />);
   await settle();
   expect($('#assignedHeadInput')).toBeNull();
-  await act(async () => { fireEvent.click($('[data-edit="1"]')); });
+  await act(async () => {
+    fireEvent.click($('[data-edit="1"]'));
+  });
   await settle();
   expect($('#titleInput').value).toBe('Expo');
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   await settle();
   expect(sent[0]).toMatchObject({ method: 'PUT', path: '/api/club/content/1' });
   expect(sent[0].body.assignedHeadEmail).toBeUndefined();
@@ -226,23 +273,36 @@ test('scheduled publishing: the club chooses a time, sends it, and sees the sche
   fireEvent.change($('#titleInput'), { target: { value: 'Later' } });
   fireEvent.click($('input[name="publishTiming"][value="later"]'));
   fireEvent.change($('#publishAtInput'), { target: { value: '2001-01-01T10:00' } });
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   expect($('#formFeedback').textContent).toBe('Choose a publication time in the future.');
   expect(sent).toEqual([]);
   fireEvent.change($('#publishAtInput'), { target: { value: '2030-01-05T10:00' } });
-  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await act(async () => {
+    fireEvent.submit($('#contentForm'));
+  });
   await settle();
   expect(sent[0].body.publishAt).toBe(new Date('2030-01-05T10:00').toISOString());
   expect($('input[name="publishTiming"][value="approval"]').checked).toBe(true);
 });
 
 test('an approved event that waits for a report says so and links to it, and the form still sends new events', async () => {
-  content = [{ id: 5, type: 'event', title: 'Held', status: 'scheduled', date: '2026-12-30' },
-    { id: 6, type: 'event', title: 'Timed', status: 'scheduled', date: '2026-12-30', publishAt: new Date(Date.now() + 864e5).toISOString() }];
+  content = [
+    { id: 5, type: 'event', title: 'Held', status: 'scheduled', date: '2026-12-30' },
+    { id: 6, type: 'event', title: 'Timed', status: 'scheduled', date: '2026-12-30', publishAt: new Date(Date.now() + 864e5).toISOString() }
+  ];
   const answer = window.fetch;
-  window.fetch = async (url, init) => (String(url) === '/api/post-event-reports/block-status'
-    ? reply({ blocked: true, message: 'They go live after the report.', pendingReports: [{ title: 'Expo', statusLabel: 'Report Required', link: '/pages/post-event-reports.html?club=1&event=request%3A1' }] })
-    : answer(url, init));
+  window.fetch = async (url, init) =>
+    String(url) === '/api/post-event-reports/block-status'
+      ? reply({
+          blocked: true,
+          message: 'They go live after the report.',
+          pendingReports: [
+            { title: 'Expo', statusLabel: 'Report Required', link: '/pages/post-event-reports.html?club=1&event=request%3A1' }
+          ]
+        })
+      : answer(url, init);
   render(<EventForm />);
   await settle();
   expect($('.post-event-block-banner strong').textContent).toBe('Your new events are waiting for a report');
@@ -255,7 +315,10 @@ test('an approved event that waits for a report says so and links to it, and the
 });
 
 test('a head given Events manages events like the president, and only events', async () => {
-  session = { authenticated: true, club: { name: 'Robotics', role: 'head', committee: 'PR', contentTypes: ['event'], permissions: ['events'] } };
+  session = {
+    authenticated: true,
+    club: { name: 'Robotics', role: 'head', committee: 'PR', contentTypes: ['event'], permissions: ['events'] }
+  };
   render(<EventForm />);
   await settle();
   expect($('#contentLayout').hidden).toBe(false);
@@ -290,12 +353,17 @@ test('a request waiting for its first approval has a Delete button, also for the
     { id: 6, type: 'event', title: 'Accepted expo', status: 'pending_pr', workflow: { revision: 4 }, canDelete: false }
   ];
   let asked;
-  window.miuConfirmAction = async question => { asked = question; return true; };
+  window.miuConfirmAction = async question => {
+    asked = question;
+    return true;
+  };
   render(<ClubContentBody />);
   render(<ClubContent />);
   await settle();
   expect([...document.querySelectorAll('[data-delete]')].map(button => button.dataset.delete)).toEqual(['5']);
-  await act(async () => { fireEvent.click($('[data-delete="5"]')); });
+  await act(async () => {
+    fireEvent.click($('[data-delete="5"]'));
+  });
   await settle();
   expect(asked).toMatchObject({ title: 'Delete “New expo”?', confirm: 'Delete', danger: true });
   expect(sent.map(item => [item.method, item.path])).toEqual([['DELETE', '/api/workflow/requests/content/5?revision=3']]);

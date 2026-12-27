@@ -19,19 +19,26 @@
   let automaticAttempted = false;
   let permissionPending = false;
   let notificationOptions;
-  try { reminderAt = Number(localStorage.getItem(reminderKey)) || 0; } catch {}
+  try {
+    reminderAt = Number(localStorage.getItem(reminderKey)) || 0;
+  } catch {}
 
   function remindLater() {
     reminderAt = Date.now() + reminderDelay;
-    try { localStorage.setItem(reminderKey, String(reminderAt)); } catch {}
+    try {
+      localStorage.setItem(reminderKey, String(reminderAt));
+    } catch {}
     notificationOptions?.remove();
   }
 
   function notificationDue() {
-    return Boolean(currentSession?.authenticated && oneSignalInstance?.Notifications.isPushSupported()
-      && !oneSignalInstance.User.PushSubscription.optedIn
-      && (typeof Notification === 'undefined' || Notification.permission !== 'denied')
-      && Date.now() >= reminderAt);
+    return Boolean(
+      currentSession?.authenticated &&
+      oneSignalInstance?.Notifications.isPushSupported() &&
+      !oneSignalInstance.User.PushSubscription.optedIn &&
+      (typeof Notification === 'undefined' || Notification.permission !== 'denied') &&
+      Date.now() >= reminderAt
+    );
   }
 
   async function requestWelcomePermission() {
@@ -41,8 +48,11 @@
     try {
       // Run optIn directly in the tap handler for browsers that require a user gesture.
       await oneSignalInstance.User.PushSubscription.optIn();
-      if (!oneSignalInstance.User.PushSubscription.optedIn
-        && (typeof Notification === 'undefined' || Notification.permission === 'default')) remindLater();
+      if (
+        !oneSignalInstance.User.PushSubscription.optedIn &&
+        (typeof Notification === 'undefined' || Notification.permission === 'default')
+      )
+        remindLater();
     } catch {
       remindLater();
     } finally {
@@ -64,9 +74,13 @@
     notificationOptions.querySelector('[data-notification-enable]').addEventListener('click', requestWelcomePermission);
     notificationOptions.querySelector('[data-notification-later]').addEventListener('click', remindLater);
     (dialog.querySelector('.site-dialog-body') || dialog).append(notificationOptions);
-    dialog.addEventListener('close', () => {
-      if (dialog.contains(notificationOptions)) notificationOptions.remove();
-    }, { once: true });
+    dialog.addEventListener(
+      'close',
+      () => {
+        if (dialog.contains(notificationOptions)) notificationOptions.remove();
+      },
+      { once: true }
+    );
   }
 
   function maybeShowNotificationWelcome() {
@@ -74,17 +88,23 @@
   }
 
   window.addEventListener('miu:startup-prompt-open', event => showNotificationOptions(event.detail.dialog));
-  document.addEventListener('click', event => {
-    if (!event.isTrusted || automaticAttempted || !notificationDue()) return;
-    if (event.target.closest?.('dialog, a[href], input, textarea, select, #headerNotificationToggle')) return;
-    void requestWelcomePermission();
-  }, true);
+  document.addEventListener(
+    'click',
+    event => {
+      if (!event.isTrusted || automaticAttempted || !notificationDue()) return;
+      if (event.target.closest?.('dialog, a[href], input, textarea, select, #headerNotificationToggle')) return;
+      void requestWelcomePermission();
+    },
+    true
+  );
 
   function withTimeout(promise, milliseconds, code) {
     let timer;
     return Promise.race([
       promise,
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(code)), milliseconds); })
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(code)), milliseconds);
+      })
     ]).finally(() => clearTimeout(timer));
   }
 
@@ -130,25 +150,36 @@
     const optedIn = Boolean(oneSignalInstance.User.PushSubscription.optedIn);
     toggle.disabled = permissionDenied;
     toggle.textContent = optedIn ? 'Turn off notifications' : permissionDenied ? 'Notifications blocked' : 'Turn on notifications';
-    announce(permissionDenied
-      ? 'Notifications are blocked in browser settings. Change this site’s permission there to enable them.'
-      : optedIn ? 'Notifications are on.' : 'Notifications are off.',
-    permissionDenied);
+    announce(
+      permissionDenied
+        ? 'Notifications are blocked in browser settings. Change this site’s permission there to enable them.'
+        : optedIn
+          ? 'Notifications are on.'
+          : 'Notifications are off.',
+      permissionDenied
+    );
   }
 
   async function loadOneSignal() {
     if (initialization) return initialization;
     initialization = (async () => {
-      const configResponse = await withTimeout(fetch('/api/notifications/config', {
-        cache: 'no-store', siteStartupNonBlocking: true
-      }), 10000, 'ONESIGNAL_CONFIG_TIMEOUT');
+      const configResponse = await withTimeout(
+        fetch('/api/notifications/config', {
+          cache: 'no-store',
+          siteStartupNonBlocking: true
+        }),
+        10000,
+        'ONESIGNAL_CONFIG_TIMEOUT'
+      );
       if (!configResponse.ok) throw new Error(`NOTIFICATION_CONFIG_HTTP_${configResponse.status}`);
       const config = await configResponse.json();
       const originMismatch = config.origin && config.origin !== location.origin;
       if (!config.enabled || !config.appId || originMismatch) {
         sdkUnavailable = true;
         notificationConfigMissing = true;
-        sdkUnavailableMessage = originMismatch ? 'Push notifications are unavailable on this address.' : 'Push notifications are not configured for this site yet.';
+        sdkUnavailableMessage = originMismatch
+          ? 'Push notifications are unavailable on this address.'
+          : 'Push notifications are not configured for this site yet.';
         render();
         return null;
       }
@@ -162,7 +193,10 @@
       let attemptActive = true;
       let script;
       let deferredHandler;
-      const sdkReady = new Promise((resolve, reject) => { resolveSdk = resolve; rejectSdk = reject; });
+      const sdkReady = new Promise((resolve, reject) => {
+        resolveSdk = resolve;
+        rejectSdk = reject;
+      });
       const removePendingInitialization = () => {
         attemptActive = false;
         if (Array.isArray(window.OneSignalDeferred) && deferredHandler) {
@@ -171,7 +205,7 @@
         }
         script?.remove();
       };
-      deferredHandler = async (OneSignal) => {
+      deferredHandler = async OneSignal => {
         if (!attemptActive) return;
         try {
           await OneSignal.init({
@@ -191,7 +225,8 @@
       script = document.createElement('script');
       script.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
       script.async = true;
-      script.onerror = () => rejectSdk(new Error('The OneSignal SDK could not be downloaded. Check the network or content blocker and retry.'));
+      script.onerror = () =>
+        rejectSdk(new Error('The OneSignal SDK could not be downloaded. Check the network or content blocker and retry.'));
       document.head.appendChild(script);
       try {
         oneSignalInstance = await withTimeout(sdkReady, 12000, 'ONESIGNAL_SDK_TIMEOUT');
@@ -204,13 +239,13 @@
       oneSignalInstance.Notifications.addEventListener('permissionChange', render);
       render();
       return oneSignalInstance;
-    })().catch((error) => {
+    })().catch(error => {
       const networkUnavailable = error.name === 'TypeError' || /^NOTIFICATION_CONFIG_(HTTP_|TIMEOUT)/.test(error.message);
       sdkUnavailableMessage = networkUnavailable
         ? 'The notification service could not be reached. Check the connection and retry.'
         : error.message === 'ONESIGNAL_SDK_TIMEOUT'
-        ? 'OneSignal took too long to start. Check the connection and retry.'
-        : (error.message || 'OneSignal could not start. Check the connection and retry.').slice(0, 220);
+          ? 'OneSignal took too long to start. Check the connection and retry.'
+          : (error.message || 'OneSignal could not start. Check the connection and retry.').slice(0, 220);
       if (!networkUnavailable) console.warn('Push notifications are currently unavailable:', error.name || 'Error', error.message || '');
       sdkUnavailable = true;
       render();
@@ -240,9 +275,15 @@
     try {
       const OneSignal = await loadOneSignal();
       if (!OneSignal || revision !== sessionRevision) return;
-      const identityResponse = await withTimeout(fetch('/api/notifications/identity', {
-        cache: 'no-store', credentials: 'same-origin', siteStartupNonBlocking: true
-      }), 10000, 'NOTIFICATION_IDENTITY_TIMEOUT');
+      const identityResponse = await withTimeout(
+        fetch('/api/notifications/identity', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+          siteStartupNonBlocking: true
+        }),
+        10000,
+        'NOTIFICATION_IDENTITY_TIMEOUT'
+      );
       if (!identityResponse.ok) throw new Error(`NOTIFICATION_IDENTITY_HTTP_${identityResponse.status}`);
       const identity = await identityResponse.json();
       if (!identity.externalId) throw new Error('NOTIFICATION_IDENTITY_MISSING');
@@ -302,9 +343,10 @@
         outcomeMessage = 'Notifications are blocked in browser settings. Change this site’s permission there to enable them.';
       } else {
         await OneSignal.User.PushSubscription.optIn();
-        outcomeMessage = Notification.permission === 'granted'
-          ? 'Your notification preference has been updated.'
-          : 'No permission was granted. You can try again whenever you are ready.';
+        outcomeMessage =
+          Notification.permission === 'granted'
+            ? 'Your notification preference has been updated.'
+            : 'No permission was granted. You can try again whenever you are ready.';
       }
     } catch (error) {
       outcomeMessage = 'We could not update notifications right now. Please try again later.';
@@ -328,7 +370,7 @@
     }
   };
 
-  window.addEventListener('miu:push-account-session-changed', (event) => setSession(event.detail).catch(() => {}));
+  window.addEventListener('miu:push-account-session-changed', event => setSession(event.detail).catch(() => {}));
   async function prepareFirstVisitPrompt() {
     try {
       let session = window.__miuAccountSession;
@@ -337,7 +379,9 @@
           session = await window.__miuAccountSessionRequest();
         } else {
           const response = await fetch('/api/site/account-session', {
-            cache: 'no-store', credentials: 'same-origin', siteStartupNonBlocking: true
+            cache: 'no-store',
+            credentials: 'same-origin',
+            siteStartupNonBlocking: true
           });
           if (response.ok) session = await response.json();
         }

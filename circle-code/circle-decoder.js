@@ -1,7 +1,7 @@
 import { crc16, isScheduleRingCode, SCHEDULE_RING_SECTORS } from './circle-schedule.js';
 
-const RING_FRACTIONS_5 = [0.42, 0.54, 0.66, 0.78, 0.90];
-const RING_FRACTIONS_6 = [0.38, 0.48, 0.58, 0.68, 0.78, 0.90];
+const RING_FRACTIONS_5 = [0.42, 0.54, 0.66, 0.78, 0.9];
+const RING_FRACTIONS_6 = [0.38, 0.48, 0.58, 0.68, 0.78, 0.9];
 const SECTORS = 16;
 
 function lumaAt(data, width, height, x, y) {
@@ -46,7 +46,7 @@ function findDiscBounds(data, width, height, threshold = 62) {
   return {
     cx: (minX + maxX) / 2,
     cy: (minY + maxY) / 2,
-    radius: (w + h) / 4,
+    radius: (w + h) / 4
   };
 }
 
@@ -70,10 +70,7 @@ function findAdaptiveDiscCandidates(data, width, height) {
     }
   }
   if (maxL - minL < 38) return [];
-  const thresholds = [
-    Math.max(68, Math.min(135, minL + (maxL - minL) * 0.34)),
-    Math.max(85, Math.min(150, minL + (maxL - minL) * 0.45)),
-  ];
+  const thresholds = [Math.max(68, Math.min(135, minL + (maxL - minL) * 0.34)), Math.max(85, Math.min(150, minL + (maxL - minL) * 0.45))];
   const candidates = [];
   const frameCx = width / 2;
   const frameCy = height / 2;
@@ -87,7 +84,11 @@ function findAdaptiveDiscCandidates(data, width, height) {
       let tail = 0;
       queue[tail++] = start;
       visited[start] = 1;
-      let minGx = gw, maxGx = -1, minGy = gh, maxGy = -1, area = 0;
+      let minGx = gw,
+        maxGx = -1,
+        minGy = gh,
+        maxGy = -1,
+        area = 0;
       while (head < tail) {
         const idx = queue[head++];
         const gx = idx % gw;
@@ -97,10 +98,22 @@ function findAdaptiveDiscCandidates(data, width, height) {
         if (gx > maxGx) maxGx = gx;
         if (gy < minGy) minGy = gy;
         if (gy > maxGy) maxGy = gy;
-        if (gx > 0 && !visited[idx - 1] && lumas[idx - 1] < th) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
-        if (gx + 1 < gw && !visited[idx + 1] && lumas[idx + 1] < th) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
-        if (gy > 0 && !visited[idx - gw] && lumas[idx - gw] < th) { visited[idx - gw] = 1; queue[tail++] = idx - gw; }
-        if (gy + 1 < gh && !visited[idx + gw] && lumas[idx + gw] < th) { visited[idx + gw] = 1; queue[tail++] = idx + gw; }
+        if (gx > 0 && !visited[idx - 1] && lumas[idx - 1] < th) {
+          visited[idx - 1] = 1;
+          queue[tail++] = idx - 1;
+        }
+        if (gx + 1 < gw && !visited[idx + 1] && lumas[idx + 1] < th) {
+          visited[idx + 1] = 1;
+          queue[tail++] = idx + 1;
+        }
+        if (gy > 0 && !visited[idx - gw] && lumas[idx - gw] < th) {
+          visited[idx - gw] = 1;
+          queue[tail++] = idx - gw;
+        }
+        if (gy + 1 < gh && !visited[idx + gw] && lumas[idx + gw] < th) {
+          visited[idx + gw] = 1;
+          queue[tail++] = idx + gw;
+        }
       }
       if (area < 28) continue;
       const touchesAllEdges = minGx === 0 && maxGx === gw - 1 && minGy === 0 && maxGy === gh - 1;
@@ -126,7 +139,7 @@ function findOrientationAngleAt(data, width, height, cx, cy, discRadius, fractio
   // Try strict MIU Burgundy first, then camera-tolerant burgundy for phone screens under glare.
   const profiles = [
     [110, 55, 45],
-    [88, 34, 26],
+    [88, 34, 26]
   ];
   for (const [minRed, minRG, minRB] of profiles) {
     let sumSin = 0;
@@ -231,15 +244,19 @@ function decodeLayout(data, width, height, disc, fractions) {
 // Where a pass is in the picture, also when it is too blurred or too far to read: a dark disc with the burgundy
 // marks on its ring. Null when there is none.
 export function findMiuCirclePass(data, width, height) {
-  return findAdaptiveDiscCandidates(data, width, height).find(({ cx, cy, radius }) => [RING_FRACTIONS_6, RING_FRACTIONS_5]
-    .some(fractions => findOrientationAngleAt(data, width, height, cx, cy, radius, fractions[4]) !== null)) || null;
+  return (
+    findAdaptiveDiscCandidates(data, width, height).find(({ cx, cy, radius }) =>
+      [RING_FRACTIONS_6, RING_FRACTIONS_5].some(
+        fractions => findOrientationAngleAt(data, width, height, cx, cy, radius, fractions[4]) !== null
+      )
+    ) || null
+  );
 }
 
 export function decodeMiuCircleCode(data, width, height) {
-  const tryDisc = (disc) => {
+  const tryDisc = disc => {
     if (!disc || disc.radius < 38) return null;
-    return decodeLayout(data, width, height, disc, RING_FRACTIONS_6)
-      ?? decodeLayout(data, width, height, disc, RING_FRACTIONS_5);
+    return decodeLayout(data, width, height, disc, RING_FRACTIONS_6) ?? decodeLayout(data, width, height, disc, RING_FRACTIONS_5);
   };
   const direct = tryDisc(findDiscBounds(data, width, height, 62));
   if (direct) return direct;

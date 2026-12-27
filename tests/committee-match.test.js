@@ -19,6 +19,29 @@ test('different committees stay apart', () => {
 });
 
 test('every club names its IT committee differently; teaching and other committees are not it', () => {
-  for (const name of ['IT', 'it committee', 'Innovation & Technology', 'Information Technology', 'Technical', 'Technical Committee', 'Tech', 'Software Development', 'Head of IT']) assert.equal(isItCommittee(name), true, name);
-  for (const name of ['', undefined, 'Technical Training', 'Technical Coaches', 'Business development', 'Media', 'R&D', 'Recruitment', 'Organizer & Ushering', 'Cyber Security']) assert.equal(isItCommittee(name), false, String(name));
+  for (const name of [
+    'IT',
+    'it committee',
+    'Innovation & Technology',
+    'Information Technology',
+    'Technical',
+    'Technical Committee',
+    'Tech',
+    'Software Development',
+    'Head of IT'
+  ])
+    assert.equal(isItCommittee(name), true, name);
+  for (const name of [
+    '',
+    undefined,
+    'Technical Training',
+    'Technical Coaches',
+    'Business development',
+    'Media',
+    'R&D',
+    'Recruitment',
+    'Organizer & Ushering',
+    'Cyber Security'
+  ])
+    assert.equal(isItCommittee(name), false, String(name));
 });

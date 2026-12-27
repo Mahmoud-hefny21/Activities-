@@ -8,14 +8,10 @@ export const HomeView = () => (
         <h1 id="homePageTitle">
           <DefaultHomepageTitle />
         </h1>
-        <p id="homePageSubtitle">
-          {defaultSubtitle}
-        </p>
+        <p id="homePageSubtitle">{defaultSubtitle}</p>
         <div className="miu-hero-actions">
           <a className="primary-btn miu-explore" href="/clubs">
-            Explore clubs
-            {' '}
-            <span aria-hidden="true">→</span>
+            Explore clubs <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
@@ -60,9 +56,7 @@ export const HomeView = () => (
               ›
             </button>
             <a href="/clubs">
-              View all clubs
-              {' '}
-              <span aria-hidden="true">→</span>
+              View all clubs <span aria-hidden="true">→</span>
             </a>
           </div>
         </header>
@@ -75,22 +69,15 @@ export const HomeView = () => (
           <div className="miu-upcoming-actions">
             <button className="slide-arrow slide-prev" id="slidePrev" type="button" aria-label="Previous event" hidden>
               ‹
-            </button>
-            {' '}
+            </button>{' '}
             <button className="slide-arrow slide-next" id="slideNext" type="button" aria-label="Next event" hidden>
               ›
-            </button>
-            {' '}
+            </button>{' '}
             <a href="/pages/miu-hub.html">
-              MIU Hub
-              {' '}
-              <span aria-hidden="true">→</span>
-            </a>
-            {' '}
+              MIU Hub <span aria-hidden="true">→</span>
+            </a>{' '}
             <a href="/pages/events.html">
-              Events
-              {' '}
-              <span aria-hidden="true">→</span>
+              Events <span aria-hidden="true">→</span>
             </a>
           </div>
         </header>
@@ -101,13 +88,9 @@ export const HomeView = () => (
     <a className="miu-campus-banner" href="/clubs" aria-label="Be a part of something bigger. Explore clubs">
       <div className="miu-banner-heading">
         <span>
-          Be a
-          {' '}
-          <em>part</em>
+          Be a <em>part</em>
           <br />
-          of something
-          {' '}
-          <em>bigger!</em>
+          of something <em>bigger!</em>
         </span>
       </div>
     </a>
@@ -116,24 +99,15 @@ export const HomeView = () => (
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Club directory</span>
           <h1 id="clubsPageTitle" className="miu-ref-hero-title">
-            Explore
-            {' '}
-            <em>Clubs</em>
+            Explore <em>Clubs</em>
           </h1>
         </div>
       </div>
       <header className="miu-section-heading clubs-ref-heading">
         <h2 id="browseClubsTitle">All clubs</h2>
         <p className="miu-club-availability">
-          <strong id="fullClubsStat">—</strong>
-          {' '}
-          Full
-          {' '}
-          <span aria-hidden="true">·</span>
-          {' '}
-          <strong id="openingSoonClubsStat">—</strong>
-          {' '}
-          Opening soon
+          <strong id="fullClubsStat">—</strong> Full <span aria-hidden="true">·</span> <strong id="openingSoonClubsStat">—</strong> Opening
+          soon
         </p>
       </header>
       <div className="search-filter-section clubs-ref-controls" id="searchFilterSection">
@@ -145,11 +119,25 @@ export const HomeView = () => (
             </svg>
             <input id="clubSearchInput" type="search" aria-label="Search clubs" placeholder="Search clubs, events, or activities…" />
           </label>
-          <button id="clubFilterToggleBtn" className="clubs-ref-filter-btn" type="button" aria-label="Show open clubs only" aria-pressed="false" title="Show open clubs only">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button
+            id="clubFilterToggleBtn"
+            className="clubs-ref-filter-btn"
+            type="button"
+            aria-label="Show open clubs only"
+            aria-pressed="false"
+            title="Show open clubs only"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M4 6h16M7 12h10m-7 6h4"></path>
-            </svg>
-            {' '}
+            </svg>{' '}
             <span className="clubs-ref-filter-dot" aria-hidden="true"></span>
           </button>
         </div>
@@ -165,14 +153,24 @@ export const HomeView = () => (
       </div>
       <div id="clubGrid" className="club-grid clubs-ref-grid"></div>
       <div id="emptyClubsState" className="empty-state hidden">
-        <svg className="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          className="empty-state-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
           <path d="M8 11h6"></path>
         </svg>
         <h3>No matching clubs found</h3>
         <p>Try another search.</p>
-        <button id="clearFiltersBtn" className="secondary-btn" type="button">Clear filters</button>
+        <button id="clearFiltersBtn" className="secondary-btn" type="button">
+          Clear filters
+        </button>
       </div>
     </section>
   </section>

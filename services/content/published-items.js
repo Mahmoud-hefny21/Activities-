@@ -5,7 +5,13 @@ const { contentSingularLabel } = require('./request-fields');
 const collaboration = require('./collaboration');
 const { site } = require('../platform/site-state');
 
-const committeeStage = { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
+const committeeStage = {
+  supervisor: 'pending_supervisor',
+  pr: 'pending_pr',
+  english: 'pending_english',
+  security: 'pending_security',
+  dean: 'pending_dean'
+};
 const committeeRoleLabels = ROLE_NAMES;
 
 // An approved year plan replaces the club's public calendar as a whole.
@@ -15,11 +21,11 @@ function publishYearPlan(club, record) {
 }
 const contentClubField = { event: 'events', feed: 'posts', sponsor: 'sponsors', booth: 'booths' };
 // Club stories are feed requests marked format 'story'; once approved they live in club.stories (shown for 24 hours).
-const clubFieldFor = record => record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type];
+const clubFieldFor = record => (record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type]);
 
 function addCommitteeClubImage(record) {
   const { _id, __v, ...item } = typeof record.toObject === 'function' ? record.toObject() : record;
-  const club = site.clubs.find((entry) => Number(entry.id) === Number(item.clubId));
+  const club = site.clubs.find(entry => Number(entry.id) === Number(item.clubId));
   return { ...item, clubImage: club?.image || '' };
 }
 
@@ -34,9 +40,10 @@ async function takeOffClub(record) {
 function removePublishedItem(club, record) {
   const field = clubFieldFor(record);
   if (!club || !field) return;
-  const matchesRequest = (item) => Number(item.requestId) === Number(record.id)
-    || (!item.requestId && item.title === record.title && item.date === record.date && item.description === record.description);
-  club[field] = (club[field] || []).filter((item) => !matchesRequest(item));
+  const matchesRequest = item =>
+    Number(item.requestId) === Number(record.id) ||
+    (!item.requestId && item.title === record.title && item.date === record.date && item.description === record.description);
+  club[field] = (club[field] || []).filter(item => !matchesRequest(item));
 }
 
 // The published item stored on the club document after the Dean approves.
@@ -124,16 +131,29 @@ function contentNotice(roleLabel, action, type, comment) {
 
 function shapeClubContentRecord(record) {
   const { _id, __v, ...rest } = record;
-  const privateReturnEvents = (rest.workflowHistory || []).filter((event) => event.role === 'dean'
-    && ['returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action));
-  const privateReturnComments = new Set(privateReturnEvents.map((event) => event.comment).filter(Boolean));
-  rest.workflowHistory = (rest.workflowHistory || []).map((event) => privateReturnComments.has(event.comment)
-    && ['returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action) ? { ...event, comment: '' } : event);
-  rest.commentHistory = (rest.commentHistory || []).filter((entry) => entry.role !== 'dean' || !privateReturnComments.has(entry.text));
+  const privateReturnEvents = (rest.workflowHistory || []).filter(
+    event => event.role === 'dean' && ['returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action)
+  );
+  const privateReturnComments = new Set(privateReturnEvents.map(event => event.comment).filter(Boolean));
+  rest.workflowHistory = (rest.workflowHistory || []).map(event =>
+    privateReturnComments.has(event.comment) && ['returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action)
+      ? { ...event, comment: '' }
+      : event
+  );
+  rest.commentHistory = (rest.commentHistory || []).filter(entry => entry.role !== 'dean' || !privateReturnComments.has(entry.text));
   if (rest.comments?.dean) {
-    rest.comments = { ...rest.comments, dean: rest.comments.dean.split('\n').filter((line) => !privateReturnComments.has(line)).join('\n') };
+    rest.comments = {
+      ...rest.comments,
+      dean: rest.comments.dean
+        .split('\n')
+        .filter(line => !privateReturnComments.has(line))
+        .join('\n')
+    };
   }
-  rest.clubNotice = String(rest.clubNotice || '').replace(/^(Dean(?: of Student Life)? returned the .*?) with this comment:.*$/, '$1 for another review.');
+  rest.clubNotice = String(rest.clubNotice || '').replace(
+    /^(Dean(?: of Student Life)? returned the .*?) with this comment:.*$/,
+    '$1 for another review.'
+  );
   return rest;
 }
 
@@ -141,7 +161,7 @@ function appendCommitteeComment(record, role, text) {
   if (!text || !['pr', 'english', 'security', 'dean'].includes(role)) return;
   record.comments[role] = [record.comments[role], text].filter(Boolean).join('\n').slice(-10000);
   record.commentHistory.push({ role, text, createdAt: new Date() });
-  record.hiddenCommentRoles = (record.hiddenCommentRoles || []).filter((hiddenRole) => hiddenRole !== role);
+  record.hiddenCommentRoles = (record.hiddenCommentRoles || []).filter(hiddenRole => hiddenRole !== role);
 }
 
 function appendWorkflowEvent(record, role, action, fromStatus, toStatus, comment = '', actor = {}) {
@@ -168,8 +188,9 @@ async function lastContentId(session = null) {
 
 // Two submissions in the same moment read the same highest id; the one that loses takes the next number instead of failing.
 async function createWithNextContentId(create, attempts = 8) {
-  try { return await create(await lastContentId() + 1); }
-  catch (error) {
+  try {
+    return await create((await lastContentId()) + 1);
+  } catch (error) {
     if (error.code !== 11000 || !error.keyPattern?.id || attempts <= 1) throw error;
     await new Promise(resolve => setTimeout(resolve, Math.random() * 150)); // apart, so they do not collide again
     return createWithNextContentId(create, attempts - 1);
@@ -177,6 +198,19 @@ async function createWithNextContentId(create, attempts = 8) {
 }
 
 module.exports = {
-  contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan, removePublishedItem, committeeRoleLabels, createWithNextContentId,
-  appendWorkflowEvent, shapeClubContentRecord, committeeStage, addCommitteeClubImage, appendCommitteeComment, contentNotice, takeOffClub, lastContentId
+  contentClubField,
+  clubFieldFor,
+  buildPublishedItem,
+  publishYearPlan,
+  removePublishedItem,
+  committeeRoleLabels,
+  createWithNextContentId,
+  appendWorkflowEvent,
+  shapeClubContentRecord,
+  committeeStage,
+  addCommitteeClubImage,
+  appendCommitteeComment,
+  contentNotice,
+  takeOffClub,
+  lastContentId
 };

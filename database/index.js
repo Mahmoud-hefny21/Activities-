@@ -10,6 +10,7 @@ module.exports = {
   isValidObjectId,
   bindModel: model => require('./models').bindModel(model),
   connection: runtime.connection,
-  connect: () => runtime.connect(), disconnect: runtime.disconnect,
+  connect: () => runtime.connect(),
+  disconnect: runtime.disconnect,
   startSession: async () => new runtime.Session()
 };

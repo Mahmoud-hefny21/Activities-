@@ -16,6 +16,9 @@ test('reviewed live legacy indexes retain their uniqueness in the generated SQL 
       assert.ok(sql.includes('INDEX [' + index.name + ']'));
       if (name !== 'AttendanceSession') assert.ok(sql.includes('CREATE UNIQUE NONCLUSTERED INDEX [' + index.name + ']'));
     }
-    assert.equal(spec.model.schema.indexes().some(([keys]) => JSON.stringify(keys) === JSON.stringify(legacy[0].keys)), false);
+    assert.equal(
+      spec.model.schema.indexes().some(([keys]) => JSON.stringify(keys) === JSON.stringify(legacy[0].keys)),
+      false
+    );
   }
 });

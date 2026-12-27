@@ -5,37 +5,90 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, StaffBanner, StaffHead } from '../../components/shared/staff-dashboard.jsx';
+import {
+  ApprovalPage,
+  MenuItem,
+  MenuStart,
+  NumberCard,
+  OverviewPanel,
+  StaffBanner,
+  StaffHead
+} from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 import { cairoToday, plural } from '../../lib/helpers.js';
-export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
+export const htmlProps = { lang: 'en' };
+export const bodyProps = { className: 'miu-events-dashboard-page staff-dashboard approval-dashboard' };
 
 export const Head = () => (
-  <StaffHead title="University Events Dashboard" live meta={<meta name="theme-color" content="#101827" />}
+  <StaffHead
+    title="University Events Dashboard"
+    live
+    meta={<meta name="theme-color" content="#101827" />}
     styles={['modal-controls', 'pages/event-reports', 'pages/miu-events-dashboard', 'story-share-card']}
-    scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']} />
+    scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']}
+  />
 );
 
 export function Body() {
   return (
-    <ApprovalPage heading="University Events dashboard" scope="miu_events" label="University Events dashboard" brand="University Events" brandNote="Events Dashboard"
-      menu={<>
-        <MenuStart title="MIU EVENTS" overview="miuEventsOverview" />
-        <h3>EVENT MANAGEMENT</h3>
-        <MenuItem href="#miuEventsPanel" panel="miuEventsPanel">{"MIU events & posts"}</MenuItem>
-        <MenuItem href="#miuEventRegistrationsPanel" panel="miuEventRegistrationsPanel">Registrations</MenuItem>
-        <h3>DOWNLOADS</h3>
-        <MenuItem href="/pages/miu-attendance.html">Take MIU event attendance</MenuItem>
-      </>}>
+    <ApprovalPage
+      heading="University Events dashboard"
+      scope="miu_events"
+      label="University Events dashboard"
+      brand="University Events"
+      brandNote="Events Dashboard"
+      menu={
+        <>
+          <MenuStart title="MIU EVENTS" overview="miuEventsOverview" />
+          <h3>EVENT MANAGEMENT</h3>
+          <MenuItem href="#miuEventsPanel" panel="miuEventsPanel">
+            {'MIU events & posts'}
+          </MenuItem>
+          <MenuItem href="#miuEventRegistrationsPanel" panel="miuEventRegistrationsPanel">
+            Registrations
+          </MenuItem>
+          <h3>DOWNLOADS</h3>
+          <MenuItem href="/pages/miu-attendance.html">Take MIU event attendance</MenuItem>
+        </>
+      }
+    >
       <section id="committee-overview" className="committee-card miu-events-dashboard-content">
         <StaffBanner title="University Events" note="University events and announcements." />
-        <OverviewPanel id="miuEventsOverview" columns="4"
-          after={<p className="miu-events-overview-actions"><a className="secondary-btn" href="/pages/miu-hub.html">Open MIU Hub</a></p>}>
-          <NumberCard label="Published updates" note="All events and announcements" count={{ id: 'miuEventsCount', children: '' }} panel="miuEventsPanel" />
-          <NumberCard label="Upcoming events" note="Shown on Home and Calendar" count={{ id: 'miuUpcomingCount', children: '' }} panel="miuEventsPanel" />
-          <NumberCard label="Announcements" note="Listed in MIU Hub" count={{ id: 'miuAnnouncementCount', children: '' }} panel="miuEventsPanel" />
-          <NumberCard label="Faculty posts" note="Published as a faculty" count={{ id: 'miuFacultyCount', children: '' }} panel="miuEventsPanel" />
+        <OverviewPanel
+          id="miuEventsOverview"
+          columns="4"
+          after={
+            <p className="miu-events-overview-actions">
+              <a className="secondary-btn" href="/pages/miu-hub.html">
+                Open MIU Hub
+              </a>
+            </p>
+          }
+        >
+          <NumberCard
+            label="Published updates"
+            note="All events and announcements"
+            count={{ id: 'miuEventsCount', children: '' }}
+            panel="miuEventsPanel"
+          />
+          <NumberCard
+            label="Upcoming events"
+            note="Shown on Home and Calendar"
+            count={{ id: 'miuUpcomingCount', children: '' }}
+            panel="miuEventsPanel"
+          />
+          <NumberCard
+            label="Announcements"
+            note="Listed in MIU Hub"
+            count={{ id: 'miuAnnouncementCount', children: '' }}
+            panel="miuEventsPanel"
+          />
+          <NumberCard
+            label="Faculty posts"
+            note="Published as a faculty"
+            count={{ id: 'miuFacultyCount', children: '' }}
+            panel="miuEventsPanel"
+          />
         </OverviewPanel>
         <section id="miuEventsPanel" className="committee-overview-panel" hidden></section>
         <section id="miuEventRegistrationsPanel" className="committee-overview-panel" hidden></section>
@@ -48,15 +101,39 @@ export function Body() {
 // and panels stay server-rendered for the dashboard sidebar component. The admin dashboard's Publishing tool
 // (services/admin/admin-dashboard-pages.js) embeds the same App with only #miuEventsPanel present.
 const MIU = { key: 'miu', name: 'Misr International University', image: MIU_SEAL };
-const FILL = { universityPostType: 'type', universityPostTitle: 'title', universityPostDescription: 'description', universityPostDate: 'date', universityPostTime: 'time', universityPostLocation: 'location', universityQuestion: 'question' };
+const FILL = {
+  universityPostType: 'type',
+  universityPostTitle: 'title',
+  universityPostDescription: 'description',
+  universityPostDate: 'date',
+  universityPostTime: 'time',
+  universityPostLocation: 'location',
+  universityQuestion: 'question'
+};
 const isLogo = source => window.isMiuEventLogo(source);
 
 async function request(url, options = {}) {
-  const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) } });
-  if (!response.ok) { let body = {}; try { body = await response.json(); } catch { /* No JSON body. */ } throw new Error(body.message || `Request failed (${response.status}).`); }
+  const response = await fetch(url, {
+    credentials: 'same-origin',
+    ...options,
+    headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
+  });
+  if (!response.ok) {
+    let body = {};
+    try {
+      body = await response.json();
+    } catch {
+      /* No JSON body. */
+    }
+    throw new Error(body.message || `Request failed (${response.status}).`);
+  }
   return response.status === 204 ? null : response.json();
 }
-const Message = ({ id, message, children }) => <p id={id} className={'message' + (message.error ? ' error' : '')} role="status" aria-live="polite">{message.text ?? children}</p>;
+const Message = ({ id, message, children }) => (
+  <p id={id} className={'message' + (message.error ? ' error' : '')} role="status" aria-live="polite">
+    {message.text ?? children}
+  </p>
+);
 
 function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stories }) {
   const formRef = useRef(null);
@@ -73,8 +150,14 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   const element = id => formRef.current.elements[id] || document.getElementById(id);
 
   useEffect(() => {
-    request('/api/miu-events/faculties', { cache: 'no-store' }).then(setFaculties).catch(() => { /* MIU stays available when the faculty list cannot load. */ });
-    return () => { if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl); };
+    request('/api/miu-events/faculties', { cache: 'no-store' })
+      .then(setFaculties)
+      .catch(() => {
+        /* MIU stays available when the faculty list cannot load. */
+      });
+    return () => {
+      if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl);
+    };
   }, []);
   const publisher = faculties.find(faculty => faculty.key === fields.publishedAs) || MIU;
   const isEvent = fields.type === 'event';
@@ -82,17 +165,29 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   const canSchedule = !editing || Boolean(editing.publishAt && new Date(editing.publishAt).getTime() > Date.now());
   const existingPhoto = editing?.image && !isLogo(editing.image) ? editing.image : '';
   const shownImage = fields.imageChoice === 'logo' ? MIU.image : fields.imageChoice === 'custom' ? preview || existingPhoto : '';
-  const dropPreview = () => { if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl); upload.current.previewUrl = ''; setPreview(''); };
+  const dropPreview = () => {
+    if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl);
+    upload.current.previewUrl = '';
+    setPreview('');
+  };
   const change = (key, value) => setFields(current => ({ ...current, [key]: value }));
 
   function chooseImage(choice) {
     change('imageChoice', choice);
-    if (choice !== 'custom') { element('universityPostImage').value = ''; dropPreview(); }
+    if (choice !== 'custom') {
+      element('universityPostImage').value = '';
+      dropPreview();
+    }
   }
   function pickFile(event) {
-    const input = event.currentTarget, file = input.files?.[0];
+    const input = event.currentTarget,
+      file = input.files?.[0];
     if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { input.value = ''; setMessage({ text: 'Choose a PNG, JPG, or WebP image up to 10 MB.', error: true }); return; }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      input.value = '';
+      setMessage({ text: 'Choose a PNG, JPG, or WebP image up to 10 MB.', error: true });
+      return;
+    }
     dropPreview();
     upload.current.previewUrl = URL.createObjectURL(file);
     setPreview(upload.current.previewUrl);
@@ -120,15 +215,23 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
     form.dataset.miuDirty = 'true';
     setMessage({ text: '' });
     // Attendance is set after the fields re-render (it is reset to "false" for announcements).
-    requestAnimationFrame(() => { element('universityPostAttendance').value = String(post.attendanceEnabled === true); });
+    requestAnimationFrame(() => {
+      element('universityPostAttendance').value = String(post.attendanceEnabled === true);
+    });
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     element('universityPostTitle').focus({ preventScroll: true });
   }
   async function remove(post, button) {
-    if (!await confirmAction('Remove this MIU post from the public website?')) return;
+    if (!(await confirmAction('Remove this MIU post from the public website?'))) return;
     button.disabled = true;
-    try { await request(`/api/miu-events/content/${post.id}`, { method: 'DELETE' }); window.miuLiveData?.invalidate(['universityContent']); await reload(); }
-    catch (error) { setListMessage({ text: error.message, error: true }); button.disabled = false; }
+    try {
+      await request(`/api/miu-events/content/${post.id}`, { method: 'DELETE' });
+      window.miuLiveData?.invalidate(['universityContent']);
+      await reload();
+    } catch (error) {
+      setListMessage({ text: error.message, error: true });
+      button.disabled = false;
+    }
   }
   function onReset() {
     setEditing(null);
@@ -139,22 +242,55 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
     formRef.current.dataset.miuDirty = 'false';
     dropPreview();
     // The browser restores the defaults after this event.
-    setTimeout(() => setFields({ type: element('universityPostType').value, interaction: element('universityInteraction').value, imageChoice: 'logo', publishedAs: element('universityPublishedAs').value }), 0);
+    setTimeout(
+      () =>
+        setFields({
+          type: element('universityPostType').value,
+          interaction: element('universityInteraction').value,
+          imageChoice: 'logo',
+          publishedAs: element('universityPublishedAs').value
+        }),
+      0
+    );
   }
   async function onSubmit(event) {
     event.preventDefault();
-    const form = formRef.current, value = id => element(id).value;
+    const form = formRef.current,
+      value = id => element(id).value;
     setBusy(true);
     setMessage({ text: editing ? 'Saving changes…' : 'Publishing…' });
     try {
       const registrationEnabled = isEvent && value('universityPostRegistration') === 'true';
-      const imageChoice = form.elements.imageChoice.value, file = element('universityPostImage').files?.[0];
+      const imageChoice = form.elements.imageChoice.value,
+        file = element('universityPostImage').files?.[0];
       if (imageChoice === 'custom' && !file && (!editing?.image || isLogo(editing.image))) throw new Error('Choose an image to upload.');
-      const payload = { type: value('universityPostType'), interaction: value('universityInteraction'), question: value('universityQuestion').trim(), options: value('universityOptions').split('\n').map(line => line.trim()).filter(Boolean), title: value('universityPostTitle').trim(), description: value('universityPostDescription').trim(), date: value('universityPostDate'), time: value('universityPostTime'), location: value('universityPostLocation').trim(), registrationEnabled, attendanceEnabled: isEvent && value('universityPostAttendance') === 'true', attendanceAudience: value('universityPostAudience'), imageChoice, publishedAs: value('universityPublishedAs') };
+      const payload = {
+        type: value('universityPostType'),
+        interaction: value('universityInteraction'),
+        question: value('universityQuestion').trim(),
+        options: value('universityOptions')
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean),
+        title: value('universityPostTitle').trim(),
+        description: value('universityPostDescription').trim(),
+        date: value('universityPostDate'),
+        time: value('universityPostTime'),
+        location: value('universityPostLocation').trim(),
+        registrationEnabled,
+        attendanceEnabled: isEvent && value('universityPostAttendance') === 'true',
+        attendanceAudience: value('universityPostAudience'),
+        imageChoice,
+        publishedAs: value('universityPublishedAs')
+      };
       if (imageChoice === 'custom' && file) {
         if (typeof window.uploadImageToCloudinary !== 'function') throw new Error('Image upload is not available right now.');
-        if (upload.current.file !== file) { upload.current.image = await window.uploadImageToCloudinary(file, 'university'); upload.current.file = file; }
-        payload.imageUrl = upload.current.image.url; payload.imagePublicId = upload.current.image.publicId;
+        if (upload.current.file !== file) {
+          upload.current.image = await window.uploadImageToCloudinary(file, 'university');
+          upload.current.file = file;
+        }
+        payload.imageUrl = upload.current.image.url;
+        payload.imagePublicId = upload.current.image.publicId;
       } else if (imageChoice === 'custom' && editing) payload.imageChoice = 'keep';
       if (editing) payload.updatedAt = editing.updatedAt || editing.createdAt || null;
       if (canSchedule) {
@@ -168,9 +304,13 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
       if (submission.signature !== body) {
         Object.assign(submission, { key: crypto.randomUUID(), signature: body, saved: null });
       }
-      const saved = submission.saved || await request(editing ? `/api/miu-events/content/${editing.id}` : '/api/miu-events/content', {
-        method: editing ? 'PUT' : 'POST', headers: { 'Idempotency-Key': submission.key, 'X-Miu-Silent': '1' }, body
-      });
+      const saved =
+        submission.saved ||
+        (await request(editing ? `/api/miu-events/content/${editing.id}` : '/api/miu-events/content', {
+          method: editing ? 'PUT' : 'POST',
+          headers: { 'Idempotency-Key': submission.key, 'X-Miu-Silent': '1' },
+          body
+        }));
       if (!Number.isSafeInteger(saved?.id) || saved.id < 1 || saved.type !== payload.type || (editing && saved.id !== editing.id)) {
         throw new Error('Could not confirm this update was saved. Check the published list before trying again.');
       }
@@ -178,21 +318,39 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
       window.miuLiveData?.invalidate(['universityContent']);
       if (isEvent && !saved.publishAt) {
         let published;
-        try { published = await request(`/api/university-content/${saved.id}`, { cache: 'no-store' }); }
-        catch { /* The write may have completed even though the public read failed. */ }
-        if (published?.id !== saved.id || published.type !== 'event'
-          || published.title !== saved.title || published.date !== saved.date || published.time !== saved.time
-          || new Date(published.updatedAt).getTime() !== new Date(saved.updatedAt).getTime()) {
-          throw new Error('The event was saved, but public visibility could not be confirmed. Retry without changing the form to check again.');
+        try {
+          published = await request(`/api/university-content/${saved.id}`, { cache: 'no-store' });
+        } catch {
+          /* The write may have completed even though the public read failed. */
+        }
+        if (
+          published?.id !== saved.id ||
+          published.type !== 'event' ||
+          published.title !== saved.title ||
+          published.date !== saved.date ||
+          published.time !== saved.time ||
+          new Date(published.updatedAt).getTime() !== new Date(saved.updatedAt).getTime()
+        ) {
+          throw new Error(
+            'The event was saved, but public visibility could not be confirmed. Retry without changing the form to check again.'
+          );
         }
       }
       const wasEditing = Boolean(editing);
       form.reset();
-      setMessage({ text: saved.publishAt ? `Scheduled. It goes live on the public website on ${publishTime(saved.publishAt)}.`
-        : wasEditing ? 'Changes saved.' : 'Published.' });
+      setMessage({
+        text: saved.publishAt
+          ? `Scheduled. It goes live on the public website on ${publishTime(saved.publishAt)}.`
+          : wasEditing
+            ? 'Changes saved.'
+            : 'Published.'
+      });
       await reload();
-    } catch (error) { setMessage({ text: error.message, error: true }); }
-    finally { setBusy(false); }
+    } catch (error) {
+      setMessage({ text: error.message, error: true });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -207,21 +365,50 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
         View only
       </p>
       <div className="miu-events-management-grid">
-        <form id="universityPostForm" className="university-publisher-form" ref={formRef} hidden={readOnly} onSubmit={onSubmit} onReset={onReset}>
+        <form
+          id="universityPostForm"
+          className="university-publisher-form"
+          ref={formRef}
+          hidden={readOnly}
+          onSubmit={onSubmit}
+          onReset={onReset}
+        >
           <h3 id="universityPostFormTitle">{editing ? 'Edit university update' : 'New university update'}</h3>
           <div className="form-row miu-publish-row">
             <label htmlFor="universityPostType">
               Post type
-              <select id="universityPostType" name="type" disabled={Boolean(editing)} onChange={event => { change('type', event.target.value); if (event.target.value !== 'event') element('universityPostAttendance').value = 'false'; }}>
+              <select
+                id="universityPostType"
+                name="type"
+                disabled={Boolean(editing)}
+                onChange={event => {
+                  change('type', event.target.value);
+                  if (event.target.value !== 'event') element('universityPostAttendance').value = 'false';
+                }}
+              >
                 <option value="event">Event</option>
                 <option value="announcement">Announcement</option>
               </select>
             </label>
             <label htmlFor="universityPublishedAs">
               Published as
-              <select id="universityPublishedAs" name="publishedAs" disabled={Boolean(editing)} value={fields.publishedAs} onChange={event => change('publishedAs', event.target.value)}>
+              <select
+                id="universityPublishedAs"
+                name="publishedAs"
+                disabled={Boolean(editing)}
+                value={fields.publishedAs}
+                onChange={event => change('publishedAs', event.target.value)}
+              >
                 <option value="miu">MIU — Misr International University</option>
-                {faculties.length > 0 && <optgroup label="Faculty">{faculties.map(faculty => <option key={faculty.key} value={faculty.key}>{faculty.name}</option>)}</optgroup>}
+                {faculties.length > 0 && (
+                  <optgroup label="Faculty">
+                    {faculties.map(faculty => (
+                      <option key={faculty.key} value={faculty.key}>
+                        {faculty.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
               <small id="universityPublishedAsHint">Shown as the post author.</small>
             </label>
@@ -232,7 +419,13 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           </label>
           <label htmlFor="universityPostDescription">
             Details
-            <textarea id="universityPostDescription" name="description" required maxLength="2000" placeholder="Write the information students need to know" />
+            <textarea
+              id="universityPostDescription"
+              name="description"
+              required
+              maxLength="2000"
+              placeholder="Write the information students need to know"
+            />
           </label>
           <label>
             Student response
@@ -274,12 +467,13 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             <label id="universityAudienceField" htmlFor="universityPostAudience" hidden={!isEvent}>
               Who can register and check in?
               <select id="universityPostAudience" name="attendanceAudience" defaultValue="" required={isEvent}>
-                <option value="" disabled>Choose the event audience</option>
+                <option value="" disabled>
+                  Choose the event audience
+                </option>
                 <option value="all_students">All university students</option>
                 <option value="members">Club members only</option>
               </select>
-            </label>
-            {' '}
+            </label>{' '}
             {/* Attendance can be taken with or without registration. */}
             <label id="universityAttendanceField" htmlFor="universityPostAttendance" hidden={!isEvent}>
               Attendance tracking
@@ -292,21 +486,16 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           <fieldset className="university-image-choice">
             <legend>Image shown with the post</legend>
             <label>
-              <input type="radio" name="imageChoice" value="logo" defaultChecked onChange={() => chooseImage('logo')} />
-              {' '}
-              MIU logo
+              <input type="radio" name="imageChoice" value="logo" defaultChecked onChange={() => chooseImage('logo')} /> MIU logo
             </label>
             <label>
-              <input type="radio" name="imageChoice" value="custom" onChange={() => chooseImage('custom')} />
-              {' '}
-              Upload my image
+              <input type="radio" name="imageChoice" value="custom" onChange={() => chooseImage('custom')} /> Upload my image
             </label>
           </fieldset>
           <label id="universityImageField" htmlFor="universityPostImage" hidden={fields.imageChoice !== 'custom'}>
             Upload image
             <input id="universityPostImage" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
-          </label>
-          {' '}
+          </label>{' '}
           {canSchedule && (
             <fieldset className="university-image-choice miu-publish-timing">
               <legend>When should it go live?</legend>
@@ -321,18 +510,33 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               {publishLater && (
                 <label htmlFor="universityPublishAt">
                   Publication date and time
-                  <input id="universityPublishAt" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
+                  <input
+                    id="universityPublishAt"
+                    type="datetime-local"
+                    required
+                    value={publishAt}
+                    min={localInputValue(new Date())}
+                    onChange={event => setPublishAt(event.target.value)}
+                  />
                   <small>Hidden until then.</small>
                 </label>
               )}
             </fieldset>
           )}
-          <button id="publishUniversityPostBtn" className="primary-btn" type="submit" disabled={busy}>{editing ? 'Save changes' : publishLater ? 'Schedule update' : wasReset ? 'Publish update' : 'Publish to website'}</button>
-          <button type="button" className="secondary-btn" hidden={!editing} onClick={() => formRef.current.reset()}>Cancel editing</button>
+          <button id="publishUniversityPostBtn" className="primary-btn" type="submit" disabled={busy}>
+            {editing ? 'Save changes' : publishLater ? 'Schedule update' : wasReset ? 'Publish update' : 'Publish to website'}
+          </button>
+          <button type="button" className="secondary-btn" hidden={!editing} onClick={() => formRef.current.reset()}>
+            Cancel editing
+          </button>
           <Message id="universityPostMessage" message={message} />
         </form>
         <aside className="university-publisher-preview" hidden={readOnly}>
-          {shownImage ? <img id="universityPostPreview" alt="Post image preview" src={shownImage} /> : <img id="universityPostPreview" alt="Post image preview" hidden />}
+          {shownImage ? (
+            <img id="universityPostPreview" alt="Post image preview" src={shownImage} />
+          ) : (
+            <img id="universityPostPreview" alt="Post image preview" hidden />
+          )}
           <div className="miu-publisher-chip">
             <img id="universityPublisherLogo" src={publisher.image || MIU.image} alt="" />
             <strong id="universityPublisherName">{publisher.name}</strong>
@@ -348,29 +552,73 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             </span>
           </summary>
           <div className="miu-records-collapse-body">
-            <Message id="universityPostListMessage" message={listMessage}>Loading updates</Message>
+            <Message id="universityPostListMessage" message={listMessage}>
+              Loading updates
+            </Message>
             <div id="universityPostRecords" data-collapse-after="4" className="records">
-              {posts && (posts.length ? posts.map(post => (
-                <article key={post.id} className="record">
-                  <div className="record-head">
-                    <div>
-                      <h3 className="record-title">{post.title}</h3>
-                      {post.publishAt && <p className="record-meta miu-record-scheduled"><span className="status-badge status-scheduled">Scheduled</span>{` Goes live ${publishTime(post.publishAt)}`}</p>}
-                      <p className="record-meta miu-record-publisher"><img src={post.organization?.image || MIU.image} alt="" />{post.organization?.name || MIU.name}</p>
-                      <p className="record-meta">{(post.type === 'event' ? 'Event' : 'Announcement') + (post.date ? ` · ${post.date}` : '') + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : '') + (post.location ? ` · ${post.location}` : '')}</p>
-                      {post.type === 'event' && <p className="record-meta">{(post.attendanceAudience === 'members' ? 'Current members of any MIU club' : 'All university students') + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? 'Attendance will be recorded' : 'Attendance will not be recorded'}` : '')}</p>}
-                    </div>
-                    {!readOnly && <div className="record-actions"><button type="button" data-edit-university-post={Number(post.id)} onClick={() => startEdit(post)}>Edit</button><button className="danger" type="button" data-delete-university-post={Number(post.id)} onClick={event => remove(post, event.currentTarget)}>Delete</button></div>}
-                  </div>
-                  <p>{post.description}</p>
-                </article>
-              )) : <p className="empty">No university posts have been published.</p>)}
+              {posts &&
+                (posts.length ? (
+                  posts.map(post => (
+                    <article key={post.id} className="record">
+                      <div className="record-head">
+                        <div>
+                          <h3 className="record-title">{post.title}</h3>
+                          {post.publishAt && (
+                            <p className="record-meta miu-record-scheduled">
+                              <span className="status-badge status-scheduled">Scheduled</span>
+                              {` Goes live ${publishTime(post.publishAt)}`}
+                            </p>
+                          )}
+                          <p className="record-meta miu-record-publisher">
+                            <img src={post.organization?.image || MIU.image} alt="" />
+                            {post.organization?.name || MIU.name}
+                          </p>
+                          <p className="record-meta">
+                            {(post.type === 'event' ? 'Event' : 'Announcement') +
+                              (post.date ? ` · ${post.date}` : '') +
+                              (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : '') +
+                              (post.location ? ` · ${post.location}` : '')}
+                          </p>
+                          {post.type === 'event' && (
+                            <p className="record-meta">
+                              {(post.attendanceAudience === 'members' ? 'Current members of any MIU club' : 'All university students') +
+                                (post.registrationEnabled
+                                  ? ` · ${post.attendanceEnabled ? 'Attendance will be recorded' : 'Attendance will not be recorded'}`
+                                  : '')}
+                            </p>
+                          )}
+                        </div>
+                        {!readOnly && (
+                          <div className="record-actions">
+                            <button type="button" data-edit-university-post={Number(post.id)} onClick={() => startEdit(post)}>
+                              Edit
+                            </button>
+                            <button
+                              className="danger"
+                              type="button"
+                              data-delete-university-post={Number(post.id)}
+                              onClick={event => remove(post, event.currentTarget)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <p>{post.description}</p>
+                    </article>
+                  ))
+                ) : (
+                  <p className="empty">No university posts have been published.</p>
+                ))}
             </div>
           </div>
         </details>
-      </section>
-      {' '}
-      {stories ? <StorySharePanel mode="miu" as="section" className="story-share-panel miu-story-panel" /> : <section className="story-share-panel miu-story-panel" data-story-share="miu" hidden></section>}
+      </section>{' '}
+      {stories ? (
+        <StorySharePanel mode="miu" as="section" className="story-share-panel miu-story-panel" />
+      ) : (
+        <section className="story-share-panel miu-story-panel" data-story-share="miu" hidden></section>
+      )}
     </>
   );
 }
@@ -391,7 +639,8 @@ function RegistrationsPanel({ openRef }) {
       setEvents(list);
     } catch (error) {
       if (current !== version.current) return;
-      setMessage({ text: error.message, error: true }); setEvents(null);
+      setMessage({ text: error.message, error: true });
+      setEvents(null);
     }
   }
   openRef.current = load;
@@ -409,7 +658,9 @@ function RegistrationsPanel({ openRef }) {
           </button>
         </div>
       </header>
-      <Message id="miuRegistrationsMessage" message={message}>Loading registrations</Message>
+      <Message id="miuRegistrationsMessage" message={message}>
+        Loading registrations
+      </Message>
       <div id="miuRegistrationsList" className="records">
         {events && (
           <RegistrationCards
@@ -437,24 +688,39 @@ export function App({ standalone = true }) {
     const current = ++version.current;
     setListMessage({ text: 'Loading published posts…' });
     try {
-      const response = await fetch('/api/miu-events/content', { credentials: 'same-origin', cache: 'no-store', siteStartupNonBlocking: true });
+      const response = await fetch('/api/miu-events/content', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        siteStartupNonBlocking: true
+      });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || `Request failed (${response.status}).`);
       if (current !== version.current) return;
       const list = Array.isArray(data) ? data : [];
       setReadOnly(response.headers.get('X-Can-Publish') === '0');
-      setPosts(list); setFailed(false);
+      setPosts(list);
+      setFailed(false);
       setListMessage({ text: list.length ? `${plural(list.length, 'update')} published by MIU.` : 'No MIU posts published yet.' });
     } catch (error) {
-      if (current === version.current) { setListMessage({ text: error.message, error: true }); setPosts(null); setFailed(true); }
+      if (current === version.current) {
+        setListMessage({ text: error.message, error: true });
+        setPosts(null);
+        setFailed(true);
+      }
     }
   };
   useEffect(() => {
-    if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(load); else setTimeout(load, 0);
+    if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(load);
+    else setTimeout(load, 0);
     const unwatch = window.siteStartup?.watch?.(load);
-    const onPanel = event => { if (event.detail?.panelId === 'miuEventRegistrationsPanel') openRegistrations.current?.(); };
+    const onPanel = event => {
+      if (event.detail?.panelId === 'miuEventRegistrationsPanel') openRegistrations.current?.();
+    };
     window.addEventListener('dashboard:panel-change', onPanel);
-    return () => { if (typeof unwatch === 'function') unwatch(); window.removeEventListener('dashboard:panel-change', onPanel); };
+    return () => {
+      if (typeof unwatch === 'function') unwatch();
+      window.removeEventListener('dashboard:panel-change', onPanel);
+    };
   }, []);
 
   const target = id => document.getElementById(id);
@@ -470,8 +736,20 @@ export function App({ standalone = true }) {
   return (
     <>
       {Object.entries(counters).map(([id, value]) => target(id) && createPortal(value, target(id), id))}
-      {target('miuEventsPanel') && createPortal(<PostsPanel posts={posts} readOnly={readOnly} listMessage={listMessage} reload={load} setListMessage={setListMessage} stories={standalone} />, target('miuEventsPanel'))}
-      {target('miuEventRegistrationsPanel') && createPortal(<RegistrationsPanel openRef={openRegistrations} />, target('miuEventRegistrationsPanel'))}
+      {target('miuEventsPanel') &&
+        createPortal(
+          <PostsPanel
+            posts={posts}
+            readOnly={readOnly}
+            listMessage={listMessage}
+            reload={load}
+            setListMessage={setListMessage}
+            stories={standalone}
+          />,
+          target('miuEventsPanel')
+        )}
+      {target('miuEventRegistrationsPanel') &&
+        createPortal(<RegistrationsPanel openRef={openRegistrations} />, target('miuEventRegistrationsPanel'))}
     </>
   );
 }

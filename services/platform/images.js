@@ -10,15 +10,18 @@ const { picsDirectory } = require('./site-state');
 
 // Upload and mail SDKs load on first use so serverless cold starts stay fast.
 let cloudinarySdk;
-const cloudinary = new Proxy({}, {
-  get(target, key) {
-    if (!cloudinarySdk) {
-      cloudinarySdk = require('cloudinary').v2;
-      if (cloudinaryConfigured) cloudinarySdk.config({ ...cloudinaryCredentials, secure: true });
+const cloudinary = new Proxy(
+  {},
+  {
+    get(target, key) {
+      if (!cloudinarySdk) {
+        cloudinarySdk = require('cloudinary').v2;
+        if (cloudinaryConfigured) cloudinarySdk.config({ ...cloudinaryCredentials, secure: true });
+      }
+      return cloudinarySdk[key];
     }
-    return cloudinarySdk[key];
   }
-});
+);
 
 const cloudinaryCredentials = getCloudinaryCredentials();
 const cloudinaryConfigured = Boolean(cloudinaryCredentials);
@@ -57,9 +60,15 @@ function signCloudinaryUpload(folder, allowedFormats = 'jpg,png,webp') {
 function isOwnCloudinaryImageUrl(value) {
   try {
     const url = new URL(value);
-    return Boolean(cloudinaryCredentials?.cloud_name) && url.protocol === 'https:' && url.hostname === 'res.cloudinary.com'
-      && url.pathname.startsWith(`/${cloudinaryCredentials.cloud_name}/image/upload/`);
-  } catch { return false; }
+    return (
+      Boolean(cloudinaryCredentials?.cloud_name) &&
+      url.protocol === 'https:' &&
+      url.hostname === 'res.cloudinary.com' &&
+      url.pathname.startsWith(`/${cloudinaryCredentials.cloud_name}/image/upload/`)
+    );
+  } catch {
+    return false;
+  }
 }
 
 async function readCloudinaryAsset(url, publicId, expectedFolder) {
@@ -68,10 +77,13 @@ async function readCloudinaryAsset(url, publicId, expectedFolder) {
     const cloudName = cloudinaryCredentials?.cloud_name;
     const publicIdParts = publicId.split('/');
     const leafId = publicIdParts.at(-1);
-    if (!leafId?.startsWith(`${expectedFolder}-`)
-      || !new RegExp(`^${expectedFolder}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, 'i').test(leafId)
-      || (publicIdParts.length > 2)
-      || (publicIdParts.length === 2 && publicIdParts[0] !== expectedFolder)) return null;
+    if (
+      !leafId?.startsWith(`${expectedFolder}-`) ||
+      !new RegExp(`^${expectedFolder}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, 'i').test(leafId) ||
+      publicIdParts.length > 2 ||
+      (publicIdParts.length === 2 && publicIdParts[0] !== expectedFolder)
+    )
+      return null;
 
     // Cloudinary's Admin API can be unavailable even when a signed browser
     // upload completed. Verify the public asset over HTTPS instead, bounded by
@@ -90,16 +102,21 @@ async function readCloudinaryAsset(url, publicId, expectedFolder) {
 async function getApplicantPhoto(payload) {
   if (payload?.photoPublicId) {
     if (payload.photoUploadSignature && payload.photoVersion) {
-      const verified = verifyCloudinaryUploadResponse(payload.photo, payload.photoPublicId, payload.photoVersion,
-        payload.photoUploadSignature, cloudinaryFolders.applicant, cloudinaryCredentials?.cloud_name,
-        cloudinaryCredentials?.api_secret, cloudinary.utils);
+      const verified = verifyCloudinaryUploadResponse(
+        payload.photo,
+        payload.photoPublicId,
+        payload.photoVersion,
+        payload.photoUploadSignature,
+        cloudinaryFolders.applicant,
+        cloudinaryCredentials?.cloud_name,
+        cloudinaryCredentials?.api_secret,
+        cloudinary.utils
+      );
       return verified ? { url: payload.photo, publicId: payload.photoPublicId } : null;
     }
     return readCloudinaryAsset(payload.photo, payload.photoPublicId, cloudinaryFolders.applicant);
   }
-  const match = typeof payload?.photo === 'string'
-    ? payload.photo.match(/^data:image\/(png|jpeg|webp);base64,([a-zA-Z0-9+/]+=*)$/)
-    : null;
+  const match = typeof payload?.photo === 'string' ? payload.photo.match(/^data:image\/(png|jpeg|webp);base64,([a-zA-Z0-9+/]+=*)$/) : null;
   if (!match) return null;
   const image = Buffer.from(match[2], 'base64');
   if (!image.length || image.length > MAX_IMAGE_UPLOAD_BYTES) return null;
@@ -107,7 +124,9 @@ async function getApplicantPhoto(payload) {
 }
 
 function removeManagedImage(imagePath) {
-  const fileName = String(imagePath || '').split('/').pop();
+  const fileName = String(imagePath || '')
+    .split('/')
+    .pop();
   if (!/^club-\d+\.(png|jpg|webp)$/.test(fileName)) return;
 
   const filePath = path.join(picsDirectory, fileName);
@@ -128,12 +147,15 @@ async function removeClubImage(club) {
 }
 
 async function removeApplicantPhoto(publicId) {
-  if (!cloudinaryConfigured || typeof publicId !== 'string'
-    || !publicId.split('/').pop().startsWith(`${cloudinaryFolders.applicant}-`)) return;
+  if (!cloudinaryConfigured || typeof publicId !== 'string' || !publicId.split('/').pop().startsWith(`${cloudinaryFolders.applicant}-`))
+    return;
   try {
     // A profile photo can be shared by several applications.
-    if (await require('../accounts/account-photo').AccountPhoto.exists({ publicId })
-      || await Application.exists({ photoPublicId: publicId })) return;
+    if (
+      (await require('../accounts/account-photo').AccountPhoto.exists({ publicId })) ||
+      (await Application.exists({ photoPublicId: publicId }))
+    )
+      return;
     await cloudinary.uploader.destroy(publicId, { resource_type: 'image', type: 'upload' });
   } catch (error) {
     console.error('Cloudinary applicant photo cleanup failed:', error.name);
@@ -143,8 +165,18 @@ async function removeApplicantPhoto(publicId) {
 const MAX_INLINE_REPORT_PHOTO_BYTES = 1.5 * 1024 * 1024;
 function verifyEventReportPhoto(photo) {
   if (photo && typeof photo.publicId === 'string' && photo.publicId) {
-    return verifyCloudinaryUploadResponse(photo.url, photo.publicId, photo.version, photo.signature, cloudinaryFolders.eventReport,
-      cloudinaryCredentials?.cloud_name, cloudinaryCredentials?.api_secret, cloudinary.utils) ? { url: photo.url, publicId: photo.publicId } : null;
+    return verifyCloudinaryUploadResponse(
+      photo.url,
+      photo.publicId,
+      photo.version,
+      photo.signature,
+      cloudinaryFolders.eventReport,
+      cloudinaryCredentials?.cloud_name,
+      cloudinaryCredentials?.api_secret,
+      cloudinary.utils
+    )
+      ? { url: photo.url, publicId: photo.publicId }
+      : null;
   }
   if (cloudinaryConfigured) return null;
   const match = typeof photo?.url === 'string' ? photo.url.match(/^data:image\/(png|jpeg|webp);base64,([a-zA-Z0-9+/]+=*)$/) : null;
@@ -153,6 +185,16 @@ function verifyEventReportPhoto(photo) {
 }
 
 module.exports = {
-  cloudinaryConfigured, cloudinaryFolders, signCloudinaryUpload, MAX_IMAGE_UPLOAD_BYTES, readCloudinaryAsset, cloudinary, cloudinaryCredentials,
-  isOwnCloudinaryImageUrl, verifyEventReportPhoto, removeApplicantPhoto, removeClubImage, getApplicantPhoto
+  cloudinaryConfigured,
+  cloudinaryFolders,
+  signCloudinaryUpload,
+  MAX_IMAGE_UPLOAD_BYTES,
+  readCloudinaryAsset,
+  cloudinary,
+  cloudinaryCredentials,
+  isOwnCloudinaryImageUrl,
+  verifyEventReportPhoto,
+  removeApplicantPhoto,
+  removeClubImage,
+  getApplicantPhoto
 };

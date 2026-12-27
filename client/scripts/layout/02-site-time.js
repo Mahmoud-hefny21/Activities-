@@ -1,4 +1,4 @@
-window.formatSiteTime = (value) => {
+window.formatSiteTime = value => {
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? '' : value.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
   }
@@ -15,4 +15,3 @@ window.formatSiteTime = (value) => {
   hours = hours % 12 || 12;
   return `${hours}:${minutes} ${suffix}`;
 };
-

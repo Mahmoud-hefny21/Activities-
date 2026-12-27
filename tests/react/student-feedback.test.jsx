@@ -9,20 +9,51 @@ import { FeedbackReview, StudentFeedbackForm, feedbackFormHtml } from '../../cli
 let calls, answers;
 const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => structuredClone(body) });
 beforeEach(() => {
-  calls = []; answers = {};
-  window.MiuUI = { escapeHtml: value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') };
-  window.fetch = async (url, options = {}) => { calls.push([String(url), options]); const answer = answers[url]; return answer ? reply(answer) : reply({}, 404); };
-  HTMLDialogElement.prototype.showModal ||= function showModal() { this.open = true; };
-  HTMLDialogElement.prototype.close ||= function close() { this.open = false; };
+  calls = [];
+  answers = {};
+  window.MiuUI = {
+    escapeHtml: value =>
+      String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+  };
+  window.fetch = async (url, options = {}) => {
+    calls.push([String(url), options]);
+    const answer = answers[url];
+    return answer ? reply(answer) : reply({}, 404);
+  };
+  HTMLDialogElement.prototype.showModal ||= function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ||= function close() {
+    this.open = false;
+  };
 });
-afterEach(() => { cleanup(); document.getElementById('studentFeedbackStyle')?.remove(); delete window.siteStartup; });
-const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+afterEach(() => {
+  cleanup();
+  document.getElementById('studentFeedbackStyle')?.remove();
+  delete window.siteStartup;
+});
+const settle = () =>
+  act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 30));
+  });
 const $ = selector => document.querySelector(selector);
 
 test('the React form has the same markup as the HTML-string form', () => {
-  const strip = html => html.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(/ required=""/g, ' required').trim();
+  const strip = html =>
+    html
+      .replace(/>\s+</g, '><')
+      .replace(/\s+/g, ' ')
+      .replace(/ required=""/g, ' required')
+      .trim();
   for (const item of [{ id: 3 }, { id: 4, interaction: 'poll', question: 'Pick <one>', options: ['A', 'B & C'] }]) {
-    const react = renderToStaticMarkup(<StudentFeedbackForm kind="university" item={item} />).replace(' maxLength="1000"', ' maxlength="1000"');
+    const react = renderToStaticMarkup(<StudentFeedbackForm kind="university" item={item} />).replace(
+      ' maxLength="1000"',
+      ' maxlength="1000"'
+    );
     const html = feedbackFormHtml('university', item.id, item.interaction, item.question, item.options);
     expect(strip(react)).toBe(strip(html));
   }
@@ -47,10 +78,30 @@ test('saving a rating PUTs it and shows the server message', async () => {
 test('PR dashboard: ratings and MIU results fill the feedback panel; search, filter and details work', async () => {
   answers['/api/feedback/access'] = { club: true, university: true };
   answers['/api/feedback/results/club'] = [
-    { id: 1, title: 'Chess Club', count: 2, average: 4.5, responses: [{ email: 'a@x', value: 5, comment: 'Great' }, { email: 'b@x', value: 4 }] },
-    { id: 2, title: 'Art Club', count: 0, average: null, responses: [] },
+    {
+      id: 1,
+      title: 'Chess Club',
+      count: 2,
+      average: 4.5,
+      responses: [
+        { email: 'a@x', value: 5, comment: 'Great' },
+        { email: 'b@x', value: 4 }
+      ]
+    },
+    { id: 2, title: 'Art Club', count: 0, average: null, responses: [] }
   ];
-  answers['/api/feedback/results/university'] = [{ id: 9, title: 'Orientation', interaction: 'evaluation', question: 'How was it?', count: 1, average: 3, counts: [{ option: '3 — Good', count: 1 }], responses: [{ value: 3, comment: 'ok' }] }];
+  answers['/api/feedback/results/university'] = [
+    {
+      id: 9,
+      title: 'Orientation',
+      interaction: 'evaluation',
+      question: 'How was it?',
+      count: 1,
+      average: 3,
+      counts: [{ option: '3 — Good', count: 1 }],
+      responses: [{ value: 3, comment: 'ok' }]
+    }
+  ];
   const unread = [];
   window.dashboardUnread = { update: (key, keys) => unread.push([key, keys.length]) };
   render(<Body />);
@@ -76,7 +127,10 @@ test('PR dashboard: ratings and MIU results fill the feedback panel; search, fil
   const dialog = results.querySelector('.club-feedback-dialog');
   expect(dialog.open).toBe(true);
   expect(dialog.querySelector('h3').textContent).toBe('Chess Club details');
-  expect([...dialog.querySelectorAll('.club-feedback-response strong')].map(node => node.textContent)).toEqual(['a@x · 5 / 5', 'b@x · 4 / 5']);
+  expect([...dialog.querySelectorAll('.club-feedback-response strong')].map(node => node.textContent)).toEqual([
+    'a@x · 5 / 5',
+    'b@x · 4 / 5'
+  ]);
   expect(dialog.querySelectorAll('p')[2].textContent).toBe('No comment left.');
   fireEvent.click(dialog.querySelector('.club-feedback-dialog-close'));
   expect(dialog.open).toBe(false);
@@ -90,7 +144,8 @@ test('PR dashboard: ratings and MIU results fill the feedback panel; search, fil
 
 test('without feedback access the panel keeps its server text', async () => {
   answers['/api/feedback/access'] = { club: false, university: false };
-  render(<Body />); render(<FeedbackReview />);
+  render(<Body />);
+  render(<FeedbackReview />);
   await settle();
   expect($('#studentFeedbackResults').textContent.trim()).toBe('Loading feedback…');
 });

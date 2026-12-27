@@ -7,15 +7,22 @@ const formatDay = day => {
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 const STATUS = {
-  registered: ['Registered', 'is-registered'], attended: ['Attended', 'is-attended'],
-  did_not_attend: ['Did not attend', 'is-missed'], evaluation_submitted: ['Evaluation submitted', 'is-submitted']
+  registered: ['Registered', 'is-registered'],
+  attended: ['Attended', 'is-attended'],
+  did_not_attend: ['Did not attend', 'is-missed'],
+  evaluation_submitted: ['Evaluation submitted', 'is-submitted']
 };
 const stars = [1, 2, 3, 4, 5].map(value => ({ value, label: `${value} ★` }));
 const scale = [1, 2, 3, 4, 5].map(value => ({ value, label: String(value) }));
 
 function Badge({ status }) {
   const [label, tone] = STATUS[status] || [];
-  return label ? <p className={`event-participation-status ${tone}`}><span>Your status: </span><strong>{label}</strong></p> : null;
+  return label ? (
+    <p className={`event-participation-status ${tone}`}>
+      <span>Your status: </span>
+      <strong>{label}</strong>
+    </p>
+  ) : null;
 }
 
 // options: [{ value, label }]; value is what the server receives.
@@ -26,7 +33,13 @@ function ChoiceField({ name, legend, current, options }) {
       <div className="event-eval-scale">
         {options.map(({ value, label }) => (
           <label key={value}>
-            <input type="radio" name={name} value={String(value)} required defaultChecked={current !== undefined && String(current) === String(value)} />
+            <input
+              type="radio"
+              name={name}
+              value={String(value)}
+              required
+              defaultChecked={current !== undefined && String(current) === String(value)}
+            />
             <span>{label}</span>
           </label>
         ))}
@@ -52,8 +65,12 @@ function EvaluationForm({ evaluation, endpoint, onSubmitted }) {
     setBusy(true);
     setFeedback('Saving…');
     try {
-      const response = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ rating: Number(data.get('rating')), answers, comment: String(data.get('comment') || '') }) });
+      const response = await fetch(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ rating: Number(data.get('rating')), answers, comment: String(data.get('comment') || '') })
+      });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result?.saved !== true) {
         setFeedback((!response.ok && result?.message) || 'Your evaluation could not be saved.');
@@ -62,27 +79,60 @@ function EvaluationForm({ evaluation, endpoint, onSubmitted }) {
       setFeedback(result.message);
       setSaved(true);
       onSubmitted();
-    } catch { setFeedback('Check your connection and try again.'); }
-    finally { setBusy(false); }
+    } catch {
+      setFeedback('Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <form className="event-eval-form" onSubmit={submit}>
       <ChoiceField name="rating" legend="Overall event rating (1 = poor, 5 = excellent)" current={mine.rating} options={stars} />
       {evaluation.survey.map(question => {
-        if (question.kind === 'scale') return <ChoiceField key={question.id} name={question.id} legend={`${question.text} (1 = not at all, 5 = very)`} current={mine.answers?.[question.id]} options={scale} />;
-        if (question.kind === 'choice') return <ChoiceField key={question.id} name={question.id} legend={question.text} current={mine.answers?.[question.id]} options={question.options.map(option => ({ value: option, label: option }))} />;
+        if (question.kind === 'scale')
+          return (
+            <ChoiceField
+              key={question.id}
+              name={question.id}
+              legend={`${question.text} (1 = not at all, 5 = very)`}
+              current={mine.answers?.[question.id]}
+              options={scale}
+            />
+          );
+        if (question.kind === 'choice')
+          return (
+            <ChoiceField
+              key={question.id}
+              name={question.id}
+              legend={question.text}
+              current={mine.answers?.[question.id]}
+              options={question.options.map(option => ({ value: option, label: option }))}
+            />
+          );
         const id = `evalText-${question.id}`;
         return (
           <label key={question.id} htmlFor={id} className="event-eval-text">
             <strong>{`${question.text} (optional)`}</strong>
-            <textarea id={id} name={question.id} maxLength={String(question.maxLength || 1000)} defaultValue={mine.answers?.[question.id] || ''} />
+            <textarea
+              id={id}
+              name={question.id}
+              maxLength={String(question.maxLength || 1000)}
+              defaultValue={mine.answers?.[question.id] || ''}
+            />
           </label>
         );
       })}
-      <label htmlFor="evalComment"><strong>Anything else you want to tell the club? (optional)</strong><textarea id="evalComment" name="comment" maxLength="1000" defaultValue={mine.comment || ''} /></label>
-      <button type="submit" className="primary-btn" disabled={busy}>{saved ? 'Update my evaluation' : 'Submit evaluation'}</button>
-      <p className="admin-feedback" role="status" aria-live="polite">{feedback}</p>
+      <label htmlFor="evalComment">
+        <strong>Anything else you want to tell the club? (optional)</strong>
+        <textarea id="evalComment" name="comment" maxLength="1000" defaultValue={mine.comment || ''} />
+      </label>
+      <button type="submit" className="primary-btn" disabled={busy}>
+        {saved ? 'Update my evaluation' : 'Submit evaluation'}
+      </button>
+      <p className="admin-feedback" role="status" aria-live="polite">
+        {feedback}
+      </p>
       <small>{`Your answers are anonymous to the club and reviewers. You can edit them until ${formatDay(evaluation.closesOn)}.`}</small>
     </form>
   );
@@ -95,9 +145,18 @@ function PhotoDialog({ url, onClose }) {
     if (url && dialog && !dialog.open) dialog.showModal();
   }, [url]);
   return (
-    <dialog ref={ref} className="event-eval-dialog" aria-label="Event photo" onClose={onClose}
-      onClick={event => { if (event.target === ref.current) ref.current.close(); }}>
-      <button type="button" className="close-btn" aria-label="Close photo" onClick={() => ref.current.close()}>×</button>
+    <dialog
+      ref={ref}
+      className="event-eval-dialog"
+      aria-label="Event photo"
+      onClose={onClose}
+      onClick={event => {
+        if (event.target === ref.current) ref.current.close();
+      }}
+    >
+      <button type="button" className="close-btn" aria-label="Close photo" onClick={() => ref.current.close()}>
+        ×
+      </button>
       <img alt="Event photo" src={url || undefined} />
     </dialog>
   );
@@ -113,8 +172,10 @@ export function EventCompletion({ clubId, eventIndex }) {
   useEffect(() => {
     if (!valid) return;
     fetch(endpoint, { cache: 'no-store', credentials: 'same-origin' })
-      .then(response => response.ok ? response.json() : null)
-      .then(result => { if (result?.completed) setData(result); })
+      .then(response => (response.ok ? response.json() : null))
+      .then(result => {
+        if (result?.completed) setData(result);
+      })
       .catch(() => {});
   }, [valid, endpoint]);
 
@@ -124,7 +185,12 @@ export function EventCompletion({ clubId, eventIndex }) {
   let rate;
   if (!evaluation.signedIn) {
     const back = `${location.pathname}${location.search}`;
-    rate = <p>{'Sign in with your MIU account to rate this event. '}<a href={`/pages/applicant-login.html?redirect=${encodeURIComponent(back)}`}>Sign in</a></p>;
+    rate = (
+      <p>
+        {'Sign in with your MIU account to rate this event. '}
+        <a href={`/pages/applicant-login.html?redirect=${encodeURIComponent(back)}`}>Sign in</a>
+      </p>
+    );
   } else if (!evaluation.eligible) {
     // The server only accepts evaluations from students with a verified check-in.
     rate = <p className="event-completion-empty">Only checked-in students can rate.</p>;
@@ -137,12 +203,19 @@ export function EventCompletion({ clubId, eventIndex }) {
       <Badge status={status} />
       <div>
         <h3>Event photos</h3>
-        {data.photos.length
-          ? <ul className="event-completion-photos">{data.photos.map((item, index) => (
-            <li key={item.url + index}><button type="button" aria-label={`Open photo ${index + 1}`} onClick={() => setPhoto(item.url)}>
-              <img src={item.url} alt={`Event photo ${index + 1}`} loading="lazy" />
-            </button></li>))}</ul>
-          : <p className="event-completion-empty">Photos appear after approval.</p>}
+        {data.photos.length ? (
+          <ul className="event-completion-photos">
+            {data.photos.map((item, index) => (
+              <li key={item.url + index}>
+                <button type="button" aria-label={`Open photo ${index + 1}`} onClick={() => setPhoto(item.url)}>
+                  <img src={item.url} alt={`Event photo ${index + 1}`} loading="lazy" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="event-completion-empty">Photos appear after approval.</p>
+        )}
       </div>
       <div>
         <h3>Rate this event</h3>

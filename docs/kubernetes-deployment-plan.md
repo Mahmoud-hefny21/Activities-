@@ -52,7 +52,7 @@ project owner, because it changes what students see.
 | Item | Value |
 |---|---|
 | Runtime | Node.js 22, Express (`server.js`, `services/`, `database/`) |
-| Pages | React, server-rendered once at start-up from the committed build (`build/react-pages.mjs`, `public/assets/react/`) |
+| Pages | React, rendered into finished HTML by the committed build (`build/react-pages.mjs`, `public/assets/react/`) |
 | Database access | `mssql` driver; `DATABASE_PROVIDER` = `azuresql` or `sqlserver` (both supported, no code change to switch) |
 | Sign-in | Google (students `@miuegypt.edu.eg`, staff), plus admin and club accounts |
 | Media | Cloudinary (images, files). **Not** in the database; unaffected by the move |

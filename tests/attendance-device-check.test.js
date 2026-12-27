@@ -5,11 +5,21 @@ const { attendanceWorkbook } = require('../services/attendance/attendance-workbo
 const ExcelJS = require('exceljs');
 
 const history = [
-  { email: 'a@miuegypt.edu.eg', deviceHash: 'p1' }, { email: 'b@miuegypt.edu.eg', deviceHash: 'p1' },
-  { email: 'c@miuegypt.edu.eg', deviceHash: 'p3' }, { email: 'c@miuegypt.edu.eg', deviceHash: 'p4' },
-  { email: 'd@miuegypt.edu.eg', deviceHash: 'p5' }, { email: 'x@miuegypt.edu.eg', deviceHash: 'p5' }
+  { email: 'a@miuegypt.edu.eg', deviceHash: 'p1' },
+  { email: 'b@miuegypt.edu.eg', deviceHash: 'p1' },
+  { email: 'c@miuegypt.edu.eg', deviceHash: 'p3' },
+  { email: 'c@miuegypt.edu.eg', deviceHash: 'p4' },
+  { email: 'd@miuegypt.edu.eg', deviceHash: 'p5' },
+  { email: 'x@miuegypt.edu.eg', deviceHash: 'p5' }
 ];
-const Records = { find: () => ({ select() { return this; }, lean: async () => history }) };
+const Records = {
+  find: () => ({
+    select() {
+      return this;
+    },
+    lean: async () => history
+  })
+};
 
 test('phone check flags shared phones and switched phones, and names only accounts in the sheet', async () => {
   const sheet = [history[0], history[1], history[2], history[4], { email: 'e@miuegypt.edu.eg', deviceHash: 'p6' }];
@@ -21,11 +31,17 @@ test('phone check flags shared phones and switched phones, and names only accoun
 });
 
 test('attendance workbook colours flagged rows and adds a Phone alerts sheet', async () => {
-  const rows = [['Full name', 'MIU email', 'Event', 'Checked in at', 'Approval status', 'Phone check'],
+  const rows = [
+    ['Full name', 'MIU email', 'Event', 'Checked in at', 'Approval status', 'Phone check'],
     ['Ali', 'a@miuegypt.edu.eg', 'Talk', '2026-11-20T10:00:00Z', 'approved', 'Same phone as b@miuegypt.edu.eg'],
-    ['Eman', 'e@miuegypt.edu.eg', 'Talk', '2026-11-20T10:01:00Z', 'pending_supervisor', 'OK']];
-  const book = new ExcelJS.Workbook(); await book.xlsx.load(await attendanceWorkbook(rows));
-  assert.deepEqual(book.worksheets.map(s => s.name), ['Summary', 'Event details', 'Attendance', 'Phone alerts']);
+    ['Eman', 'e@miuegypt.edu.eg', 'Talk', '2026-11-20T10:01:00Z', 'pending_supervisor', 'OK']
+  ];
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load(await attendanceWorkbook(rows));
+  assert.deepEqual(
+    book.worksheets.map(s => s.name),
+    ['Summary', 'Event details', 'Attendance', 'Phone alerts']
+  );
   const sheet = book.getWorksheet('Attendance');
   assert.equal(sheet.getRow(5).getCell(1).fill.fgColor.argb, 'FFFFE0B2');
   assert.notEqual(sheet.getRow(6).getCell(1).fill.fgColor.argb, 'FFFFE0B2');

@@ -31,7 +31,14 @@ function modelFixture() {
       if (!row) rows.push({ ...record, createdAt: new Date(), updatedAt: new Date() });
     },
     findOne(filter) {
-      return { select() { return this; }, async lean() { return rows.find(row => matches(row, filter)) || null; } };
+      return {
+        select() {
+          return this;
+        },
+        async lean() {
+          return rows.find(row => matches(row, filter)) || null;
+        }
+      };
     },
     async deleteOne(filter) {
       const index = rows.findIndex(row => matches(row, filter));
@@ -42,15 +49,30 @@ function modelFixture() {
       for (let index = rows.length - 1; index >= 0; index--) if (matches(rows[index], filter)) rows.splice(index, 1);
     },
     rows,
-    async aggregate(pipeline) { return aggregate(rows, pipeline); },
+    async aggregate(pipeline) {
+      return aggregate(rows, pipeline);
+    },
     find(filter) {
       let results = rows.filter(row => matches(row, filter));
       return {
-        select() { return this; },
-        sort(fields) { results = sort(results, fields); return this; },
-        skip(count) { results = results.slice(count); return this; },
-        limit(count) { results = results.slice(0, count); return this; },
-        async lean() { return results; }
+        select() {
+          return this;
+        },
+        sort(fields) {
+          results = sort(results, fields);
+          return this;
+        },
+        skip(count) {
+          results = results.slice(count);
+          return this;
+        },
+        limit(count) {
+          results = results.slice(0, count);
+          return this;
+        },
+        async lean() {
+          return results;
+        }
       };
     }
   };
@@ -63,7 +85,21 @@ test('Likes and comments persist per account and post, including retried writes 
   app.use(express.json());
   const club = { id: 3, name: 'Media Club', posts: [{ title: 'A newer post' }, post] };
   registerFeedInteractions(app, {
-    Club: { findOne(filter) { return { select() { return this; }, read() { return this; }, async lean() { return filter.id === club.id ? club : null; } }; } },
+    Club: {
+      findOne(filter) {
+        return {
+          select() {
+            return this;
+          },
+          read() {
+            return this;
+          },
+          async lean() {
+            return filter.id === club.id ? club : null;
+          }
+        };
+      }
+    },
     ensureReady: async () => {},
     requireLiveDatabase: () => true,
     getStudentAccount: req => ({ first: account, second: secondAccount })[req.headers['x-fixture-user']],
@@ -75,9 +111,12 @@ test('Likes and comments persist per account and post, including retried writes 
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api/feed-interactions`;
-  const request = (suffix, method = 'GET', body, user = 'first') => fetch(base + suffix, {
-    method, headers: { 'Content-Type': 'application/json', 'X-Fixture-User': user }, ...(body ? { body: JSON.stringify(body) } : {})
-  });
+  const request = (suffix, method = 'GET', body, user = 'first') =>
+    fetch(base + suffix, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'X-Fixture-User': user },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
   assert.equal((await request(`/${key}/like`, 'PUT', { liked: true }, 'guest')).status, 401);
   const like = () => request(`/${key}/like`, 'PUT', { liked: true }).then(response => response.json());
   await Promise.all([like(), like()]);
@@ -137,9 +176,13 @@ test('My Clubs limits results to the signed-in roster and disables public cachin
   const app = express();
   const calls = [];
   registerPublicContentPagination(app, {
-    ensureReady: async () => {}, requireLiveDatabase: () => true,
-    getMemberClubIds: req => req.headers['x-fixture-user'] ? [3, 7] : null,
-    readPage: async options => { calls.push(options); return { items: [], pagination: { page: 1, totalPages: 0 } }; }
+    ensureReady: async () => {},
+    requireLiveDatabase: () => true,
+    getMemberClubIds: req => (req.headers['x-fixture-user'] ? [3, 7] : null),
+    readPage: async options => {
+      calls.push(options);
+      return { items: [], pagination: { page: 1, totalPages: 0 } };
+    }
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -162,28 +205,55 @@ test('Comments: replies thread under the top comment, hearts count per account, 
   const model = modelFixture();
   const club = { id: 3, name: 'Media Club', posts: [post] };
   registerFeedInteractions(app, {
-    Club: { findOne(filter) { return { select() { return this; }, read() { return this; }, async lean() { return filter.id === club.id ? club : null; } }; } },
-    ensureReady: async () => {}, requireLiveDatabase: () => true, sameOrigin: () => true,
-    getStudentAccount: req => users[req.headers['x-fixture-user']], model
+    Club: {
+      findOne(filter) {
+        return {
+          select() {
+            return this;
+          },
+          read() {
+            return this;
+          },
+          async lean() {
+            return filter.id === club.id ? club : null;
+          }
+        };
+      }
+    },
+    ensureReady: async () => {},
+    requireLiveDatabase: () => true,
+    sameOrigin: () => true,
+    getStudentAccount: req => users[req.headers['x-fixture-user']],
+    model
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api/feed-interactions/${key}`;
-  const call = (suffix, method = 'GET', body, user = 'first') => fetch(base + suffix, {
-    method, headers: { 'Content-Type': 'application/json', 'X-Fixture-User': user }, ...(body ? { body: JSON.stringify(body) } : {})
-  }).then(async response => ({ status: response.status, data: await response.json() }));
+  const call = (suffix, method = 'GET', body, user = 'first') =>
+    fetch(base + suffix, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'X-Fixture-User': user },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    }).then(async response => ({ status: response.status, data: await response.json() }));
   const id = n => `${n}2345678-1234-1234-1234-123456789abc`;
 
   await call('/comments', 'POST', { body: 'Top comment', requestId: id(1) });
   const [top] = (await call('/comments')).data.comments;
-  assert.equal((await call('/comments', 'POST', { body: 'A reply', requestId: id(2), parentId: top.id }, 'second')).data.comments, 1, 'replies do not count as top-level comments');
+  assert.equal(
+    (await call('/comments', 'POST', { body: 'A reply', requestId: id(2), parentId: top.id }, 'second')).data.comments,
+    1,
+    'replies do not count as top-level comments'
+  );
   let [thread] = (await call('/comments')).data.comments;
   assert.equal(thread.replies.length, 1);
   // Replying to a reply joins the same thread.
   await call('/comments', 'POST', { body: '@Nour thanks', requestId: id(3), parentId: thread.replies[0].id });
   [thread] = (await call('/comments')).data.comments;
-  assert.deepEqual(thread.replies.map(reply => reply.body), ['A reply', '@Nour thanks']);
+  assert.deepEqual(
+    thread.replies.map(reply => reply.body),
+    ['A reply', '@Nour thanks']
+  );
   assert.equal((await call('/comments', 'POST', { body: 'x', requestId: id(4), parentId: 'f'.repeat(24) })).status, 404);
 
   // Hearts: one per account, on comments and replies.
@@ -194,7 +264,10 @@ test('Comments: replies thread under the top comment, hearts count per account, 
   [thread] = (await call('/comments', 'GET', null, 'second')).data.comments;
   assert.deepEqual([thread.likes, thread.liked, thread.replies[0].likes, thread.replies[0].liked], [2, true, 1, false]);
   // The post's like count is unaffected by comment hearts.
-  assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/api/feed-interactions?entries=${key}`).then(r => r.json())).entries[key].likes, 0);
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${server.address().port}/api/feed-interactions?entries=${key}`).then(r => r.json())).entries[key].likes,
+    0
+  );
 
   // Only the author edits a reply; deleting the top comment removes its replies and every heart.
   assert.equal((await call(`/comments/${thread.replies[0].id}`, 'PATCH', { body: 'Hijack' })).status, 403);

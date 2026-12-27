@@ -9,7 +9,9 @@ const read = file => fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n
 const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
 
 function migration(file) {
-  const sql = read(file).replace(/^(?:SET XACT_ABORT ON;|SET QUOTED_IDENTIFIER ON;|BEGIN TRANSACTION;|COMMIT TRANSACTION;|GO)\n?/gm, '').trim();
+  const sql = read(file)
+    .replace(/^(?:SET XACT_ABORT ON;|SET QUOTED_IDENTIFIER ON;|BEGIN TRANSACTION;|COMMIT TRANSACTION;|GO)\n?/gm, '')
+    .trim();
   // The owner named the two tables these remove: 026 the links of the password reset, 028 the email codes (only when empty).
   if (!/^02[68]-/.test(file) && /^(?:GO|BEGIN TRAN|COMMIT|ROLLBACK)|DROP (?:COLUMN|TABLE)|TRUNCATE TABLE/im.test(sql)) throw Error(file);
   // Early 001 releases used table-level CHECKs (parent_column_id = 0).
@@ -21,7 +23,9 @@ function migration(file) {
     const start = sql.indexOf('DECLARE @old');
     const end = sql.indexOf('IF NOT EXISTS', start);
     if (start < 0 || end < 0) throw Error(file);
-    return sql.slice(0, start) + `DECLARE @old SYSNAME;
+    return (
+      sql.slice(0, start) +
+      `DECLARE @old SYSNAME;
 WHILE 1 = 1
 BEGIN
   SET @old = (SELECT TOP (1) name FROM sys.check_constraints
@@ -33,7 +37,9 @@ BEGIN
   DECLARE @ddl NVARCHAR(MAX) = N'ALTER TABLE dbo.${table} DROP CONSTRAINT ' + QUOTENAME(@old);
   EXEC sys.sp_executesql @ddl;
 END;
-` + sql.slice(end);
+` +
+      sql.slice(end)
+    );
   }
   return sql;
 }
@@ -42,7 +48,10 @@ function requiredColumns() {
   const schema = read('001-platform.sql');
   const tables = new Map();
   for (const [, table, body] of schema.matchAll(/CREATE TABLE \[dbo\]\.\[(\w+)\] \(([\s\S]*?)\n *\);/g)) {
-    tables.set(table, Array.from(body.matchAll(/^ +\[(\w+)\] /gm), m => m[1]));
+    tables.set(
+      table,
+      Array.from(body.matchAll(/^ +\[(\w+)\] /gm), m => m[1])
+    );
   }
   for (const [, table, col] of schema.matchAll(/ALTER TABLE \[dbo\]\.\[(\w+)\] ADD \[(\w+)\]/g)) tables.get(table).push(col);
   if (tables.size < 39 || [...tables.values()].some(cols => !cols.length)) throw Error('Unexpected schema format');
@@ -50,7 +59,10 @@ function requiredColumns() {
 }
 
 function generate() {
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+  const files = fs
+    .readdirSync(dir)
+    .filter(f => f.endsWith('.sql'))
+    .sort();
   if (files.length !== 29 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
   const batches = steps.map(n => {
     const file = files[n - 1];
@@ -104,7 +116,11 @@ END CATCH;
 }
 
 // The files of that folder that are only for reading: the whole structure, and the upgrades since 018.
-const copies = () => fs.readdirSync(dir).filter(file => /^(?:001|018|019|0[2-9]\d)-/.test(file)).map(file => ({ file, to: path.join(path.dirname(output), file), sql: read(file) }));
+const copies = () =>
+  fs
+    .readdirSync(dir)
+    .filter(file => /^(?:001|018|019|0[2-9]\d)-/.test(file))
+    .map(file => ({ file, to: path.join(path.dirname(output), file), sql: read(file) }));
 
 if (require.main === module) {
   // The schema first: the update checks its columns against it.

@@ -15,7 +15,7 @@ portProbe.once('connect', () => {
   console.log(`Site is already running at http://localhost:${port}/.`);
 });
 
-portProbe.once('error', (error) => {
+portProbe.once('error', error => {
   if (error.code === 'ECONNREFUSED') {
     startWatcher();
     return;
@@ -49,11 +49,11 @@ function startWatcher() {
       windowsHide: true,
       stdio: 'inherit'
     });
-    server.once('error', (error) => {
+    server.once('error', error => {
       console.error('Could not start the server:', error.name);
       process.exit(1);
     });
-    server.once('exit', (code) => {
+    server.once('exit', code => {
       if (code) console.error('The server stopped. It starts again when you save a file.');
     });
   }
@@ -76,7 +76,7 @@ function startWatcher() {
         clearTimeout(timer);
         timer = setTimeout(restart, 200, file);
       });
-    }).on('error', (error) => console.error(`Stopped watching ${folder || 'the project folder'}:`, error.code));
+    }).on('error', error => console.error(`Stopped watching ${folder || 'the project folder'}:`, error.code));
   }
 
   startServer();

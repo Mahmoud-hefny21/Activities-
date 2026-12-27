@@ -77,7 +77,7 @@ function createAdminSession() {
 // The global administrator's own session cookie (miu_admin), without the delegated staff check.
 async function isMiuAdminCookieValid(req, res = null) {
   const cookies = String(req.headers.cookie || '').split(';');
-  const adminCookie = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith('miu_admin='));
+  const adminCookie = cookies.map(cookie => cookie.trim()).find(cookie => cookie.startsWith('miu_admin='));
   if (!adminCookie) return false;
 
   const parts = adminCookie.slice('miu_admin='.length).split('.');
@@ -86,7 +86,10 @@ async function isMiuAdminCookieValid(req, res = null) {
   const [expiresAt, versionText, signature] = typed ? parts.slice(1) : parts;
   const version = Number(versionText);
   const payload = `${expiresAt}.${versionText}`;
-  const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(typed ? `admin:v2|${payload}` : payload).digest('hex');
+  const expectedSignature = crypto
+    .createHmac('sha256', sessionSecret)
+    .update(typed ? `admin:v2|${payload}` : payload)
+    .digest('hex');
   if (!/^\d+$/.test(expiresAt || '') || Number(expiresAt) < Date.now() || !/^[a-f0-9]{64}$/.test(signature || '')) return false;
   if (!Number.isInteger(version) || version < 0) return false;
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedSignature, 'hex'))) return false;
@@ -113,6 +116,13 @@ function setAdminSessionCookie(req, res) {
 }
 
 module.exports = {
-  getConfiguredAdminEmail, isMiuAdminCookieValid, hasAdminPassword, loadAdminAuthState, isLoopbackRequest, emailMatches, setAdminSessionCookie,
-  passwordMatches, matchesScryptPassword
+  getConfiguredAdminEmail,
+  isMiuAdminCookieValid,
+  hasAdminPassword,
+  loadAdminAuthState,
+  isLoopbackRequest,
+  emailMatches,
+  setAdminSessionCookie,
+  passwordMatches,
+  matchesScryptPassword
 };

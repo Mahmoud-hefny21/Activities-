@@ -20,7 +20,11 @@ async function getAdminIdentity(req, res, real) {
   const email = String(getConfiguredAdminEmail() || '').toLowerCase();
   if (!email) return null;
   if (req.__adminBaseAccount === undefined) {
-    req.__adminBaseAccount = site.dbReady ? await ClubAccount.findOne({ email }).lean().catch(() => null) : null;
+    req.__adminBaseAccount = site.dbReady
+      ? await ClubAccount.findOne({ email })
+          .lean()
+          .catch(() => null)
+      : null;
   }
   return { kind: 'admin', email, version: Number(site.adminAuthState?.sessionVersion) || 0, base: req.__adminBaseAccount };
 }
@@ -56,7 +60,7 @@ async function buildAdminActingAccount(req, selection, identity) {
     if (customRole) account = actingTools.virtualAccount(selection, identity, { customRole, allClubIds: await activeClubIds() });
   } else if (selection.role === 'supervisor') {
     account = actingTools.virtualAccount(selection, identity, { allClubIds: await activeClubIds() });
-  } else if (!actingTools.CLUB_ROLES.includes(selection.role) || await activeClubExists(selection.clubId)) {
+  } else if (!actingTools.CLUB_ROLES.includes(selection.role) || (await activeClubExists(selection.clubId))) {
     account = actingTools.virtualAccount(selection, identity);
   }
   req.__adminActingCache.set(key, account);
@@ -67,8 +71,9 @@ async function resolveAdminActingAccount(req, res, real) {
   const actingTools = require('./admin-acting');
   const identity = await getAdminIdentity(req, res, real);
   if (!identity) return real;
-  const selection = req.__adminActingOverride
-    || actingTools.parseActingCookie(sessionSecret, actingTools.readCookie(req, actingTools.ACT_COOKIE), identity);
+  const selection =
+    req.__adminActingOverride ||
+    actingTools.parseActingCookie(sessionSecret, actingTools.readCookie(req, actingTools.ACT_COOKIE), identity);
   if (!selection) return real;
   const account = await buildAdminActingAccount(req, selection, identity);
   if (!account) return real;
@@ -87,36 +92,55 @@ function setAdminActingCookie(req, res, selection, identity) {
 // The "My dashboards" list for the administrator: every club, committee and staff dashboard.
 async function adminDashboardChoices(identity) {
   const { staffRoleAssignments } = require('../staff/staff-google-auth');
-  const clubRecords = site.dbReady ? await Club.find({ archivedAt: null }).select('id name').lean() : site.clubs.filter(club => !club.archivedAt);
+  const clubRecords = site.dbReady
+    ? await Club.find({ archivedAt: null }).select('id name').lean()
+    : site.clubs.filter(club => !club.archivedAt);
   const staffRecords = site.dbReady ? await ClubAccount.find({}).select('role clubId committee roleAssignments').lean() : site.clubAccounts;
   const committeesByClub = new Map();
   for (const assignment of staffRecords.flatMap(account => staffRoleAssignments(account))) {
     if (assignment.role !== 'head' || !assignment.clubId || !assignment.committee) continue;
     const list = committeesByClub.get(assignment.clubId) || [];
     if (!list.some(name => name.toLowerCase() === assignment.committee.toLowerCase())) list.push(assignment.committee);
-    committeesByClub.set(assignment.clubId, list.sort((a, b) => a.localeCompare(b)));
+    committeesByClub.set(
+      assignment.clubId,
+      list.sort((a, b) => a.localeCompare(b))
+    );
   }
   let customRoles = [];
   if (site.dbReady) {
     const { CustomStaffRole } = require('../staff/custom-staff-role-model');
-    customRoles = await CustomStaffRole.find({ enabled: true }).select('key name').lean().catch(() => []);
+    customRoles = await CustomStaffRole.find({ enabled: true })
+      .select('key name')
+      .lean()
+      .catch(() => []);
   }
-  return require('./admin-acting').adminDashboardOptions({ clubs: clubRecords, committeesByClub, customRoles,
-    adminRole: identity.kind === 'staff' ? 'software_development' : 'admin' });
+  return require('./admin-acting').adminDashboardOptions({
+    clubs: clubRecords,
+    committeesByClub,
+    customRoles,
+    adminRole: identity.kind === 'staff' ? 'software_development' : 'admin'
+  });
 }
 
 // The administrator's own student record (by the administrator's email), created on first need so
 // registrations, QR codes and feedback work with a real student account.
 async function ensureAdminStudentAccount(identity) {
-  const email = String(identity?.email || '').trim().toLowerCase();
+  const email = String(identity?.email || '')
+    .trim()
+    .toLowerCase();
   if (!email || !site.dbReady) return null;
   const fields = 'email name universityId major phone sessionVersion googleSub';
   const existing = await StudentAccount.findOne({ email }).select(fields).lean();
   if (existing) return existing;
   try {
-    await StudentAccount.findOneAndUpdate({ email }, { $setOnInsert: { email, name: String(identity.base?.name || ROLE_NAMES.admin).slice(0, 160) } },
-      { upsert: true, new: true, runValidators: true });
-  } catch (error) { if (error.code !== 11000) throw error; }
+    await StudentAccount.findOneAndUpdate(
+      { email },
+      { $setOnInsert: { email, name: String(identity.base?.name || ROLE_NAMES.admin).slice(0, 160) } },
+      { upsert: true, new: true, runValidators: true }
+    );
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+  }
   return StudentAccount.findOne({ email }).select(fields).lean();
 }
 
@@ -126,6 +150,13 @@ async function adminStudentAccountFromRequest(req, res) {
 }
 
 module.exports = {
-  resolveAdminActingAccount, adminIdentityFromRequest, firstActiveClubId, adminStudentAccountFromRequest, activeClubExists, buildAdminActingAccount,
-  setAdminActingCookie, adminDashboardChoices, ensureAdminStudentAccount
+  resolveAdminActingAccount,
+  adminIdentityFromRequest,
+  firstActiveClubId,
+  adminStudentAccountFromRequest,
+  activeClubExists,
+  buildAdminActingAccount,
+  setAdminActingCookie,
+  adminDashboardChoices,
+  ensureAdminStudentAccount
 };

@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { ContentStudio, StudioHead, PickerIcon, fileToDataUrl, openPicker } from '../../components/content/content-studio.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => <StudioHead title="Entry Permit" />;
 
@@ -10,7 +10,12 @@ export const Body = () => pageFrame('app-container', false);
 
 // React logic: renders into <main data-react-root>.
 let nextRow = 0;
-const newRow = (values = {}) => ({ key: ++nextRow, quantity: String(Number(values.quantity) || 1), number: values.number || '', details: values.details || '' });
+const newRow = (values = {}) => ({
+  key: ++nextRow,
+  quantity: String(Number(values.quantity) || 1),
+  number: values.number || '',
+  details: values.details || ''
+});
 
 export function App() {
   const [rows, setRows] = useState(() => [newRow()]);
@@ -18,38 +23,80 @@ export function App() {
   rowsRef.current = rows;
   const image = useRef('');
   const edit = (key, field, value) => setRows(list => list.map(row => (row.key === key ? { ...row, [field]: value } : row)));
-  const removeRow = key => setRows(list => (list.length > 1 ? list.filter(row => row.key !== key) : list.map(row => ({ ...row, number: '', details: '' }))));
+  const removeRow = key =>
+    setRows(list => (list.length > 1 ? list.filter(row => row.key !== key) : list.map(row => ({ ...row, number: '', details: '' }))));
   const value = (form, id) => form.elements[id].value;
   const collect = form => ({
-    title: value(form, 'titleInput'), date: value(form, 'dateInput'), time: value(form, 'timeInput'), location: value(form, 'locationInput'),
+    title: value(form, 'titleInput'),
+    date: value(form, 'dateInput'),
+    time: value(form, 'timeInput'),
+    location: value(form, 'locationInput'),
     permitItems: rowsRef.current.map(row => ({ quantity: Number(row.quantity), number: row.number.trim(), details: row.details.trim() })),
     image: image.current
   });
   function fill(form, item) {
-    for (const [id, key] of [['titleInput', 'title'], ['dateInput', 'date'], ['timeInput', 'time'], ['locationInput', 'location']]) form.elements[id].value = item[key] || '';
+    for (const [id, key] of [
+      ['titleInput', 'title'],
+      ['dateInput', 'date'],
+      ['timeInput', 'time'],
+      ['locationInput', 'location']
+    ])
+      form.elements[id].value = item[key] || '';
     setRows((item.permitItems?.length ? item.permitItems : [{}]).map(newRow));
     image.current = item.image || '';
   }
-  const reset = () => { image.current = ''; setRows([newRow()]); };
+  const reset = () => {
+    image.current = '';
+    setRows([newRow()]);
+  };
   const picker = id => () => openPicker(document.getElementById(id));
   return (
-    <ContentStudio type="entry_permit" pageTitle="Entry Permit" label="ENTRY PERMIT" formTitle="New entry permit" listTitle="Your entry permits"
-      formNote={<><p className="meta">Public Relations → Security Office → Public Relations</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
-      collect={collect} fill={fill} reset={reset}>
+    <ContentStudio
+      type="entry_permit"
+      pageTitle="Entry Permit"
+      label="ENTRY PERMIT"
+      formTitle="New entry permit"
+      listTitle="Your entry permits"
+      formNote={
+        <>
+          <p className="meta">Public Relations → Security Office → Public Relations</p>{' '}
+        </>
+      }
+      feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
+      collect={collect}
+      fill={fill}
+      reset={reset}
+    >
       <label htmlFor="titleInput">Request title</label>
       <input id="titleInput" required maxLength="140" />
       <div className="entry-permit-field">
         <label htmlFor="dateInput">Requested date</label>
         <div className="entry-permit-picker">
           <input id="dateInput" type="date" />
-          <button type="button" data-open-picker="dateInput" aria-label="Choose requested date" title="Choose date" onClick={picker('dateInput')}><PickerIcon kind="date" /></button>
+          <button
+            type="button"
+            data-open-picker="dateInput"
+            aria-label="Choose requested date"
+            title="Choose date"
+            onClick={picker('dateInput')}
+          >
+            <PickerIcon kind="date" />
+          </button>
         </div>
       </div>
       <div className="entry-permit-field">
         <label htmlFor="timeInput">Entry time</label>
         <div className="entry-permit-picker">
           <input id="timeInput" type="time" />
-          <button type="button" data-open-picker="timeInput" aria-label="Choose entry time" title="Choose time" onClick={picker('timeInput')}><PickerIcon kind="time" /></button>
+          <button
+            type="button"
+            data-open-picker="timeInput"
+            aria-label="Choose entry time"
+            title="Choose time"
+            onClick={picker('timeInput')}
+          >
+            <PickerIcon kind="time" />
+          </button>
         </div>
       </div>
       <label htmlFor="locationInput">Campus location / destination</label>
@@ -59,7 +106,9 @@ export function App() {
           <div>
             <h3 id="permitItemsTitle">People and items to bring in</h3>
           </div>
-          <button id="addEntryPermitRowBtn" className="secondary-btn" type="button" onClick={() => setRows(list => [...list, newRow()])}>Add row</button>
+          <button id="addEntryPermitRowBtn" className="secondary-btn" type="button" onClick={() => setRows(list => [...list, newRow()])}>
+            Add row
+          </button>
         </div>
         <div className="entry-permit-table-wrap">
           <table className="entry-permit-table">
@@ -74,10 +123,45 @@ export function App() {
             <tbody id="entryPermitItemsBody">
               {rows.map(row => (
                 <tr key={row.key}>
-                  <td data-label="Quantity"><input name="quantity" type="number" min="1" max="10000" step="1" required aria-label="Quantity" value={row.quantity} onChange={event => edit(row.key, 'quantity', event.target.value)} /></td>
-                  <td data-label="Number / ID"><input name="number" maxLength="80" required aria-label="Number or ID" value={row.number} onChange={event => edit(row.key, 'number', event.target.value)} /></td>
-                  <td data-label="Details"><input name="details" maxLength="1000" required aria-label="Item or person details" placeholder="Name, equipment, or item details" value={row.details} onChange={event => edit(row.key, 'details', event.target.value)} /></td>
-                  <td data-label="Remove"><button className="entry-permit-row-remove" type="button" aria-label="Remove row" onClick={() => removeRow(row.key)}>×</button></td>
+                  <td data-label="Quantity">
+                    <input
+                      name="quantity"
+                      type="number"
+                      min="1"
+                      max="10000"
+                      step="1"
+                      required
+                      aria-label="Quantity"
+                      value={row.quantity}
+                      onChange={event => edit(row.key, 'quantity', event.target.value)}
+                    />
+                  </td>
+                  <td data-label="Number / ID">
+                    <input
+                      name="number"
+                      maxLength="80"
+                      required
+                      aria-label="Number or ID"
+                      value={row.number}
+                      onChange={event => edit(row.key, 'number', event.target.value)}
+                    />
+                  </td>
+                  <td data-label="Details">
+                    <input
+                      name="details"
+                      maxLength="1000"
+                      required
+                      aria-label="Item or person details"
+                      placeholder="Name, equipment, or item details"
+                      value={row.details}
+                      onChange={event => edit(row.key, 'details', event.target.value)}
+                    />
+                  </td>
+                  <td data-label="Remove">
+                    <button className="entry-permit-row-remove" type="button" aria-label="Remove row" onClick={() => removeRow(row.key)}>
+                      ×
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -85,7 +169,15 @@ export function App() {
         </div>
       </section>
       <label htmlFor="imageInput">Supporting image (optional)</label>
-      <input id="imageInput" type="file" accept="image/*" onChange={async event => { const file = event.currentTarget.files[0]; if (file) image.current = await fileToDataUrl(file); }} />
+      <input
+        id="imageInput"
+        type="file"
+        accept="image/*"
+        onChange={async event => {
+          const file = event.currentTarget.files[0];
+          if (file) image.current = await fileToDataUrl(file);
+        }}
+      />
     </ContentStudio>
   );
 }

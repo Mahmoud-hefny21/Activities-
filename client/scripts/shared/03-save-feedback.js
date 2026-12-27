@@ -7,19 +7,38 @@
   const nativeFetch = window.fetch.bind(window);
   // Writes that are not "saving" something the person entered: sign-in, tracking, uploads, likes, previews.
   const SILENT = [
-    /\/api\/uploads\//, /visitor-ping/, /\/view$/, /(?:\/|-)logout$/, /(?:\/|-)login$/, /\/register$/, /\/verify$/,
-    /\/api\/admin\/setup$/, /\/student-auth\//, /switch-dashboard$/, /qr-challenge$/, /\/api\/qr\/resolve-circle$/,
-    /\/api\/ask-ai/, /\/api\/quiz-analytics/, /\/notifications\/[^/]+\/(read|retry)$/, /^\/api\/saved(?:\/|$)/,
-    /\/like$/, /cv-upload$/, /\/upload$/, /\/my-forms\/access$/,
-    /\/preview(?:\/|$)/, /\/lookup(?:\/|$)/,
+    /\/api\/uploads\//,
+    /visitor-ping/,
+    /\/view$/,
+    /(?:\/|-)logout$/,
+    /(?:\/|-)login$/,
+    /\/register$/,
+    /\/verify$/,
+    /\/api\/admin\/setup$/,
+    /\/student-auth\//,
+    /switch-dashboard$/,
+    /qr-challenge$/,
+    /\/api\/qr\/resolve-circle$/,
+    /\/api\/ask-ai/,
+    /\/api\/quiz-analytics/,
+    /\/notifications\/[^/]+\/(read|retry)$/,
+    /^\/api\/saved(?:\/|$)/,
+    /\/like$/,
+    /cv-upload$/,
+    /\/upload$/,
+    /\/my-forms\/access$/,
+    /\/preview(?:\/|$)/,
+    /\/lookup(?:\/|$)/,
     // The attendance scanner shows its own result card.
     /^\/api\/reverse-attendance\/.+\/(?:scan|checkout)$/
   ];
   function mutationHasFailed(result) {
-    return result && typeof result === 'object' && (
-      ['ok', 'success', 'savedToDatabase', 'saved'].some(key => result[key] === false)
-      || Boolean(result.error)
-      || ['duplicate', 'device_used', 'verification_required', 'rejected', 'failed'].includes(result.result)
+    return (
+      result &&
+      typeof result === 'object' &&
+      (['ok', 'success', 'savedToDatabase', 'saved'].some(key => result[key] === false) ||
+        Boolean(result.error) ||
+        ['duplicate', 'device_used', 'verification_required', 'rejected', 'failed'].includes(result.result))
     );
   }
 
@@ -31,9 +50,15 @@
   function describeSavedMutation(path, method = 'POST', body = null, result = null, status = 200) {
     const cleanPath = String(path || '').split('?')[0];
     const verb = String(method || 'POST').toUpperCase();
-    if (!cleanPath.startsWith('/api/') || !['POST', 'PUT', 'PATCH', 'DELETE'].includes(verb)
-      || status < 200 || status >= 300 || SILENT.some(pattern => pattern.test(cleanPath))
-      || mutationHasFailed(result)) return null;
+    if (
+      !cleanPath.startsWith('/api/') ||
+      !['POST', 'PUT', 'PATCH', 'DELETE'].includes(verb) ||
+      status < 200 ||
+      status >= 300 ||
+      SILENT.some(pattern => pattern.test(cleanPath)) ||
+      mutationHasFailed(result)
+    )
+      return null;
 
     if (/^\/api\/attendance\/[A-Za-z0-9_-]{43}$/.test(cleanPath)) {
       return result?.savedToDatabase === true ? 'Attendance recorded' : null;
@@ -69,22 +94,41 @@
     }
     const workflowAction = /^\/api\/workflow\/requests\/[^/]+\/([^/]+)\/(decision|resubmit)$/.exec(cleanPath);
     if (workflowAction) {
-      if (String(result?.id).toLowerCase() !== workflowAction[1].toLowerCase()
-        || !Number.isSafeInteger(body?.revision) || result?.workflow?.revision !== body.revision + 1) return null;
+      if (
+        String(result?.id).toLowerCase() !== workflowAction[1].toLowerCase() ||
+        !Number.isSafeInteger(body?.revision) ||
+        result?.workflow?.revision !== body.revision + 1
+      )
+        return null;
       if (workflowAction[2] === 'resubmit') return result.workflow.state === 'review' ? 'Resubmitted for review' : null;
-      const labels = { approve: 'Approval recorded', reject: 'Request rejected', request_changes: 'Changes requested',
-        comment: 'Comment posted', forward: 'Request forwarded', assign: 'Reviewers assigned', remove_media: 'Media removed' };
+      const labels = {
+        approve: 'Approval recorded',
+        reject: 'Request rejected',
+        request_changes: 'Changes requested',
+        comment: 'Comment posted',
+        forward: 'Request forwarded',
+        assign: 'Reviewers assigned',
+        remove_media: 'Media removed'
+      };
       return Object.hasOwn(labels, body?.action) ? labels[body.action] : null;
     }
     const workflowSettings = /^\/api\/admin\/workflows\/([^/]+)$/.exec(cleanPath);
     if (workflowSettings && verb === 'PUT') {
-      return result?.type === workflowSettings[1] && Number.isSafeInteger(body?.version)
-        && result.version === body.version + 1 && Array.isArray(result.config?.stages) ? 'Workflow saved' : null;
+      return result?.type === workflowSettings[1] &&
+        Number.isSafeInteger(body?.version) &&
+        result.version === body.version + 1 &&
+        Array.isArray(result.config?.stages)
+        ? 'Workflow saved'
+        : null;
     }
 
     if (cleanPath === '/api/applications' && verb === 'POST') {
-      return status === 201 && hasRecordIdentity(result?.application)
-        && typeof result.managementToken === 'string' && result.managementToken.trim() ? 'Application submitted' : null;
+      return status === 201 &&
+        hasRecordIdentity(result?.application) &&
+        typeof result.managementToken === 'string' &&
+        result.managementToken.trim()
+        ? 'Application submitted'
+        : null;
     }
 
     if (/^\/api\/speaker-requests(?:\/[^/]+\/resubmit)?$/.test(cleanPath) && ['POST', 'PATCH'].includes(verb)) {
@@ -101,44 +145,68 @@
         return report.status === 'draft' ? 'Report saved as draft' : null;
       }
       if (body.action === 'request_changes') return report.status === 'changes_requested' ? 'Changes requested' : null;
-      if (body.action === 'approve') return report.status === 'approved' || /^pending_/.test(report.status) ? 'Report approval recorded' : null;
+      if (body.action === 'approve')
+        return report.status === 'approved' || /^pending_/.test(report.status) ? 'Report approval recorded' : null;
       return null;
     }
 
-    const confirmed = status === 204 || (result && (
-      ['ok', 'success', 'savedToDatabase', 'saved', 'deleted', 'deletedFromDatabase', 'updated', 'sent', 'accepted'].some(key => result[key] === true)
-      || hasRecordIdentity(result) || ['application', 'assignment', 'comment', 'member', 'record', 'request', 'report', 'role', 'story', 'club'].some(key => hasRecordIdentity(result[key]))
-      || (Array.isArray(result) && result.length > 0 && result.every(hasRecordIdentity))
-    ));
+    const confirmed =
+      status === 204 ||
+      (result &&
+        (['ok', 'success', 'savedToDatabase', 'saved', 'deleted', 'deletedFromDatabase', 'updated', 'sent', 'accepted'].some(
+          key => result[key] === true
+        ) ||
+          hasRecordIdentity(result) ||
+          ['application', 'assignment', 'comment', 'member', 'record', 'request', 'report', 'role', 'story', 'club'].some(key =>
+            hasRecordIdentity(result[key])
+          ) ||
+          (Array.isArray(result) && result.length > 0 && result.every(hasRecordIdentity))));
     if (!confirmed) return null;
 
     if (/\/archive(?:\/|$)/.test(cleanPath)) return 'Archived';
     if (/\/restore(?:\/|$)/.test(cleanPath)) return 'Restored';
-    if (/\/settings(?:\/|$)/.test(cleanPath) || /\/homepage(?:\/|$)/.test(cleanPath) || /\/club-order(?:\/|$)/.test(cleanPath)) return 'Settings saved';
+    if (/\/settings(?:\/|$)/.test(cleanPath) || /\/homepage(?:\/|$)/.test(cleanPath) || /\/club-order(?:\/|$)/.test(cleanPath))
+      return 'Settings saved';
     if (/\/approve(?:\/|$)/.test(cleanPath)) return 'Approval recorded';
     if (/\/reject(?:\/|$)/.test(cleanPath)) return 'Rejected';
     if (/\/publish(?:\/|$)/.test(cleanPath)) return result?.public === true ? 'Published' : null;
     if (/\/status(?:\/|$)/.test(cleanPath)) return 'Status updated';
     if (/\/feedback(?:\/|$)/.test(cleanPath) && ['POST', 'PUT'].includes(verb)) return 'Feedback submitted';
-    if (/\/comments(?:\/|$)/.test(cleanPath)) return verb === 'DELETE' ? 'Comment deleted' : verb === 'PATCH' ? 'Comment updated' : 'Comment posted';
+    if (/\/comments(?:\/|$)/.test(cleanPath))
+      return verb === 'DELETE' ? 'Comment deleted' : verb === 'PATCH' ? 'Comment updated' : 'Comment posted';
     if (/\/profile(?:\/|$)/.test(cleanPath)) return 'Profile saved';
     if (verb === 'DELETE') return 'Deleted';
     if (verb === 'PATCH') return 'Updated';
     if (verb === 'PUT') return 'Saved';
     if (body && typeof body === 'object' && body.id) return 'Updated';
-    if (/\/(clubs|events|posts|booths|sponsors|roles|staff|supervisors|requests|invites|workflows)(?:\/|$)/.test(cleanPath) && verb === 'POST') return 'Created';
+    if (
+      /\/(clubs|events|posts|booths|sponsors|roles|staff|supervisors|requests|invites|workflows)(?:\/|$)/.test(cleanPath) &&
+      verb === 'POST'
+    )
+      return 'Created';
     return 'Saved';
   }
 
   const ICONS = {
     ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
-    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    error:
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
     undo: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
-    close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+    close:
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
   };
-  let region, timer, hovered = false, undoing = false, currentToast = null;
+  let region,
+    timer,
+    hovered = false,
+    undoing = false,
+    currentToast = null;
 
-  function clearToastTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+  function clearToastTimer() {
+    if (timer) {
+      clearTimeout(timer);
+      timer = 0;
+    }
+  }
   function hide() {
     clearToastTimer();
     undoing = false;
@@ -155,7 +223,8 @@
   // disables all that is outside it, so the message moves into the open one (its Undo and × work there) and out again.
   let onTop = null;
   function keepToastOnTop(node) {
-    onTop?.disconnect(); onTop = null;
+    onTop?.disconnect();
+    onTop = null;
     if (typeof node?.showPopover !== 'function') return;
     const place = first => {
       const shows = Boolean(node.querySelector('.saved-toast'));
@@ -164,9 +233,15 @@
       if (first || !node.isConnected || node.parentNode !== home) {
         if (node.isConnected && node.matches(':popover-open')) node.hidePopover();
         if (node.parentNode !== home) home.append(node);
-        if (shows) { node.popover = 'manual'; node.showPopover(); }
+        if (shows) {
+          node.popover = 'manual';
+          node.showPopover();
+        }
       }
-      if (!shows) { onTop?.disconnect(); onTop = null; }
+      if (!shows) {
+        onTop?.disconnect();
+        onTop = null;
+      }
     };
     onTop = new MutationObserver(() => place(false));
     onTop.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
@@ -175,7 +250,7 @@
   window.miuKeepToastOnTop = keepToastOnTop;
 
   function showSavedToast(rawOptions) {
-    const opts = typeof rawOptions === 'string' ? { title: rawOptions } : (rawOptions && typeof rawOptions === 'object' ? rawOptions : {});
+    const opts = typeof rawOptions === 'string' ? { title: rawOptions } : rawOptions && typeof rawOptions === 'object' ? rawOptions : {};
     const normalized = {
       title: typeof opts.title === 'string' && opts.title.trim() ? opts.title.trim() : 'Saved',
       variant: opts.variant === 'error' ? 'error' : 'ok',
@@ -206,8 +281,14 @@
     const pill = document.createElement('div');
     pill.className = 'saved-toast' + (normalized.variant === 'error' ? ' is-error' : '');
     pill.setAttribute('role', 'status');
-    pill.addEventListener('mouseenter', () => { hovered = true; clearToastTimer(); });
-    pill.addEventListener('mouseleave', () => { hovered = false; if (currentToast === normalized && !undoing) scheduleHide(normalized); });
+    pill.addEventListener('mouseenter', () => {
+      hovered = true;
+      clearToastTimer();
+    });
+    pill.addEventListener('mouseleave', () => {
+      hovered = false;
+      if (currentToast === normalized && !undoing) scheduleHide(normalized);
+    });
 
     const icon = document.createElement('span');
     icon.className = 'saved-toast-icon';
@@ -253,7 +334,10 @@
       actionBtn.type = 'button';
       actionBtn.className = 'saved-toast-action';
       actionBtn.textContent = normalized.actionLabel;
-      actionBtn.addEventListener('click', () => { hide(); normalized.onAction(); });
+      actionBtn.addEventListener('click', () => {
+        hide();
+        normalized.onAction();
+      });
       pill.append(actionBtn);
     }
 
@@ -286,20 +370,38 @@
 
   // The control that started the current action: a form submit or a button click.
   let trigger = null;
-  const SAVE_WORDS = /\b(save|submit|update|publish|send|post|apply|confirm|approve|reject|create|add|delete|remove|register|request|resubmit|upload|import|archive|restore|end)\b/i;
+  const SAVE_WORDS =
+    /\b(save|submit|update|publish|send|post|apply|confirm|approve|reject|create|add|delete|remove|register|request|resubmit|upload|import|archive|restore|end)\b/i;
   const busyForms = new WeakSet();
-  document.addEventListener('submit', event => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
-    if (busyForms.has(form)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-    trigger = { form, button: event.submitter || form.querySelector('button[type="submit"], button:not([type])'), at: Date.now() };
-  }, true);
-  document.addEventListener('click', event => {
-    const button = event.target.closest?.('button, [role="button"]');
-    if (!button || button.type === 'submit') return;
-    if (button.classList.contains('is-saving')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-    if (SAVE_WORDS.test(button.textContent || button.getAttribute('aria-label') || '')) trigger = { form: button.closest('form'), button, at: Date.now() };
-  }, true);
+  document.addEventListener(
+    'submit',
+    event => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (busyForms.has(form)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      trigger = { form, button: event.submitter || form.querySelector('button[type="submit"], button:not([type])'), at: Date.now() };
+    },
+    true
+  );
+  document.addEventListener(
+    'click',
+    event => {
+      const button = event.target.closest?.('button, [role="button"]');
+      if (!button || button.type === 'submit') return;
+      if (button.classList.contains('is-saving')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (SAVE_WORDS.test(button.textContent || button.getAttribute('aria-label') || ''))
+        trigger = { form: button.closest('form'), button, at: Date.now() };
+    },
+    true
+  );
 
   const active = new Map(); // button -> in-flight count
   function begin(current) {
@@ -323,7 +425,10 @@
     }
     if (!button) return;
     const count = (active.get(button) || 1) - 1;
-    if (count > 0) { active.set(button, count); return; }
+    if (count > 0) {
+      active.set(button, count);
+      return;
+    }
     active.delete(button);
     button.classList.remove('is-saving');
     button.removeAttribute('aria-busy');
@@ -336,8 +441,12 @@
   }
 
   // Unsaved changes: only forms that save data (not search, sign-in or password forms).
-  const tracksChanges = form => form instanceof HTMLFormElement && String(form.getAttribute('method') || '').toLowerCase() !== 'get' && !form.matches('[role="search"], [data-no-unsaved]')
-    && !form.querySelector('input[type="password"], input[type="search"]') && SAVE_WORDS.test(form.querySelector('button[type="submit"], button:not([type])')?.textContent || '');
+  const tracksChanges = form =>
+    form instanceof HTMLFormElement &&
+    String(form.getAttribute('method') || '').toLowerCase() !== 'get' &&
+    !form.matches('[role="search"], [data-no-unsaved]') &&
+    !form.querySelector('input[type="password"], input[type="search"]') &&
+    SAVE_WORDS.test(form.querySelector('button[type="submit"], button:not([type])')?.textContent || '');
   function markDirty(form) {
     if (form.dataset.miuUnsaved === '1') return;
     form.dataset.miuUnsaved = '1';
@@ -358,7 +467,13 @@
   };
   document.addEventListener('input', onEdit, true);
   document.addEventListener('change', onEdit, true);
-  document.addEventListener('reset', event => { if (event.target instanceof HTMLFormElement) markClean(event.target); }, true);
+  document.addEventListener(
+    'reset',
+    event => {
+      if (event.target instanceof HTMLFormElement) markClean(event.target);
+    },
+    true
+  );
 
   function readSilentHeader(headers) {
     if (!headers) return false;
@@ -371,29 +486,47 @@
     try {
       url = new URL(input instanceof Request ? input.url : input, location.href);
       method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
-    } catch { return nativeFetch(input, init); }
+    } catch {
+      return nativeFetch(input, init);
+    }
     const isSilent = readSilentHeader(init?.headers) || (input instanceof Request && readSilentHeader(input.headers));
-    const watched = url.origin === location.origin && url.pathname.startsWith('/api/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)
-      && !SILENT.some(pattern => pattern.test(url.pathname)) && !isSilent;
+    const watched =
+      url.origin === location.origin &&
+      url.pathname.startsWith('/api/') &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(method) &&
+      !SILENT.some(pattern => pattern.test(url.pathname)) &&
+      !isSilent;
     if (!watched) return nativeFetch(input, init);
     const current = trigger && Date.now() - trigger.at < 2500 ? trigger : { form: null, button: null };
     trigger = null;
     begin(current);
     let parsedBody = null;
-    if (typeof init?.body === 'string') { try { parsedBody = JSON.parse(init.body); } catch { /* Not JSON. */ } }
+    if (typeof init?.body === 'string') {
+      try {
+        parsedBody = JSON.parse(init.body);
+      } catch {
+        /* Not JSON. */
+      }
+    }
     let response;
-    try { response = await nativeFetch(input, init); }
-    catch (error) {
+    try {
+      response = await nativeFetch(input, init);
+    } catch (error) {
       end(current, false);
       if (error?.name !== 'AbortError') showSavedToast({ title: 'Not saved. Check your connection and try again.', variant: 'error' });
       throw error;
     }
     let payload = null;
     if (response.status !== 204) {
-      try { payload = await response.clone().json(); } catch { /* No confirmed JSON result. */ }
+      try {
+        payload = await response.clone().json();
+      } catch {
+        /* No confirmed JSON result. */
+      }
     }
     const serverMessage = typeof payload?.message === 'string' ? payload.message.trim() : '';
-    const title = response.ok && !response.redirected ? describeSavedMutation(url.pathname, method, parsedBody, payload, response.status) : null;
+    const title =
+      response.ok && !response.redirected ? describeSavedMutation(url.pathname, method, parsedBody, payload, response.status) : null;
     end(current, Boolean(title));
     if (title) showSavedToast({ title, variant: 'ok' });
     else if ((!response.ok && response.status !== 401) || (mutationHasFailed(payload) && !/\/scan(?:\/|$)/.test(url.pathname))) {
@@ -404,4 +537,3 @@
   window.showSavedToast = showSavedToast;
   window.MiuSaveFeedback = Object.freeze({ toast, showSavedToast, markClean, describeSavedMutation });
 })();
-

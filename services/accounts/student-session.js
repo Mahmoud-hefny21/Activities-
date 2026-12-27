@@ -23,7 +23,10 @@ function createStudentSession(account) {
 
 function setStudentSessionCookie(req, res, account) {
   const secure = secureCookieSuffix(req);
-  res.setHeader('Set-Cookie', `miu_student=${createStudentSession(account)}; Max-Age=34560000; HttpOnly; SameSite=Strict; Path=/;${secure}`);
+  res.setHeader(
+    'Set-Cookie',
+    `miu_student=${createStudentSession(account)}; Max-Age=34560000; HttpOnly; SameSite=Strict; Path=/;${secure}`
+  );
 }
 
 // When a person's last staff role is removed their staff account is closed. Their student record is made ready and the
@@ -32,15 +35,33 @@ function setStudentSessionCookie(req, res, account) {
 // Google sign-in finds their student account.
 const STAFF_ACCOUNT_CLOSED = 'staff_account_closed';
 async function recordClosedStaffAccount(account, session) {
-  if (!account?.googleSub || await ClubAccount.findOne({ email: account.email }).session(session).lean()) return;
+  if (!account?.googleSub || (await ClubAccount.findOne({ email: account.email }).session(session).lean())) return;
   const student = await StudentAccount.findOne({ email: account.email }).session(session).lean();
   if (student?.googleSub && student.googleSub !== account.googleSub) return;
   const subjectOwner = await StudentAccount.findOne({ googleSub: account.googleSub }).session(session).lean();
   if (subjectOwner && subjectOwner.email !== account.email) return;
-  if (!student) await StudentAccount.create([{ email: account.email, googleSub: account.googleSub, name: String(account.name || account.email.split('@')[0]).slice(0, 160) }], { session });
-  else if (!student.googleSub && !student.passwordHash) await StudentAccount.updateOne({ email: account.email }, { $set: { googleSub: account.googleSub } }, { session });
-  await AuditLog.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), actorEmail: account.email, actorRole: 'student', action: STAFF_ACCOUNT_CLOSED,
-    targetType: 'staff', targetName: account.email, details: JSON.stringify({ version: Number(account.sessionVersion) || 0, student: Number(student?.sessionVersion) || 0 }), timestamp: new Date() }], { session });
+  if (!student)
+    await StudentAccount.create(
+      [{ email: account.email, googleSub: account.googleSub, name: String(account.name || account.email.split('@')[0]).slice(0, 160) }],
+      { session }
+    );
+  else if (!student.googleSub && !student.passwordHash)
+    await StudentAccount.updateOne({ email: account.email }, { $set: { googleSub: account.googleSub } }, { session });
+  await AuditLog.create(
+    [
+      {
+        id: Date.now() * 1000 + crypto.randomInt(1000),
+        actorEmail: account.email,
+        actorRole: 'student',
+        action: STAFF_ACCOUNT_CLOSED,
+        targetType: 'staff',
+        targetName: account.email,
+        details: JSON.stringify({ version: Number(account.sessionVersion) || 0, student: Number(student?.sessionVersion) || 0 }),
+        timestamp: new Date()
+      }
+    ],
+    { session }
+  );
 }
 
 async function formerStaffStudent(req, res) {
@@ -61,7 +82,7 @@ async function formerStaffStudent(req, res) {
 async function getGoogleStudentAccountFromRequest(req, res = null) {
   const staff = await getClubAccountFromRequest(req, res);
   let identity = staff;
-  if (!identity && await isAdminSessionValid(req, res)) {
+  if (!identity && (await isAdminSessionValid(req, res))) {
     const admin = await loadAdminAuthState();
     if (admin?.email === getConfiguredAdminEmail()) identity = admin;
   }
@@ -78,19 +99,30 @@ async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
 }
 
 async function getStudentCookieAccount(req, res) {
-  const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('miu_student='));
+  const cookie = String(req.headers.cookie || '')
+    .split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith('miu_student='));
   if (!cookie) return null;
   let parts = cookie.slice('miu_student='.length).split('.');
   const typedStudentCookie = parts.length === 5 && parts[0] === 's2';
   if (typedStudentCookie) parts = parts.slice(1);
   if (parts.length !== 4) return null;
   const [encodedEmail, expiresText, versionText, signature] = parts;
-  if (!/^\d+$/.test(expiresText) || Number(expiresText) < Date.now() || !/^\d+$/.test(versionText) || !/^[a-f0-9]{64}$/.test(signature)) return null;
+  if (!/^\d+$/.test(expiresText) || Number(expiresText) < Date.now() || !/^\d+$/.test(versionText) || !/^[a-f0-9]{64}$/.test(signature))
+    return null;
   const payload = `${encodedEmail}.${expiresText}.${versionText}`;
-  const expected = crypto.createHmac('sha256', sessionSecret).update(typedStudentCookie ? `student:v2|${payload}` : payload).digest('hex');
+  const expected = crypto
+    .createHmac('sha256', sessionSecret)
+    .update(typedStudentCookie ? `student:v2|${payload}` : payload)
+    .digest('hex');
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return null;
   let email;
-  try { email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase(); } catch { return null; }
+  try {
+    email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase();
+  } catch {
+    return null;
+  }
   const account = await StudentAccount.findOne({ email }).select('email name universityId major phone sessionVersion googleSub').lean();
   if (!account || Number(account.sessionVersion || 0) !== Number(versionText)) return null;
   // Browsers cap persistent cookies near 400 days. Renew active student
@@ -108,8 +140,8 @@ async function requireStudentAuth(req, res, next) {
     if (!account) {
       // A staff session signed in with a password has no verified student identity; say so instead of
       // a generic "sign in", which reads as a login loop to someone who is already signed in.
-      if (await getClubAccountFromRequest(req, res)) return res.status(401).json({ code: 'STUDENT_SESSION_REQUIRED',
-        message: 'Sign in with your student Google account.' });
+      if (await getClubAccountFromRequest(req, res))
+        return res.status(401).json({ code: 'STUDENT_SESSION_REQUIRED', message: 'Sign in with your student Google account.' });
       return res.status(401).json({ message: 'Sign in with your verified MIU account to check in.' });
     }
     await reverseAttendanceService.bindDevice(account, req, res);
@@ -128,6 +160,12 @@ function skipWhenSignedOut(req, res, next) {
 }
 
 module.exports = {
-  getStudentAccountFromRequest, getStudentCookieAccount, formerStaffStudent, setStudentSessionCookie, requireStudentAuth, recordClosedStaffAccount,
-  MIU_GOOGLE_EMAIL, skipWhenSignedOut
+  getStudentAccountFromRequest,
+  getStudentCookieAccount,
+  formerStaffStudent,
+  setStudentSessionCookie,
+  requireStudentAuth,
+  recordClosedStaffAccount,
+  MIU_GOOGLE_EMAIL,
+  skipWhenSignedOut
 };

@@ -49,30 +49,43 @@ export function frameSpec(module) {
 }
 
 let marker;
-const hrefPath = href => { try { const url = new URL(href, location.origin); return url.origin === location.origin ? url.pathname + url.search : url.href; } catch { return href; } };
+const hrefPath = href => {
+  try {
+    const url = new URL(href, location.origin);
+    return url.origin === location.origin ? url.pathname + url.search : url.href;
+  } catch {
+    return href;
+  }
+};
 // The page's own stylesheets (those its Head lists) sit before this marker and are swapped
 // between pages. Every other stylesheet (the web font, theme-toggle.css, mobile-sidebars.css
 // and others that scripts add) is never touched, exactly as on a normal page load.
 function styleMarker(spec) {
   if (marker) return marker;
   const own = new Set(spec.styles.map(hrefPath));
-  const initial = [...document.head.querySelectorAll('link[rel="stylesheet"]')].filter(link => own.has(hrefPath(link.getAttribute('href'))));
-  initial.forEach(link => { link.dataset.pageStyle = ''; });
+  const initial = [...document.head.querySelectorAll('link[rel="stylesheet"]')].filter(link =>
+    own.has(hrefPath(link.getAttribute('href')))
+  );
+  initial.forEach(link => {
+    link.dataset.pageStyle = '';
+  });
   marker = document.createElement('meta');
   marker.name = 'miu-page-styles';
   const last = initial.at(-1);
-  if (last) last.after(marker); else document.head.append(marker);
+  if (last) last.after(marker);
+  else document.head.append(marker);
   return marker;
 }
 
 const scriptPath = src => new URL(src, location.origin).pathname;
 const loadedScript = src => [...document.scripts].some(script => script.src && scriptPath(script.src) === scriptPath(src));
-const loadScript = src => new Promise(resolve => {
-  const script = document.createElement('script');
-  script.src = src;
-  script.onload = script.onerror = resolve;
-  document.head.append(script);
-});
+const loadScript = src =>
+  new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = script.onerror = resolve;
+    document.head.append(script);
+  });
 
 // Before the page shows: its stylesheets are in place and loaded, its scripts have run.
 export async function prepareHead(spec) {
@@ -86,14 +99,19 @@ export async function prepareHead(spec) {
     link.rel = 'stylesheet';
     link.href = href;
     link.dataset.pageStyle = '';
-    loads.push(new Promise(resolve => { link.onload = link.onerror = resolve; }));
+    loads.push(
+      new Promise(resolve => {
+        link.onload = link.onerror = resolve;
+      })
+    );
     return link;
   });
   // Place each wanted stylesheet before the next one, from the end, moving only what is out of order.
   let next = end;
   for (let i = wanted.length - 1; i >= 0; i--) {
     const link = wanted[i];
-    if (link.parentNode !== document.head || !(link.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)) document.head.insertBefore(link, next);
+    if (link.parentNode !== document.head || !(link.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING))
+      document.head.insertBefore(link, next);
     next = link;
   }
   await Promise.all(loads);

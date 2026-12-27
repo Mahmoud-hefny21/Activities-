@@ -13,10 +13,16 @@ test('both question builders render controls that preserve edits and save the sa
   const interviewList = get('interviewSectionList');
   const q = { key: 'q_why', label: 'Choose a team', type: 'select', required: true, options: ['A', 'B'] };
   const appData = { version: 10, committee: 'Design', committees: ['Design'], applicationFields: [q] };
-  const interviewData = { version: 20, committee: 'Design', committees: ['Design'], sections: [{ key: 's_1', title: 'Intro', questions: [q] }] };
+  const interviewData = {
+    version: 20,
+    committee: 'Design',
+    committees: ['Design'],
+    sections: [{ key: 's_1', title: 'Intro', questions: [q] }]
+  };
   const emptyData = { ...interviewData, sections: [] };
   const ok = data => ({ ok: true, json: async () => data });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce(ok(appData))
     .mockResolvedValueOnce(ok(interviewData))
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Not saved. Try again.' }) })
@@ -39,24 +45,35 @@ test('both question builders render controls that preserve edits and save the sa
   expect(appList.querySelectorAll('[data-qo]')).toHaveLength(3);
   expect(document.activeElement.dataset.qo).toBe('2');
   fireEvent.input(document.activeElement, { target: { value: 'C' } });
-  await act(async () => { fireEvent.submit(get('presidentFormEditor')); });
+  await act(async () => {
+    fireEvent.submit(get('presidentFormEditor'));
+  });
   expect(get('presidentFormFeedback').textContent).toBe('Not saved. Try again.');
   expect(appList.querySelector('[data-qp="label"]').value).toBe('Choose a team & role');
   expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({
-    applicationIntro: '', committee: 'Design', version: 10,
+    applicationIntro: '',
+    committee: 'Design',
+    version: 10,
     applicationFields: [{ ...q, label: 'Choose a team & role', options: ['A', 'B', 'C'] }]
   });
   fireEvent.input(interviewList.querySelector('[data-sp="title"]'), { target: { value: 'New title' } });
-  await act(async () => { fireEvent.click(get('saveInterviewFormBtn')); });
+  await act(async () => {
+    fireEvent.click(get('saveInterviewFormBtn'));
+  });
   expect(get('interviewFormFeedback').textContent).toBe('Interview form saved.');
   expect(state.interviewQuestionVersion).toBe(21);
   expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual({
-    committee: 'Design', version: 20, sections: [{ ...interviewData.sections[0], title: 'New title' }]
+    committee: 'Design',
+    version: 20,
+    sections: [{ ...interviewData.sections[0], title: 'New title' }]
   });
   await act(() => loadInterviewForm());
   expect(interviewList.textContent).toBe('No interview questions yet.');
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-    '/api/club/application-form?committee=Design', '/api/club/interview-form?committee=Design',
-    '/api/club/application-form', '/api/club/interview-form', '/api/club/interview-form?committee=Design'
+    '/api/club/application-form?committee=Design',
+    '/api/club/interview-form?committee=Design',
+    '/api/club/application-form',
+    '/api/club/interview-form',
+    '/api/club/interview-form?committee=Design'
   ]);
 });

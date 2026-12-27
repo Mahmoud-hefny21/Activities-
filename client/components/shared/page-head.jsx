@@ -66,7 +66,7 @@ const VERSIONS = {
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261226senior1',
-  '/assets/js/theme.js': '20261225clean1',
+  '/assets/js/theme.js': '20261225clean1'
 };
 
 // '/assets/css/base.css' -> '/assets/css/base.css?v=…' (unversioned assets stay as they are).
@@ -135,7 +135,8 @@ export function CoreScripts() {
 
 // Stylesheets and scripts by short name: 'pages/feed' is /assets/css/pages/feed.css.
 const styles = names => names.map(name => <link key={name} rel="stylesheet" href={asset(`/assets/css/${name}.css`)} />);
-const scripts = (names, props = { defer: true }) => names.map(name => <script key={name} src={asset(`/assets/js/${name}.js`)} {...props}></script>);
+const scripts = (names, props = { defer: true }) =>
+  names.map(name => <script key={name} src={asset(`/assets/js/${name}.js`)} {...props}></script>);
 
 // The whole <head> of an ordinary page. A page's own stylesheets load before the site theme (site-theme.css), the
 // `late` ones after it; its own scripts run after the shared ones. live: the page shows published content.
@@ -183,14 +184,14 @@ export function pageFrame(mainClass, shell = true, content = null) {
   const top = (
     <>
       <div id="site-header"></div>
-      <main className={mainClass} data-react-root>{content}</main>
+      <main className={mainClass} data-react-root>
+        {content}
+      </main>
     </>
   );
   return (
     <>
-      {shell ? <div className="page-shell">{top}</div> : top}
-      {' '}
-      <div id="site-footer"></div>
+      {shell ? <div className="page-shell">{top}</div> : top} <div id="site-footer"></div>
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/theme.js')} defer></script>
     </>

@@ -13,10 +13,14 @@ function createViewCounts({ SiteSetting }) {
     },
     // Counts one view and returns the new total.
     async add(kind, id) {
-      const saved = await SiteSetting.findOneAndUpdate({ key: KEY }, {
-        $setOnInsert: { title: 'View counts', subtitle: 'Clubs and events', views: { clubs: {}, events: {} } },
-        $inc: { [`views.${kind}.${field(id)}`]: 1 }
-      }, { upsert: true, new: true }).lean();
+      const saved = await SiteSetting.findOneAndUpdate(
+        { key: KEY },
+        {
+          $setOnInsert: { title: 'View counts', subtitle: 'Clubs and events', views: { clubs: {}, events: {} } },
+          $inc: { [`views.${kind}.${field(id)}`]: 1 }
+        },
+        { upsert: true, new: true }
+      ).lean();
       return saved.views[kind][field(id)];
     }
   };

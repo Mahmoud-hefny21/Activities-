@@ -4,7 +4,9 @@ const sharp = require('sharp');
 const { convertDataUrls } = require('../changed database script/convert-stored-images-to-webp.cjs');
 
 test('PNG data URLs, also inside JSON, become smaller WebP; other text and bad images stay', async () => {
-  const png = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#2a7' } }).png().toBuffer();
+  const png = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#2a7' } })
+    .png()
+    .toBuffer();
   const url = `data:image/png;base64,${png.toString('base64')}`;
   const bad = 'data:image/png;base64,AAAA';
   const webp = await sharp(png).webp().toBuffer();

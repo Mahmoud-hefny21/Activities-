@@ -19,14 +19,21 @@ test('each role dashboard opens only for its own role', () => {
 
 test('club pages follow the club roles; the Head of Media writes post-event reports', () => {
   for (const role of ['president', 'vice_president']) {
-    for (const page of ['/pages/event-form.html', '/pages/entry-permit-form.html', '/pages/post-event-reports.html', '/pages/event-reports.html', '/pages/report-downloads.html']) {
+    for (const page of [
+      '/pages/event-form.html',
+      '/pages/entry-permit-form.html',
+      '/pages/post-event-reports.html',
+      '/pages/event-reports.html',
+      '/pages/report-downloads.html'
+    ]) {
       assert.equal(canOpenPage(page, {}, as(role)), true, `${role} ${page}`);
     }
   }
   assert.equal(canOpenPage('/pages/event-form.html', {}, as('head', 'HR')), true, 'heads open their assigned drafts');
   assert.equal(canOpenPage('/pages/entry-permit-form.html', {}, as('head', 'Media')), false);
   assert.equal(canOpenPage('/pages/year-plan.html', {}, as('president')), true);
-  for (const roles of [as('head', 'HR'), as('dean'), []]) assert.equal(canOpenPage('/pages/year-plan.html', {}, roles), false, 'the year plan is for whoever manages the events');
+  for (const roles of [as('head', 'HR'), as('dean'), []])
+    assert.equal(canOpenPage('/pages/year-plan.html', {}, roles), false, 'the year plan is for whoever manages the events');
   assert.equal(canOpenPage('/pages/post-event-reports.html', {}, as('head', 'Media & Press')), true);
   assert.equal(canOpenPage('/pages/post-event-reports.html', {}, as('head', 'HR')), false);
   assert.equal(canOpenPage('/pages/event-form.html', {}, []), false, 'a student');
@@ -52,10 +59,25 @@ test('the server checks every staff page before serving it', () => {
 
 test('the scanner opens for the roles that take attendance, and for nobody else by role', () => {
   const page = '/pages/attendance-scanner.html';
-  for (const role of ['president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events', 'software_development']) assert.equal(canOpenPage(page, {}, as(role)), true, role);
+  for (const role of ['president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events', 'software_development'])
+    assert.equal(canOpenPage(page, {}, as(role)), true, role);
   for (const role of ['english', 'security', 'custom_media']) assert.equal(canOpenPage(page, {}, as(role)), false, role);
   assert.equal(canOpenPage(page, {}, as('head', 'IT')), true);
   assert.equal(canOpenPage(page, {}, as('head', 'HR')), false);
-  assert.equal(canOpenPage(page, {}, heldRoles({ role: 'head', clubId: 1, committee: 'HR', permissions: ['attendance'], roleAssignments: [{ role: 'head', clubId: 1, committee: 'HR', permissions: ['attendance'] }] })), true, 'a head given Attendance');
+  assert.equal(
+    canOpenPage(
+      page,
+      {},
+      heldRoles({
+        role: 'head',
+        clubId: 1,
+        committee: 'HR',
+        permissions: ['attendance'],
+        roleAssignments: [{ role: 'head', clubId: 1, committee: 'HR', permissions: ['attendance'] }]
+      })
+    ),
+    true,
+    'a head given Attendance'
+  );
   assert.equal(canOpenPage(page, {}, []), false, 'a student without a task');
 });

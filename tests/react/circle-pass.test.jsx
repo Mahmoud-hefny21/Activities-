@@ -8,7 +8,16 @@ afterEach(cleanup);
 const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 
 test('StudentQr displays the server-rendered circular pass image instead of a square QR', async () => {
-  const event = { source: 'club', clubId: 1, eventIndex: 3, eventRequestId: 2, title: 'Workshop', date: '2099-01-01', time: '10:00', logoLabel: 'Utopia' };
+  const event = {
+    source: 'club',
+    clubId: 1,
+    eventIndex: 3,
+    eventRequestId: 2,
+    title: 'Workshop',
+    date: '2099-01-01',
+    time: '10:00',
+    logoLabel: 'Utopia'
+  };
   const now = Date.now();
   window.fetch = async url => {
     if (url.endsWith('/my-events')) return reply({ items: [event] });
@@ -26,8 +35,12 @@ test('StudentQr displays the server-rendered circular pass image instead of a sq
     return reply({});
   };
 
-  await act(async () => { render(<StudentQr />); });
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+  await act(async () => {
+    render(<StudentQr />);
+  });
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 30));
+  });
 
   const img = document.querySelector('[data-ra-qr] img.activities-circle-pass');
   expect(img).not.toBeNull();
@@ -36,16 +49,36 @@ test('StudentQr displays the server-rendered circular pass image instead of a sq
 });
 
 test('StudentQr shows one part only: Check in, then Check out after check-in, then nothing after check-out', async () => {
-  const event = { source: 'club', clubId: 1, eventIndex: 3, eventRequestId: 2, title: 'Workshop', date: '2099-01-01', time: '10:00', logoLabel: 'Utopia' };
+  const event = {
+    source: 'club',
+    clubId: 1,
+    eventIndex: 3,
+    eventRequestId: 2,
+    title: 'Workshop',
+    date: '2099-01-01',
+    time: '10:00',
+    logoLabel: 'Utopia'
+  };
   const pass = () => ({ available: true, qrImageUrl: '/x.png', serverNow: Date.now(), expiresAt: Date.now() + 15000, message: 'm' });
   let answer = pass();
   window.fetch = async url => reply(url.endsWith('/my-events') ? { items: [event] } : answer);
-  const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
-  const refresh = async next => { answer = next; await act(async () => { document.querySelector('[data-ra-refresh]').click(); }); await settle(); };
+  const settle = () =>
+    act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 30));
+    });
+  const refresh = async next => {
+    answer = next;
+    await act(async () => {
+      document.querySelector('[data-ra-refresh]').click();
+    });
+    await settle();
+  };
   const labels = () => [...document.querySelectorAll('.ra-mode-switch')].map(node => node.textContent);
   const card = () => document.querySelector('.ra-student-pass-card').dataset.scanMode;
 
-  await act(async () => { render(<StudentQr />); });
+  await act(async () => {
+    render(<StudentQr />);
+  });
   await settle();
   expect([labels(), card()]).toEqual([['Check in'], 'in']);
   await refresh({ ...pass(), attended: true, attendedAt: '2099-01-01T08:00:00Z' });
@@ -80,12 +113,15 @@ test('a pass counts only after the same reading three times over half a second',
 
 test('while a pass is not confirmed the scanner says what to change', () => {
   const at = (x, size = 0.8) => ({ x, y: 0.5, size });
-  const play = (count, passAt, watch = {}, start = 0) => { for (let i = 0; i < count; i++) watch = watchPass(watch, { code: '', pass: passAt(i), time: start + i * 100 }); return watch; };
+  const play = (count, passAt, watch = {}, start = 0) => {
+    for (let i = 0; i < count; i++) watch = watchPass(watch, { code: '', pass: passAt(i), time: start + i * 100 });
+    return watch;
+  };
   expect(watchPass({}, { code: 'a', pass: null, time: 0 }).tip).toBe('hold'); // being read
   expect(play(20, () => null).tip).toBeUndefined(); // no pass
   expect(play(5, i => at(i / 10)).tip).toBeUndefined(); // the phone is only being brought in front
   expect(play(9, i => at(i % 2 ? 0.4 : 0.6)).tip).toBe('shake');
-  expect(play(9, i => i % 2 ? null : at(i % 4 ? 0.2 : 0.8)).tip).toBe('shake'); // out of the picture in between
+  expect(play(9, i => (i % 2 ? null : at(i % 4 ? 0.2 : 0.8))).tip).toBe('shake'); // out of the picture in between
   expect(play(9, () => at(0.5, 0.2)).tip).toBe('closer');
   expect(play(9, () => at(0.5)).tip).toBe('hold');
   expect(watchPass({}, { code: 'a', pass: at(0.5, 0.2), time: 0 }).tip).toBe('closer'); // far, though it can be read

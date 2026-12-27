@@ -11,11 +11,18 @@ afterEach(() => {
 
 test('mobile dashboard drawers preserve the heading, opening event and focus restoration', () => {
   const mobile = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', vi.fn(() => mobile));
-  const { container } = render(<>
-    <button type="button" aria-expanded="false">Menu</button>
-    <div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />
-  </>);
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => mobile)
+  );
+  const { container } = render(
+    <>
+      <button type="button" aria-expanded="false">
+        Menu
+      </button>
+      <div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />
+    </>
+  );
   render(<MobileDrawers />);
   const trigger = container.querySelector('button');
   const sidebar = container.querySelector('.committee-sidebar');

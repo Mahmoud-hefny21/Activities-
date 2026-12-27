@@ -22,9 +22,13 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}]);
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
-test('Back is there at once, survives a page that clears its content, and gives way to the page\'s own Back', async () => {
+test("Back is there at once, survives a page that clears its content, and gives way to the page's own Back", async () => {
   initFloatingBack();
   const main = document.querySelector('main');
   expect(main.firstElementChild.className).toContain('page-back-inline');

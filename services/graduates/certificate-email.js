@@ -6,7 +6,14 @@ const TITLE = 'Certificate of Appreciation';
 const SUBJECT = `MIU Activities: Your ${TITLE}`;
 
 // A file name every mail program keeps: the student's name without characters that are not allowed in file names.
-const fileName = name => `${String(name || 'Graduate').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Graduate'} - Certificate of Appreciation.pdf`;
+const fileName = name =>
+  `${
+    String(name || 'Graduate')
+      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120) || 'Graduate'
+  } - Certificate of Appreciation.pdf`;
 
 function certificateEmail({ name, bytes }) {
   const student = String(name || '').trim();

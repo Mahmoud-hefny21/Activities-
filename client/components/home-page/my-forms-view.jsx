@@ -3,13 +3,16 @@ import { MIU_LOGO } from '../../lib/brand.js';
 
 export const MyFormsView = () => (
   <section id="myFormsView" className="view">
-    <button id="myFormsBackHomeBtn" className="secondary-btn dashboard-page-back" type="button">Back</button>
-    {' '}
+    <button id="myFormsBackHomeBtn" className="secondary-btn dashboard-page-back" type="button">
+      Back
+    </button>{' '}
     <div className="admin-panel my-forms-panel">
       <div className="admin-header miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">STUDENT PORTAL</span>
-          <h2 id="studentDashboardWelcome" className="miu-ref-hero-title">Welcome back</h2>
+          <h2 id="studentDashboardWelcome" className="miu-ref-hero-title">
+            Welcome back
+          </h2>
         </div>
       </div>
       <div className="student-dashboard-layout">
@@ -37,7 +40,9 @@ export const MyFormsView = () => (
                 <path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"></path>
               </svg>
               <span>My clubs</span>
-              <span className="student-nav-count" id="studentSidebarClubCount">—</span>
+              <span className="student-nav-count" id="studentSidebarClubCount">
+                —
+              </span>
             </button>
             <button className="student-dashboard-nav-item" type="button" data-student-section="applications">
               <svg className="student-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -45,7 +50,9 @@ export const MyFormsView = () => (
                 <path d="M9 8h6M9 12h6M9 16h4"></path>
               </svg>
               <span>Applications</span>
-              <span className="student-nav-count" id="studentSidebarApplicationCount">—</span>
+              <span className="student-nav-count" id="studentSidebarApplicationCount">
+                —
+              </span>
             </button>
             <button className="student-dashboard-nav-item" type="button" data-student-section="attendance" data-task-entry="" hidden>
               <svg className="student-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -53,7 +60,9 @@ export const MyFormsView = () => (
                 <path d="M12 7v5l3 2"></path>
               </svg>
               <span>Attendance</span>
-              <span className="student-nav-count" id="studentSidebarAttendanceCount">—</span>
+              <span className="student-nav-count" id="studentSidebarAttendanceCount">
+                —
+              </span>
             </button>
             <button className="student-dashboard-nav-item" type="button" data-student-section="my-attendance">
               <svg className="student-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -63,7 +72,9 @@ export const MyFormsView = () => (
                 <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
               </svg>
               <span>My events &amp; QR</span>
-              <span className="student-nav-count" id="studentSidebarEventCount">—</span>
+              <span className="student-nav-count" id="studentSidebarEventCount">
+                —
+              </span>
             </button>
             <button className="student-dashboard-nav-item" type="button" data-open-support="" aria-haspopup="dialog">
               <svg className="student-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -74,17 +85,29 @@ export const MyFormsView = () => (
             </button>
           </nav>
           <a className="student-dashboard-explore" href="/clubs">
-            Explore clubs
-            {' '}
-            <span aria-hidden="true">→</span>
+            Explore clubs <span aria-hidden="true">→</span>
           </a>
         </aside>
         <div className="student-dashboard-main">
-          <section className="student-dashboard-section student-dashboard-overview" data-student-panel="overview" aria-labelledby="studentOverviewTitle" hidden>
-            <div className="student-section-heading"><h3 id="studentOverviewTitle">Your activity</h3></div>
+          <section
+            className="student-dashboard-section student-dashboard-overview"
+            data-student-panel="overview"
+            aria-labelledby="studentOverviewTitle"
+            hidden
+          >
+            <div className="student-section-heading">
+              <h3 id="studentOverviewTitle">Your activity</h3>
+            </div>
             <div className="student-dashboard-shortcuts">
               <article className="student-dashboard-shortcut">
-                <svg className="student-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <svg
+                  className="student-shortcut-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
                   <circle cx="9" cy="8" r="3"></circle>
                   <path d="M3 20v-1a6 6 0 0 1 12 0v1"></path>
                   <path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"></path>
@@ -92,13 +115,18 @@ export const MyFormsView = () => (
                 <span className="student-shortcut-label">MY CLUBS</span>
                 <strong id="studentDashboardClubCount">—</strong>
                 <button type="button" data-student-section="clubs">
-                  View my clubs
-                  {' '}
-                  <span aria-hidden="true">→</span>
+                  View my clubs <span aria-hidden="true">→</span>
                 </button>
               </article>
               <article className="student-dashboard-shortcut">
-                <svg className="student-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <svg
+                  className="student-shortcut-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
                   <rect x="5" y="3" width="14" height="18" rx="2"></rect>
                   <path d="M9 8h6M9 12h6M9 16h4"></path>
                 </svg>
@@ -106,23 +134,24 @@ export const MyFormsView = () => (
                 <strong id="studentDashboardApplicationCount">—</strong>
                 <p>Applications you have submitted.</p>
                 <button type="button" data-student-section="applications">
-                  View applications
-                  {' '}
-                  <span aria-hidden="true">→</span>
+                  View applications <span aria-hidden="true">→</span>
                 </button>
               </article>
               <article className="student-dashboard-shortcut" data-task-entry="" hidden>
-                <svg className="student-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <svg
+                  className="student-shortcut-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
                   <circle cx="12" cy="12" r="9"></circle>
                   <path d="M12 7v5l3 2"></path>
                 </svg>
-                <span className="student-shortcut-label">ATTENDANCE REQUESTS</span>
-                {' '}
-                <strong id="studentDashboardAttendanceCount">—</strong>
+                <span className="student-shortcut-label">ATTENDANCE REQUESTS</span> <strong id="studentDashboardAttendanceCount">—</strong>
                 <button type="button" data-student-section="attendance">
-                  View requests
-                  {' '}
-                  <span aria-hidden="true">→</span>
+                  View requests <span aria-hidden="true">→</span>
                 </button>
               </article>
             </div>
@@ -130,9 +159,7 @@ export const MyFormsView = () => (
               <header className="miu-section-heading">
                 <h2 id="studentClubsPreviewTitle">My clubs</h2>
                 <button type="button" data-student-section="clubs">
-                  View all
-                  {' '}
-                  <span aria-hidden="true">→</span>
+                  View all <span aria-hidden="true">→</span>
                 </button>
               </header>
               <div id="studentClubsPreviewList"></div>
@@ -141,9 +168,7 @@ export const MyFormsView = () => (
               <header className="miu-section-heading">
                 <h2 id="studentNextEventTitle">Next club event</h2>
                 <a href="/pages/events.html">
-                  View all
-                  {' '}
-                  <span aria-hidden="true">→</span>
+                  View all <span aria-hidden="true">→</span>
                 </a>
               </header>
               <button id="studentNextEventButton" className="miu-featured-card" type="button" aria-haspopup="dialog"></button>
@@ -156,7 +181,12 @@ export const MyFormsView = () => (
               </div>
             </header>
             <p id="studentProfileStatus" className="admin-feedback" role="status"></p>
-            <a id="studentProfileSignIn" className="primary-btn" href="/pages/applicant-login.html?redirect=%2F%3FmyForms%3D1%26section%3Dprofile" hidden>
+            <a
+              id="studentProfileSignIn"
+              className="primary-btn"
+              href="/pages/applicant-login.html?redirect=%2F%3FmyForms%3D1%26section%3Dprofile"
+              hidden
+            >
               Sign in
             </a>
             <div id="studentProfileDetails" hidden>
@@ -240,7 +270,13 @@ export const MyFormsView = () => (
                 </div>
                 <div className="field-group">
                   <label htmlFor="studentProfileUniversityIdInput">MIU ID</label>
-                  <input id="studentProfileUniversityIdInput" name="universityId" maxLength="12" placeholder="e.g. 2024/06700" title="MIU ID like 2024/06700 (entry year / 5-digit number)" />
+                  <input
+                    id="studentProfileUniversityIdInput"
+                    name="universityId"
+                    maxLength="12"
+                    placeholder="e.g. 2024/06700"
+                    title="MIU ID like 2024/06700 (entry year / 5-digit number)"
+                  />
                 </div>
                 <div className="field-group">
                   <label htmlFor="studentProfileMajorInput">Faculty / Major</label>
@@ -257,7 +293,9 @@ export const MyFormsView = () => (
                   <button id="studentProfileCancelButton" className="secondary-btn" type="button">
                     Cancel
                   </button>
-                  <button className="primary-btn" type="submit">Save changes</button>
+                  <button className="primary-btn" type="submit">
+                    Save changes
+                  </button>
                 </div>
               </form>
             </dialog>
@@ -273,7 +311,12 @@ export const MyFormsView = () => (
               <p className="member-assignment-empty">Loading your clubs…</p>
             </div>
           </section>
-          <section className="student-dashboard-section" data-student-panel="applications" aria-labelledby="studentApplicationsTitle" hidden>
+          <section
+            className="student-dashboard-section"
+            data-student-panel="applications"
+            aria-labelledby="studentApplicationsTitle"
+            hidden
+          >
             <div className="student-section-heading">
               <div>
                 <span className="admin-eyebrow">YOUR CLUB FORMS</span>
@@ -283,7 +326,12 @@ export const MyFormsView = () => (
             <p id="myFormsFeedback" className="admin-feedback" role="status"></p>
             <div id="myFormsList" className="my-forms-list"></div>
           </section>
-          <section className="student-dashboard-section" data-student-panel="my-attendance" aria-labelledby="studentMyAttendanceTitle" hidden>
+          <section
+            className="student-dashboard-section"
+            data-student-panel="my-attendance"
+            aria-labelledby="studentMyAttendanceTitle"
+            hidden
+          >
             <div className="student-section-heading">
               <div>
                 <h3 id="studentMyAttendanceTitle">My events &amp; QR</h3>

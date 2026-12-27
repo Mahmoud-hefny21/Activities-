@@ -2,8 +2,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { ToastViewport, showSavedToast } from '../../client/components/shared/saved-toast.jsx';
 
-beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 test('ToastViewport displays compact pill toast, pauses on hover, and auto-dismisses at 3000ms', () => {
   render(<ToastViewport />);
@@ -11,7 +16,9 @@ test('ToastViewport displays compact pill toast, pauses on hover, and auto-dismi
   expect(region.getAttribute('aria-live')).toBe('polite');
   expect(region.getAttribute('aria-atomic')).toBe('true');
 
-  act(() => { showSavedToast({ title: 'Settings saved' }); });
+  act(() => {
+    showSavedToast({ title: 'Settings saved' });
+  });
   const pill = document.querySelector('.saved-toast');
   expect(pill).not.toBeNull();
   expect(pill.getAttribute('role')).toBe('status');
@@ -20,30 +27,42 @@ test('ToastViewport displays compact pill toast, pauses on hover, and auto-dismi
 
   // Hovering pauses the timer.
   fireEvent.mouseEnter(pill);
-  act(() => { vi.advanceTimersByTime(5000); });
+  act(() => {
+    vi.advanceTimersByTime(5000);
+  });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
 
   // Leaving resumes the 3000ms timer.
   fireEvent.mouseLeave(pill);
-  act(() => { vi.advanceTimersByTime(2999); });
+  act(() => {
+    vi.advanceTimersByTime(2999);
+  });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
-  act(() => { vi.advanceTimersByTime(1); });
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
   expect(document.querySelector('.saved-toast')).toBeNull();
 });
 
 test('ToastViewport handles error variant, action button, and real async Undo', async () => {
   render(<ToastViewport />);
 
-  act(() => { showSavedToast({ title: 'Could not save', variant: 'error' }); });
+  act(() => {
+    showSavedToast({ title: 'Could not save', variant: 'error' });
+  });
   expect(document.querySelector('.saved-toast').classList.contains('is-error')).toBe(true);
 
-  act(() => { showSavedToast({ title: 'Saved', actionLabel: 'View saved', href: '/pages/saved.html' }); });
+  act(() => {
+    showSavedToast({ title: 'Saved', actionLabel: 'View saved', href: '/pages/saved.html' });
+  });
   const action = document.querySelector('.saved-toast-action');
   expect(action.textContent).toBe('View saved');
   expect(action.getAttribute('href')).toBe('/pages/saved.html');
 
   let resolveUndo;
-  const undoPromise = new Promise(resolve => { resolveUndo = resolve; });
+  const undoPromise = new Promise(resolve => {
+    resolveUndo = resolve;
+  });
   act(() => {
     showSavedToast({
       title: 'Removed from saved',
@@ -60,18 +79,25 @@ test('ToastViewport handles error variant, action button, and real async Undo', 
   const undoBtn = document.querySelector('.saved-toast-undo');
   expect(undoBtn).not.toBeNull();
 
-  act(() => { vi.advanceTimersByTime(2999); });
+  act(() => {
+    vi.advanceTimersByTime(2999);
+  });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
 
   // Click Undo: disables button, shows 'Undoing…', pauses auto-dismiss while in-flight.
   fireEvent.click(undoBtn);
   expect(undoBtn.disabled).toBe(true);
   expect(undoBtn.textContent).toContain('Undoing…');
-  act(() => { vi.advanceTimersByTime(10000); });
+  act(() => {
+    vi.advanceTimersByTime(10000);
+  });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
 
   // Resolve Undo: shows follow-up confirmation toast.
-  await act(async () => { resolveUndo(); await Promise.resolve(); });
+  await act(async () => {
+    resolveUndo();
+    await Promise.resolve();
+  });
   expect(document.querySelector('.saved-toast-title').textContent).toBe('Restored to saved');
   expect(document.querySelector('.saved-toast').classList.contains('is-error')).toBe(false);
 
@@ -96,10 +122,16 @@ test.each([
   { title: 'Could not save', variant: 'error' }
 ])('$title disappears at three seconds', options => {
   render(<ToastViewport />);
-  act(() => { showSavedToast(options); });
-  act(() => { vi.advanceTimersByTime(2999); });
+  act(() => {
+    showSavedToast(options);
+  });
+  act(() => {
+    vi.advanceTimersByTime(2999);
+  });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
-  act(() => { vi.advanceTimersByTime(1); });
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
   expect(document.querySelector('.saved-toast')).toBeNull();
 });
 
@@ -108,14 +140,19 @@ test('every message asks to be kept above open popups, and leaves the page clean
   vi.stubGlobal('miuKeepToastOnTop', keep);
   const { unmount } = render(<ToastViewport />);
   expect(keep).not.toHaveBeenCalled();
-  act(() => { showSavedToast('Saved'); });
+  act(() => {
+    showSavedToast('Saved');
+  });
   const region = document.querySelector('.saved-toast-region');
   expect(keep).toHaveBeenLastCalledWith(region);
-  act(() => { showSavedToast('Saved again'); });
+  act(() => {
+    showSavedToast('Saved again');
+  });
   expect(keep).toHaveBeenCalledTimes(2);
   const popup = document.body.appendChild(document.createElement('dialog'));
   popup.append(region);
   unmount();
   expect(document.querySelector('.saved-toast-region')).toBeNull();
-  popup.remove(); vi.unstubAllGlobals();
+  popup.remove();
+  vi.unstubAllGlobals();
 });

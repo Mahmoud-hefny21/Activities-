@@ -17,7 +17,7 @@ function registerAdminClubPeople(app) {
 
   app.put('/api/admin/clubs/:id/committee-availability', withFreshCommittees, async (req, res) => {
     const clubId = Number(req.params.id);
-    if (!site.clubs.some((club) => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
+    if (!site.clubs.some(club => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
     await updateCommitteeAvailability(clubId, req.body.committees, res);
   });
 
@@ -38,7 +38,7 @@ function registerAdminClubPeople(app) {
     res.setHeader('Cache-Control', 'no-store');
     try {
       const heads = site.dbReady ? await committeeHeads.listHeads(ClubAccount) : committeeHeads.headsOf(site.clubAccounts);
-      res.json(heads.map((head) => ({ ...head, clubName: site.clubs.find((club) => club.id === head.clubId)?.name || `Club ${head.clubId}` })));
+      res.json(heads.map(head => ({ ...head, clubName: site.clubs.find(club => club.id === head.clubId)?.name || `Club ${head.clubId}` })));
     } catch (error) {
       console.error('Committee head lookup failed:', error.name);
       res.status(503).json({ message: 'Could not load committee heads.' });
@@ -46,20 +46,20 @@ function registerAdminClubPeople(app) {
   });
 
   app.post('/api/admin/club-heads', async (req, res) => {
-    const club = site.clubs.find((item) => item.id === Number(req.body.clubId));
+    const club = site.clubs.find(item => item.id === Number(req.body.clubId));
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     await changeCommitteeHead(req, res, { clubId: club.id, mode: 'add', clubName: club.name });
   });
 
   app.patch('/api/admin/club-heads/:email', async (req, res) => {
     const clubId = Number(req.body.clubId);
-    if (!site.clubs.some((club) => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
+    if (!site.clubs.some(club => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
     await changeCommitteeHead(req, res, { clubId, mode: 'update' });
   });
 
   app.delete('/api/admin/club-heads/:email', async (req, res) => {
     const clubId = Number(req.query.clubId);
-    if (!site.clubs.some((club) => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
+    if (!site.clubs.some(club => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
     await changeCommitteeHead(req, res, { clubId, mode: 'remove' });
   });
 }

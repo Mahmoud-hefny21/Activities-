@@ -8,15 +8,27 @@ const values = require('../database/values');
 const askAi = require('../services/platform/ask-ai');
 
 async function listen(t, app) {
-  const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
-  t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(
+    () =>
+      new Promise(resolve => {
+        server.closeAllConnections();
+        server.close(resolve);
+      })
+  );
   return `http://127.0.0.1:${server.address().port}`;
 }
 
 // Minimal in-memory stand-in for a keyed SQL document model; updates run through the real database/values engine.
 function memoryModel() {
   const rows = new Map();
-  const chain = value => { const promise = Promise.resolve(value); promise.lean = () => promise; promise.select = () => promise; return promise; };
+  const chain = value => {
+    const promise = Promise.resolve(value);
+    promise.lean = () => promise;
+    promise.select = () => promise;
+    return promise;
+  };
   return {
     rows,
     findOne: filter => chain([...rows.values()].find(doc => values.matches(doc, filter)) || null),
@@ -27,38 +39,66 @@ function memoryModel() {
       rows.set(filter.sourceHash, next);
       return chain(values.clone(next));
     },
-    async deleteOne(filter) { rows.delete(filter.sourceHash); }
+    async deleteOne(filter) {
+      rows.delete(filter.sourceHash);
+    }
   };
 }
 function fakeRes() {
   return {
-    headers: {}, code: 200, body: null,
-    setHeader(name, value) { this.headers[name.toLowerCase()] = value; return this; },
-    status(value) { this.code = value; return this; },
-    json(value) { this.body = value; return this; }
+    headers: {},
+    code: 200,
+    body: null,
+    setHeader(name, value) {
+      this.headers[name.toLowerCase()] = value;
+      return this;
+    },
+    status(value) {
+      this.code = value;
+      return this;
+    },
+    json(value) {
+      this.body = value;
+      return this;
+    }
   };
 }
 
 test('L1: ValidationError and CastError reaching the global error handler return the 422 JSON response', async t => {
   let handler;
-  const context = { app: { use: fn => { handler = fn; } }, console, sendHttpErrorPage: () => assert.fail('API errors must answer JSON') };
+  const context = {
+    app: {
+      use: fn => {
+        handler = fn;
+      }
+    },
+    console,
+    sendHttpErrorPage: () => assert.fail('API errors must answer JSON')
+  };
   vm.createContext(context);
   vm.runInContext(serverPart('app.use((error, req, res, next) => {'), context);
   assert.equal(typeof handler, 'function');
   const app = express();
   app.get('/api/validation', () => {
-    const error = new Error('invalid'); error.name = 'ValidationError';
+    const error = new Error('invalid');
+    error.name = 'ValidationError';
     error.errors = { clubName: { path: 'clubName', kind: 'required' }, 'contact.email': { path: 'contact.email', kind: 'regexp' } };
     throw error;
   });
-  app.get('/api/cast', () => { const error = new Error('cast'); error.name = 'CastError'; error.path = 'eventId'; throw error; });
+  app.get('/api/cast', () => {
+    const error = new Error('cast');
+    error.name = 'CastError';
+    error.path = 'eventId';
+    throw error;
+  });
   app.use(handler);
   const origin = await listen(t, app);
 
   const validation = await fetch(origin + '/api/validation');
   assert.equal(validation.status, 422);
   assert.deepEqual(await validation.json(), {
-    status: 422, code: 'VALIDATION_FAILED',
+    status: 422,
+    code: 'VALIDATION_FAILED',
     message: 'Some submitted information needs to be corrected: club Name, contact email.',
     details: [
       { field: 'clubName', message: 'This field is required.' },
@@ -68,7 +108,9 @@ test('L1: ValidationError and CastError reaching the global error handler return
   const cast = await fetch(origin + '/api/cast');
   assert.equal(cast.status, 422);
   assert.deepEqual(await cast.json(), {
-    status: 422, code: 'VALIDATION_FAILED', message: 'Some submitted information needs to be corrected: event Id.',
+    status: 422,
+    code: 'VALIDATION_FAILED',
+    message: 'Some submitted information needs to be corrected: event Id.',
     details: [{ field: 'eventId', message: 'Use a valid value for this field.' }]
   });
 });
@@ -77,14 +119,25 @@ function loginContext({ dbReady = false } = {}) {
   // A controllable clock built on this realm's Date, so database/values still recognises the dates.
   const clock = { now: Date.UTC(2026, 11, 7, 9, 0, 0) };
   class FakeDate extends Date {
-    constructor(...args) { super(...(args.length ? args : [clock.now])); }
-    static now() { return clock.now; }
+    constructor(...args) {
+      super(...(args.length ? args : [clock.now]));
+    }
+    static now() {
+      return clock.now;
+    }
   }
   // The real module, on that clock.
-  const file = require.resolve('../services/security/login-lock'), loaded = { exports: {} };
-  vm.runInNewContext(`(function (require, module) {${fs.readFileSync(file, 'utf8')}\n})`, { process: { env: {} }, console, Date: FakeDate })(require('node:module').createRequire(file), loaded);
+  const file = require.resolve('../services/security/login-lock'),
+    loaded = { exports: {} };
+  vm.runInNewContext(`(function (require, module) {${fs.readFileSync(file, 'utf8')}\n})`, {
+    process: { env: {} },
+    console,
+    Date: FakeDate
+  })(require('node:module').createRequire(file), loaded);
   const context = loaded.exports.createLoginLock({ LoginAttempt: memoryModel(), databaseReady: () => dbReady, sessionSecret: 'fixture' });
-  context.advance = ms => { clock.now += ms; };
+  context.advance = ms => {
+    clock.now += ms;
+  };
   let ip = 0;
   context.request = (email, address) => ({ headers: {}, ip: address || `198.51.100.${++ip}`, body: { email } });
   return context;
@@ -125,7 +178,10 @@ for (const dbReady of [false, true]) {
     const context = loginContext({ dbReady });
     const minutes = res => Number(res.headers['retry-after']) / 60;
     // Slow guessing (one failure per 16 minutes) never reaches the first lock.
-    for (let i = 0; i < 6; i++) { assert.equal((await failFrom(context, context.request('slow@example.test'))).code, 200); context.advance(16 * 60 * 1000); }
+    for (let i = 0; i < 6; i++) {
+      assert.equal((await failFrom(context, context.request('slow@example.test'))).code, 200);
+      context.advance(16 * 60 * 1000);
+    }
     for (let i = 0; i < 4; i++) await failFrom(context, context.request('staff@example.test'));
     assert.equal(minutes(await failFrom(context, context.request('staff@example.test'))), 15);
     // Each later failure (after the previous lock ends) locks twice as long, capped at 240 minutes.
@@ -150,8 +206,12 @@ for (const dbReady of [false, true]) {
 test('M1: Ask AI stops paid model calls after the daily limit and answers from site data instead', async t => {
   const saved = { key: process.env.OPENAI_API_KEY, limit: process.env.ASK_AI_DAILY_LIMIT, fetch: global.fetch };
   t.after(() => {
-    for (const [name, value] of [['OPENAI_API_KEY', saved.key], ['ASK_AI_DAILY_LIMIT', saved.limit]]) {
-      if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    for (const [name, value] of [
+      ['OPENAI_API_KEY', saved.key],
+      ['ASK_AI_DAILY_LIMIT', saved.limit]
+    ]) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
     }
     global.fetch = saved.fetch;
     askAi.resetDailyAiBudget();
@@ -171,12 +231,18 @@ test('M1: Ask AI stops paid model calls after the daily limit and answers from s
   app.use(express.json());
   app.use('/api/ask-ai', askAi.createAskAiRouter({ getPublicClubs: async () => [] }));
   const origin = await listen(t, app);
-  const ask = () => saved.fetch(origin + '/api/ask-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Which clubs are open?' }) });
+  const ask = () =>
+    saved.fetch(origin + '/api/ask-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Which clubs are open?' })
+    });
   for (let i = 0; i < 2; i++) {
     const res = await ask();
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.mode, 'ai'); assert.equal(body.answer, 'Model answer.');
+    assert.equal(body.mode, 'ai');
+    assert.equal(body.answer, 'Model answer.');
   }
   const over = await ask();
   assert.equal(over.status, 200);
@@ -189,7 +255,11 @@ test('M1: Ask AI stops paid model calls after the daily limit and answers from s
 
 test('M1: the Ask AI budget resets each UTC day and falls back to 500 for invalid limits', t => {
   const saved = process.env.ASK_AI_DAILY_LIMIT;
-  t.after(() => { if (saved === undefined) delete process.env.ASK_AI_DAILY_LIMIT; else process.env.ASK_AI_DAILY_LIMIT = saved; askAi.resetDailyAiBudget(); });
+  t.after(() => {
+    if (saved === undefined) delete process.env.ASK_AI_DAILY_LIMIT;
+    else process.env.ASK_AI_DAILY_LIMIT = saved;
+    askAi.resetDailyAiBudget();
+  });
   askAi.resetDailyAiBudget();
   process.env.ASK_AI_DAILY_LIMIT = '1';
   assert.equal(askAi.takeDailyAiBudget(new Date('2026-12-07T23:59:00Z')), true);

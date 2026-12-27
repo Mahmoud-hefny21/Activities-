@@ -12,30 +12,46 @@ const { site } = require('../platform/site-state');
 
 // What a student saves in their own profile reaches every club they are in.
 function syncStudentToClubs(before, saved) {
-  return require('./student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs: site.clubs, applications: site.applications }, before, { ...before, ...saved });
+  return require('./student-profile-sync').syncRostersFromStudent(
+    { Club, Application, persistence, clubs: site.clubs, applications: site.applications },
+    before,
+    { ...before, ...saved }
+  );
 }
 
 // Someone signed in, or got a new club: the president, vice presidents and heads are in their club's members list, and what their clubs
 // do not know about them is filled in from their profile. A failure is only logged, so it never stops the sign-in.
 // googleName: only for a staff account whose person has no student account; it fills a blank name.
 async function syncPersonToClubs(emailValue, { staff = null, googleName = '' } = {}) {
-  const email = String(emailValue || '').trim().toLowerCase();
+  const email = String(emailValue || '')
+    .trim()
+    .toLowerCase();
   try {
     const roles = require('../staff/staff-google-auth').staffRoleAssignments(staff);
-    const leads = roles.some(item => item.role === 'software_development') ? [] : roles.filter(item => memberBadges.LEADER_ROLES.includes(item.role));
+    const leads = roles.some(item => item.role === 'software_development')
+      ? []
+      : roles.filter(item => memberBadges.LEADER_ROLES.includes(item.role));
     for (const clubId of new Set(leads.map(item => item.clubId))) {
-      if (await Club.exists({ id: clubId, 'memberRoster.email': email }) || await Application.exists({ clubId, email, status: 'accepted' })) continue;
+      if (
+        (await Club.exists({ id: clubId, 'memberRoster.email': email })) ||
+        (await Application.exists({ clubId, email, status: 'accepted' }))
+      )
+        continue;
       const badges = await inTransaction(async session => {
         await refuseGraduates(Graduate, [email], session);
         const opened = await memberBadges.openBadges({ Club, Application, StudentAccount, clubId, session });
-        return await memberBadges.joinLeader(opened, email, await clubRolesOf(clubId, email, session)) && opened;
+        return (await memberBadges.joinLeader(opened, email, await clubRolesOf(clubId, email, session))) && opened;
       });
       if (badges) refreshCachedBadges(clubId, badges, [email]);
     }
     let account = await StudentAccount.findOne({ email }).lean();
     if (account) account = await hydrateStudentProfile(account);
     const profile = account || { email, name: personNameCase(cleanText(googleName, 160)) };
-    await require('./student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs: site.clubs, applications: site.applications }, profile, profile);
+    await require('./student-profile-sync').syncRostersFromStudent(
+      { Club, Application, persistence, clubs: site.clubs, applications: site.applications },
+      profile,
+      profile
+    );
   } catch (error) {
     console.error('A person was not brought up to date in their clubs:', error.name);
   }

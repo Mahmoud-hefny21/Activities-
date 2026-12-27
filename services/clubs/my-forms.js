@@ -30,12 +30,12 @@ function hashMyFormToken(token) {
 }
 
 function generateMyFormCode() {
-  return Array.from(crypto.randomBytes(12), (byte) => MY_FORM_CODE_ALPHABET[byte & 31]).join('');
+  return Array.from(crypto.randomBytes(12), byte => MY_FORM_CODE_ALPHABET[byte & 31]).join('');
 }
 
 async function limitMyFormAccessAttempts(req, res, next) {
   const token = getMyFormToken(req);
-  if (site.applications.some((application) => canManageMyForm(application, token))) return next();
+  if (site.applications.some(application => canManageMyForm(application, token))) return next();
   if (requestCookie(req, 'miu_student')) {
     try {
       const studentAccount = await getStudentAccountFromRequest(req, res);
@@ -63,8 +63,7 @@ function getMyFormToken(req) {
 }
 
 function canManageMyForm(application, token) {
-  if (!application || typeof token !== 'string'
-    || (!MY_FORM_CODE_PATTERN.test(token) && !/^[A-Za-z0-9_-]{32,}$/.test(token))) return false;
+  if (!application || typeof token !== 'string' || (!MY_FORM_CODE_PATTERN.test(token) && !/^[A-Za-z0-9_-]{32,}$/.test(token))) return false;
   const storedHash = application.managementTokenHash || '';
   if (!/^[a-f0-9]{64}$/.test(storedHash)) return false;
   const candidateHash = hashMyFormToken(token);
@@ -72,10 +71,16 @@ function canManageMyForm(application, token) {
 }
 
 function studentApplicationOwnerFilter(account) {
-  return { $or: [
-    { studentAccountId: account._id },
-    { email: String(account.email || '').trim().toLowerCase() }
-  ] };
+  return {
+    $or: [
+      { studentAccountId: account._id },
+      {
+        email: String(account.email || '')
+          .trim()
+          .toLowerCase()
+      }
+    ]
+  };
 }
 
 // My Forms code access (BL-10). The code is looked up in the database together with the application id,
@@ -85,10 +90,17 @@ function studentApplicationOwnerFilter(account) {
 async function findMyFormByToken(req, res, token, id = null) {
   if (!site.dbReady) return { status: 503, message: 'This form is temporarily unavailable.' };
   const application = await Application.findOne({ managementTokenHash: hashMyFormToken(token), ...(id === null ? {} : { id }) }).lean();
-  if (!application || !canManageMyForm(application, token)) return { status: 404, message: id === null ? 'That My Forms code was not found.' : 'This form could not be found.' };
+  if (!application || !canManageMyForm(application, token))
+    return { status: 404, message: id === null ? 'That My Forms code was not found.' : 'This form could not be found.' };
   if (application.studentAccountId) {
     let student = req.studentAccount || null;
-    if (!student) { try { student = await getStudentAccountFromRequest(req, res); } catch { return { status: 503, message: 'Your sign-in could not be checked. Please try again.' }; } }
+    if (!student) {
+      try {
+        student = await getStudentAccountFromRequest(req, res);
+      } catch {
+        return { status: 503, message: 'Your sign-in could not be checked. Please try again.' };
+      }
+    }
     if (!student || String(student._id) !== String(application.studentAccountId)) {
       return { status: 403, message: 'Sign in with the MIU account that submitted this application to open it.' };
     }
@@ -103,9 +115,17 @@ async function requireMyForm(req, res) {
   let application;
   if (token) {
     let found;
-    try { found = await findMyFormByToken(req, res, token, Number(req.params.id)); }
-    catch (error) { console.error('My Forms code lookup failed:', error.name); res.status(503).json({ message: 'This form is temporarily unavailable.' }); return null; }
-    if (!found.application) { res.status(found.status).json({ message: found.message }); return null; }
+    try {
+      found = await findMyFormByToken(req, res, token, Number(req.params.id));
+    } catch (error) {
+      console.error('My Forms code lookup failed:', error.name);
+      res.status(503).json({ message: 'This form is temporarily unavailable.' });
+      return null;
+    }
+    if (!found.application) {
+      res.status(found.status).json({ message: found.message });
+      return null;
+    }
     application = found.application;
   } else if (account) {
     try {
@@ -116,7 +136,10 @@ async function requireMyForm(req, res) {
       return null;
     }
   }
-  if (!application) { res.status(404).json({ message: 'This form could not be found.' }); return null; }
+  if (!application) {
+    res.status(404).json({ message: 'This form could not be found.' });
+    return null;
+  }
   return { token, account, application };
 }
 
@@ -126,16 +149,18 @@ function registerMyForms(app) {
       if (!requireLiveDatabase(res)) return;
       const records = await Application.find(studentApplicationOwnerFilter(req.studentAccount)).sort({ createdAt: -1 }).lean();
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ forms: records.map((record) => {
-        const application = toApiRecord(record);
-        delete application.studentAccountId;
-        return {
-          id: record.id,
-          application,
-          canEdit: !record.interviewed && record.status === 'pending',
-          studentOwned: true
-        };
-      }) });
+      res.json({
+        forms: records.map(record => {
+          const application = toApiRecord(record);
+          delete application.studentAccountId;
+          return {
+            id: record.id,
+            application,
+            canEdit: !record.interviewed && record.status === 'pending',
+            studentOwned: true
+          };
+        })
+      });
     } catch (error) {
       console.error('Student forms lookup failed:', error.name);
       res.status(503).json({ message: 'Your applications are temporarily unavailable.' });
@@ -146,8 +171,12 @@ function registerMyForms(app) {
     const token = getMyFormToken(req);
     if (!token) return res.status(404).json({ message: 'That My Forms code was not found.' });
     let found;
-    try { found = await findMyFormByToken(req, res, token); }
-    catch (error) { console.error('My Forms code lookup failed:', error.name); return res.status(503).json({ message: 'This form is temporarily unavailable.' }); }
+    try {
+      found = await findMyFormByToken(req, res, token);
+    } catch (error) {
+      console.error('My Forms code lookup failed:', error.name);
+      return res.status(503).json({ message: 'This form is temporarily unavailable.' });
+    }
     if (!found.application) return res.status(found.status).json({ message: found.message });
     const { application } = found;
     res.json({ application: toApiRecord(application), canEdit: !application.interviewed && application.status === 'pending' });
@@ -171,8 +200,10 @@ function registerMyForms(app) {
     let selectedClub;
     try {
       selectedClub = site.dbReady
-        ? await Club.findOne({ id: application.clubId, archivedAt: null }).select('id applicationFields committeeAvailability interviewSlots').lean()
-        : site.clubs.find((club) => club.id === application.clubId && !club.archivedAt);
+        ? await Club.findOne({ id: application.clubId, archivedAt: null })
+            .select('id applicationFields committeeAvailability interviewSlots')
+            .lean()
+        : site.clubs.find(club => club.id === application.clubId && !club.archivedAt);
     } catch (error) {
       console.error('Database operation failed:', error.name);
       return res.status(503).json({ message: 'The data store is temporarily unavailable.' });
@@ -180,8 +211,13 @@ function registerMyForms(app) {
     const updates = {};
     if (account && !application.studentAccountId) updates.studentAccountId = account._id;
     const textFields = [
-      ['studentName', 160], ['email', 254], ['universityId', 80], ['major', 120],
-      ['phone', 40], ['motivation', 2000], ['notes', 2000]
+      ['studentName', 160],
+      ['email', 254],
+      ['universityId', 80],
+      ['major', 120],
+      ['phone', 40],
+      ['motivation', 2000],
+      ['notes', 2000]
     ];
     for (const [field, maxLength] of textFields) {
       if (req.body[field] !== undefined) updates[field] = cleanText(req.body[field], maxLength);
@@ -192,28 +228,50 @@ function registerMyForms(app) {
       if (!updates.universityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });
     }
     // The interview time can change only to another of the club's slots with a free seat (never free text).
-    if (req.body.interviewSlotId !== undefined && selectedClub && String(req.body.interviewSlotId || '') !== String(application.interviewSlotId || '')) {
+    if (
+      req.body.interviewSlotId !== undefined &&
+      selectedClub &&
+      String(req.body.interviewSlotId || '') !== String(application.interviewSlotId || '')
+    ) {
       try {
-        const booking = await require('./interview-slots').resolveBooking({ Application, club: selectedClub, slotId: String(req.body.interviewSlotId || ''), ownSlotId: application.interviewSlotId || '' });
-        updates.slot = booking.slot; updates.interviewSlotId = booking.interviewSlotId;
+        const booking = await require('./interview-slots').resolveBooking({
+          Application,
+          club: selectedClub,
+          slotId: String(req.body.interviewSlotId || ''),
+          ownSlotId: application.interviewSlotId || ''
+        });
+        updates.slot = booking.slot;
+        updates.interviewSlotId = booking.interviewSlotId;
       } catch (error) {
         if (!error.status) console.error('Interview slot check failed:', error.name);
-        return res.status(error.status || 503).json({ message: error.status ? error.message : 'Interview times could not be checked. Please try again.' });
+        return res
+          .status(error.status || 503)
+          .json({ message: error.status ? error.message : 'Interview times could not be checked. Please try again.' });
       }
     }
     if (req.body.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updates.email || '')) {
       return res.status(400).json({ message: 'Enter a valid university email.' });
     }
     if (account && updates.email !== undefined) {
-      const email = String(account.email || '').trim().toLowerCase();
-      if (updates.email.toLowerCase() !== email) return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
+      const email = String(account.email || '')
+        .trim()
+        .toLowerCase();
+      if (updates.email.toLowerCase() !== email)
+        return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
       updates.email = email;
     }
     // A form opened with its code may get another email, but not that of a member or of someone who applied already.
     if (!account && updates.email !== undefined && updates.email.toLowerCase() !== String(application.email || '').toLowerCase()) {
       try {
-        const conflict = await require('./club-membership-check').findApplicationConflict({ Club, ClubAccount, Application, Graduate,
-          clubId: application.clubId, email: updates.email.toLowerCase(), excludeId: application.id });
+        const conflict = await require('./club-membership-check').findApplicationConflict({
+          Club,
+          ClubAccount,
+          Application,
+          Graduate,
+          clubId: application.clubId,
+          email: updates.email.toLowerCase(),
+          excludeId: application.id
+        });
         if (conflict) return res.status(409).json({ message: conflict });
       } catch (error) {
         console.error('Duplicate application check failed:', error.name);
@@ -227,9 +285,14 @@ function registerMyForms(app) {
       }
       const committeeStatus = getCommitteeApplicationStatus(selectedClub, committee);
       if (committee !== application.committee && committeeStatus !== 'open') {
-        return res.status(409).json({ message: committeeStatus === 'full'
-          ? 'This committee is full and cannot be selected.'
-          : 'This committee is closed and cannot be selected.' });
+        return res
+          .status(409)
+          .json({
+            message:
+              committeeStatus === 'full'
+                ? 'This committee is full and cannot be selected.'
+                : 'This committee is closed and cannot be selected.'
+          });
       }
       updates.committee = committee;
     }
@@ -240,7 +303,9 @@ function registerMyForms(app) {
         const keys = new Set(active.map(answer => answer.key));
         updates.answers = [...active, ...(application.answers || []).filter(answer => !keys.has(answer.key))];
         updates.answerHistory = [...(application.answerHistory || []), { savedAt: new Date(), answers: application.answers || [] }];
-      } catch (error) { return res.status(400).json({ message: error.message }); }
+      } catch (error) {
+        return res.status(400).json({ message: error.message });
+      }
     }
     if (req.body.photo !== undefined) {
       const applicantPhoto = await getApplicantPhoto(req.body);
@@ -251,9 +316,7 @@ function registerMyForms(app) {
 
     try {
       if (!requireLiveDatabase(res)) return;
-      const ownerFilter = token
-        ? { managementTokenHash: hashMyFormToken(token) }
-        : studentApplicationOwnerFilter(account);
+      const ownerFilter = token ? { managementTokenHash: hashMyFormToken(token) } : studentApplicationOwnerFilter(account);
       const profile = {};
       if (account) {
         if (updates.studentName && updates.studentName !== application.studentName) profile.name = updates.studentName;
@@ -265,7 +328,7 @@ function registerMyForms(app) {
           updates.universityId = profile.universityId;
         }
       }
-      const saveUpdates = async (session) => {
+      const saveUpdates = async session => {
         const query = Application.findOneAndUpdate(
           { id: application.id, ...ownerFilter, interviewed: { $ne: true }, status: 'pending' },
           { $set: updates },
@@ -281,16 +344,27 @@ function registerMyForms(app) {
       const newSlotId = updates.interviewSlotId;
       let updated;
       if (newSlotId) {
-        updated = await require('./interview-slots').bookWithLock({ database: persistence, Application, clubId: application.clubId, slotId: newSlotId,
-          capacity: Number((selectedClub.interviewSlots || []).find((slot) => slot?.id === newSlotId)?.capacity) || 0, excludeId: application.id,
+        updated = await require('./interview-slots').bookWithLock({
+          database: persistence,
+          Application,
+          clubId: application.clubId,
+          slotId: newSlotId,
+          capacity: Number((selectedClub.interviewSlots || []).find(slot => slot?.id === newSlotId)?.capacity) || 0,
+          excludeId: application.id,
           write: async (session, seatFree) => {
             if (!seatFree) throw Object.assign(new Error('This interview time is full. Choose another time.'), { status: 409 });
             return saveUpdates(session);
-          } });
+          }
+        });
       } else if (Object.keys(profile).length) {
         const session = await persistence.startSession();
-        try { await session.withTransaction(async () => { updated = await saveUpdates(session); }); }
-        finally { await session.endSession(); }
+        try {
+          await session.withTransaction(async () => {
+            updated = await saveUpdates(session);
+          });
+        } finally {
+          await session.endSession();
+        }
       } else {
         updated = await saveUpdates(null);
       }
@@ -299,7 +373,7 @@ function registerMyForms(app) {
         await removeApplicantPhoto(application.photoPublicId);
       }
       Object.assign(application, updates);
-      const cached = site.applications.find((item) => item.id === application.id);
+      const cached = site.applications.find(item => item.id === application.id);
       if (cached && cached !== application) Object.assign(cached, updates);
       if (account && Object.keys(profile).length) await syncStudentToClubs(account, profile);
       return res.json(toApiRecord(updated));
@@ -319,9 +393,7 @@ function registerMyForms(app) {
     }
     try {
       if (!requireLiveDatabase(res)) return;
-      const ownerFilter = token
-        ? { managementTokenHash: hashMyFormToken(token) }
-        : studentApplicationOwnerFilter(account);
+      const ownerFilter = token ? { managementTokenHash: hashMyFormToken(token) } : studentApplicationOwnerFilter(account);
       const result = await Application.deleteOne({
         id: application.id,
         ...ownerFilter,
@@ -330,7 +402,7 @@ function registerMyForms(app) {
       });
       if (!result.deletedCount) return res.status(409).json({ message: 'Interviews started, so this form cannot be removed.' });
       await removeApplicantPhoto(application.photoPublicId);
-      const applicationIndex = site.applications.findIndex((item) => item.id === application.id);
+      const applicationIndex = site.applications.findIndex(item => item.id === application.id);
       if (applicationIndex >= 0) site.applications.splice(applicationIndex, 1);
       res.status(204).end();
     } catch (error) {

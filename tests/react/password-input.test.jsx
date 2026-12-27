@@ -7,7 +7,16 @@ afterEach(cleanup);
 
 test('the eye button shows and hides the password and keeps the plain-page markup', () => {
   let node;
-  const { container } = render(<PasswordInput id="pw" name="password" ref={el => { node = el; }} required />);
+  const { container } = render(
+    <PasswordInput
+      id="pw"
+      name="password"
+      ref={el => {
+        node = el;
+      }}
+      required
+    />
+  );
   const input = container.querySelector('span.password-input-wrap > input.password-toggle-input#pw');
   const button = container.querySelector('span.password-input-wrap > button.password-visibility-toggle');
   expect(input.type).toBe('password');

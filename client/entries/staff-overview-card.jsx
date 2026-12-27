@@ -7,8 +7,13 @@ import { StaffSidebar } from '../components/staff/staff-sidebar.jsx';
 
 const root = createRoot(document.createDocumentFragment());
 const role = document.querySelector('.committee-sidebar')?.dataset.unreadScope;
-if (role) flushSync(() => root.render(<>
-  <StaffSidebar />
-  {role === 'dean' && <StaffOverviewCard />}
-  <StaffAttention />
-</>));
+if (role)
+  flushSync(() =>
+    root.render(
+      <>
+        <StaffSidebar />
+        {role === 'dean' && <StaffOverviewCard />}
+        <StaffAttention />
+      </>
+    )
+  );

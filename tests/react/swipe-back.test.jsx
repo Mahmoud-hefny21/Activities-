@@ -15,7 +15,10 @@ afterEach(() => {
 });
 
 function mountGesture() {
-  vi.stubGlobal('matchMedia', vi.fn(query => ({ matches: !query.includes('display-mode') })));
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(query => ({ matches: !query.includes('display-mode') }))
+  );
   vi.stubGlobal('innerWidth', 400);
   vi.stubGlobal('miuCanGoBack', () => true);
   const back = vi.fn();
@@ -35,9 +38,17 @@ function touch(target, type, x, y) {
 
 // The browser's view transition, as far as the gesture uses it.
 function stubTransition() {
-  const skip = vi.fn(), motions = [];
-  document.startViewTransition = vi.fn(update => { update(); return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition: skip }; });
-  document.documentElement.animate = vi.fn((frames, options) => { const motion = { pause: vi.fn(), cancel: vi.fn(), currentTime: 0, frames, options }; motions.push(motion); return motion; });
+  const skip = vi.fn(),
+    motions = [];
+  document.startViewTransition = vi.fn(update => {
+    update();
+    return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition: skip };
+  });
+  document.documentElement.animate = vi.fn((frames, options) => {
+    const motion = { pause: vi.fn(), cancel: vi.fn(), currentTime: 0, frames, options };
+    motions.push(motion);
+    return motion;
+  });
   return { skip, motions };
 }
 const under = () => document.querySelector('.swipe-back-under');
@@ -45,7 +56,10 @@ const under = () => document.querySelector('.swipe-back-under');
 test('the page follows the finger over the page before it, and goes back past the threshold', async () => {
   const { motions } = stubTransition();
   vi.stubGlobal('miuPreviousPage', () => '/pages/events.html');
-  sessionStorage.setItem('miu:swipe-pages', JSON.stringify([{ url: '/pages/events.html', by: '', y: 0, root: '', head: '', body: '<body><h1>Events before</h1></body>' }]));
+  sessionStorage.setItem(
+    'miu:swipe-pages',
+    JSON.stringify([{ url: '/pages/events.html', by: '', y: 0, root: '', head: '', body: '<body><h1>Events before</h1></body>' }])
+  );
   const { container, back, gesture } = mountGesture();
   const target = container.querySelector('#homeView');
 
@@ -54,7 +68,9 @@ test('the page follows the finger over the page before it, and goes back past th
   expect(touch(target, 'touchmove', 45, 85).defaultPrevented).toBe(true);
   expect(under().contentDocument.body.textContent).toBe('Events before');
   expect(document.documentElement.classList.contains('swipe-back-active')).toBe(true);
-  await vi.waitFor(() => expect(motions.map(motion => motion.options.pseudoElement)).toEqual(['::view-transition-old(root)', '::view-transition-new(root)']));
+  await vi.waitFor(() =>
+    expect(motions.map(motion => motion.options.pseudoElement)).toEqual(['::view-transition-old(root)', '::view-transition-new(root)'])
+  );
   await vi.waitFor(() => expect(motions[0].currentTime).toBe(87.5)); // It catches up with the finger.
   touch(target, 'touchend', 45, 85);
   await vi.waitFor(() => expect(under()).toBeNull());
@@ -80,10 +96,15 @@ test('the page follows the finger over the page before it, and goes back past th
 test('the copy stays until the page before is back in its place, and a page left before signing in is not shown after', async () => {
   stubTransition();
   let arrive;
-  const settleAt = vi.fn((place, done) => { arrive = done; });
+  const settleAt = vi.fn((place, done) => {
+    arrive = done;
+  });
   vi.stubGlobal('siteStartup', { settleAt });
   vi.stubGlobal('miuPreviousPage', () => '/pages/events.html');
-  sessionStorage.setItem('miu:swipe-pages', JSON.stringify([{ url: '/pages/events.html', by: '', y: 470, height: 1300, root: '', head: '', body: '<body>Sign In</body>' }]));
+  sessionStorage.setItem(
+    'miu:swipe-pages',
+    JSON.stringify([{ url: '/pages/events.html', by: '', y: 470, height: 1300, root: '', head: '', body: '<body>Sign In</body>' }])
+  );
   const { container, back } = mountGesture();
   const target = container.querySelector('#homeView');
   touch(target, 'touchstart', 10, 80);
@@ -110,7 +131,12 @@ test('a sign-in page has no swipe back', () => {
     history.replaceState(null, '', path);
     const { container, back, gesture } = mountGesture();
     const target = container.querySelector('#homeView');
-    for (const [type, x] of [['touchstart', 10], ['touchmove', 390], ['touchend', 390]]) touch(target, type, x, 80);
+    for (const [type, x] of [
+      ['touchstart', 10],
+      ['touchmove', 390],
+      ['touchend', 390]
+    ])
+      touch(target, type, x, 80);
     expect(back).not.toHaveBeenCalled();
     gesture.unmount();
   }
@@ -120,14 +146,26 @@ test('a sign-in page has no swipe back', () => {
 test('it starts anywhere on the page as the only swipe, but not on a slider, with two fingers, or where the page handles the move', () => {
   const { container, back, gesture } = mountGesture();
   expect(document.documentElement.classList.contains('swipe-back-ready')).toBe(true);
-  const target = container.querySelector('#homeView'), slider = target.appendChild(document.createElement('div'));
+  const target = container.querySelector('#homeView'),
+    slider = target.appendChild(document.createElement('div'));
   slider.style.touchAction = 'pan-y';
-  const drag = from => { touch(from, 'touchstart', 150, 80); touch(from, 'touchmove', 390, 85); touch(from, 'touchend', 390, 85); };
+  const drag = from => {
+    touch(from, 'touchstart', 150, 80);
+    touch(from, 'touchmove', 390, 85);
+    touch(from, 'touchend', 390, 85);
+  };
   drag(slider);
   target.addEventListener('touchmove', event => event.preventDefault(), { once: true });
   drag(target);
   touch(target, 'touchstart', 150, 80);
-  target.dispatchEvent(Object.assign(new Event('touchmove', { bubbles: true, cancelable: true }), { touches: [{ clientX: 390, clientY: 85 }, { clientX: 20, clientY: 85 }] }));
+  target.dispatchEvent(
+    Object.assign(new Event('touchmove', { bubbles: true, cancelable: true }), {
+      touches: [
+        { clientX: 390, clientY: 85 },
+        { clientX: 20, clientY: 85 }
+      ]
+    })
+  );
   touch(target, 'touchend', 390, 85);
   expect(back).not.toHaveBeenCalled();
   drag(target);
@@ -163,7 +201,10 @@ test('keeps every page as it is left, and an account page only for that account'
   stubTransition();
   const { container } = mountGesture();
   const kept = () => JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]').map(page => [page.url, page.who]);
-  const leaveFrom = url => { window.history.replaceState({}, '', url); window.dispatchEvent(new Event('pagehide')); };
+  const leaveFrom = url => {
+    window.history.replaceState({}, '', url);
+    window.dispatchEvent(new Event('pagehide'));
+  };
   container.append(Object.assign(document.createElement('input'), { type: 'password' }));
   container.querySelector('input[type=password]').setAttribute('value', 'typed');
   leaveFrom('/dashboards/dean-dashboard.html');
@@ -172,7 +213,10 @@ test('keeps every page as it is left, and an account page only for that account'
   leaveFrom('/clubs');
   vi.stubGlobal('__miuAccountSession', { email: 'dean@example.test' });
   leaveFrom('/dashboards/dean-dashboard.html');
-  expect(kept()).toEqual([['/clubs', ''], ['/dashboards/dean-dashboard.html', 'dean@example.test']]);
+  expect(kept()).toEqual([
+    ['/clubs', ''],
+    ['/dashboards/dean-dashboard.html', 'dean@example.test']
+  ]);
   expect(sessionStorage.getItem('miu:swipe-pages')).not.toContain('typed');
 
   // Someone else signs in: the dashboard's picture is not shown to them.
@@ -213,7 +257,8 @@ test('leaves vertical scrolling, the field being typed in and open popups alone'
 test('goes back over a field nobody types in, and in a dashboard section that is an open dialog', async () => {
   const { container, back } = mountGesture();
   const dialog = container.querySelector('dialog');
-  dialog.setAttribute('open', ''); dialog.classList.add('committee-inline-panel');
+  dialog.setAttribute('open', '');
+  dialog.classList.add('committee-inline-panel');
   const field = container.querySelector('input');
   field.blur();
   touch(field, 'touchstart', 10, 80);
@@ -226,7 +271,9 @@ test('the picture of a page never shows a menu that was open when it was left', 
   stubTransition();
   const { container } = mountGesture();
   const menu = container.appendChild(Object.assign(document.createElement('div'), { className: 'open-menu' }));
-  const close = event => { if (event.detail !== 'bottom-bar') menu.hidden = true; };
+  const close = event => {
+    if (event.detail !== 'bottom-bar') menu.hidden = true;
+  };
   window.addEventListener('miu:menu-open', close);
   window.history.replaceState({}, '', '/clubs');
   window.miuKeepPage();

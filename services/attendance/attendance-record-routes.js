@@ -2,23 +2,51 @@
 const studentFields = require('../../public/assets/js/student-fields');
 const { cleanText } = require('../platform/helpers');
 const { activityId } = require('../clubs/club-activity');
-const { Club, Application, UniversityContent, ClubAccount, EventRegistration, AttendanceSession, AttendanceActivityClosure, AttendanceAssignment,
-  AttendanceRecord } = require('../../database/app-models');
+const {
+  Club,
+  Application,
+  UniversityContent,
+  ClubAccount,
+  EventRegistration,
+  AttendanceSession,
+  AttendanceActivityClosure,
+  AttendanceAssignment,
+  AttendanceRecord
+} = require('../../database/app-models');
 const headPermissions = require('../clubs/head-permissions');
 const { withCheckout } = require('./event-attendance-context');
 const collaboration = require('../content/collaboration');
 const { requireClubAuth } = require('../accounts/club-session');
 const { requireStudentAuth } = require('../accounts/student-session');
-const { attendanceClosureMapFor, attendanceActivityKey, isAttendanceActivityEnded, isActivityScheduledToday, isAttendanceActivityManuallyEnded,
-  canManageAttendance } = require('./attendance-access');
-const { attendanceTokenHash, hasAttendanceScanProof, isCurrentAttendanceQrChallenge, ensureAttendanceDeviceCookie, setAttendanceScanProofCookie,
-  clearAttendanceScanProofCookie, attendanceDeviceId, attendanceDeviceHash, attendanceDeviceHashes, bindUsherDevice, bindMemberAttendanceDevice } = require('./attendance-device');
+const {
+  attendanceClosureMapFor,
+  attendanceActivityKey,
+  isAttendanceActivityEnded,
+  isActivityScheduledToday,
+  isAttendanceActivityManuallyEnded,
+  canManageAttendance
+} = require('./attendance-access');
+const {
+  attendanceTokenHash,
+  hasAttendanceScanProof,
+  isCurrentAttendanceQrChallenge,
+  ensureAttendanceDeviceCookie,
+  setAttendanceScanProofCookie,
+  clearAttendanceScanProofCookie,
+  attendanceDeviceId,
+  attendanceDeviceHash,
+  attendanceDeviceHashes,
+  bindUsherDevice,
+  bindMemberAttendanceDevice
+} = require('./attendance-device');
 const { isClubOwner } = require('../clubs/club-access');
 const { requireLiveDatabase } = require('../platform/live-database');
 
 function requireInstitutionAttendanceHistory(req, res) {
   if (!['pr', 'sso', 'dean'].includes(req.clubAccount?.role)) {
-    res.status(403).json({ message: 'Attendance history is available to Public Relations, Student Support Office, and Dean of Student Life accounts.' });
+    res
+      .status(403)
+      .json({ message: 'Attendance history is available to Public Relations, Student Support Office, and Dean of Student Life accounts.' });
     return false;
   }
   return true;
@@ -34,21 +62,35 @@ function registerAttendanceRecords(app) {
       // Attendance history stays inside the leader's own club (an IT committee head no longer sees other clubs), with the
       // events it runs together with other clubs: every club that accepted reads the same list.
       const shared = await collaboration.sharedEvents(Club, [req.clubAccount.clubId]);
-      const filter = { $or: [{ clubId: req.clubAccount.clubId }, ...[...shared].map(([clubId, ids]) => ({ clubId, itemType: 'event', eventRequestId: { $in: [...ids] } }))] };
+      const filter = {
+        $or: [
+          { clubId: req.clubAccount.clubId },
+          ...[...shared].map(([clubId, ids]) => ({ clubId, itemType: 'event', eventRequestId: { $in: [...ids] } }))
+        ]
+      };
       const records = await AttendanceRecord.find(filter).sort({ attendedAt: -1 }).lean();
-      const clubIds = [...new Set(records.map((record) => record.clubId))];
-      const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name').lean()).map((club) => [club.id, club.name]));
+      const clubIds = [...new Set(records.map(record => record.clubId))];
+      const clubsById = new Map(
+        (
+          await Club.find({ id: { $in: clubIds } })
+            .select('id name')
+            .lean()
+        ).map(club => [club.id, club.name])
+      );
       const closureMap = await attendanceClosureMapFor(records);
       const withStay = await withCheckout(records, { Club, UniversityContent, AttendanceActivityClosure });
       res.setHeader('Cache-Control', 'no-store');
-      res.json(withStay.map(({ _id, __v, ...record }) => {
-        const closure = closureMap.get(attendanceActivityKey(record));
-        return {
-          ...record, clubName: clubsById.get(record.clubId) || '',
-          attendanceEnded: isAttendanceActivityEnded(record.eventDate) || Boolean(closure),
-          attendanceEndedAt: closure?.endedAt || null
-        };
-      }));
+      res.json(
+        withStay.map(({ _id, __v, ...record }) => {
+          const closure = closureMap.get(attendanceActivityKey(record));
+          return {
+            ...record,
+            clubName: clubsById.get(record.clubId) || '',
+            attendanceEnded: isAttendanceActivityEnded(record.eventDate) || Boolean(closure),
+            attendanceEndedAt: closure?.endedAt || null
+          };
+        })
+      );
     } catch (error) {
       console.error('Attendance records could not be loaded:', error.name);
       res.status(503).json({ message: 'Could not load attendance records right now. Please try again.' });
@@ -63,10 +105,10 @@ function registerAttendanceRecords(app) {
         Club.find({}).select('id name events booths').sort({ name: 1 }).lean(),
         AttendanceRecord.find({}).select('clubId itemType eventRequestId eventTitle eventDate eventTime').sort({ attendedAt: -1 }).lean()
       ]);
-      const clubsById = new Map(clubs.map((club) => [Number(club.id), club]));
+      const clubsById = new Map(clubs.map(club => [Number(club.id), club]));
       const activitiesByKey = new Map();
-      clubs.forEach((club) => {
-        ['event', 'booth'].forEach((itemType) => {
+      clubs.forEach(club => {
+        ['event', 'booth'].forEach(itemType => {
           const items = itemType === 'event' ? club.events : club.booths;
           (Array.isArray(items) ? items : []).forEach((item, itemIndex) => {
             const title = cleanText(item.title || item.boothName, 140);
@@ -85,7 +127,7 @@ function registerAttendanceRecords(app) {
           });
         });
       });
-      attendanceRecords.forEach((record) => {
+      attendanceRecords.forEach(record => {
         const itemType = record.itemType === 'booth' ? 'booth' : 'event';
         const key = `${record.clubId}:${itemType}:${record.eventRequestId}`;
         if (!activitiesByKey.has(key)) {
@@ -100,18 +142,22 @@ function registerAttendanceRecords(app) {
           });
         }
       });
-      const knownClubIds = new Set(clubs.map((club) => Number(club.id)));
-      attendanceRecords.forEach((record) => {
+      const knownClubIds = new Set(clubs.map(club => Number(club.id)));
+      attendanceRecords.forEach(record => {
         if (!knownClubIds.has(Number(record.clubId))) {
-          clubsById.set(Number(record.clubId), { id: record.clubId, name: Number(record.clubId) === 0 ? 'MIU events' : `Club ${record.clubId}` });
+          clubsById.set(Number(record.clubId), {
+            id: record.clubId,
+            name: Number(record.clubId) === 0 ? 'MIU events' : `Club ${record.clubId}`
+          });
           knownClubIds.add(Number(record.clubId));
         }
       });
       res.setHeader('Cache-Control', 'no-store');
       res.json({
         clubs: [...clubsById.values()].map(({ id, name }) => ({ id, name })).sort((left, right) => left.name.localeCompare(right.name)),
-        activities: [...activitiesByKey.values()].sort((left, right) =>
-          left.clubName.localeCompare(right.clubName) || left.title.localeCompare(right.title))
+        activities: [...activitiesByKey.values()].sort(
+          (left, right) => left.clubName.localeCompare(right.clubName) || left.title.localeCompare(right.title)
+        )
       });
     } catch (error) {
       console.error('Committee attendance filters could not be loaded:', error.name);
@@ -139,21 +185,29 @@ function registerAttendanceRecords(app) {
     try {
       if (!requireLiveDatabase(res)) return;
       const records = await AttendanceRecord.find(query).sort({ attendedAt: -1 }).lean();
-      const clubIds = [...new Set(records.map((record) => Number(record.clubId)))];
-      const clubsById = new Map((await Club.find({ id: { $in: clubIds.filter(id => id > 0) } }).select('id name image').lean()).map((club) => [Number(club.id), club]));
+      const clubIds = [...new Set(records.map(record => Number(record.clubId)))];
+      const clubsById = new Map(
+        (
+          await Club.find({ id: { $in: clubIds.filter(id => id > 0) } })
+            .select('id name image')
+            .lean()
+        ).map(club => [Number(club.id), club])
+      );
       const closureMap = await attendanceClosureMapFor(records);
       const withStay = await withCheckout(records, { Club, UniversityContent, AttendanceActivityClosure });
       res.setHeader('Cache-Control', 'no-store');
-      res.json(withStay.map(({ _id, __v, ...record }) => {
-        const closure = closureMap.get(attendanceActivityKey(record));
-        return {
-          ...record,
-          attendanceEnded: isAttendanceActivityEnded(record.eventDate) || Boolean(closure),
-          attendanceEndedAt: closure?.endedAt || null,
-          clubName: Number(record.clubId) === 0 ? 'MIU events' : clubsById.get(Number(record.clubId))?.name || `Club ${record.clubId}`,
-          clubImage: clubsById.get(Number(record.clubId))?.image || ''
-        };
-      }));
+      res.json(
+        withStay.map(({ _id, __v, ...record }) => {
+          const closure = closureMap.get(attendanceActivityKey(record));
+          return {
+            ...record,
+            attendanceEnded: isAttendanceActivityEnded(record.eventDate) || Boolean(closure),
+            attendanceEndedAt: closure?.endedAt || null,
+            clubName: Number(record.clubId) === 0 ? 'MIU events' : clubsById.get(Number(record.clubId))?.name || `Club ${record.clubId}`,
+            clubImage: clubsById.get(Number(record.clubId))?.image || ''
+          };
+        })
+      );
     } catch (error) {
       console.error('Committee attendance records could not be loaded:', error.name);
       res.status(503).json({ message: 'Could not load attendance records right now. Please try again.' });
@@ -167,8 +221,16 @@ function registerAttendanceRecords(app) {
       if (!requireLiveDatabase(res)) return;
       const session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), active: true }).lean();
       if (!session) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
-      if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized Faculty Advisor to scan.', qrUrl: '/pages/attendance-qr.html' });
-      if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance QR code expired when the event day ended.' });
+      if (session.itemType !== 'booth')
+        return res
+          .status(403)
+          .json({
+            code: 'SUPERVISOR_SCAN_REQUIRED',
+            message: 'Display your personal event QR for an authorized Faculty Advisor to scan.',
+            qrUrl: '/pages/attendance-qr.html'
+          });
+      if (!isActivityScheduledToday(session.eventDate))
+        return res.status(410).json({ message: 'This attendance QR code expired when the event day ended.' });
       // "End attendance" stops check-in only: the page then offers check-out alone.
       const attendanceEnded = await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId);
       const hasProof = hasAttendanceScanProof(req, session._id);
@@ -200,7 +262,9 @@ function registerAttendanceRecords(app) {
     // trust a name or email supplied by the browser for an attendance record.
     const name = req.studentAccount.name;
     const email = req.studentAccount.email;
-    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const normalizedEmail = String(email || '')
+      .trim()
+      .toLowerCase();
     let session;
     const note = cleanText(req.body.note, 500);
     if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
@@ -208,32 +272,58 @@ function registerAttendanceRecords(app) {
       if (!requireLiveDatabase(res)) return;
       session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), active: true }).lean();
       if (!session) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
-      if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized Faculty Advisor to scan.', qrUrl: '/pages/attendance-qr.html' });
-      if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'Attendance is closed because the event day is over.' });
-      if (req.body?.action !== 'checkout' && await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
+      if (session.itemType !== 'booth')
+        return res
+          .status(403)
+          .json({
+            code: 'SUPERVISOR_SCAN_REQUIRED',
+            message: 'Display your personal event QR for an authorized Faculty Advisor to scan.',
+            qrUrl: '/pages/attendance-qr.html'
+          });
+      if (!isActivityScheduledToday(session.eventDate))
+        return res.status(410).json({ message: 'Attendance is closed because the event day is over.' });
+      if (
+        req.body?.action !== 'checkout' &&
+        (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId))
+      ) {
         clearAttendanceScanProofCookie(req, res);
         return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
       }
       const isMiuSession = session.sourceType === 'miu';
       const isAllStudents = session.attendanceAudience === 'all_students';
       const [activityClub, acceptedApplication, memberClubs, acceptedMemberships] = await Promise.all([
-        session.clubId > 0 ? Club.findOne({ id: session.clubId, archivedAt: null })
-          .select('name memberRoster').lean() : Promise.resolve(null),
-        session.clubId > 0 ? Application.findOne({ clubId: session.clubId, status: 'accepted', email: normalizedEmail })
-          .select('_id').lean() : Promise.resolve(null),
-        isAllStudents || isMiuSession ? Club.find({ archivedAt: null, 'memberRoster.email': normalizedEmail }).select('name memberRoster').lean() : Promise.resolve([]),
-        isAllStudents || isMiuSession ? Application.find({ email: normalizedEmail, status: 'accepted' }).select('clubId').lean() : Promise.resolve([])
+        session.clubId > 0
+          ? Club.findOne({ id: session.clubId, archivedAt: null }).select('name memberRoster').lean()
+          : Promise.resolve(null),
+        session.clubId > 0
+          ? Application.findOne({ clubId: session.clubId, status: 'accepted', email: normalizedEmail }).select('_id').lean()
+          : Promise.resolve(null),
+        isAllStudents || isMiuSession
+          ? Club.find({ archivedAt: null, 'memberRoster.email': normalizedEmail }).select('name memberRoster').lean()
+          : Promise.resolve([]),
+        isAllStudents || isMiuSession
+          ? Application.find({ email: normalizedEmail, status: 'accepted' }).select('clubId').lean()
+          : Promise.resolve([])
       ]);
-      const isRosterMember = (activityClub?.memberRoster || []).some((member) =>
-        String(member.email || '').trim().toLowerCase() === normalizedEmail);
+      const isRosterMember = (activityClub?.memberRoster || []).some(
+        member =>
+          String(member.email || '')
+            .trim()
+            .toLowerCase() === normalizedEmail
+      );
       const isAnyClubMember = isRosterMember || Boolean(acceptedApplication) || memberClubs.length > 0 || acceptedMemberships.length > 0;
       if (!isAllStudents && !(isMiuSession ? isAnyClubMember : activityClub && isAnyClubMember)) {
-        return res.status(403).json({ message: isMiuSession
-          ? 'Only members of an MIU club can attend.'
-          : 'Only members of this club can attend.' });
+        return res
+          .status(403)
+          .json({ message: isMiuSession ? 'Only members of an MIU club can attend.' : 'Only members of this club can attend.' });
       }
       if (isMiuSession) {
-        const published = await UniversityContent.exists({ id: session.eventRequestId, type: 'event', attendanceEnabled: true, date: session.eventDate });
+        const published = await UniversityContent.exists({
+          id: session.eventRequestId,
+          type: 'event',
+          attendanceEnabled: true,
+          date: session.eventDate
+        });
         if (!published) return res.status(410).json({ message: 'This MIU event is no longer published for attendance.' });
       }
       if (!hasAttendanceScanProof(req, session._id)) {
@@ -246,23 +336,52 @@ function registerAttendanceRecords(app) {
       const deviceHashes = attendanceDeviceHashes(req, res);
       // Check out with the booth QR: needs the same current-QR proof and device as the check-in.
       if (req.body?.action === 'checkout') {
-        const out = await require('./attendance-participation').selfCheckOut(AttendanceRecord, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, normalizedEmail, deviceHashes);
+        const out = await require('./attendance-participation').selfCheckOut(
+          AttendanceRecord,
+          { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId },
+          normalizedEmail,
+          deviceHashes
+        );
         clearAttendanceScanProofCookie(req, res);
         return res.status(out.status).json(out.body);
       }
-      let eventParticipation = { role: await require('./attendance-participation').participationRole(email, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, { Club, ClubAccount, AttendanceAssignment, AttendanceSession }) };
+      let eventParticipation = {
+        role: await require('./attendance-participation').participationRole(
+          email,
+          { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId },
+          { Club, ClubAccount, AttendanceAssignment, AttendanceSession }
+        )
+      };
       const ownTask = isMiuSession
-        ? await AttendanceSession.findOne({ sourceType: 'miu', active: true, eventRequestId: session.eventRequestId, assignedMemberEmail: email, assignedMemberAccepted: true }).lean()
-        : await AttendanceAssignment.findOne({ clubId: session.clubId, itemType, eventRequestId: session.eventRequestId, memberEmail: email, status: 'accepted' }).lean();
+        ? await AttendanceSession.findOne({
+            sourceType: 'miu',
+            active: true,
+            eventRequestId: session.eventRequestId,
+            assignedMemberEmail: email,
+            assignedMemberAccepted: true
+          }).lean()
+        : await AttendanceAssignment.findOne({
+            clubId: session.clubId,
+            itemType,
+            eventRequestId: session.eventRequestId,
+            memberEmail: email,
+            status: 'accepted'
+          }).lean();
       if (ownTask) {
-        const bound = isMiuSession ? await bindUsherDevice(ownTask, email, req, res) : await bindMemberAttendanceDevice(ownTask, email, req, res);
+        const bound = isMiuSession
+          ? await bindUsherDevice(ownTask, email, req, res)
+          : await bindMemberAttendanceDevice(ownTask, email, req, res);
         if (!bound) return res.status(403).json({ message: 'Use the device assigned to your attendance task.' });
         eventParticipation = { role: isMiuSession ? 'usher' : 'organizer' };
       }
       const existing = await AttendanceRecord.findOne({
-        clubId: session.clubId, itemType, eventRequestId: session.eventRequestId,
+        clubId: session.clubId,
+        itemType,
+        eventRequestId: session.eventRequestId,
         $or: [{ email }, { deviceHash: { $in: deviceHashes } }]
-      }).select('+deviceHash').lean();
+      })
+        .select('+deviceHash')
+        .lean();
       if (existing) {
         clearAttendanceScanProofCookie(req, res);
         if (existing.email === email) {
@@ -275,12 +394,24 @@ function registerAttendanceRecords(app) {
         clearAttendanceScanProofCookie(req, res);
         return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
       }
-      const memberClubIds = new Set(acceptedMemberships.map((membership) => Number(membership.clubId)));
-      const memberClubNames = memberClubs.filter((club) => (club.memberRoster || []).some((member) => String(member.email || '').trim().toLowerCase() === normalizedEmail))
-        .map((club) => cleanText(club.name, 100));
+      const memberClubIds = new Set(acceptedMemberships.map(membership => Number(membership.clubId)));
+      const memberClubNames = memberClubs
+        .filter(club =>
+          (club.memberRoster || []).some(
+            member =>
+              String(member.email || '')
+                .trim()
+                .toLowerCase() === normalizedEmail
+          )
+        )
+        .map(club => cleanText(club.name, 100));
       if (memberClubIds.size) {
-        const acceptedClubs = await Club.find({ id: { $in: [...memberClubIds] }, archivedAt: null }).select('name').lean();
-        acceptedClubs.forEach((memberClub) => { if (!memberClubNames.includes(memberClub.name)) memberClubNames.push(cleanText(memberClub.name, 100)); });
+        const acceptedClubs = await Club.find({ id: { $in: [...memberClubIds] }, archivedAt: null })
+          .select('name')
+          .lean();
+        acceptedClubs.forEach(memberClub => {
+          if (!memberClubNames.includes(memberClub.name)) memberClubNames.push(cleanText(memberClub.name, 100));
+        });
       }
       if ((isRosterMember || acceptedApplication) && activityClub?.name) memberClubNames.push(activityClub.name);
       const uniqueMemberClubNames = [...new Set(memberClubNames)];
@@ -307,10 +438,14 @@ function registerAttendanceRecords(app) {
         attendedAt: new Date()
       });
       await attendanceRecord.save();
-      const savedRecord = await AttendanceRecord.findById(attendanceRecord._id)
-        .select('clubId itemType eventRequestId email').lean();
-      if (!savedRecord || savedRecord.clubId !== session.clubId || savedRecord.itemType !== itemType
-        || savedRecord.eventRequestId !== session.eventRequestId || savedRecord.email !== email) {
+      const savedRecord = await AttendanceRecord.findById(attendanceRecord._id).select('clubId itemType eventRequestId email').lean();
+      if (
+        !savedRecord ||
+        savedRecord.clubId !== session.clubId ||
+        savedRecord.itemType !== itemType ||
+        savedRecord.eventRequestId !== session.eventRequestId ||
+        savedRecord.email !== email
+      ) {
         return res.status(503).json({ message: 'Not confirmed. Check your status before retrying.' });
       }
       clearAttendanceScanProofCookie(req, res);
@@ -319,10 +454,15 @@ function registerAttendanceRecords(app) {
       if (error.code === 11000) {
         clearAttendanceScanProofCookie(req, res);
         const accountRecord = await AttendanceRecord.findOne({
-          clubId: session.clubId, itemType: session.itemType || 'event', eventRequestId: session.eventRequestId,
+          clubId: session.clubId,
+          itemType: session.itemType || 'event',
+          eventRequestId: session.eventRequestId,
           email: normalizedEmail
-        }).select('email').lean();
-        if (error.keyPattern?.email || accountRecord) return res.json({ alreadyRecorded: true, message: 'You are already checked in for this event or booth.' });
+        })
+          .select('email')
+          .lean();
+        if (error.keyPattern?.email || accountRecord)
+          return res.json({ alreadyRecorded: true, message: 'You are already checked in for this event or booth.' });
         return res.status(409).json({ message: 'Attendance has already been recorded from this device for this event.' });
       }
       console.error('Attendance was not saved:', error.name);
@@ -339,35 +479,48 @@ function registerAttendanceRecords(app) {
     try {
       if (!requireLiveDatabase(res)) return;
       // The club's own events, and the ones it runs together with other clubs: those have one list for all of them.
-      const ownId = Number(req.clubAccount.clubId), shared = await collaboration.sharedEvents(Club, [ownId]);
+      const ownId = Number(req.clubAccount.clubId),
+        shared = await collaboration.sharedEvents(Club, [ownId]);
       const ids = [ownId, ...shared.keys()];
       const [clubs, records] = await Promise.all([
-        Club.find({ id: { $in: ids }, archivedAt: null }).select('id name events').lean(),
-        EventRegistration.find({ clubId: { $in: ids } }).sort({ createdAt: -1 }).lean()
+        Club.find({ id: { $in: ids }, archivedAt: null })
+          .select('id name events')
+          .lean(),
+        EventRegistration.find({ clubId: { $in: ids } })
+          .sort({ createdAt: -1 })
+          .lean()
       ]);
       if (!clubs.some(club => club.id === ownId)) return res.status(404).json({ message: 'Club not found.' });
       clubs.sort((a, b) => Number(b.id === ownId) - Number(a.id === ownId));
       const { eventsFor } = require('../reports/event-reports');
-      const eventsOf = (club, keyedEvents = eventsFor(club)) => (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
-        const title = cleanText(event?.title, 140);
-        if (!title || !collaboration.mayShow(shared, club.id, 'event', event.requestId)) return [];
-        const requestId = Number(event.requestId) > 0 ? Number(event.requestId) : null;
-        const keyed = keyedEvents[eventIndex];
-        const registrations = records.filter(record => record.clubId === club.id && record.eventIndex === eventIndex && record.eventTitle === title
-          && (requestId ? (record.eventRequestId === requestId || record.eventRequestId == null) : record.eventRequestId == null));
-        return [{
-          clubId: club.id,
-          eventKey: keyed?.key || '',
-          attendanceAudience: event.attendanceAudience === 'all_students' ? 'all_students' : 'members',
-          canDownloadSheets: canManageAttendance(req.clubAccount),
-          title,
-          date: cleanText(event.date, 80),
-          time: cleanText(event.time, 40),
-          location: cleanText(event.location, 160),
-          ...(shared.has(club.id) ? { clubName: club.name } : {}),
-          registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt }))
-        }];
-      });
+      const eventsOf = (club, keyedEvents = eventsFor(club)) =>
+        (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
+          const title = cleanText(event?.title, 140);
+          if (!title || !collaboration.mayShow(shared, club.id, 'event', event.requestId)) return [];
+          const requestId = Number(event.requestId) > 0 ? Number(event.requestId) : null;
+          const keyed = keyedEvents[eventIndex];
+          const registrations = records.filter(
+            record =>
+              record.clubId === club.id &&
+              record.eventIndex === eventIndex &&
+              record.eventTitle === title &&
+              (requestId ? record.eventRequestId === requestId || record.eventRequestId == null : record.eventRequestId == null)
+          );
+          return [
+            {
+              clubId: club.id,
+              eventKey: keyed?.key || '',
+              attendanceAudience: event.attendanceAudience === 'all_students' ? 'all_students' : 'members',
+              canDownloadSheets: canManageAttendance(req.clubAccount),
+              title,
+              date: cleanText(event.date, 80),
+              time: cleanText(event.time, 40),
+              location: cleanText(event.location, 160),
+              ...(shared.has(club.id) ? { clubName: club.name } : {}),
+              registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt }))
+            }
+          ];
+        });
       res.setHeader('Cache-Control', 'no-store');
       res.json(clubs.flatMap(club => eventsOf(club)));
     } catch (error) {

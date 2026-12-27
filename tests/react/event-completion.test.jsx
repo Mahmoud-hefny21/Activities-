@@ -10,11 +10,16 @@ afterEach(() => {
 
 test('the evaluation stays editable until the server confirms the save', async () => {
   const reply = data => Response.json(data);
-  const fetch = vi.fn()
-    .mockResolvedValueOnce(reply({
-      completed: true, photos: [], participation: { status: 'attended' },
-      evaluation: { signedIn: true, eligible: true, open: true, closesOn: '2030-01-20', survey: [] }
-    }))
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      reply({
+        completed: true,
+        photos: [],
+        participation: { status: 'attended' },
+        evaluation: { signedIn: true, eligible: true, open: true, closesOn: '2030-01-20', survey: [] }
+      })
+    )
     .mockResolvedValueOnce(reply({ message: 'OK' }))
     .mockResolvedValueOnce(reply({ saved: true, message: 'Thank you. Your evaluation was saved.' }));
   vi.stubGlobal('fetch', fetch);

@@ -1,9 +1,25 @@
 import { initializeHomeData } from '../lib/home-data.js';
 import { initializeClubPortal, openClubPortal, openPresidentDashboardSection } from '../components/club-dashboard/club-portal.jsx';
-import { initializeApprovalCheckpoints, loadClubReviewNotifications, startApprovalCheckpointLiveUpdates } from '../components/club-dashboard/approval-checkpoints.jsx';
-import { deleteApplication, initializeHomeNavigation, loadApplicationCommittees, persistCurrentViewState, setStudentDashboardSection, showView, startHomePage } from '../components/home/home-navigation.jsx';
+import {
+  initializeApprovalCheckpoints,
+  loadClubReviewNotifications,
+  startApprovalCheckpointLiveUpdates
+} from '../components/club-dashboard/approval-checkpoints.jsx';
+import {
+  deleteApplication,
+  initializeHomeNavigation,
+  loadApplicationCommittees,
+  persistCurrentViewState,
+  setStudentDashboardSection,
+  showView,
+  startHomePage
+} from '../components/home/home-navigation.jsx';
 import { initializeMemberRoster, loadClubMembers } from '../components/club-dashboard/member-roster-controls.jsx';
-import { initializeCommitteeHeads, loadCommitteeHeads, loadVicePresidents } from '../components/club-dashboard/committee-heads-controls.jsx';
+import {
+  initializeCommitteeHeads,
+  loadCommitteeHeads,
+  loadVicePresidents
+} from '../components/club-dashboard/committee-heads-controls.jsx';
 import { initializeInterviewReview, openReviewModal } from '../components/club-dashboard/interview-review-controls.jsx';
 import { initializeDashboardApplicants, renderHeadDashboard } from '../components/club-dashboard/applicants-controls.jsx';
 import { initializeQuestionBuilders } from '../components/club-dashboard/question-builders-controls.jsx';
@@ -46,22 +62,29 @@ window.openClubDetail = clubId => {
 window.openApplicationForm = openApplicationForm;
 for (const id of ['applicationMajor', 'studentProfileMajorInput']) {
   const faculty = document.getElementById(id);
-  if (faculty && window.MiuStudentFields?.faculties) mountInHost(faculty, <>
-    <option value="">Choose your faculty</option>
-    {window.MiuStudentFields.faculties.map(({ name }) => <option key={name} value={name} title={name}>
-      {name.replace(/^Faculty of /, '').replace(/ and /g, ' & ')}
-    </option>)}
-  </>);
+  if (faculty && window.MiuStudentFields?.faculties)
+    mountInHost(
+      faculty,
+      <>
+        <option value="">Choose your faculty</option>
+        {window.MiuStudentFields.faculties.map(({ name }) => (
+          <option key={name} value={name} title={name}>
+            {name.replace(/^Faculty of /, '').replace(/ and /g, ' & ')}
+          </option>
+        ))}
+      </>
+    );
 }
 window.applicationEditor = { open: openApplicationForm, startEdit: startEditingMyForm };
 window.saveStudentProfile = saveStudentProfile;
 window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);
-window.mountApplicationSlots = (host, slots, currentId, currentLabel) => mountInHost(host,
-  <ApplicationSlots slots={slots} currentId={currentId} currentLabel={currentLabel} />
-);
-window.mountApplicationSlotPicker = (host, slots, currentId, currentLabel, select, clubId) => mountInHost(host,
-  <ApplicationSlotPicker slots={slots} currentId={currentId} currentLabel={currentLabel} select={select} clubId={clubId} />
-);
+window.mountApplicationSlots = (host, slots, currentId, currentLabel) =>
+  mountInHost(host, <ApplicationSlots slots={slots} currentId={currentId} currentLabel={currentLabel} />);
+window.mountApplicationSlotPicker = (host, slots, currentId, currentLabel, select, clubId) =>
+  mountInHost(
+    host,
+    <ApplicationSlotPicker slots={slots} currentId={currentId} currentLabel={currentLabel} select={select} clubId={clubId} />
+  );
 window.loadStudentClubs = loadStudentClubs;
 window.loadMyAttendance = loadMyAttendance;
 if (document.getElementById('presidentFormEditor')) {

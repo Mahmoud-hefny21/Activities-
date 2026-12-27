@@ -6,9 +6,18 @@ const path = require('node:path');
 const { ttlTargets, verifiedBackups, backupName } = require('../scripts/sqlserver-operations.cjs');
 
 test('SQL cleanup selects only reviewed zero-second expiresAt TTL models', () => {
-  const targets = ttlTargets().map(t => t.name).sort();
-  assert.deepEqual(targets, ['AttendanceDeviceBinding', 'CirclePass', 'LoginAttempt', 'PasswordRecoveryRateLimit', 'SpeakerCvUpload', 'SiteVisitorPresence'].sort());
-  const spec = { name: 'Bad', columns: [{ name: 'expiresAt', path: { instance: 'Date' } }], indexes: [{ keys: { other: 1 }, options: { expireAfterSeconds: 0 } }] };
+  const targets = ttlTargets()
+    .map(t => t.name)
+    .sort();
+  assert.deepEqual(
+    targets,
+    ['AttendanceDeviceBinding', 'CirclePass', 'LoginAttempt', 'PasswordRecoveryRateLimit', 'SpeakerCvUpload', 'SiteVisitorPresence'].sort()
+  );
+  const spec = {
+    name: 'Bad',
+    columns: [{ name: 'expiresAt', path: { instance: 'Date' } }],
+    indexes: [{ keys: { other: 1 }, options: { expireAfterSeconds: 0 } }]
+  };
   assert.throws(() => ttlTargets([spec]), /Unreviewed TTL/);
 });
 test('backup discovery excludes malformed, missing and size-mismatched backup evidence', async () => {
@@ -22,5 +31,7 @@ test('backup discovery excludes malformed, missing and size-mismatched backup ev
     await fs.appendFile(path.join(directory, file), 'tampered');
     assert.equal((await verifiedBackups(directory, 'clubs')).length, 0);
     assert.throws(() => backupName('../clubs'), /Unsupported/);
-  } finally { await fs.rm(directory, { recursive: true, force: true }); }
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
 });

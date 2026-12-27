@@ -12,7 +12,7 @@ function normalizeProfileFields(source = {}, fallbackEmail = '') {
   const rawId = normalizeMiuId(clean(source.universityId, 40));
   const universityId = miuIdFromEmail(email) || rawId || '';
   const rawMajor = clean(source.major, 120);
-  const major = rawMajor ? (facultyName(rawMajor) || rawMajor) : '';
+  const major = rawMajor ? facultyName(rawMajor) || rawMajor : '';
   const phone = clean(source.phone, 40);
   return { email, name, universityId, major, phone };
 }
@@ -20,7 +20,9 @@ function normalizeProfileFields(source = {}, fallbackEmail = '') {
 function isPlaceholderName(name, email) {
   const trimmed = clean(name, 160);
   if (!trimmed) return true;
-  const localPart = String(email || '').split('@')[0].toLowerCase();
+  const localPart = String(email || '')
+    .split('@')[0]
+    .toLowerCase();
   return Boolean(localPart && trimmed.toLowerCase() === localPart);
 }
 
@@ -38,9 +40,7 @@ async function syncStudentProfileFromMember(StudentAccount, member, { overwrite 
   const fields = normalizeProfileFields(member);
   if (!fields.email) return { synced: false, updates: null };
   try {
-    const existing = await StudentAccount.findOne({ email: fields.email })
-      .select('_id email name universityId major phone')
-      .lean();
+    const existing = await StudentAccount.findOne({ email: fields.email }).select('_id email name universityId major phone').lean();
     if (!existing) return { synced: false, updates: null };
     const updates = {};
     if (fields.name && (overwrite || isPlaceholderName(existing.name, fields.email)) && existing.name !== fields.name) {
@@ -67,18 +67,14 @@ async function syncStudentProfileFromMember(StudentAccount, member, { overwrite 
 async function hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application) {
   if (!account || !account.email || !Club || !StudentAccount) return account;
   const email = clean(account.email, 254).toLowerCase();
-  const missingAny = isPlaceholderName(account.name, email)
-    || !clean(account.universityId, 40)
-    || !clean(account.major, 120)
-    || !clean(account.phone, 40);
+  const missingAny =
+    isPlaceholderName(account.name, email) || !clean(account.universityId, 40) || !clean(account.major, 120) || !clean(account.phone, 40);
   if (!missingAny) return account;
   try {
-    const clubs = await Club.find({ archivedAt: null, 'memberRoster.email': email })
-      .select('memberRoster')
-      .lean();
+    const clubs = await Club.find({ archivedAt: null, 'memberRoster.email': email }).select('memberRoster').lean();
     const matches = [];
-    for (const club of (Array.isArray(clubs) ? clubs : [])) {
-      for (const entry of (Array.isArray(club.memberRoster) ? club.memberRoster : [])) {
+    for (const club of Array.isArray(clubs) ? clubs : []) {
+      for (const entry of Array.isArray(club.memberRoster) ? club.memberRoster : []) {
         if (clean(entry?.email, 254).toLowerCase() === email) matches.push(entry);
       }
     }
@@ -86,7 +82,9 @@ async function hydrateStudentProfileFromRosters(Club, StudentAccount, account, A
     matches.sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
     if (account._id && Application) {
       const submitted = await Application.findOne({ studentAccountId: account._id, email, status: { $ne: 'removed' } })
-        .sort({ updatedAt: -1, id: -1 }).select('studentName universityId major phone').lean();
+        .sort({ updatedAt: -1, id: -1 })
+        .select('studentName universityId major phone')
+        .lean();
       if (submitted) matches.unshift({ ...submitted, name: submitted.studentName, email });
     }
     const merged = {
@@ -117,7 +115,7 @@ async function hydrateStudentProfileFromRosters(Club, StudentAccount, account, A
       }
     }
     if (!Object.keys(updates).length) return account;
-    return await saveProfileFields(StudentAccount, account, email, updates) ? { ...account, ...updates } : account;
+    return (await saveProfileFields(StudentAccount, account, email, updates)) ? { ...account, ...updates } : account;
   } catch (error) {
     console.error('Student profile hydration from club roster failed:', error?.name || error);
     return account;
@@ -129,16 +127,23 @@ async function hydrateStudentProfileFromRosters(Club, StudentAccount, account, A
 // So signing in (nothing edited) never replaces what a club or the university wrote.
 // The profile is saved already, so a failure here is only logged.
 async function syncRostersFromStudent({ Club, Application, persistence, clubs = [], applications = [] }, before, after) {
-  const next = normalizeProfileFields(after), old = normalizeProfileFields({ ...before, email: next.email });
+  const next = normalizeProfileFields(after),
+    old = normalizeProfileFields({ ...before, email: next.email });
   const keys = ['name', 'major', 'phone'].filter(key => next[key] && !(key === 'name' && isPlaceholderName(next.name, next.email)));
   const changed = keys.filter(key => next[key] !== old[key]);
   if (!next.email || !keys.length) return;
   // What one record of this person needs. nameKey: "studentName" on an application.
-  const changesFor = (record, nameKey = 'name') => Object.fromEntries(keys.map(key => [key === 'name' ? nameKey : key, next[key], key]).filter(([field, value, key]) => {
-    const current = clean(record[field], 160);
-    if (current === value) return false;
-    return !current || key === 'name' && isPlaceholderName(current, next.email) || changed.includes(key);
-  }).map(([field, value]) => [field, value]));
+  const changesFor = (record, nameKey = 'name') =>
+    Object.fromEntries(
+      keys
+        .map(key => [key === 'name' ? nameKey : key, next[key], key])
+        .filter(([field, value, key]) => {
+          const current = clean(record[field], 160);
+          if (current === value) return false;
+          return !current || (key === 'name' && isPlaceholderName(current, next.email)) || changed.includes(key);
+        })
+        .map(([field, value]) => [field, value])
+    );
   const same = entry => clean(entry?.email, 254).toLowerCase() === next.email;
   try {
     for (const { id, memberRoster } of await Club.find({ 'memberRoster.email': next.email }).select('id memberRoster').lean()) {
@@ -152,15 +157,25 @@ async function syncRostersFromStudent({ Club, Application, persistence, clubs = 
           let touched = false;
           for (const member of (club?.memberRoster || []).filter(same)) {
             const change = changesFor(member);
-            if (Object.keys(change).length) { Object.assign(member, change); touched = true; }
+            if (Object.keys(change).length) {
+              Object.assign(member, change);
+              touched = true;
+            }
           }
-          if (touched) { await club.save({ session }); roster = club.memberRoster; }
+          if (touched) {
+            await club.save({ session });
+            roster = club.memberRoster;
+          }
         });
         const cached = roster && clubs.find(club => club.id === id);
         if (cached) cached.memberRoster = roster;
-      } finally { await session.endSession(); }
+      } finally {
+        await session.endSession();
+      }
     }
-    for (const application of await Application.find({ email: next.email, status: 'accepted' }).select('id studentName major phone').lean()) {
+    for (const application of await Application.find({ email: next.email, status: 'accepted' })
+      .select('id studentName major phone')
+      .lean()) {
       const change = changesFor(application, 'studentName');
       if (!Object.keys(change).length) continue;
       await Application.updateOne({ id: application.id, email: next.email, status: 'accepted' }, { $set: change }, { runValidators: true });
@@ -175,12 +190,16 @@ async function syncRostersFromStudent({ Club, Application, persistence, clubs = 
 // A club sometimes spells a member's email wrong, and the import makes a second account for it. The MIU ID is part of the email, so once
 // Google proves the right email, lists that have the same ID under another email nobody ever signed in with get the right one.
 async function correctMisspelledEmail({ Club, StudentAccount, ClubAccount, persistence, clubs = [] }, provenEmail) {
-  const email = clean(provenEmail, 254).toLowerCase(), id = miuIdFromEmail(email);
+  const email = clean(provenEmail, 254).toLowerCase(),
+    id = miuIdFromEmail(email);
   if (!id) return;
   try {
-    const twins = await StudentAccount.find({ universityId: id, email: { $ne: email } }).select('email googleSub lastLoginAt').lean();
+    const twins = await StudentAccount.find({ universityId: id, email: { $ne: email } })
+      .select('email googleSub lastLoginAt')
+      .lean();
     for (const twin of twins) {
-      if (twin.googleSub || twin.lastLoginAt || miuIdFromEmail(twin.email) !== id || await ClubAccount.exists({ email: twin.email })) continue;
+      if (twin.googleSub || twin.lastLoginAt || miuIdFromEmail(twin.email) !== id || (await ClubAccount.exists({ email: twin.email })))
+        continue;
       const wrong = entry => clean(entry.email, 254).toLowerCase() === twin.email && normalizeMiuId(clean(entry.universityId, 40)) === id;
       for (const { id: clubId } of await Club.find({ 'memberRoster.email': twin.email }).select('id').lean()) {
         const session = await persistence.startSession();
@@ -189,7 +208,8 @@ async function correctMisspelledEmail({ Club, StudentAccount, ClubAccount, persi
           await session.withTransaction(async () => {
             roster = null;
             const club = await Club.findOne({ id: clubId }).select('memberRoster').session(session);
-            const members = club?.memberRoster || [], member = members.find(wrong);
+            const members = club?.memberRoster || [],
+              member = members.find(wrong);
             if (!member || members.some(entry => clean(entry.email, 254).toLowerCase() === email)) return;
             member.email = email;
             await club.save({ session });
@@ -197,7 +217,9 @@ async function correctMisspelledEmail({ Club, StudentAccount, ClubAccount, persi
           });
           const cached = roster && clubs.find(club => club.id === clubId);
           if (cached) cached.memberRoster = roster;
-        } finally { await session.endSession(); }
+        } finally {
+          await session.endSession();
+        }
       }
     }
   } catch (error) {
@@ -209,7 +231,8 @@ async function saveApplicationProfile(StudentAccount, account, profile, session)
   if (!Object.keys(profile).length) return;
   const saved = await StudentAccount.findOneAndUpdate(
     { email: account.email, sessionVersion: account.sessionVersion },
-    { $set: profile }, { new: true, runValidators: true, session }
+    { $set: profile },
+    { new: true, runValidators: true, session }
   ).lean();
   if (!saved || !Object.keys(profile).every(key => saved[key] === profile[key])) {
     throw Object.assign(new Error('Your profile could not be verified as saved. Your application was not saved.'), { status: 503 });

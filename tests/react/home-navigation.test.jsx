@@ -18,9 +18,15 @@ test('React home startup restores calendar deep links and keeps student navigati
   const startup = { track: vi.fn(), afterStartup: vi.fn() };
   const studentClubs = vi.fn();
   for (const [key, value] of Object.entries({
-    views: view, state: { clubs: [] }, loadClubs: vi.fn().mockResolvedValue(undefined),
-    openCalendarAt: calendar, siteStartup: startup, resetPageScroll: vi.fn(), loadStudentClubs: studentClubs
-  })) vi.stubGlobal(key, value);
+    views: view,
+    state: { clubs: [] },
+    loadClubs: vi.fn().mockResolvedValue(undefined),
+    openCalendarAt: calendar,
+    siteStartup: startup,
+    resetPageScroll: vi.fn(),
+    loadStudentClubs: studentClubs
+  }))
+    vi.stubGlobal(key, value);
   window.history.replaceState({}, '', '/?calendarYear=2035&calendarMonth=5&calendarDay=10');
 
   await act(() => startHomePage());
@@ -43,8 +49,15 @@ test('application committee options retain disabled choices and the same error f
   const select = get('applicationCommitteeInput');
   const form = get('applicationForm');
   const feedback = get('applicationFeedback');
-  const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => [{ committee: 'Design', label: 'Design team', selectable: true }, { committee: 'Media', selectable: false }] })
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { committee: 'Design', label: 'Design team', selectable: true },
+        { committee: 'Media', selectable: false }
+      ]
+    })
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Unavailable' }) });
   vi.stubGlobal('applicationCommitteeInput', select);
   vi.stubGlobal('applicationForm', form);

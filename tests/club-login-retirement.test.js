@@ -28,15 +28,20 @@ test('old club login redirects to normal sign-in while the club dashboard remain
 });
 test('unauthenticated club access goes to normal sign-in; unavailable session checks offer retry without a login loop', async () => {
   const home = fs.readFileSync(path.join(root, 'client/components/club-dashboard/club-portal.jsx'), 'utf8');
-  const portal = home.slice(home.indexOf('async function openClubPortal('), home.indexOf('export function setPresidentDashboardSection('))
-    + home.slice(home.indexOf('async function followRoleChange('), home.indexOf('export function initializeClubPortal('));
+  const portal =
+    home.slice(home.indexOf('async function openClubPortal('), home.indexOf('export function setPresidentDashboardSection(')) +
+    home.slice(home.indexOf('async function followRoleChange('), home.indexOf('export function initializeClubPortal('));
   for (const available of [true, false]) {
-    const destinations = [], rendered = [], messages = [];
+    const destinations = [],
+      rendered = [],
+      messages = [];
     const state = { applications: [1], clubAccount: {} };
     const open = vm.runInNewContext(portal + '; openClubPortal', {
-      state, fetch: async () => ({ ok: available, json: async () => ({ authenticated: false }) }),
+      state,
+      fetch: async () => ({ ok: available, json: async () => ({ authenticated: false }) }),
       window: { location: { replace: target => destinations.push(target) } },
-      document: { documentElement: { classList: { remove() {} } } }, showView: view => rendered.push(view),
+      document: { documentElement: { classList: { remove() {} } } },
+      showView: view => rendered.push(view),
       renderClubPortalError: message => messages.push(message)
     });
     await open();

@@ -32,7 +32,11 @@ test.each(['dark', 'light', null])('refresh restores %s before deferred scripts 
 test('offline browser color follows the saved theme and blocked storage is tolerated', () => {
   const page = new DOMParser().parseFromString(pages['/offline.html'], 'text/html');
   const apply = new Function('document', 'localStorage', source);
-  apply(page, { getItem() { throw new Error('blocked'); } });
+  apply(page, {
+    getItem() {
+      throw new Error('blocked');
+    }
+  });
   expect(page.documentElement.dataset.theme).toBe('light');
   apply(page, { getItem: () => 'dark' });
   expect(page.querySelector('meta[name="theme-color"]').content).toBe('#0b1220');

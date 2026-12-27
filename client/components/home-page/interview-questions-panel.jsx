@@ -7,11 +7,12 @@ export const InterviewQuestionsPanel = () => (
         <span className="admin-eyebrow">INTERVIEW EVALUATION</span>
         <h3 id="interviewFormHeading">Manage interview questions</h3>
       </div>
-    </div>
-    {' '}
+    </div>{' '}
     <div className="field-group">
       <label htmlFor="interviewQuestionScope">Questions for</label>
-      <select id="interviewQuestionScope"><option value="">Club interviews</option></select>
+      <select id="interviewQuestionScope">
+        <option value="">Club interviews</option>
+      </select>
     </div>
     <div id="interviewSectionList" className="qb-list"></div>
     <div className="qb-add-row">
@@ -29,7 +30,9 @@ export const InterviewQuestionsPanel = () => (
       <button id="saveInterviewFormBtn" className="primary-btn" type="button">
         Save form
       </button>
-      <span id="interviewFormUnsaved" className="qb-unsaved" hidden>Unsaved changes</span>
+      <span id="interviewFormUnsaved" className="qb-unsaved" hidden>
+        Unsaved changes
+      </span>
       <p id="interviewFormFeedback" className="admin-feedback" aria-live="polite"></p>
     </div>
   </section>

@@ -62,7 +62,9 @@ test('retains the Back button and can retry when the React attendance bundle can
   expect(new URL(script.src).searchParams.get('inline')).toBe('1');
   expect(script.type).toBe('module');
   expect(script.getAttribute('src')).toContain('/assets/react/pages/report-downloads.js');
-  await act(async () => { script.dispatchEvent(new Event('load')); });
+  await act(async () => {
+    script.dispatchEvent(new Event('load'));
+  });
   expect(panel.textContent).toContain('The dashboard section could not be prepared.');
   expect(panel.querySelector('button').className).toBe('secondary-btn report-panel-back');
   expect(script.isConnected).toBe(false);
@@ -71,8 +73,12 @@ test('retains the Back button and can retry when the React attendance bundle can
   const retry = document.querySelector('[data-preloaded-report-downloads]');
   expect(retry).not.toBe(script);
   expect(new URL(retry.src).searchParams.get('retry')).toBe('1');
-  vi.stubGlobal('mountReportDownloads', root => { root.textContent = 'Retried attendance'; });
-  await act(async () => { retry.dispatchEvent(new Event('load')); });
+  vi.stubGlobal('mountReportDownloads', root => {
+    root.textContent = 'Retried attendance';
+  });
+  await act(async () => {
+    retry.dispatchEvent(new Event('load'));
+  });
   expect(panel.textContent).toContain('Retried attendance');
 });
 

@@ -2,19 +2,21 @@
 // MIU ID: entry year / 5-digit number, e.g. "2024/06700". Age: a whole number of years, e.g. "20".
 (function (root) {
   'use strict';
-  const faculties = Object.freeze([
-    { key: 'alsun', name: 'Faculty of Al-Alsun' },
-    { key: 'business', name: 'Faculty of Business Administration and International Trade' },
-    { key: 'business-intelligence', name: 'Department of Business Intelligence' },
-    { key: 'mass-communication', name: 'Faculty of Mass Communication' },
-    { key: 'visual-communication-design', name: 'Department of Visual Communication Design' },
-    { key: 'computer-science', name: 'Faculty of Computer Science' },
-    { key: 'engineering', name: 'Faculty of Engineering Sciences & Arts' },
-    { key: 'electronics-and-communication-engineering', name: 'Faculty of Electronics and Communication Engineering' },
-    { key: 'computer-engineering', name: 'Faculty of Computer Engineering' },
-    { key: 'pharmacy', name: 'Faculty of Pharmacy' },
-    { key: 'dentistry', name: 'Faculty of Oral and Dental Medicine' }
-  ].map(Object.freeze));
+  const faculties = Object.freeze(
+    [
+      { key: 'alsun', name: 'Faculty of Al-Alsun' },
+      { key: 'business', name: 'Faculty of Business Administration and International Trade' },
+      { key: 'business-intelligence', name: 'Department of Business Intelligence' },
+      { key: 'mass-communication', name: 'Faculty of Mass Communication' },
+      { key: 'visual-communication-design', name: 'Department of Visual Communication Design' },
+      { key: 'computer-science', name: 'Faculty of Computer Science' },
+      { key: 'engineering', name: 'Faculty of Engineering Sciences & Arts' },
+      { key: 'electronics-and-communication-engineering', name: 'Faculty of Electronics and Communication Engineering' },
+      { key: 'computer-engineering', name: 'Faculty of Computer Engineering' },
+      { key: 'pharmacy', name: 'Faculty of Pharmacy' },
+      { key: 'dentistry', name: 'Faculty of Oral and Dental Medicine' }
+    ].map(Object.freeze)
+  );
   const formerFacultyNames = new Map([
     ['faculty of al-alsun (languages)', 'alsun'],
     ['al-alsun (applied linguistics)', 'alsun'],
@@ -25,11 +27,19 @@
     ['business administration', 'business']
   ]);
   function facultyName(value) {
-    const name = String(value ?? '').trim().toLowerCase();
+    const name = String(value ?? '')
+      .trim()
+      .toLowerCase();
     const key = formerFacultyNames.get(name);
-    return faculties.find(faculty => faculty.key === name || faculty.key === key
-      || faculty.name.toLowerCase().replace(/^(faculty of|department of) /, '') === name
-      || faculty.name.toLowerCase() === name)?.name || '';
+    return (
+      faculties.find(
+        faculty =>
+          faculty.key === name ||
+          faculty.key === key ||
+          faculty.name.toLowerCase().replace(/^(faculty of|department of) /, '') === name ||
+          faculty.name.toLowerCase() === name
+      )?.name || ''
+    );
   }
 
   const AGE_MIN = 16;
@@ -42,7 +52,9 @@
   // "2024/06700", "2024-06700", "24/06700", "2406700", "202406700" -> "2024/06700".
   // Returns '' for an empty value and null when the text cannot be an MIU ID.
   function normalizeMiuId(value) {
-    const text = String(value ?? '').trim().replace(/\s+/g, '');
+    const text = String(value ?? '')
+      .trim()
+      .replace(/\s+/g, '');
     if (!text) return '';
     const match = text.match(/^(\d{4}|\d{2})[/\\\-._]?(\d{5})$/);
     if (!match) return null;
@@ -52,7 +64,10 @@
 
   // MIU emails end with the ID: "mahmoud2406700@miuegypt.edu.eg" -> "2024/06700".
   function miuIdFromEmail(email) {
-    const match = String(email || '').trim().toLowerCase().match(/(\d{2})(\d{5})@miuegypt\.edu\.eg$/);
+    const match = String(email || '')
+      .trim()
+      .toLowerCase()
+      .match(/(\d{2})(\d{5})@miuegypt\.edu\.eg$/);
     if (!match) return '';
     const year = 2000 + Number(match[1]);
     return validYear(year) ? `${year}/${match[2]}` : '';
@@ -96,7 +111,21 @@
     return normalized === null ? String(value ?? '').trim() : normalized;
   }
 
-  const api = { faculties, facultyName, AGE_MIN, AGE_MAX, MIU_ID_HINT, AGE_HINT, normalizeMiuId, miuIdFromEmail, resolveMiuId, normalizeAge, displayMiuId, isSenior, displayAge };
+  const api = {
+    faculties,
+    facultyName,
+    AGE_MIN,
+    AGE_MAX,
+    MIU_ID_HINT,
+    AGE_HINT,
+    normalizeMiuId,
+    miuIdFromEmail,
+    resolveMiuId,
+    normalizeAge,
+    displayMiuId,
+    isSenior,
+    displayAge
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiuStudentFields = api;
 })(typeof window === 'undefined' ? globalThis : window);

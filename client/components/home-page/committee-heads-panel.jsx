@@ -7,9 +7,10 @@ export const CommitteeHeadsPanel = () => (
         <span className="admin-eyebrow">TEAM</span>
         <h3>Committee heads</h3>
       </div>
-      <span id="committeeHeadCount" className="admin-club-count">0 committees</span>
-    </div>
-    {' '}
+      <span id="committeeHeadCount" className="admin-club-count">
+        0 committees
+      </span>
+    </div>{' '}
     <nav className="team-tabs" aria-label="Team management sections">
       <button type="button" data-team-tab-btn="heads" aria-current="page">
         Committee heads <span id="teamHeadsTabCount" className="team-tab-count" hidden></span>
@@ -32,7 +33,9 @@ export const CommitteeHeadsPanel = () => (
           <label htmlFor="newCommitteeName">New committee</label>
           <input id="newCommitteeName" name="committee" maxLength="100" placeholder="e.g. Logistics" autoComplete="off" required />
         </div>
-        <button className="primary-btn" type="submit">Add committee</button>
+        <button className="primary-btn" type="submit">
+          Add committee
+        </button>
       </form>
       <div id="presidentCommitteeAvailability" className="committee-head-list"></div>
       <div className="president-form-actions">
@@ -48,7 +51,9 @@ export const CommitteeHeadsPanel = () => (
         <form id="createCommitteeHeadForm" className="committee-head-form">
           <div className="field-group">
             <label htmlFor="committeeHeadName">Committee</label>
-            <select id="committeeHeadName" name="committee" required><option value="">Choose a committee</option></select>
+            <select id="committeeHeadName" name="committee" required>
+              <option value="">Choose a committee</option>
+            </select>
           </div>
           <div className="field-group">
             <label htmlFor="committeeHeadTitle">Role</label>
@@ -59,10 +64,23 @@ export const CommitteeHeadsPanel = () => (
           </div>
           <div className="field-group">
             <label htmlFor="committeeHeadEmail">Head MIU Google email</label>
-            <input id="committeeHeadEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+            <input
+              id="committeeHeadEmail"
+              name="email"
+              type="email"
+              placeholder="name@miuegypt.edu.eg"
+              maxLength="254"
+              pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck="false"
+              required
+            />
             <small>Signs in with MIU Google.</small>
           </div>
-          <button className="primary-btn" type="submit">Add committee head</button>
+          <button className="primary-btn" type="submit">
+            Add committee head
+          </button>
         </form>
       </details>
       <p id="committeeHeadFeedback" className="admin-feedback" aria-live="polite"></p>
@@ -78,10 +96,23 @@ export const CommitteeHeadsPanel = () => (
       <form id="createVicePresidentForm" className="committee-head-form">
         <div className="field-group">
           <label htmlFor="vicePresidentEmail">Vice president MIU Google email</label>
-          <input id="vicePresidentEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+          <input
+            id="vicePresidentEmail"
+            name="email"
+            type="email"
+            placeholder="name@miuegypt.edu.eg"
+            maxLength="254"
+            pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck="false"
+            required
+          />
           <small>Signs in with MIU Google.</small>
         </div>
-        <button className="primary-btn" type="submit">Add vice president</button>
+        <button className="primary-btn" type="submit">
+          Add vice president
+        </button>
       </form>
       <p id="vicePresidentFeedback" className="admin-feedback" aria-live="polite"></p>
       <div id="vicePresidentList" className="committee-head-list"></div>

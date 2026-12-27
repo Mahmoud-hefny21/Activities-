@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pageHtml } = require('./page-html');
 
-const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const loginPage = read('client/views/pages/applicant-login.jsx');
 const { studentReturnTarget, googleReturnTarget } = require('../client/lib/return-target.mjs');
 const origin = 'https://miu-activities.vercel.app';
@@ -30,7 +30,7 @@ test('security: redirect never leaves the site (open redirect)', () => {
     '/x/..//evil.example',
     'javascript:alert(1)',
     'data:text/html,<script>alert(1)</script>',
-    ' https://evil.example',
+    ' https://evil.example'
   ]) {
     const target = returnTargetFor('?redirect=' + encodeURIComponent(evil));
     assert.ok(target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\'), `${evil} -> ${target}`);
@@ -50,7 +50,7 @@ test('Google routes verified staff to their dashboard and students to their safe
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: null }), '/?apply=14');
   assert.equal(googleReturnTarget({ authenticated: true, role: 'vice_president', redirect: null }, '', origin), '/');
   assert.match(read('services/accounts/google-sign-in-routes.js'), /redirect: multiRole \? null : staff\.redirect/);
-  assert.match(loginPage, /window\.location\.replace\(linkExistingAccount \? returnTarget\(\) : googleReturnTarget\(result, /);
+  assert.match(loginPage, /window\.location\.replace\(\s*linkExistingAccount \? returnTarget\(\) : googleReturnTarget\(result, /);
 });
 
 test('header says Sign in the first time and Log in after a previous sign-in', () => {

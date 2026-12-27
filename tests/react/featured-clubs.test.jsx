@@ -25,7 +25,7 @@ afterEach(() => {
 test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and empty behavior', async () => {
   const wide = media(true);
   const reduced = media(false);
-  vi.stubGlobal('matchMedia', query => query === '(min-width: 741px)' ? wide : reduced);
+  vi.stubGlobal('matchMedia', query => (query === '(min-width: 741px)' ? wide : reduced));
   vi.stubGlobal('getOrderedClubs', clubs => [...clubs].sort((a, b) => a.rank - b.rank));
   vi.stubGlobal('getClubCardImageUrl', url => url);
   vi.stubGlobal('getClubStatusLabel', () => 'Applications closed');
@@ -49,7 +49,10 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   expect(section.hidden).toBe(true);
   const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => open });
   const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
-  const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
+  const loader = source.slice(
+    source.indexOf('async function loadClubs('),
+    source.indexOf('async function loadUniversityContentInBackground(')
+  );
   const state = { clubs: [] };
   const { loadClubs } = runInNewContext(loader + '\n;({ loadClubs })', {
     fetch,
@@ -61,7 +64,9 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
     publicDataCacheKeys: { clubs: 'clubs' },
     readPublicDataCache: () => null,
     writePublicDataCache() {},
-    renderClubGrid() { window.updateFeaturedClubs(state.clubs); },
+    renderClubGrid() {
+      window.updateFeaturedClubs(state.clubs);
+    },
     renderEventsSlideshow() {},
     renderTodayEvents() {}
   });

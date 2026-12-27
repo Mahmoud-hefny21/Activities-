@@ -6,7 +6,10 @@ const BEFORE = new Date('2026-12-21T00:00:00Z');
 async function removeOldNotifications({ WorkflowNotification, NotificationDispatch, session }) {
   const old = { createdAt: { $lt: BEFORE } };
   const fixed = [];
-  for (const [Model, what] of [[WorkflowNotification, 'old notifications and unsent emails'], [NotificationDispatch, 'records of old pushes']]) {
+  for (const [Model, what] of [
+    [WorkflowNotification, 'old notifications and unsent emails'],
+    [NotificationDispatch, 'records of old pushes']
+  ]) {
     const count = await Model.countDocuments(old).session(session);
     if (count) await Model.deleteMany(old, { session });
     if (count) fixed.push(`${count} ${what} are deleted`);

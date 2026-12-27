@@ -7,7 +7,9 @@ import { el } from '../../lib/helpers.js';
 
 export function ClubMembers({ clubId, api }) {
   useEffect(() => {
-    const base = `/api/supervisor/clubs/${encodeURIComponent(clubId)}`, stop = new AbortController(), { signal } = stop;
+    const base = `/api/supervisor/clubs/${encodeURIComponent(clubId)}`,
+      stop = new AbortController(),
+      { signal } = stop;
     let shown = '';
     connectMemberList(`${base}/members.xlsx`, signal);
     async function load() {
@@ -18,22 +20,39 @@ export function ClubMembers({ clubId, api }) {
         const now = JSON.stringify(members);
         if (now === shown) return;
         shown = now;
-        drawMembers(members, [], { base, advisor: true, notice: members.length ? '' : 'No members yet.', reload: load, reloadAfterRemoval: load });
-      } catch (error) { if (!signal.aborted && !shown) el('memberRosterCount').textContent = error.message; }
+        drawMembers(members, [], {
+          base,
+          advisor: true,
+          notice: members.length ? '' : 'No members yet.',
+          reload: load,
+          reloadAfterRemoval: load
+        });
+      } catch (error) {
+        if (!signal.aborted && !shown) el('memberRosterCount').textContent = error.message;
+      }
     }
-    const follow = () => { if (document.visibilityState === 'visible') void load(); };
+    const follow = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
     const timer = setInterval(follow, 30_000);
     document.addEventListener('visibilitychange', follow, { signal });
     window.addEventListener('dashboard:refresh', follow, { signal });
     void load();
-    return () => { clearInterval(timer); stop.abort(); };
+    return () => {
+      clearInterval(timer);
+      stop.abort();
+    };
   }, [clubId]);
   return (
     <section className="club-members-panel">
       <div className="member-dialog-toolbar">
         <h2>Club members</h2>
-        <span id="memberRosterCount" role="status">Loading members…</span>
-        <button id="downloadMembersExcelBtn" className="secondary-btn" type="button">Download Excel</button>
+        <span id="memberRosterCount" role="status">
+          Loading members…
+        </span>
+        <button id="downloadMembersExcelBtn" className="secondary-btn" type="button">
+          Download Excel
+        </button>
       </div>
       <MemberListTools activity />
     </section>

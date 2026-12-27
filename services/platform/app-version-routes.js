@@ -16,10 +16,14 @@ function registerAppVersion(app) {
       const hash = crypto.createHash('sha256');
       const roots = ['public', 'build', 'services', 'api', 'server.js', 'database'];
       const extensions = new Set(['.css', '.js', '.mjs', '.json', '.webmanifest']);
-      const visit = (relativePath) => {
+      const visit = relativePath => {
         const absolutePath = path.join(root, relativePath);
         let info;
-        try { info = fs.statSync(absolutePath); } catch { return; }
+        try {
+          info = fs.statSync(absolutePath);
+        } catch {
+          return;
+        }
         if (info.isDirectory()) {
           for (const entry of fs.readdirSync(absolutePath).sort()) visit(path.join(relativePath, entry));
         } else if (extensions.has(path.extname(relativePath).toLowerCase())) {
@@ -29,11 +33,14 @@ function registerAppVersion(app) {
       roots.forEach(visit);
       localVersion = `local-${hash.digest('hex').slice(0, 20)}`;
     }
-    res.json({ version: process.env.APP_VERSION
-      || process.env.VERCEL_DEPLOYMENT_ID
-      || process.env.VERCEL_GIT_COMMIT_SHA
-      || process.env.VERCEL_URL
-      || localVersion });
+    res.json({
+      version:
+        process.env.APP_VERSION ||
+        process.env.VERCEL_DEPLOYMENT_ID ||
+        process.env.VERCEL_GIT_COMMIT_SHA ||
+        process.env.VERCEL_URL ||
+        localVersion
+    });
   });
 }
 

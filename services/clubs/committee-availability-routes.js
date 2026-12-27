@@ -1,13 +1,18 @@
 // Reading and changing which committees accept applications.
 const { requireClubAuth } = require('../accounts/club-session');
 const { requireClubPresident } = require('./club-access');
-const { getManagedCommittees, withFreshCommittees, getCommitteeAvailability, updateCommitteeAvailability } = require('./club-committee-list');
+const {
+  getManagedCommittees,
+  withFreshCommittees,
+  getCommitteeAvailability,
+  updateCommitteeAvailability
+} = require('./club-committee-list');
 const { site } = require('../platform/site-state');
 
 function registerCommitteeAvailability(app) {
   app.get('/api/clubs/:id/committees', (req, res) => {
     const clubId = Number(req.params.id);
-    if (!site.clubs.some((club) => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
+    if (!site.clubs.some(club => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
     res.json(getManagedCommittees(clubId));
   });
 
@@ -16,12 +21,14 @@ function registerCommitteeAvailability(app) {
     const availability = getCommitteeAvailability(clubId);
     if (!availability) return res.status(404).json({ message: 'Club not found.' });
     res.setHeader('Cache-Control', 'no-store');
-    res.json(availability.map((item) => ({
-      ...item,
-      selectable: item.status === 'open',
-      label: item.status === 'full' ? `${item.committee} (Full)`
-        : item.status === 'closed' ? `${item.committee} (Closed)` : item.committee
-    })));
+    res.json(
+      availability.map(item => ({
+        ...item,
+        selectable: item.status === 'open',
+        label:
+          item.status === 'full' ? `${item.committee} (Full)` : item.status === 'closed' ? `${item.committee} (Closed)` : item.committee
+      }))
+    );
   });
 
   app.get('/api/club/committee-availability', requireClubAuth, requireClubPresident, withFreshCommittees, (req, res) => {

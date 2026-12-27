@@ -4,7 +4,18 @@ const assert = require('node:assert/strict');
 const { topOfHomePage } = require('../services/clubs/home-order');
 
 test('a club that opens gets a place before every other club, and never 0', async () => {
-  const top = sortOrder => topOfHomePage({ findOne: () => ({ sort() { return this; }, select() { return this; }, lean: async () => sortOrder === undefined ? null : { sortOrder } }) });
+  const top = sortOrder =>
+    topOfHomePage({
+      findOne: () => ({
+        sort() {
+          return this;
+        },
+        select() {
+          return this;
+        },
+        lean: async () => (sortOrder === undefined ? null : { sortOrder })
+      })
+    });
   assert.deepEqual([await top(1), await top(0), await top(-1), await top(-7), await top(undefined)], [-1, -1, -2, -8, -1]);
 });
 

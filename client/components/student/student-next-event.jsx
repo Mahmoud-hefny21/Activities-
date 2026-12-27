@@ -37,15 +37,26 @@ export function StudentNextEvent() {
     if (!button || !card) return;
     const open = () => window.openEventModal(card.event);
     button.onclick = open;
-    return () => { if (button.onclick === open) button.onclick = null; };
+    return () => {
+      if (button.onclick === open) button.onclick = null;
+    };
   }, [button, card]);
 
   if (!button || !card) return null;
-  return createPortal(<>
-    {card.image ? <img src={String(card.image)} alt="" loading="lazy" decoding="async" /> : ''}
-    {'\n    '}
-    <span className="miu-featured-copy"><strong>{String(card.title)}</strong><span>{String(card.clubName ?? '')}</span><span>{card.details}</span></span>
-    {'\n    '}
-    <span className="miu-featured-arrow" aria-hidden="true">{'\u203a'}</span>
-  </>, button);
+  return createPortal(
+    <>
+      {card.image ? <img src={String(card.image)} alt="" loading="lazy" decoding="async" /> : ''}
+      {'\n    '}
+      <span className="miu-featured-copy">
+        <strong>{String(card.title)}</strong>
+        <span>{String(card.clubName ?? '')}</span>
+        <span>{card.details}</span>
+      </span>
+      {'\n    '}
+      <span className="miu-featured-arrow" aria-hidden="true">
+        {'\u203a'}
+      </span>
+    </>,
+    button
+  );
 }

@@ -16,7 +16,8 @@ test('fixes formats without changing real data', () => {
 
 test('finds the header under title rows, recognises columns, fixes and merges duplicates', () => {
   const grid = [
-    ['MIU clubs — members 2026'], [],
+    ['MIU clubs — members 2026'],
+    [],
     ['Student Name', 'Mail', 'Club', 'Committee', ''],
     ['  ahmed   ali ', 'AHMED2406700@miuegypt.edu', 'robotcs club', 'media', '+201012345678'],
     ['Sara Nabil', 'sara2500123@miuegypt.edu.eg', 'Robotics Club', 'HR', '01112223334'],
@@ -28,8 +29,10 @@ test('finds the header under title rows, recognises columns, fixes and merges du
   assert.deepEqual(result.missing, []);
   assert.equal(result.rows.length, 2, 'duplicate merged, empty row skipped');
   const [ahmed] = result.rows;
-  assert.equal(ahmed.name, 'Ahmed Ali'); assert.equal(ahmed.email, 'ahmed2406700@miuegypt.edu.eg');
-  assert.equal(ahmed.clubName, 'Robotics Club'); assert.equal(ahmed.committee, 'Media');
+  assert.equal(ahmed.name, 'Ahmed Ali');
+  assert.equal(ahmed.email, 'ahmed2406700@miuegypt.edu.eg');
+  assert.equal(ahmed.clubName, 'Robotics Club');
+  assert.equal(ahmed.committee, 'Media');
   assert.equal(ahmed.phone, '01012345678', 'phone column recognised from its content');
   assert.equal(ahmed.universityId, '2024/06700', 'MIU ID read from the email in the standard form');
   assert.ok(result.changes.some(c => c.why === 'Same email and club listed twice'));
@@ -37,6 +40,12 @@ test('finds the header under title rows, recognises columns, fixes and merges du
 });
 
 test('an unknown club name is kept, not guessed', () => {
-  const result = autofixMembers([['Full Name', 'Email', 'Club Name'], ['A B', 'a2400001@miuegypt.edu.eg', 'Chess Society']], { clubNames: ['Robotics Club'] });
+  const result = autofixMembers(
+    [
+      ['Full Name', 'Email', 'Club Name'],
+      ['A B', 'a2400001@miuegypt.edu.eg', 'Chess Society']
+    ],
+    { clubNames: ['Robotics Club'] }
+  );
   assert.equal(result.rows[0].clubName, 'Chess Society');
 });

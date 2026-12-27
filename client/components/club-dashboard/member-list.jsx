@@ -18,9 +18,9 @@ export function applyMemberSearch() {
   const terms = normalizeMemberSearch(input.value).split(' ').filter(Boolean);
   const committeeFilter = activeMemberCommitteeFilter.toLowerCase();
   let shown = 0;
-  cards.forEach((card) => {
+  cards.forEach(card => {
     const matchesCommittee = !committeeFilter || (card.dataset.memberCommittee || '') === committeeFilter;
-    const match = matchesCommittee && terms.every((term) => (card.dataset.memberSearch || '').includes(term));
+    const match = matchesCommittee && terms.every(term => (card.dataset.memberSearch || '').includes(term));
     card.hidden = !match;
     if (match) shown++;
   });
@@ -28,8 +28,10 @@ export function applyMemberSearch() {
   const hasFilter = Boolean(terms.length || committeeFilter);
   status.hidden = !hasFilter;
   status.classList.toggle('is-empty', hasFilter && shown === 0);
-  status.textContent = !hasFilter ? ''
-    : shown ? `${shown} of ${cards.length} member${cards.length === 1 ? '' : 's'}${activeMemberCommitteeFilter ? ` in ${activeMemberCommitteeFilter}` : ' match'}`
+  status.textContent = !hasFilter
+    ? ''
+    : shown
+      ? `${shown} of ${cards.length} member${cards.length === 1 ? '' : 's'}${activeMemberCommitteeFilter ? ` in ${activeMemberCommitteeFilter}` : ' match'}`
       : `No members match${activeMemberCommitteeFilter ? ` in ${activeMemberCommitteeFilter}` : ''}${input.value.trim() ? ` for “${input.value.trim()}”` : ''}.`;
 }
 
@@ -81,7 +83,7 @@ function renderMemberCommitteeFilter(members, committees) {
     btn.replaceChildren(label, count_);
     btn.addEventListener('click', () => {
       activeMemberCommitteeFilter = value;
-      host.querySelectorAll('.member-committee-chip').forEach((chip) => {
+      host.querySelectorAll('.member-committee-chip').forEach(chip => {
         const isCurrent = chip === btn;
         chip.classList.toggle('is-active', isCurrent);
         chip.setAttribute('aria-selected', String(isCurrent));
@@ -90,10 +92,7 @@ function renderMemberCommitteeFilter(members, committees) {
     });
     return btn;
   };
-  host.replaceChildren(
-    makeChip('All', '', members.length),
-    ...items.map(([key, label]) => makeChip(label, label, counts.get(key) || 0))
-  );
+  host.replaceChildren(makeChip('All', '', members.length), ...items.map(([key, label]) => makeChip(label, label, counts.get(key) || 0)));
   host.hidden = false;
 }
 
@@ -110,10 +109,12 @@ export function renderRoster(host, content) {
 
 // Draws the list with its search, sort and committee filter. roster: MemberRoster's other props.
 export function drawMembers(members, committees, roster) {
-  const memberSearch = document.getElementById('memberSearch'), sortControl = document.getElementById('memberSort');
+  const memberSearch = document.getElementById('memberSearch'),
+    sortControl = document.getElementById('memberSort');
   if (memberSearch) memberSearch.hidden = members.length === 0;
   if (sortControl) sortControl.hidden = members.length < 2;
-  drawRoster = () => renderRoster(document.getElementById('clubMemberList'), <MemberRoster members={sortMembers(members, memberSortMode)} {...roster} />);
+  drawRoster = () =>
+    renderRoster(document.getElementById('clubMemberList'), <MemberRoster members={sortMembers(members, memberSortMode)} {...roster} />);
   drawRoster();
   renderMemberCommitteeFilter(members, committees);
   applyMemberSearch();
@@ -125,7 +126,9 @@ export function connectMemberList(excelUrl, signal) {
   if (memberSearchInput && window.matchMedia) {
     const fullHint = memberSearchInput.placeholder;
     const narrow = window.matchMedia('(max-width: 700px)');
-    const fitHint = () => { memberSearchInput.placeholder = narrow.matches ? 'Search members' : fullHint; };
+    const fitHint = () => {
+      memberSearchInput.placeholder = narrow.matches ? 'Search members' : fullHint;
+    };
     narrow.addEventListener('change', fitHint, { signal });
     fitHint();
   }
@@ -138,7 +141,7 @@ export function connectMemberList(excelUrl, signal) {
     drawRoster?.();
     applyMemberSearch();
   });
-  memberSearchInput?.addEventListener('keydown', (event) => {
+  memberSearchInput?.addEventListener('keydown', event => {
     // Esc clears the search first; a second Esc closes the window as usual.
     if (event.key !== 'Escape' || !memberSearchInput.value) return;
     event.preventDefault();
@@ -162,7 +165,9 @@ export function connectMemberList(excelUrl, signal) {
       const name = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '')?.[1] || 'club-members.xlsx';
       const url = URL.createObjectURL(await response.blob());
       const link = Object.assign(document.createElement('a'), { href: url, download: name });
-      document.body.append(link); link.click(); link.remove();
+      document.body.append(link);
+      link.click();
+      link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (error) {
       window.alert(error.message);

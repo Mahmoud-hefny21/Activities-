@@ -1,15 +1,28 @@
 // The page at /pages/miu-hub.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { FeedMedia, Meta, SearchBox, StudentFeedbackForm, icons, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
+import {
+  FeedMedia,
+  Meta,
+  SearchBox,
+  StudentFeedbackForm,
+  icons,
+  siteTime,
+  selecting,
+  useLiveRefresh,
+  useSavedVersion
+} from '../../components/content/public-content.jsx';
 import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => (
-  <SiteHead title="MIU Hub · MIU Activities" live
+  <SiteHead
+    title="MIU Hub · MIU Activities"
+    live
     meta={<meta name="description" content="Official MIU and faculty events and announcements in one place." />}
     styles={['event-modal', 'pages/events', 'modal-controls']}
     late={['pages/miu-hub', 'pages/portal-details']}
-    scripts={['event-popup-loader', 'saved-content', 'feed-media']} />
+    scripts={['event-popup-loader', 'saved-content', 'feed-media']}
+  />
 );
 
 export const Body = () => pageFrame('app-container miu-hub-page');
@@ -29,15 +42,26 @@ const eventDate = value => {
   const date = new Date(`${value}T12:00:00`);
   return Number.isNaN(date.getTime()) ? null : date;
 };
-const FILTERS = [['', 'All'], ['event', 'Events'], ['announcement', 'Announcements']];
-const announcementIcon = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 21h18" /></svg>;
+const FILTERS = [
+  ['', 'All'],
+  ['event', 'Events'],
+  ['announcement', 'Announcements']
+];
+const announcementIcon = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+    <path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 21h18" />
+  </svg>
+);
 
 function Publisher({ publisher, label }) {
   const src = publisher.image && window.miuImage(publisher.image, 160);
   return (
     <header className="miu-hub-publisher">
       {src && <img src={src} alt="" width="36" height="36" loading="lazy" decoding="async" />}
-      <div><strong>{publisher.name || DEFAULT_PUBLISHER.name}</strong><span>{label}</span></div>
+      <div>
+        <strong>{publisher.name || DEFAULT_PUBLISHER.name}</strong>
+        <span>{label}</span>
+      </div>
     </header>
   );
 }
@@ -47,14 +71,28 @@ function SaveButton({ item, onError }) {
   if (!window.MiuSaved) return null;
   const key = saveKey(item);
   return (
-    <button type="button" className="miu-save-btn" data-hub-save={key} disabled={busy} aria-pressed={String(window.MiuSaved.has(key))} aria-label={`Save ${item.title || 'post'}`}
+    <button
+      type="button"
+      className="miu-save-btn"
+      data-hub-save={key}
+      disabled={busy}
+      aria-pressed={String(window.MiuSaved.has(key))}
+      aria-label={`Save ${item.title || 'post'}`}
       onClick={async event => {
         event.stopPropagation();
         setBusy(true);
-        try { await window.MiuSaved.set(key, !window.MiuSaved.has(key)); onError(''); }
-        catch (error) { onError(error.message); }
-        finally { setBusy(false); }
-      }}>{icons.save()}</button>
+        try {
+          await window.MiuSaved.set(key, !window.MiuSaved.has(key));
+          onError('');
+        } catch (error) {
+          onError(error.message);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {icons.save()}
+    </button>
   );
 }
 
@@ -71,40 +109,88 @@ function EventCard({ item }) {
   const time = item.time && siteTime(item.time);
   const picture = window.miuEventPictures({ ...item, university: true }, 1200)[0];
   const kind = publisher.type === 'faculty' ? 'Faculty event' : 'MIU event';
-  const formattedDate = date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Date to be announced';
+  const formattedDate = date
+    ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    : 'Date to be announced';
   const title = item.title || 'University event';
   async function open() {
     if (opening) return;
     setError('');
     setOpening(true);
     try {
-      await window.openEventModal({ ...item, clubId: 0, clubName: publisher.name, clubImage: publisher.image,
-        eventIndex: item.id, university: true, universityContentId: item.id });
-    } catch (failure) { setError(failure.message); }
-    finally { setOpening(false); }
+      await window.openEventModal({
+        ...item,
+        clubId: 0,
+        clubName: publisher.name,
+        clubImage: publisher.image,
+        eventIndex: item.id,
+        university: true,
+        universityContentId: item.id
+      });
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setOpening(false);
+    }
   }
   // The whole card opens the details popup; links, buttons and form fields keep their own behaviour.
   return (
-    <article className="miu-hub-card miu-hub-event" id={`post-${item.id}`}
-      onClick={event => { if (event.target.closest('a, button, input, select, textarea, label, video, form, summary, img.miu-hub-media:not(.university-brand-image)') || selecting()) return; void open(); }}>
+    <article
+      className="miu-hub-card miu-hub-event"
+      id={`post-${item.id}`}
+      onClick={event => {
+        if (
+          event.target.closest(
+            'a, button, input, select, textarea, label, video, form, summary, img.miu-hub-media:not(.university-brand-image)'
+          ) ||
+          selecting()
+        )
+          return;
+        void open();
+      }}
+    >
       <div className="miu-hub-cover">
-        {picture && <FeedMedia source={picture.src} title={item.title} className={picture.isLogo ? 'miu-hub-media university-brand-image' : 'miu-hub-media'} onPhoto={zoom(item)} />}
+        {picture && (
+          <FeedMedia
+            source={picture.src}
+            title={item.title}
+            className={picture.isLogo ? 'miu-hub-media university-brand-image' : 'miu-hub-media'}
+            onPhoto={zoom(item)}
+          />
+        )}
         <span className="miu-hub-type-pill is-event">{kind}</span>
         {item.upcoming && <span className="miu-hub-upcoming">Upcoming</span>}
       </div>
       <div className="miu-hub-card-body">
         <h3 className="miu-hub-title">{title}</h3>
         <div className="miu-hub-meta-list">
-          <div className="miu-save-row"><Meta icon="calendar">{[formattedDate, time].filter(Boolean).join(' · ')}</Meta><SaveButton item={item} onError={setError} /></div>
+          <div className="miu-save-row">
+            <Meta icon="calendar">{[formattedDate, time].filter(Boolean).join(' · ')}</Meta>
+            <SaveButton item={item} onError={setError} />
+          </div>
           <Meta icon="place">{item.location || publisher.name || 'MIU Campus'}</Meta>
         </div>
         {item.description && <p className="miu-hub-description">{item.description}</p>}
         <div className="miu-hub-card-footer">
           <Publisher publisher={publisher} label={kind} />
-          <button className="miu-hub-circle-btn" type="button" data-hub-event={item.id} disabled={opening} aria-haspopup="dialog" aria-label={`View event details for ${title}`}
-            onClick={event => { event.stopPropagation(); void open(); }}><span aria-hidden="true">→</span></button>
+          <button
+            className="miu-hub-circle-btn"
+            type="button"
+            data-hub-event={item.id}
+            disabled={opening}
+            aria-haspopup="dialog"
+            aria-label={`View event details for ${title}`}
+            onClick={event => {
+              event.stopPropagation();
+              void open();
+            }}
+          >
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
-        <p className="miu-hub-event-error" data-hub-event-error="" role="status" hidden={!error}>{error}</p>
+        <p className="miu-hub-event-error" data-hub-event-error="" role="status" hidden={!error}>
+          {error}
+        </p>
       </div>
     </article>
   );
@@ -125,12 +211,25 @@ function AnnouncementCard({ item }) {
       <div className="miu-hub-card-body">
         <h3 className="miu-hub-title">{item.title || label}</h3>
         <div className="miu-hub-meta-list">
-          <div className="miu-save-row"><p className="miu-hub-meta">{announcementIcon}<span>{[publisher.name, stamp].filter(Boolean).join(' · ')}</span></p><SaveButton item={item} onError={() => {}} /></div>
+          <div className="miu-save-row">
+            <p className="miu-hub-meta">
+              {announcementIcon}
+              <span>{[publisher.name, stamp].filter(Boolean).join(' · ')}</span>
+            </p>
+            <SaveButton item={item} onError={() => {}} />
+          </div>
         </div>
         {item.description && <p className="miu-hub-description">{item.description}</p>}
         {/* The response form opens on demand so every card keeps the same compact height. */}
-        {canRespond && <details className="miu-hub-respond"><summary>{item.interaction === 'poll' ? 'Vote in this poll' : 'Give your evaluation'}</summary><StudentFeedbackForm kind="university" item={item} /></details>}
-        <div className="miu-hub-card-footer"><Publisher publisher={publisher} label={label} /></div>
+        {canRespond && (
+          <details className="miu-hub-respond">
+            <summary>{item.interaction === 'poll' ? 'Vote in this poll' : 'Give your evaluation'}</summary>
+            <StudentFeedbackForm kind="university" item={item} />
+          </details>
+        )}
+        <div className="miu-hub-card-footer">
+          <Publisher publisher={publisher} label={label} />
+        </div>
       </div>
     </article>
   );
@@ -153,9 +252,12 @@ export function App() {
     if (s.loading && !reset) return;
     const id = ++s.loadId;
     const page = reset ? 1 : s.nextPage;
-    s.loading = true; setLoading(true);
+    s.loading = true;
+    setLoading(true);
     if (reset && !quiet) {
-      s.items = []; s.nextPage = 1; setItems([]);
+      s.items = [];
+      s.nextPage = 1;
+      setItems([]);
       setStatus(s.term ? 'Searching…' : 'Loading official updates…');
       setMore(value => ({ ...value, hidden: true }));
     }
@@ -175,19 +277,30 @@ export function App() {
       const actualPage = data.pagination?.page || page;
       s.nextPage = actualPage + 1;
       setMore({ text: 'Show more', hidden: actualPage >= (data.pagination?.totalPages || 1) });
-      setStatus(next.length ? '' : s.term
-        ? `No matches for “${s.term}”.`
-        : ({ event: 'No official events yet.', announcement: 'No official announcements yet.' }[s.type] || 'No updates published yet.'));
+      setStatus(
+        next.length
+          ? ''
+          : s.term
+            ? `No matches for “${s.term}”.`
+            : { event: 'No official events yet.', announcement: 'No official announcements yet.' }[s.type] || 'No updates published yet.'
+      );
     } catch (error) {
       if (id !== s.loadId || quiet) return;
       setStatus(error.message);
       setMore({ text: 'Try again', hidden: false });
     } finally {
-      if (id === s.loadId) { s.loading = false; setLoading(false); }
+      if (id === s.loadId) {
+        s.loading = false;
+        setLoading(false);
+      }
     }
   }
 
-  useEffect(() => { state.current.type = type; state.current.term = searchTerm; void load({ reset: true }); }, [type, searchTerm]);
+  useEffect(() => {
+    state.current.type = type;
+    state.current.term = searchTerm;
+    void load({ reset: true });
+  }, [type, searchTerm]);
   useLiveRefresh(() => {
     const s = state.current;
     if (s.loading || s.nextPage > 2 || listRef.current?.contains(document.activeElement)) return undefined;
@@ -225,9 +338,7 @@ export function App() {
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Official updates</span>
           <h1 id="miuHubTitle" className="miu-ref-hero-title">
-            MIU
-            {' '}
-            <em>Hub</em>
+            MIU <em>Hub</em>
           </h1>
         </div>
       </section>
@@ -235,27 +346,76 @@ export function App() {
         <div className="miu-ref-toolbar">
           <div className="miu-ref-pills miu-hub-filters" role="group" aria-label="Filter MIU Hub">
             {FILTERS.map(([key, text], i) => (
-              <Fragment key={key}>{i > 0 && ' '}<button className="miu-ref-pill" type="button" data-hub-filter={key} aria-pressed={String(type === key)} onClick={() => setType(key)}>{text}</button></Fragment>
+              <Fragment key={key}>
+                {i > 0 && ' '}
+                <button
+                  className="miu-ref-pill"
+                  type="button"
+                  data-hub-filter={key}
+                  aria-pressed={String(type === key)}
+                  onClick={() => setType(key)}
+                >
+                  {text}
+                </button>
+              </Fragment>
             ))}
           </div>
-          <SearchBox id="miuHubSearch" label="Search official updates" placeholder="Search in MIU Hub…" pager={{ searchValue, setSearchValue }} ref={searchRef} autoComplete="off"
+          <SearchBox
+            id="miuHubSearch"
+            label="Search official updates"
+            placeholder="Search in MIU Hub…"
+            pager={{ searchValue, setSearchValue }}
+            ref={searchRef}
+            autoComplete="off"
             onKeyDown={event => {
-              if (event.key === 'Enter') { event.preventDefault(); applySearch(searchValue); }
-              if (event.key === 'Escape' && searchValue) { setSearchValue(''); applySearch(''); }
-            }}>
-            <button id="miuHubSearchClear" className="miu-search-clear" type="button" aria-label="Clear search" hidden={!searchValue}
-              onClick={() => { setSearchValue(''); applySearch(''); searchRef.current?.focus(); }}>
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                applySearch(searchValue);
+              }
+              if (event.key === 'Escape' && searchValue) {
+                setSearchValue('');
+                applySearch('');
+              }
+            }}
+          >
+            <button
+              id="miuHubSearchClear"
+              className="miu-search-clear"
+              type="button"
+              aria-label="Clear search"
+              hidden={!searchValue}
+              onClick={() => {
+                setSearchValue('');
+                applySearch('');
+                searchRef.current?.focus();
+              }}
+            >
               ×
             </button>
           </SearchBox>
         </div>
-        <header className="miu-ref-section-head"><h2 id="miuHubUpdatesTitle">Latest from MIU</h2></header>
-        <p id="miuHubStatus" className="miu-hub-status" role="status" hidden={!status}>{status}</p>
+        <header className="miu-ref-section-head">
+          <h2 id="miuHubUpdatesTitle">Latest from MIU</h2>
+        </header>
+        <p id="miuHubStatus" className="miu-hub-status" role="status" hidden={!status}>
+          {status}
+        </p>
         <div id="miuHubList" className="miu-hub-list" aria-live="polite" ref={listRef} aria-busy={String(loading)}>
-          {items.map(item => item.type === 'event' ? <EventCard key={item.id} item={item} /> : <AnnouncementCard key={item.id} item={item} />)}
+          {items.map(item =>
+            item.type === 'event' ? <EventCard key={item.id} item={item} /> : <AnnouncementCard key={item.id} item={item} />
+          )}
         </div>
         <div className="miu-hub-more">
-          <button id="miuHubMore" className="secondary-btn" type="button" hidden={more.hidden} disabled={loading} onClick={() => void load()}>{more.text}</button>
+          <button
+            id="miuHubMore"
+            className="secondary-btn"
+            type="button"
+            hidden={more.hidden}
+            disabled={loading}
+            onClick={() => void load()}
+          >
+            {more.text}
+          </button>
         </div>
       </section>
     </>

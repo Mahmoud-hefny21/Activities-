@@ -14,5 +14,7 @@ export async function toWebp(file, quality = 0.82, max = Infinity) {
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
     if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file;
     return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
-  } catch { return file; }
+  } catch {
+    return file;
+  }
 }

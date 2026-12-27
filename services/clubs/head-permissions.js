@@ -8,14 +8,23 @@ const cleanPermissions = list => (Array.isArray(list) ? KEYS.filter(key => list.
 
 function headPermissions(account) {
   if (account?.role !== 'head') return [];
-  return cleanPermissions(account.roleAssignments?.find(item => item?.role === 'head' && Number(item.clubId) === Number(account.clubId))?.permissions);
+  return cleanPermissions(
+    account.roleAssignments?.find(item => item?.role === 'head' && Number(item.clubId) === Number(account.clubId))?.permissions
+  );
 }
 const headCan = (account, key) => headPermissions(account).includes(key);
 // A head who works on their own committee only, because this permission was not given to them.
 const ownCommitteeOnly = (account, key) => account?.role === 'head' && !headCan(account, key);
 
 // The permission each kind of club content belongs to.
-const CONTENT_PERMISSION = { event: 'events', year_plan: 'events', feed: 'media', sponsor: 'sponsors', booth: 'booths', entry_permit: 'entry_permits' };
+const CONTENT_PERMISSION = {
+  event: 'events',
+  year_plan: 'events',
+  feed: 'media',
+  sponsor: 'sponsors',
+  booth: 'booths',
+  entry_permit: 'entry_permits'
+};
 
 // { value } or { error } for a submitted list: unknown names are refused, never ignored.
 function validatePermissions(list) {

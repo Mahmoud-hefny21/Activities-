@@ -10,16 +10,23 @@ import { ApplicantsPanel } from './applicants-panel.jsx';
 
 export const ClubDashboardView = () => (
   <section id="headDashboardView" className="view">
-    <button id="backHomeBtn" className="secondary-btn club-dashboard-back" type="button">Back</button>
+    <button id="backHomeBtn" className="secondary-btn club-dashboard-back" type="button">
+      Back
+    </button>
     <div className="committee-card">
       <div className="committee-top">
         <span className="staff-banner-line" aria-hidden="true"></span>
         <div className="club-dashboard-identity">
           <img id="clubDashboardLogo" className="club-dashboard-logo" alt="Club logo" />
           <div>
-            <div id="clubDashboardRoleLabel" className="committee-label">CLUB APPLICATIONS</div>
+            <div id="clubDashboardRoleLabel" className="committee-label">
+              CLUB APPLICATIONS
+            </div>
             <h2 id="clubDashboardName">Club dashboard</h2>
-            <p className="club-dashboard-facts"><span id="clubDashboardStatus" className="club-dashboard-status"></span><span id="clubDashboardMembers"></span></p>
+            <p className="club-dashboard-facts">
+              <span id="clubDashboardStatus" className="club-dashboard-status"></span>
+              <span id="clubDashboardMembers"></span>
+            </p>
           </div>
         </div>
         <div className="top-actions">
@@ -69,9 +76,10 @@ export const ClubDashboardView = () => (
                 <span className="admin-eyebrow">EVENT REGISTRATIONS</span>
                 <h3 id="clubRegistrationsTitle">Registrations</h3>
               </div>
-              <button id="refreshClubRegistrationsBtn" className="secondary-btn" type="button">Refresh</button>
-            </div>
-            {' '}
+              <button id="refreshClubRegistrationsBtn" className="secondary-btn" type="button">
+                Refresh
+              </button>
+            </div>{' '}
             <p id="clubRegistrationsMessage" className="admin-feedback" role="status" aria-live="polite">
               Loading registrations…
             </p>

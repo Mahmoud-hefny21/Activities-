@@ -10,21 +10,33 @@ let plan, sent, answer;
 async function open() {
   render(<Body />);
   render(<App />);
-  await act(async () => { await new Promise(resolve => setTimeout(resolve)); });
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve));
+  });
 }
 beforeEach(() => {
   sent = [];
   answer = reply({ request: { status: 'pending_supervisor', count: 2 }, skipped: [{ row: 4, reason: 'No date' }] });
-  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
-    if (!options.method) return plan;
-    sent.push([options.method, url]);
-    return answer;
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url, options = {}) => {
+      if (!options.method) return plan;
+      sent.push([options.method, url]);
+      return answer;
+    })
+  );
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test('shows what is on the calendar and sends a new plan for approval', async () => {
-  plan = reply({ entries: [{ date: '2026-10-05', title: 'Robot day', description: 'Build a rover' }], updatedAt: '2026-09-01T10:00:00Z', request: { status: 'published', count: 1 } });
+  plan = reply({
+    entries: [{ date: '2026-10-05', title: 'Robot day', description: 'Build a rover' }],
+    updatedAt: '2026-09-01T10:00:00Z',
+    request: { status: 'published', count: 1 }
+  });
   await open();
   expect($('.year-plan-list li').textContent).toBe('5 Oct 2026Robot dayBuild a rover');
   expect($('.year-plan-review')).toBeNull();

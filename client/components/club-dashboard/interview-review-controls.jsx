@@ -4,7 +4,7 @@ import { detailOr } from './applicants.jsx';
 import { InterviewAnswers, InterviewQuestions } from './interview-review.jsx';
 
 export async function openReviewModal(appId) {
-  const app = state.applications.find((item) => item.id === appId);
+  const app = state.applications.find(item => item.id === appId);
   if (!app) return;
 
   state.selectedApplication = app;
@@ -16,10 +16,21 @@ export async function openReviewModal(appId) {
   document.getElementById('modalPhoto').value = '';
   modalName.textContent = app.studentName;
   modalEmail.textContent = app.email;
-  mountInHost(document.getElementById('modalApplicantDetails'), Object.entries({
-    'MIU ID': window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId,
-    Phone: app.phone, Faculty: app.major, Committee: app.committee, 'Interview slot': app.slot || 'Not selected'
-  }).map(([label, value]) => <div key={label}><span>{label}</span><strong>{detailOr(value)}</strong></div>));
+  mountInHost(
+    document.getElementById('modalApplicantDetails'),
+    Object.entries({
+      'MIU ID': window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId,
+      Phone: app.phone,
+      Faculty: app.major,
+      Committee: app.committee,
+      'Interview slot': app.slot || 'Not selected'
+    }).map(([label, value]) => (
+      <div key={label}>
+        <span>{label}</span>
+        <strong>{detailOr(value)}</strong>
+      </div>
+    ))
+  );
   modalMotivation.value = app.motivation || '';
   modalNotes.value = app.notes || '';
   modalRating.value = String(app.rating || 4);
@@ -28,7 +39,7 @@ export async function openReviewModal(appId) {
   modalApplicantPhoto.classList.toggle('hidden', !app.photo);
   modalApplicantAvatar.classList.toggle('hidden', Boolean(app.photo));
   if (app.photo) modalApplicantPhoto.src = app.photo;
-  const answers = Array.isArray(app.answers) ? app.answers.filter((answer) => answer.value) : [];
+  const answers = Array.isArray(app.answers) ? app.answers.filter(answer => answer.value) : [];
   mountInHost(modalCustomAnswers, <InterviewAnswers answers={answers} />);
   modalCustomAnswers.classList.toggle('hidden', answers.length === 0);
 
@@ -39,7 +50,10 @@ export async function openReviewModal(appId) {
   document.getElementById('modalInterviewFeedback').textContent = 'Loading interview questions…';
   reviewModal.classList.remove('hidden');
   try {
-    const response = await fetch('/api/club/interview-form' + (getInterviewScope(app) === '__president__' && state.clubAccount?.role === 'head' ? '?committee=' : ''), { cache: 'no-store' });
+    const response = await fetch(
+      '/api/club/interview-form' + (getInterviewScope(app) === '__president__' && state.clubAccount?.role === 'head' ? '?committee=' : ''),
+      { cache: 'no-store' }
+    );
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
     if (state.selectedApplication?.id !== appId) return;
@@ -58,8 +72,14 @@ export async function openReviewModal(appId) {
 
 // The server picks the same questions (getInterviewFormScope): a head's own committee, or the club's for another one.
 function getInterviewScope(app) {
-  const club = state.clubAccount, name = value => String(value || '').trim().toLowerCase();
-  return ownCommitteeOnly(club, 'recruitment') || club?.role === 'head' && name(app.committee) === name(club.committee) ? club.committee : '__president__';
+  const club = state.clubAccount,
+    name = value =>
+      String(value || '')
+        .trim()
+        .toLowerCase();
+  return ownCommitteeOnly(club, 'recruitment') || (club?.role === 'head' && name(app.committee) === name(club.committee))
+    ? club.committee
+    : '__president__';
 }
 
 function renderInterviewReviewQuestions(app) {
@@ -71,7 +91,7 @@ function renderInterviewReviewQuestions(app) {
 
 function collectInterviewReviewAnswers() {
   const answers = [];
-  for (const section of (state.reviewInterviewSections || [])) {
+  for (const section of state.reviewInterviewSections || []) {
     for (const question of section.questions) {
       const input = document.querySelector(`#modalInterviewQuestions [data-interview-answer="${CSS.escape(question.key)}"]`);
       const value = input?.value.trim() || '';
@@ -109,10 +129,12 @@ async function saveInterviewReview(status) {
       notes: modalNotes.value,
       rating: Number(modalRating.value),
       interviewAnswers,
-      ...(state.pendingInterviewPhoto ? {
-        photo: state.pendingInterviewPhoto.url,
-        photoPublicId: state.pendingInterviewPhoto.publicId
-      } : {})
+      ...(state.pendingInterviewPhoto
+        ? {
+            photo: state.pendingInterviewPhoto.url,
+            photoPublicId: state.pendingInterviewPhoto.publicId
+          }
+        : {})
     })
   });
   if (!response.ok) {
@@ -145,7 +167,7 @@ export function initializeInterviewReview() {
     await saveInterviewReview('rejected');
   });
 
-  document.getElementById('modalPhoto')?.addEventListener('change', (event) => {
+  document.getElementById('modalPhoto')?.addEventListener('change', event => {
     const input = event.currentTarget;
     const file = input.files[0];
     if (!file) return;

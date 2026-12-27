@@ -44,10 +44,13 @@ const redrawn = {
 };
 const imports = { 'excel-review': hosted('ClubImport'), 'member-import': hosted('MemberImport') };
 
-const tool = document.body.dataset.tool, load = native[tool] || redrawn[tool] || imports[tool];
+const tool = document.body.dataset.tool,
+  load = native[tool] || redrawn[tool] || imports[tool];
 document.addEventListener('DOMContentLoaded', () => {
   mount(document.getElementById('adminShell'), <AdminShell tool={tool} native={Boolean(native[tool])} />);
   if (!load) return void window.addEventListener('admin:embedded-reload', () => location.reload());
-  const shown = Promise.all([load(), redrawn[tool] && hosted('Redrawn')()]).then(([Tool, Redrawn]) => mount(document.getElementById(tool ? 'toolContent' : 'overviewContent'), Redrawn ? <Redrawn Tool={Tool} /> : <Tool />));
+  const shown = Promise.all([load(), redrawn[tool] && hosted('Redrawn')()]).then(([Tool, Redrawn]) =>
+    mount(document.getElementById(tool ? 'toolContent' : 'overviewContent'), Redrawn ? <Redrawn Tool={Tool} /> : <Tool />)
+  );
   window.siteStartup?.track(shown);
 });

@@ -6,11 +6,16 @@ export const legacySubtitle = 'Explore all clubs and apply to the ones that matc
 export const defaultSubtitle = 'More than a university.';
 
 export function DefaultHomepageTitle() {
-  return <>
-    <span className="miu-hero-line">Find Your <em>People.</em></span>
-    {' '}
-    <span className="miu-hero-line">Find Your <em>Place.</em></span>
-  </>;
+  return (
+    <>
+      <span className="miu-hero-line">
+        Find Your <em>People.</em>
+      </span>{' '}
+      <span className="miu-hero-line">
+        Find Your <em>Place.</em>
+      </span>
+    </>
+  );
 }
 
 let pending;
@@ -35,7 +40,9 @@ export async function loadHomepageSettings(force = false) {
       };
       loadedAt = Date.now();
       listeners.forEach(listener => listener());
-    })().finally(() => { pending = null; });
+    })().finally(() => {
+      pending = null;
+    });
   }
   await pending;
 }
@@ -54,8 +61,10 @@ function portal(id, value) {
 
 export function HomepageCopy() {
   const { title, subtitle } = useSyncExternalStore(subscribe, getCopy, getCopy);
-  return <>
-    {title ? portal('homePageTitle', title === defaultTitle ? <DefaultHomepageTitle /> : String(title)) : null}
-    {subtitle ? portal('homePageSubtitle', String(subtitle)) : null}
-  </>;
+  return (
+    <>
+      {title ? portal('homePageTitle', title === defaultTitle ? <DefaultHomepageTitle /> : String(title)) : null}
+      {subtitle ? portal('homePageSubtitle', String(subtitle)) : null}
+    </>
+  );
 }

@@ -14,7 +14,7 @@ const state = {
   applicationReturnView: 'home',
   studentProfile: null,
   searchQuery: '',
-  activeCategory: 'All',
+  activeCategory: 'All'
 };
 let clubsLoaded = false;
 let clubsLoadPromise = null;
@@ -26,7 +26,7 @@ let universityContentLoadPromise = null;
 let universityContentPrefetchScheduled = false;
 const publicDataCacheKeys = {
   clubs: 'miu-public-clubs-v1',
-  universityContent: 'miu-public-university-content-v1',
+  universityContent: 'miu-public-university-content-v1'
 };
 
 function readPublicDataCache(key) {
@@ -86,7 +86,10 @@ async function loadClubs(force = false) {
     clubsLoadPromise = (async () => {
       let response = await fetch('/api/clubs?media=links', { cache: 'no-cache' });
       // A busy database can answer 503 once; one quick retry avoids showing an empty club list.
-      if (response.status >= 500) { await new Promise((resolve) => setTimeout(resolve, 800)); response = await fetch('/api/clubs?media=links', { cache: 'no-cache' }); }
+      if (response.status >= 500) {
+        await new Promise(resolve => setTimeout(resolve, 800));
+        response = await fetch('/api/clubs?media=links', { cache: 'no-cache' });
+      }
       if (!response.ok) throw new Error('Could not load club events.');
       const records = await response.json();
       const nextClubs = Array.isArray(records) ? records : [];
@@ -126,9 +129,13 @@ async function loadUniversityContentInBackground() {
   }
   if (!universityContentLoadPromise) {
     universityContentLoadPromise = refreshUniversityContentFromDatabase()
-      .then(() => { universityContentLoaded = true; })
+      .then(() => {
+        universityContentLoaded = true;
+      })
       .catch(() => {})
-      .finally(() => { universityContentLoadPromise = null; });
+      .finally(() => {
+        universityContentLoadPromise = null;
+      });
   }
   await universityContentLoadPromise;
 }
@@ -155,13 +162,18 @@ async function loadApplications() {
   const response = await fetch('/api/club/applications', { credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    if (response.status === 401) throw new Error('Your club dashboard session is not active. Choose President · MUN from My dashboards, then try again.');
+    if (response.status === 401)
+      throw new Error('Your club dashboard session is not active. Choose President · MUN from My dashboards, then try again.');
     if (response.status === 403) throw new Error(result.message || 'This account does not have access to these applications.');
-    if (response.status >= 500) throw new Error(result.message || 'Your login is active, but applications could not be loaded from the database. Try again shortly.');
+    if (response.status >= 500)
+      throw new Error(result.message || 'Your login is active, but applications could not be loaded from the database. Try again shortly.');
     throw new Error(result.message || 'Applications could not be loaded. Please try again.');
   }
   state.applications = await response.json();
-  window.dashboardUnread?.update('applicants', state.applications.filter((item) => item.status === 'pending').map((item) => `${item.id}:${item.updatedAt || item.status || ''}`));
+  window.dashboardUnread?.update(
+    'applicants',
+    state.applications.filter(item => item.status === 'pending').map(item => `${item.id}:${item.updatedAt || item.status || ''}`)
+  );
   renderHeadDashboard();
 }
 
@@ -172,11 +184,15 @@ function renderClubGrid() {
   window.updateHomepageClubStats?.(state.clubs);
   window.updateFeaturedClubs?.(state.clubs);
 
-  const filteredClubs = state.clubs.filter((club) => {
-    const matchesCat = state.activeCategory === 'All'
-      || (state.activeCategory === '__recruiting__'
+  const filteredClubs = state.clubs.filter(club => {
+    const matchesCat =
+      state.activeCategory === 'All' ||
+      (state.activeCategory === '__recruiting__'
         ? club.status === 'open'
-        : String(club.category || '').split(',').map(part => part.trim()).includes(state.activeCategory));
+        : String(club.category || '')
+            .split(',')
+            .map(part => part.trim())
+            .includes(state.activeCategory));
     const q = state.searchQuery;
     const matchesSearch = window.MiuSearch.matchesSearch(q, club.name, club.tagline, club.category, club.committee, club.description);
     return matchesCat && matchesSearch;
@@ -189,14 +205,26 @@ function renderClubGrid() {
 }
 
 function getAllEvents() {
-  const clubEvents = (state.clubs || []).flatMap((club) =>
-    (Array.isArray(club.events) ? club.events : []).map((event, eventIndex) => ({ ...event, clubId: club.id, clubName: club.name, clubImage: club.image, eventIndex }))
+  const clubEvents = (state.clubs || []).flatMap(club =>
+    (Array.isArray(club.events) ? club.events : []).map((event, eventIndex) => ({
+      ...event,
+      clubId: club.id,
+      clubName: club.name,
+      clubImage: club.image,
+      eventIndex
+    }))
   );
-  const universityEvents = (state.universityContent || []).filter((item) => item.type === 'event').map((event) => ({
-    ...event, clubId: 0, clubName: event.organization?.name || 'Misr International University',
-    clubImage: event.organization?.image || MIU_SEAL, eventIndex: event.id, university: true,
-    universityContentId: event.id
-  }));
+  const universityEvents = (state.universityContent || [])
+    .filter(item => item.type === 'event')
+    .map(event => ({
+      ...event,
+      clubId: 0,
+      clubName: event.organization?.name || 'Misr International University',
+      clubImage: event.organization?.image || MIU_SEAL,
+      eventIndex: event.id,
+      university: true,
+      universityContentId: event.id
+    }));
   return [...clubEvents, ...universityEvents];
 }
 
@@ -254,9 +282,10 @@ const SLIDESHOW_ANNOUNCEMENT_LIMIT = 6;
 function recentUniversityAnnouncements(items, today = startOfLocalDay(new Date())) {
   const since = new Date(today);
   since.setDate(since.getDate() - SLIDESHOW_ANNOUNCEMENT_DAYS);
-  return items.filter((item) => item.contentType !== 'event')
-    .map((item) => ({ ...item, parsedDate: parseEventDate(item.publishedAt || item.createdAt) }))
-    .filter((item) => item.parsedDate && item.parsedDate >= since)
+  return items
+    .filter(item => item.contentType !== 'event')
+    .map(item => ({ ...item, parsedDate: parseEventDate(item.publishedAt || item.createdAt) }))
+    .filter(item => item.parsedDate && item.parsedDate >= since)
     .sort((left, right) => right.parsedDate - left.parsedDate)
     .slice(0, SLIDESHOW_ANNOUNCEMENT_LIMIT);
 }
@@ -275,17 +304,22 @@ function eventIsOver(item, now = new Date()) {
 function renderEventsSlideshow() {
   if (!document.getElementById('eventsSlideshowTrack') || !document.getElementById('eventsSlideshowDots')) return;
   const todayStart = startOfLocalDay(new Date());
-  const universityItems = (state.universityContent || []).map((item) => ({
-    ...item, contentType: item.type === 'event' ? 'event' : 'feed',
-    clubId: 0, clubName: item.organization?.name || 'Misr International University',
-    clubImage: item.organization?.image || MIU_SEAL, university: true,
-    universityContentId: item.id, index: item.id,
+  const universityItems = (state.universityContent || []).map(item => ({
+    ...item,
+    contentType: item.type === 'event' ? 'event' : 'feed',
+    clubId: 0,
+    clubName: item.organization?.name || 'Misr International University',
+    clubImage: item.organization?.image || MIU_SEAL,
+    university: true,
+    universityContentId: item.id,
+    index: item.id,
     parsedDate: parseEventDate(item.date || item.createdAt) || todayStart
   }));
-  const items = getAllEvents().filter((event) => !event.university)
-    .map((event) => ({ ...event, contentType: 'event', index: event.eventIndex, parsedDate: parseEventDate(event.date) }))
-    .filter((event) => event.parsedDate && event.parsedDate >= todayStart && !eventIsOver(event))
-    .concat(universityItems.filter((item) => isUpcomingUniversityEvent(item) && !eventIsOver(item)))
+  const items = getAllEvents()
+    .filter(event => !event.university)
+    .map(event => ({ ...event, contentType: 'event', index: event.eventIndex, parsedDate: parseEventDate(event.date) }))
+    .filter(event => event.parsedDate && event.parsedDate >= todayStart && !eventIsOver(event))
+    .concat(universityItems.filter(item => isUpcomingUniversityEvent(item) && !eventIsOver(item)))
     .concat(recentUniversityAnnouncements(universityItems, todayStart))
     .sort((left, right) => {
       const leftEvent = left.contentType === 'event';
@@ -299,7 +333,9 @@ function renderEventsSlideshow() {
   window.updateEventsSlideshow?.(items, renderEventsSlideshow);
 }
 
-function escapeHtml(value) { return window.MiuUI.escapeHtml(value); }
+function escapeHtml(value) {
+  return window.MiuUI.escapeHtml(value);
+}
 
 function getClubStatusLabel(status) {
   return status === 'opening-soon' ? 'Opening soon' : status.charAt(0).toUpperCase() + status.slice(1);
@@ -332,7 +368,7 @@ export function initializeHomeData() {
     myForms: document.getElementById('myFormsView'),
     club: document.getElementById('clubView'),
     application: document.getElementById('applicationView'),
-    head: document.getElementById('headDashboardView'),
+    head: document.getElementById('headDashboardView')
   };
 
   const clubDetail = document.getElementById('clubDetail');
@@ -372,20 +408,57 @@ export function initializeHomeData() {
   const modalApplicantAvatar = document.getElementById('modalApplicantAvatar');
   clubGrid = document.getElementById('clubGrid');
   Object.assign(window, {
-    state, views, clubDetail, applicationForm,
-    applicationTitle, applicationsList, clubDashboardName, clubDashboardLogo,
-    applicationCommitteeInput, presidentHeadManager, presidentFormManager, interviewFormManager,
-    presidentSidebar, presidentDashboardLayout, toggleInterviewFormBtn, committeeHeadList,
-    committeeHeadFeedback, statTotal, statAccepted, statRejected,
-    applicationFormIntro, applicationCustomFields, applicationFeedback, applicationClubLogo,
-    applicantPhotoInput, reviewModal, modalName, modalEmail,
-    modalMotivation, modalNotes, modalRating,
-    photoName, modalCustomAnswers, modalApplicantPhoto, modalApplicantAvatar,
-    rememberMyForm, loadMyForms, startEditingMyForm, loadClubs,
-    loadUniversityContentInBackground, getClubCardImageUrl, loadApplications, renderClubGrid,
-    getAllEvents, parseEventDate, startOfLocalDay,
-    eventIsOver, escapeHtml, getClubStatusLabel, getClubActionLabel,
-    getOrderedClubs,
+    state,
+    views,
+    clubDetail,
+    applicationForm,
+    applicationTitle,
+    applicationsList,
+    clubDashboardName,
+    clubDashboardLogo,
+    applicationCommitteeInput,
+    presidentHeadManager,
+    presidentFormManager,
+    interviewFormManager,
+    presidentSidebar,
+    presidentDashboardLayout,
+    toggleInterviewFormBtn,
+    committeeHeadList,
+    committeeHeadFeedback,
+    statTotal,
+    statAccepted,
+    statRejected,
+    applicationFormIntro,
+    applicationCustomFields,
+    applicationFeedback,
+    applicationClubLogo,
+    applicantPhotoInput,
+    reviewModal,
+    modalName,
+    modalEmail,
+    modalMotivation,
+    modalNotes,
+    modalRating,
+    photoName,
+    modalCustomAnswers,
+    modalApplicantPhoto,
+    modalApplicantAvatar,
+    rememberMyForm,
+    loadMyForms,
+    startEditingMyForm,
+    loadClubs,
+    loadUniversityContentInBackground,
+    getClubCardImageUrl,
+    loadApplications,
+    renderClubGrid,
+    getAllEvents,
+    parseEventDate,
+    startOfLocalDay,
+    eventIsOver,
+    escapeHtml,
+    getClubStatusLabel,
+    getClubActionLabel,
+    getOrderedClubs
   });
   Object.defineProperties(window, {
     clubsLoaded: { configurable: true, get: () => clubsLoaded },

@@ -8,7 +8,13 @@ const { Club, Application, SiteSetting, UniversityContent, ClubAccount, StudentI
 const collaboration = require('../content/collaboration');
 const { getStudentAccountFromRequest } = require('../accounts/student-session');
 const { toPublicClubRecord } = require('../clubs/club-records');
-const { ensureReady, requireLiveDatabase, databaseErrorReason, isTransientDatabaseConnectivityError, recoverSqlConnection } = require('./live-database');
+const {
+  ensureReady,
+  requireLiveDatabase,
+  databaseErrorReason,
+  isTransientDatabaseConnectivityError,
+  recoverSqlConnection
+} = require('./live-database');
 const { site, sessionSecret } = require('./site-state');
 
 function sendRevalidatedPublicJson(req, res, payload) {
@@ -25,12 +31,14 @@ function sendRevalidatedPublicJson(req, res, payload) {
 // Public lists are identical for every visitor. Concurrent readers share one database read, and the
 // result is reused for 10s or until this instance records a successful write. Never use for private data.
 function sharedPublicRead(key, load) {
-  const cache = globalThis.miuPublicReadCache ||= new Map();
+  const cache = (globalThis.miuPublicReadCache ||= new Map());
   let entry = cache.get(key);
   if (!entry || entry.expires < Date.now() || entry.version !== globalThis.miuDataVersion) {
     entry = { expires: Date.now() + 10000, version: globalThis.miuDataVersion, records: load() };
     cache.set(key, entry);
-    entry.records.catch(() => { if (cache.get(key) === entry) cache.delete(key); });
+    entry.records.catch(() => {
+      if (cache.get(key) === entry) cache.delete(key);
+    });
   }
   return entry.records;
 }
@@ -38,57 +46,63 @@ const viewCounts = require('../content/view-counts').createViewCounts({ SiteSett
 
 async function readPublicClubList() {
   const [clubsFromDatabase, acceptedMemberGroups, staffAccounts] = await Promise.all([
-    Club.aggregate([{ $match: { archivedAt: null } }, { $sort: { sortOrder: 1, id: 1 } },
-      { $project: publicClubProjection() }]),
+    Club.aggregate([{ $match: { archivedAt: null } }, { $sort: { sortOrder: 1, id: 1 } }, { $project: publicClubProjection() }]),
     Application.aggregate([
       { $match: { status: 'accepted' } },
       { $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } },
-      { $group: {
-        _id: '$clubId',
-        emails: { $addToSet: '$email' },
-        blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } }
-      } }
+      {
+        $group: {
+          _id: '$clubId',
+          emails: { $addToSet: '$email' },
+          blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } }
+        }
+      }
     ]),
     ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean()
   ]);
-  const applicationWindows = clubsFromDatabase.map((club) => ({
+  const applicationWindows = clubsFromDatabase.map(club => ({
     clubId: club.id,
     ...(club.applicationCycleStartedAt ? { createdAt: { $gte: club.applicationCycleStartedAt } } : {})
   }));
   const { StudentFeedback: feedbackModel } = require('../content/student-feedback');
   const [applicationTotals, ratings] = await Promise.all([
     applicationWindows.length
-      ? Application.aggregate([
-        { $match: { $or: applicationWindows } },
-        { $group: { _id: '$clubId', count: { $sum: 1 } } }
-      ])
+      ? Application.aggregate([{ $match: { $or: applicationWindows } }, { $group: { _id: '$clubId', count: { $sum: 1 } } }])
       : Promise.resolve([]),
     feedbackModel.aggregate([
       { $match: { kind: 'club' } },
       { $group: { _id: '$targetKey', average: { $avg: '$value' }, count: { $sum: 1 } } }
     ])
   ]);
-  const acceptedMembersByClub = new Map(acceptedMemberGroups.map((group) => [Number(group._id), group]));
+  const acceptedMembersByClub = new Map(acceptedMemberGroups.map(group => [Number(group._id), group]));
   const { leadersByClub, countMembers } = require('../clubs/club-member-count');
   const leaders = leadersByClub(staffAccounts);
-  const membersByClub = new Map(clubsFromDatabase.map((club) => {
-    const accepted = acceptedMembersByClub.get(Number(club.id));
-    return [club.id, countMembers({
-      roster: Array.isArray(club.memberRoster) ? club.memberRoster : [], acceptedEmails: accepted?.emails,
-      blankEmailCount: Number(accepted?.blankEmailCount) || 0, leaders: leaders.get(Number(club.id))
-    })];
-  }));
-  const applicantsByClub = new Map(applicationTotals.map((club) => [Number(club._id), club.count]));
-  const ratingByClub = new Map(ratings.map((row) => [row._id, row]));
+  const membersByClub = new Map(
+    clubsFromDatabase.map(club => {
+      const accepted = acceptedMembersByClub.get(Number(club.id));
+      return [
+        club.id,
+        countMembers({
+          roster: Array.isArray(club.memberRoster) ? club.memberRoster : [],
+          acceptedEmails: accepted?.emails,
+          blankEmailCount: Number(accepted?.blankEmailCount) || 0,
+          leaders: leaders.get(Number(club.id))
+        })
+      ];
+    })
+  );
+  const applicantsByClub = new Map(applicationTotals.map(club => [Number(club._id), club.count]));
+  const ratingByClub = new Map(ratings.map(row => [row._id, row]));
   const { feedEntryKey } = require('../content/feed-entry');
-  const withFeedKeys = (record) => {
+  const withFeedKeys = record => {
     // Each post/event carries the key the Feed page uses for ?entry= links.
     for (const collection of ['posts', 'events']) {
-      if (Array.isArray(record[collection])) record[collection] = record[collection].map((item) => ({ ...item, feedKey: feedEntryKey(record.id, collection, item) }));
+      if (Array.isArray(record[collection]))
+        record[collection] = record[collection].map(item => ({ ...item, feedKey: feedEntryKey(record.id, collection, item) }));
     }
     return record;
   };
-  const records = clubsFromDatabase.map((club) => ({
+  const records = clubsFromDatabase.map(club => ({
     ...withFeedKeys(toPublicClubRecord(club)),
     members: membersByClub.get(club.id) ?? (Number(club.members) || 0),
     applicants: applicantsByClub.get(club.id) || 0,
@@ -128,32 +142,63 @@ function registerPublicReads(app) {
   // MIU Hub: all official MIU and faculty events and announcements, for every visitor.
   // Upcoming events first (soonest first), then everything else newest first.
   app.get('/api/miu-hub', async (req, res) => {
-    if (req.query.type !== undefined && !['', 'event', 'announcement'].includes(req.query.type)) return res.status(400).json({ message: 'type must be event or announcement.' });
-    if (req.query.page !== undefined && !/^[1-9]\d{0,4}$/.test(String(req.query.page))) return res.status(400).json({ message: 'page must be a positive whole number.' });
+    if (req.query.type !== undefined && !['', 'event', 'announcement'].includes(req.query.type))
+      return res.status(400).json({ message: 'type must be event or announcement.' });
+    if (req.query.page !== undefined && !/^[1-9]\d{0,4}$/.test(String(req.query.page)))
+      return res.status(400).json({ message: 'page must be a positive whole number.' });
     try {
-      if ((!site.dbReady || persistence.connection.readyState !== 1)) await ensureReady();
-      if (!site.dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
+      if (!site.dbReady || persistence.connection.readyState !== 1) await ensureReady();
+      if (!site.dbReady || persistence.connection.readyState !== 1)
+        return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
       const { queryFields: fields, toPublicUniversityContent } = require('../content/university-content');
       const type = ['event', 'announcement'].includes(req.query.type) ? req.query.type : '';
       // Every word must appear in any searchable field (partial, case- and Arabic-variant-insensitive).
       const { searchTerms, matchesSearch } = require('../../public/assets/js/search-text');
       const terms = searchTerms(typeof req.query.q === 'string' ? req.query.q.slice(0, 200) : '');
-      const kindLabel = item => item.type === 'event' ? 'event' : ({ poll: 'poll', evaluation: 'evaluation' }[item.interaction] || 'announcement');
-      const records = (await UniversityContent.find({ ...(type ? { type } : {}), publishAt: null }).select(fields).lean())
+      const kindLabel = item =>
+        item.type === 'event' ? 'event' : { poll: 'poll', evaluation: 'evaluation' }[item.interaction] || 'announcement';
+      const records = (
+        await UniversityContent.find({ ...(type ? { type } : {}), publishAt: null })
+          .select(fields)
+          .lean()
+      )
         .map(toPublicUniversityContent)
-        .filter(item => !terms.length || matchesSearch(terms, item.title, item.description, item.location, item.organization?.name,
-          item.question, item.date, kindLabel(item)));
+        .filter(
+          item =>
+            !terms.length ||
+            matchesSearch(
+              terms,
+              item.title,
+              item.description,
+              item.location,
+              item.organization?.name,
+              item.question,
+              item.date,
+              kindLabel(item)
+            )
+        );
       const today = cairoDay();
       // Same rule as the homepage: a real date from today up to one year ahead. Undated items and
       // far-future placeholder dates (e.g. 2099) are listed but never promoted as upcoming.
-      const horizonDate = new Date(`${today}T12:00:00Z`); horizonDate.setUTCDate(horizonDate.getUTCDate() + 366);
+      const horizonDate = new Date(`${today}T12:00:00Z`);
+      horizonDate.setUTCDate(horizonDate.getUTCDate() + 366);
       const horizon = horizonDate.toISOString().slice(0, 10);
-      const upcoming = item => item.type === 'event' && /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') && item.date >= today && item.date <= horizon;
+      const upcoming = item =>
+        item.type === 'event' && /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') && item.date >= today && item.date <= horizon;
       const stamp = item => new Date(item.publishedAt || item.createdAt || 0).getTime();
-      records.sort((a, b) => (upcoming(b) - upcoming(a)) || (upcoming(a) ? a.date.localeCompare(b.date) || String(a.time).localeCompare(String(b.time)) : stamp(b) - stamp(a)));
-      const pageSize = 12, total = records.length, totalPages = Math.max(1, Math.ceil(total / pageSize));
+      records.sort(
+        (a, b) =>
+          upcoming(b) - upcoming(a) ||
+          (upcoming(a) ? a.date.localeCompare(b.date) || String(a.time).localeCompare(String(b.time)) : stamp(b) - stamp(a))
+      );
+      const pageSize = 12,
+        total = records.length,
+        totalPages = Math.max(1, Math.ceil(total / pageSize));
       const page = Math.min(totalPages, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
-      sendRevalidatedPublicJson(req, res, { items: records.slice((page - 1) * pageSize, page * pageSize).map(item => ({ ...item, upcoming: upcoming(item) })), pagination: { page, pageSize, totalItems: total, totalPages } });
+      sendRevalidatedPublicJson(req, res, {
+        items: records.slice((page - 1) * pageSize, page * pageSize).map(item => ({ ...item, upcoming: upcoming(item) })),
+        pagination: { page, pageSize, totalItems: total, totalPages }
+      });
     } catch (error) {
       console.error('MIU Hub read failed:', error.name);
       res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
@@ -162,10 +207,14 @@ function registerPublicReads(app) {
 
   app.get('/api/university-content', async (req, res) => {
     try {
-      if ((!site.dbReady || persistence.connection.readyState !== 1)) await ensureReady();
-      if (!site.dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
+      if (!site.dbReady || persistence.connection.readyState !== 1) await ensureReady();
+      if (!site.dbReady || persistence.connection.readyState !== 1)
+        return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
       const { queryFields, toPublicUniversityContent } = require('../content/university-content');
-      const load = async () => (await UniversityContent.find({ publishAt: null }).select(queryFields).sort({ createdAt: -1, id: -1 }).lean()).map(toPublicUniversityContent);
+      const load = async () =>
+        (await UniversityContent.find({ publishAt: null }).select(queryFields).sort({ createdAt: -1, id: -1 }).lean()).map(
+          toPublicUniversityContent
+        );
       // A ?fresh= request follows a change notification, so it always reads the database.
       sendRevalidatedPublicJson(req, res, await (req.query.fresh ? load() : sharedPublicRead('university-content', load)));
     } catch (error) {
@@ -177,11 +226,12 @@ function registerPublicReads(app) {
 
   app.post('/api/clubs/:id/view', async (req, res) => {
     const clubId = Number(req.params.id);
-    const club = site.clubs.find((item) => Number(item.id) === clubId);
+    const club = site.clubs.find(item => Number(item.id) === clubId);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      if (!firstViewOf(req, `club:${clubId}`)) return res.json({ clubId, views: (await viewCounts.read())('clubs', clubId), counted: false });
+      if (!firstViewOf(req, `club:${clubId}`))
+        return res.json({ clubId, views: (await viewCounts.read())('clubs', clubId), counted: false });
       res.json({ clubId, views: await viewCounts.add('clubs', clubId) });
     } catch (error) {
       console.error('Could not count a club view:', error.name);
@@ -198,8 +248,7 @@ function registerPublicReads(app) {
     }
     try {
       if (!requireLiveDatabase(res)) return;
-      const club = await Club.findOne({ id: clubId, archivedAt: null })
-        .select('events').lean();
+      const club = await Club.findOne({ id: clubId, archivedAt: null }).select('events').lean();
       if (!club?.events?.[eventIndex]) return res.status(404).json({ message: 'This event could not be found.' });
       const eventRequestId = Number(club.events[eventIndex]?.requestId);
       const key = eventRequestId > 0 ? `${clubId}:request:${eventRequestId}` : `${clubId}:${eventIndex}`;

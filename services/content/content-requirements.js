@@ -5,14 +5,17 @@ const REQUIRED = require('./required-fields.json');
 const { isTime } = require('../platform/helpers');
 
 const DATES = { date: 'date', boothSetupDate: 'setup date', boothOpenDate: 'opening date', boothCloseDate: 'closing date' };
-const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const isDay = value =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 const blank = value => !String(value ?? '').trim();
 
 // Dates and times that cannot be right together. Empty ones are left alone.
 function scheduleProblem(type, item) {
   if (type === 'event' && item.time && item.endTime && item.endTime <= item.time) return 'End time must be after the start time.';
-  if (type === 'booth' && item.boothOpenDate && item.boothCloseDate && item.boothCloseDate < item.boothOpenDate) return 'Closing date must be on or after the opening date.';
-  if (type === 'booth' && item.boothSetupDate && item.boothOpenDate && item.boothOpenDate < item.boothSetupDate) return 'Opening date must be on or after the setup date.';
+  if (type === 'booth' && item.boothOpenDate && item.boothCloseDate && item.boothCloseDate < item.boothOpenDate)
+    return 'Closing date must be on or after the opening date.';
+  if (type === 'booth' && item.boothSetupDate && item.boothOpenDate && item.boothOpenDate < item.boothSetupDate)
+    return 'Opening date must be on or after the setup date.';
   return '';
 }
 

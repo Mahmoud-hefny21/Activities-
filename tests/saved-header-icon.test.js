@@ -1,4 +1,6 @@
-const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
+const test = require('node:test'),
+  assert = require('node:assert/strict'),
+  fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 const read = name => fs.readFileSync(require.resolve('../public/assets/js/' + name), 'utf8');
 
@@ -8,8 +10,9 @@ function page(t, storage, saved) {
   const { window } = dom;
   for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, value);
   Object.assign(window, { Request, Response, Headers });
-  window.fetch = async (url, options) => ({ ok: true, json: async () => options?.method === 'PUT' ? JSON.parse(options.body) : saved });
-  window.eval(read('shared.js')); window.eval(read('saved-content.js'));
+  window.fetch = async (url, options) => ({ ok: true, json: async () => (options?.method === 'PUT' ? JSON.parse(options.body) : saved) });
+  window.eval(read('shared.js'));
+  window.eval(read('saved-content.js'));
   return { window, shown: () => window.document.documentElement.classList.contains('has-saved') };
 }
 

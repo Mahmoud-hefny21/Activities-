@@ -18,7 +18,12 @@ function registerStudentAccount(app) {
 
   app.get('/api/student-auth/profile', skipWhenSignedOut, requireStudentAuth, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    const hydrated = await require('./student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, req.studentAccount, Application);
+    const hydrated = await require('./student-profile-sync').hydrateStudentProfileFromRosters(
+      Club,
+      StudentAccount,
+      req.studentAccount,
+      Application
+    );
     res.json(toStudentProfile(hydrated || req.studentAccount));
   });
 
@@ -28,7 +33,10 @@ function registerStudentAccount(app) {
       name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
       universityId: studentFields.resolveMiuId(submittedProfile.universityId, req.studentAccount.email),
       // A field the request does not name keeps what is saved; an empty one clears it.
-      major: submittedProfile.major === undefined ? req.studentAccount.major || '' : studentFields.facultyName(submittedProfile.major) || cleanText(submittedProfile.major, 120),
+      major:
+        submittedProfile.major === undefined
+          ? req.studentAccount.major || ''
+          : studentFields.facultyName(submittedProfile.major) || cleanText(submittedProfile.major, 120),
       phone: submittedProfile.phone === undefined ? req.studentAccount.phone || '' : cleanText(submittedProfile.phone, 40)
     };
     if (profile.universityId === null) return res.status(422).json({ message: studentFields.MIU_ID_HINT });
@@ -40,8 +48,12 @@ function registerStudentAccount(app) {
         { new: true, runValidators: true }
       ).lean();
       if (!updated) return res.status(401).json({ message: 'Your session ended. Sign in again to save your profile.' });
-      if (updated.name !== profile.name || updated.universityId !== profile.universityId
-        || updated.major !== profile.major || updated.phone !== profile.phone) {
+      if (
+        updated.name !== profile.name ||
+        updated.universityId !== profile.universityId ||
+        updated.major !== profile.major ||
+        updated.phone !== profile.phone
+      ) {
         return res.status(503).json({ message: 'Your profile could not be verified as saved. Please try again.' });
       }
       await syncStudentToClubs(req.studentAccount, profile);
@@ -55,7 +67,9 @@ function registerStudentAccount(app) {
 
   app.post('/api/student-auth/logout', async (req, res) => {
     const secure = secureCookieSuffix(req);
-    const clearedCookies = ['miu_student', 'miu_club', 'miu_admin', 'miu_act'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`);
+    const clearedCookies = ['miu_student', 'miu_club', 'miu_admin', 'miu_act'].map(
+      name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`
+    );
     try {
       if (!site.dbReady || persistence.connection.readyState !== 1) throw new Error('DATABASE_UNAVAILABLE');
       const account = await getStudentAccountFromRequest(req);
@@ -71,7 +85,12 @@ function registerStudentAccount(app) {
     } catch (error) {
       console.error('Student logout could not be verified:', error.name);
       res.setHeader('Set-Cookie', clearedCookies);
-      res.status(503).json({ message: 'This browser was signed out, but the session could not be revoked on the server. Try again when the database is available.' });
+      res
+        .status(503)
+        .json({
+          message:
+            'This browser was signed out, but the session could not be revoked on the server. Try again when the database is available.'
+        });
     }
   });
 }

@@ -7,5 +7,7 @@ const indexes = {
   ],
   AttendanceSession: [{ keys: { clubId: 1, eventRequestId: 1, active: 1 }, unique: false }]
 };
-function legacyIndexes(modelName) { return indexes[modelName] || []; }
+function legacyIndexes(modelName) {
+  return indexes[modelName] || [];
+}
 module.exports = { legacyIndexes };

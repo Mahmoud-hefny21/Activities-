@@ -21,7 +21,9 @@ test('the staff attention list tracks the overview and opens the same card', asy
   const count = stats.querySelector('[data-overview-count="requests"]');
   const click = vi.fn();
   count.closest('button').addEventListener('click', click);
-  await act(async () => { count.textContent = '2'; });
+  await act(async () => {
+    count.textContent = '2';
+  });
   await waitFor(() => expect(list.querySelector('.is-warning strong')?.textContent).toBe('Requests to review'));
   expect(list.querySelector('.is-warning span').textContent).toBe('2 waiting \u00b7 Open English review queue');
   fireEvent.click(list.querySelector('.president-todo-action'));
@@ -33,6 +35,8 @@ test('the staff attention list tracks the overview and opens the same card', asy
   });
   await waitFor(() => expect(list.querySelector('.is-done strong')?.textContent).toBe('All caught up'));
   expect(list.querySelector('.president-todo-action')).toBeNull();
-  await act(async () => { stats.replaceChildren(); });
+  await act(async () => {
+    stats.replaceChildren();
+  });
   await waitFor(() => expect(section.hidden).toBe(true));
 });

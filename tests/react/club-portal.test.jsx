@@ -2,7 +2,13 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { initializeClubPortal, loadClubEventRegistrations, openClubPortal, openPresidentDashboardSection, setPresidentDashboardSection } from '../../client/components/club-dashboard/club-portal.jsx';
+import {
+  initializeClubPortal,
+  loadClubEventRegistrations,
+  openClubPortal,
+  openPresidentDashboardSection,
+  setPresidentDashboardSection
+} from '../../client/components/club-dashboard/club-portal.jsx';
 
 afterEach(() => {
   cleanup();
@@ -55,7 +61,8 @@ test('club dashboard offers retry and renders registration results and errors', 
   const notice = get('clubRegistrationsMessage');
   const list = get('clubRegistrationsList');
   const ok = value => ({ ok: true, json: async () => value });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false })
     .mockResolvedValueOnce({ ok: false })
     .mockResolvedValueOnce(ok([{ title: 'Open day', registrations: [{ name: 'Test Student', email: 'student@example.test' }] }]))
@@ -69,7 +76,9 @@ test('club dashboard offers retry and renders registration results and errors', 
   await act(() => openClubPortal());
   expect(showView).toHaveBeenCalledWith('authLoading');
   expect(authLoading.textContent).toContain('Club access is temporarily unavailable.');
-  await act(async () => { fireEvent.click(authLoading.querySelector('button')); });
+  await act(async () => {
+    fireEvent.click(authLoading.querySelector('button'));
+  });
   expect(fetch.mock.calls.slice(0, 2)).toEqual([['/api/club-auth/session'], ['/api/club-auth/session']]);
 
   await act(() => loadClubEventRegistrations());
@@ -88,15 +97,23 @@ test('club dashboard offers retry and renders registration results and errors', 
 test('an open dashboard follows a role change, but never interrupts an open window', async () => {
   document.body.innerHTML = renderToStaticMarkup(<Body />);
   document.getElementById('headDashboardView').classList.add('active');
-  const reload = vi.fn(), loadApplications = vi.fn();
+  const reload = vi.fn(),
+    loadApplications = vi.fn();
   const head = { id: 2, role: 'head', committee: 'HR' };
   let session = { authenticated: true, club: head };
   vi.stubGlobal('location', { ...window.location, reload });
   vi.stubGlobal('state', { clubAccount: { ...head } });
   vi.stubGlobal('loadApplications', loadApplications);
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => session })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: true, json: async () => session }))
+  );
   initializeClubPortal();
-  const sync = () => act(async () => { window.dispatchEvent(new Event('focus')); await new Promise(resolve => setTimeout(resolve)); });
+  const sync = () =>
+    act(async () => {
+      window.dispatchEvent(new Event('focus'));
+      await new Promise(resolve => setTimeout(resolve));
+    });
   await sync();
   expect(reload).not.toHaveBeenCalled();
   expect(loadApplications).toHaveBeenCalledOnce();
@@ -139,13 +156,27 @@ test('a committee head sees only their own tiles: president tools and Content St
     vi.stubGlobal('views', { authLoading: document.getElementById('authLoadingView') });
     vi.stubGlobal('showView', vi.fn());
     vi.stubGlobal('state', {});
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, json: async () => ({}) }))
+    );
     // The home page's classic scripts define these element constants; the portal reads them as free names.
-    for (const id of ['clubDashboardName', 'clubDashboardLogo', 'presidentHeadManager', 'presidentFormManager', 'presidentSidebar', 'presidentDashboardLayout']) {
+    for (const id of [
+      'clubDashboardName',
+      'clubDashboardLogo',
+      'presidentHeadManager',
+      'presidentFormManager',
+      'presidentSidebar',
+      'presidentDashboardLayout'
+    ]) {
       vi.stubGlobal(id, document.getElementById(id));
     }
     const image = club.image || '/logo.png';
-    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image, status: 'opening-soon', members: 2, ...club } }).catch(() => {}));
+    await act(() =>
+      openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image, status: 'opening-soon', members: 2, ...club } }).catch(
+        () => {}
+      )
+    );
     const hero = document.querySelector('#headDashboardView > .committee-card > .committee-top');
     expect(hero.querySelector('#clubDashboardLogo').getAttribute('src')).toBe(image);
     expect(hero.querySelector('.club-profile-cover')).toBe(null); // the banner shows the campus photo, not the club's logo
@@ -158,7 +189,12 @@ test('a committee head sees only their own tiles: president tools and Content St
   for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(true);
   expect(hidden('Review applicants')).toBe(false); // their own committee's applicants
   // Every club names its IT committee differently; its head runs attendance and records their own at events.
-  for (const [committee, runs] of [['IT', 'true'], ['Technical', 'true'], ['Technical Coaches', 'false'], ['HR', 'false']]) {
+  for (const [committee, runs] of [
+    ['IT', 'true'],
+    ['Technical', 'true'],
+    ['Technical Coaches', 'false'],
+    ['HR', 'false']
+  ]) {
     await open({ role: 'head', committee });
     expect(document.getElementById('attendanceQrDialog').dataset.selfEvents, committee).toBe(runs);
     expect(document.getElementById('attendanceQrDialog').dataset.historyOnly, committee).toBe(String(runs !== 'true'));
@@ -174,13 +210,15 @@ test('a committee head sees only their own tiles: president tools and Content St
   hidden = await open({ role: 'head', committee: 'PR', permissions: ['events'], contentTypes: ['event'] });
   for (const name of ['Create an event', 'Content Studio']) expect(hidden(name), name).toBe(false);
   expect(hidden('Club QR code')).toBe(true);
-  for (const id of ['presidentHeadManager', 'vicePresidentManager']) expect(document.getElementById(id).classList.contains('hidden'), id).toBe(true);
+  for (const id of ['presidentHeadManager', 'vicePresidentManager'])
+    expect(document.getElementById(id).classList.contains('hidden'), id).toBe(true);
   hidden = await open({ role: 'head', committee: 'PR', permissions: ['members'] });
   expect(hidden('Create an event')).toBe(true);
   // The president and the vice president get the same tiles and president tools.
   for (const role of ['president', 'vice_president']) {
     hidden = await open({ role, committee: '', canManageContent: true, image: '/' + role + '.webp' });
-    for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), role + ': ' + name).toBe(false);
+    for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code'])
+      expect(hidden(name), role + ': ' + name).toBe(false);
     expect(document.getElementById('presidentHeadManager').classList.contains('hidden'), role).toBe(false);
   }
   // One design: the same Overview, in the same order, for everyone; only the committee filter is the owners'.
@@ -194,35 +232,70 @@ test('a committee head sees only their own tiles: president tools and Content St
   expect(new Set(overview).size).toBe(1);
   expect(document.getElementById('clubDashboardRoleLabel').textContent).toBe('MEDIA COMMITTEE');
   // The phone layout of these tiles uses display:grid !important; hidden tiles must still be hidden there.
-  expect(readFileSync('public/assets/css/pages/club-dashboard.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
+  expect(readFileSync('public/assets/css/pages/club-dashboard.css', 'utf8')).toMatch(
+    /#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/
+  );
 });
 
 test('a vice president loads the same dashboard tools as the president, but cannot appoint vice presidents', async () => {
-  const loaders = ['loadApplications', 'loadInterviewForm', 'loadPresidentApplicationForm', 'loadCommitteeHeads', 'loadVicePresidents', 'loadClubMembers', 'loadClubReviewNotifications', 'startApprovalCheckpointLiveUpdates'];
+  const loaders = [
+    'loadApplications',
+    'loadInterviewForm',
+    'loadPresidentApplicationForm',
+    'loadCommitteeHeads',
+    'loadVicePresidents',
+    'loadClubMembers',
+    'loadClubReviewNotifications',
+    'startApprovalCheckpointLiveUpdates'
+  ];
   const open = async role => {
     document.body.innerHTML = renderToStaticMarkup(<Body />);
     vi.stubGlobal('views', { authLoading: document.getElementById('authLoadingView') });
     vi.stubGlobal('state', {});
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })));
-    for (const name of ['showView', ...loaders]) vi.stubGlobal(name, vi.fn(async () => {}));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, json: async () => ({}) }))
+    );
+    for (const name of ['showView', ...loaders])
+      vi.stubGlobal(
+        name,
+        vi.fn(async () => {})
+      );
     vi.stubGlobal('siteStartup', { afterStartup: run => run() });
-    for (const id of ['clubDashboardName', 'clubDashboardLogo', 'presidentHeadManager', 'presidentFormManager', 'presidentSidebar', 'presidentDashboardLayout', 'interviewFormManager', 'toggleInterviewFormBtn']) {
+    for (const id of [
+      'clubDashboardName',
+      'clubDashboardLogo',
+      'presidentHeadManager',
+      'presidentFormManager',
+      'presidentSidebar',
+      'presidentDashboardLayout',
+      'interviewFormManager',
+      'toggleInterviewFormBtn'
+    ]) {
       vi.stubGlobal(id, document.getElementById(id));
     }
     vi.stubGlobal('scrollTo', vi.fn());
-    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image: '/logo.png', role, committee: '' } }).catch(() => {}));
-    return { called: loaders.filter(name => window[name].mock.calls.length), hidden: document.getElementById('vicePresidentManager').classList.contains('hidden') };
+    await act(() =>
+      openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image: '/logo.png', role, committee: '' } }).catch(() => {})
+    );
+    return {
+      called: loaders.filter(name => window[name].mock.calls.length),
+      hidden: document.getElementById('vicePresidentManager').classList.contains('hidden')
+    };
   };
   expect(await open('president')).toEqual({ called: loaders, hidden: false });
   expect(await open('vice_president')).toEqual({ called: loaders.filter(name => name !== 'loadVicePresidents'), hidden: true });
 });
 
-test('each permission opens exactly its own dashboard tools for a head, and never the owners\' tools', async () => {
+test("each permission opens exactly its own dashboard tools for a head, and never the owners' tools", async () => {
   const { createRequire } = await import('node:module');
   const { KEYS, CONTENT_PERMISSION } = createRequire(import.meta.url)('../../services/clubs/head-permissions.js');
   const card = text => [...document.querySelectorAll('.president-quick-card')].find(item => item.textContent.includes(text));
   const probes = {
-    createEvent: () => card('Create an event'), contentStudio: () => card('Content Studio'), reports: () => card('Post-event reports'), collaborations: () => card('Collaborations'),
+    createEvent: () => card('Create an event'),
+    contentStudio: () => card('Content Studio'),
+    reports: () => card('Post-event reports'),
+    collaborations: () => card('Collaborations'),
     registrations: () => document.querySelector('[data-dashboard-section="clubRegistrationsPanel"]'),
     permits: () => document.getElementById('openEntryPermitDialogBtn'),
     attendanceSheets: () => document.querySelector('a[href="/pages/report-downloads.html?type=attendance"]'),
@@ -231,26 +304,56 @@ test('each permission opens exactly its own dashboard tools for a head, and neve
     everyCommittee: () => document.getElementById('applicantCommitteeFilter').closest('label'),
     speakerLink: () => document.getElementById('speakerInviteDashboardPanel')
   };
-  const owners = { heads: () => document.getElementById('presidentHeadManager'), vicePresidents: () => document.getElementById('vicePresidentManager'), qr: () => card('Club QR code') };
-  const shown = list => Object.keys(list).filter(name => !list[name]().classList.contains('hidden')).sort();
+  const owners = {
+    heads: () => document.getElementById('presidentHeadManager'),
+    vicePresidents: () => document.getElementById('vicePresidentManager'),
+    qr: () => card('Club QR code')
+  };
+  const shown = list =>
+    Object.keys(list)
+      .filter(name => !list[name]().classList.contains('hidden'))
+      .sort();
   const open = async permissions => {
     document.body.innerHTML = renderToStaticMarkup(<Body />);
     vi.stubGlobal('views', { authLoading: document.getElementById('authLoadingView') });
     vi.stubGlobal('showView', vi.fn());
     vi.stubGlobal('scrollTo', vi.fn());
     vi.stubGlobal('state', {});
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })));
-    for (const id of ['clubDashboardName', 'clubDashboardLogo', 'presidentHeadManager', 'presidentFormManager', 'presidentSidebar', 'presidentDashboardLayout', 'interviewFormManager', 'toggleInterviewFormBtn']) vi.stubGlobal(id, document.getElementById(id));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, json: async () => ({}) }))
+    );
+    for (const id of [
+      'clubDashboardName',
+      'clubDashboardLogo',
+      'presidentHeadManager',
+      'presidentFormManager',
+      'presidentSidebar',
+      'presidentDashboardLayout',
+      'interviewFormManager',
+      'toggleInterviewFormBtn'
+    ])
+      vi.stubGlobal(id, document.getElementById(id));
     const contentTypes = Object.keys(CONTENT_PERMISSION).filter(type => permissions.includes(CONTENT_PERMISSION[type]));
-    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image: '/logo.png', role: 'head', committee: 'PR', permissions, contentTypes } }).catch(() => {}));
+    await act(() =>
+      openClubPortal({
+        authenticated: true,
+        club: { id: 2, name: 'MUNAL', image: '/logo.png', role: 'head', committee: 'PR', permissions, contentTypes }
+      }).catch(() => {})
+    );
     expect(shown(owners), permissions.join()).toEqual([]);
     return shown(probes);
   };
   const expected = {
-    events: ['collaborations', 'contentStudio', 'createEvent', 'registrations', 'reports'], media: ['collaborations', 'contentStudio'],
-    sponsors: ['contentStudio'], booths: ['contentStudio'], entry_permits: ['permits'], attendance: ['assignAttendance', 'attendanceSheets'],
+    events: ['collaborations', 'contentStudio', 'createEvent', 'registrations', 'reports'],
+    media: ['collaborations', 'contentStudio'],
+    sponsors: ['contentStudio'],
+    booths: ['contentStudio'],
+    entry_permits: ['permits'],
+    attendance: ['assignAttendance', 'attendanceSheets'],
     members: [], // inside the member window: member-roster.test.jsx
-    recruitment: ['everyCommittee', 'registrationStatus'], speakers: ['speakerLink']
+    recruitment: ['everyCommittee', 'registrationStatus'],
+    speakers: ['speakerLink']
   };
   expect(Object.keys(expected).sort()).toEqual([...KEYS].sort());
   expect(await open([])).toEqual([]);
@@ -259,7 +362,10 @@ test('each permission opens exactly its own dashboard tools for a head, and neve
 
   // Given and taken back while the dashboard is open: the tools appear and go in place. Nothing reloads, the person stays
   // where they are when they still may, and what is left is exactly what a head without permissions has.
-  const classes = () => [...document.querySelectorAll('#headDashboardView *')].filter(item => !item.closest('#presidentApplicationFieldList, #clubMemberList, #clubRegistrationsList')).map(item => `${item.id}|${item.getAttribute('class') || ''}`);
+  const classes = () =>
+    [...document.querySelectorAll('#headDashboardView *')]
+      .filter(item => !item.closest('#presidentApplicationFieldList, #clubMemberList, #clubRegistrationsList'))
+      .map(item => `${item.id}|${item.getAttribute('class') || ''}`);
   const reload = vi.fn();
   vi.stubGlobal('location', { ...window.location, hash: '', reload });
   vi.stubGlobal('loadApplications', vi.fn());
@@ -268,9 +374,23 @@ test('each permission opens exactly its own dashboard tools for a head, and neve
   document.getElementById('headDashboardView').classList.add('active');
   initializeClubPortal();
   const change = async permissions => {
-    const club = { id: 2, name: 'MUNAL', image: '/logo.png', role: 'head', committee: 'PR', permissions, contentTypes: Object.keys(CONTENT_PERMISSION).filter(type => permissions.includes(CONTENT_PERMISSION[type])) };
-    vi.stubGlobal('fetch', vi.fn(async url => ({ ok: true, json: async () => (String(url).includes('session') ? { authenticated: true, club } : {}) })));
-    await act(async () => { window.dispatchEvent(new Event('focus')); await new Promise(resolve => setTimeout(resolve, 20)); });
+    const club = {
+      id: 2,
+      name: 'MUNAL',
+      image: '/logo.png',
+      role: 'head',
+      committee: 'PR',
+      permissions,
+      contentTypes: Object.keys(CONTENT_PERMISSION).filter(type => permissions.includes(CONTENT_PERMISSION[type]))
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async url => ({ ok: true, json: async () => (String(url).includes('session') ? { authenticated: true, club } : {}) }))
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
   };
   const section = () => document.querySelector('#presidentSidebar .is-active').dataset.dashboardSection;
   await change(KEYS);
@@ -290,9 +410,21 @@ test('each permission opens exactly its own dashboard tools for a head, and neve
 test('registrations: the next event first, past events in one closed line, and no popup until an event is chosen', async () => {
   document.body.innerHTML = renderToStaticMarkup(<Body />);
   const event = (title, date) => ({ eventKey: title, title, date, registrations: [] });
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [event('Later', '2999-02-01'), event('Old', '2020-01-01'), event('Next', '2999-01-01'), event('Older', '2019-01-01')] })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => [
+        event('Later', '2999-02-01'),
+        event('Old', '2020-01-01'),
+        event('Next', '2999-01-01'),
+        event('Older', '2019-01-01')
+      ]
+    }))
+  );
   await act(() => loadClubEventRegistrations());
-  const list = document.getElementById('clubRegistrationsList'), past = list.querySelector('details');
+  const list = document.getElementById('clubRegistrationsList'),
+    past = list.querySelector('details');
   expect([...list.querySelectorAll('h4')].map(title => title.textContent)).toEqual(['Next', 'Later', 'Old', 'Older']);
   expect(past.open).toBe(false);
   expect(past.querySelector('summary').textContent).toBe('Past events \u00b7 2');

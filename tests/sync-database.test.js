@@ -6,12 +6,19 @@ const path = require('node:path');
 const { syncDatabase } = require('../scripts/sync-database.cjs');
 
 test('the first start after taking the branch fixes the database once, and tries again after a failure', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'miu-sync-')), folder = path.join(root, 'changed database script');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'miu-sync-')),
+    folder = path.join(root, 'changed database script');
   try {
-    fs.mkdirSync(folder); fs.mkdirSync(path.join(root, 'node_modules'));
-    for (const file of ['fix-club-data.cjs', 'database-structure.cjs', 'sync-original-database.sql']) fs.writeFileSync(path.join(folder, file), 'one\n');
+    fs.mkdirSync(folder);
+    fs.mkdirSync(path.join(root, 'node_modules'));
+    for (const file of ['fix-club-data.cjs', 'database-structure.cjs', 'sync-original-database.sql'])
+      fs.writeFileSync(path.join(folder, file), 'one\n');
     let runs = 0;
-    const start = (target, works = true) => syncDatabase(root, target, () => { runs += 1; return works; });
+    const start = (target, works = true) =>
+      syncDatabase(root, target, () => {
+        runs += 1;
+        return works;
+      });
     assert.equal(start('a', false), false); // not saved: not remembered
     assert.equal(start('a'), true);
     assert.equal(start('a'), false);
@@ -24,7 +31,9 @@ test('the first start after taking the branch fixes the database once, and tries
     assert.equal(runs, 4);
     fs.writeFileSync(path.join(folder, 'add-something.cjs'), 'new\n');
     assert.equal(start('b'), true); // any script in the folder counts
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('npm start and npm run dev update the database before the site opens', () => {

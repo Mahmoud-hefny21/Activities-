@@ -2,7 +2,7 @@
 import { StudioHead } from '../../components/content/content-studio.jsx';
 import { YearPlanPanel } from '../../components/content/year-plan.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => <StudioHead title="Year plan" styles={['pages/club-content']} />;
 
@@ -17,7 +17,11 @@ export function App() {
           <div className="committee-label">CLUB CALENDAR</div>
           <h2>Year plan</h2>
         </div>
-        <div className="top-actions"><a className="secondary-btn page-back-control" href="/" data-history-back="">Back</a></div>
+        <div className="top-actions">
+          <a className="secondary-btn page-back-control" href="/" data-history-back="">
+            Back
+          </a>
+        </div>
       </div>
       <YearPlanPanel />
     </section>

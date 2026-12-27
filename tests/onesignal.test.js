@@ -44,14 +44,20 @@ test('supports a bounded broadcast to an explicit external-ID audience', async (
   });
   assert.deepEqual(requestBody.include_aliases, { external_id: ['student-1', 'student-2'] });
   await assert.rejects(
-    sendOneSignalPush({ ...baseMessage, externalIds: Array.from({ length: 20001 }, (_, index) => `student-${index}`), fetchImpl: async () => { throw new Error('should not send'); } }),
+    sendOneSignalPush({
+      ...baseMessage,
+      externalIds: Array.from({ length: 20001 }, (_, index) => `student-${index}`),
+      fetchImpl: async () => {
+        throw new Error('should not send');
+      }
+    }),
     /ONESIGNAL_INVALID_RECIPIENTS/
   );
 });
 
 test('records that a dispatch event can be claimed only once', async () => {
   const claimedKeys = new Set();
-  const insert = async (key) => {
+  const insert = async key => {
     if (claimedKeys.has(key)) throw Object.assign(new Error('duplicate'), { code: 11000 });
     claimedKeys.add(key);
   };
@@ -66,13 +72,22 @@ test('surfaces provider rate limits without leaking response details', async () 
       ...baseMessage,
       fetchImpl: async () => ({ ok: false, status: 429, json: async () => ({ errors: ['Too many requests'] }) })
     }),
-    (error) => error instanceof OneSignalApiError && error.status === 429 && !error.message.includes('Too many requests')
+    error => error instanceof OneSignalApiError && error.status === 429 && !error.message.includes('Too many requests')
   );
 });
 
 test('does not make a provider request when configuration is missing', async () => {
   let called = false;
-  await assert.rejects(sendOneSignalPush({ ...baseMessage, apiKey: '', fetchImpl: async () => { called = true; } }), /ONESIGNAL_NOT_CONFIGURED/);
+  await assert.rejects(
+    sendOneSignalPush({
+      ...baseMessage,
+      apiKey: '',
+      fetchImpl: async () => {
+        called = true;
+      }
+    }),
+    /ONESIGNAL_NOT_CONFIGURED/
+  );
   assert.equal(called, false);
 });
 
@@ -93,7 +108,10 @@ test('keeps identity lookup behind account authentication and exposes no client-
 
 test('published content push can target every subscribed device', async () => {
   let body;
-  const fetchImpl = async (_url, options) => { body = JSON.parse(options.body); return { ok: true, json: async () => ({ id: 'all-1' }) }; };
+  const fetchImpl = async (_url, options) => {
+    body = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ id: 'all-1' }) };
+  };
   const { externalId, ...message } = baseMessage;
   const result = await sendOneSignalPush({ ...message, allSubscribers: true, fetchImpl });
   assert.equal(result.messageId, 'all-1');
@@ -103,13 +121,37 @@ test('published content push can target every subscribed device', async () => {
 
 test('the push of a request goes to staff accounts and the administrator, once', async () => {
   const { createWorkflowPusher } = require('../services/workflow/content-request-notifications');
-  const claimed = new Set(), sent = [];
-  const push = createWorkflowPusher({ getAdminEmail: () => 'Admin@miuegypt.edu.eg', env: { ONESIGNAL_APP_ID: 'a', ONESIGNAL_REST_API_KEY: 'k', ONESIGNAL_SITE_URL: 'https://clubs.example' },
-    ClubAccount: { find: filter => ({ select: () => ({ lean: async () => filter.email.$in.filter(email => email.startsWith('pr')).map(email => ({ _id: email })) }) }) },
-    NotificationDispatch: { create: async ({ eventKey }) => { if (claimed.has(eventKey)) throw Object.assign(new Error('duplicate'), { code: 11000 }); claimed.add(eventKey); }, updateOne: async () => {} },
-    send: async message => { sent.push(message); return { messageId: 'id' }; } });
-  const notice = { eventKey: 'content:1:1', title: 'Rawi: Walk', message: 'Approved. Waiting for PR.', link: '/pages/workflow.html?kind=content&id=1', emails: ['pr@miuegypt.edu.eg', 'admin@miuegypt.edu.eg', 'guest@example.test'] };
-  await push(notice); await push(notice);
+  const claimed = new Set(),
+    sent = [];
+  const push = createWorkflowPusher({
+    getAdminEmail: () => 'Admin@miuegypt.edu.eg',
+    env: { ONESIGNAL_APP_ID: 'a', ONESIGNAL_REST_API_KEY: 'k', ONESIGNAL_SITE_URL: 'https://clubs.example' },
+    ClubAccount: {
+      find: filter => ({
+        select: () => ({ lean: async () => filter.email.$in.filter(email => email.startsWith('pr')).map(email => ({ _id: email })) })
+      })
+    },
+    NotificationDispatch: {
+      create: async ({ eventKey }) => {
+        if (claimed.has(eventKey)) throw Object.assign(new Error('duplicate'), { code: 11000 });
+        claimed.add(eventKey);
+      },
+      updateOne: async () => {}
+    },
+    send: async message => {
+      sent.push(message);
+      return { messageId: 'id' };
+    }
+  });
+  const notice = {
+    eventKey: 'content:1:1',
+    title: 'Rawi: Walk',
+    message: 'Approved. Waiting for PR.',
+    link: '/pages/workflow.html?kind=content&id=1',
+    emails: ['pr@miuegypt.edu.eg', 'admin@miuegypt.edu.eg', 'guest@example.test']
+  };
+  await push(notice);
+  await push(notice);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, 'https://clubs.example/pages/workflow.html?kind=content&id=1');
   assert.equal(sent[0].externalIds.length, 2);

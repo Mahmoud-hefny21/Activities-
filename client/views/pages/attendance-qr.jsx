@@ -2,13 +2,17 @@
 import { Slot } from '../../lib/slot.js';
 import { StudentQr } from '../../components/attendance/student-qr.jsx';
 import { ToolHead } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => (
-  <ToolHead title="My attendance QR · MIU Activities" zoom features={false}
+  <ToolHead
+    title="My attendance QR · MIU Activities"
+    zoom
+    features={false}
     styles={['modal-controls', 'mobile-sidebars']}
     late={['pages/attendance-scanner']}
-    scripts={['layout', 'attendance-qr-style', 'pwa-register']}>
+    scripts={['layout', 'attendance-qr-style', 'pwa-register']}
+  >
     <Slot name="BUNDLE:bottom-bar" />
   </ToolHead>
 );

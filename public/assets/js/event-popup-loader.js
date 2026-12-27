@@ -13,10 +13,18 @@
     if (!bundle) throw failed();
     bundle.remove();
     if (!document.getElementById('eventModal')) document.body.append(template.content);
-    try { await import(bundle.getAttribute('src')); } catch { throw failed(); }
+    try {
+      await import(bundle.getAttribute('src'));
+    } catch {
+      throw failed();
+    }
   };
   const open = async event => {
-    if (!pending) pending = load().catch(error => { pending = null; throw error; });
+    if (!pending)
+      pending = load().catch(error => {
+        pending = null;
+        throw error;
+      });
     await pending;
     if (window.openEventModal === open) throw failed();
     window.openEventModal(event);

@@ -12,17 +12,36 @@ const spec = name => catalog().find(s => s.name === name);
 
 test('SQL Server and Azure SQL register exactly the same HTTP methods, paths and routers offline', () => {
   const report = require('../scripts/verify-provider-routes.cjs').verifyRoutes();
-  assert.equal(report.passed, true); assert.ok(report.routeCount > 150);
+  assert.equal(report.passed, true);
+  assert.ok(report.routeCount > 150);
   assert.deepEqual(report.providers, ['sqlserver', 'azuresql']);
-  for (const route of ['/api/clubs', '/api/auth/login', '/api/applications', '/api/club/attendance-records']) assert.ok(report.routes.some(r => r.path === route), route);
+  for (const route of ['/api/clubs', '/api/auth/login', '/api/applications', '/api/club/attendance-records'])
+    assert.ok(
+      report.routes.some(r => r.path === route),
+      route
+    );
 });
 test('both providers share legacy sorting, pinning and role cache normalization without modifying stored data', () => {
-  const input = { clubRecords: [{ id: 1, status: 'closed', pinned: true }, { id: 2, status: 'open', pinned: true, sortOrder: '9' }], applicationRecords: [{ id: 1 }], accountRecords: [{ role: 'legacy', email: 'a' }, { role: 'supervisor', email: 'b' }] };
+  const input = {
+    clubRecords: [
+      { id: 1, status: 'closed', pinned: true },
+      { id: 2, status: 'open', pinned: true, sortOrder: '9' }
+    ],
+    applicationRecords: [{ id: 1 }],
+    accountRecords: [
+      { role: 'legacy', email: 'a' },
+      { role: 'supervisor', email: 'b' }
+    ]
+  };
   const snapshot = cacheSnapshot(input, row => ({ ...row }));
-  assert.equal(snapshot.clubs[0].sortOrder, 1); assert.equal(snapshot.clubs[0].pinned, false);
-  assert.equal(snapshot.clubs[1].sortOrder, 9); assert.equal(snapshot.clubs[1].pinned, true);
-  assert.equal(snapshot.clubAccounts[0].role, 'president'); assert.equal(snapshot.clubAccounts[1].committee, '');
-  assert.equal(input.clubRecords[0].pinned, true); assert.equal(input.accountRecords[0].role, 'legacy');
+  assert.equal(snapshot.clubs[0].sortOrder, 1);
+  assert.equal(snapshot.clubs[0].pinned, false);
+  assert.equal(snapshot.clubs[1].sortOrder, 9);
+  assert.equal(snapshot.clubs[1].pinned, true);
+  assert.equal(snapshot.clubAccounts[0].role, 'president');
+  assert.equal(snapshot.clubAccounts[1].committee, '');
+  assert.equal(input.clubRecords[0].pinned, true);
+  assert.equal(input.accountRecords[0].role, 'legacy');
 });
 test('ID-only SQL projections cannot return account passwords', () => {
   const record = { _id: new persistence.Types.ObjectId(), email: 'a@example.test', salt: 'private', passwordHash: 'private' };
@@ -41,48 +60,116 @@ test('large membership and attendance ID lists use JSON parameters instead of ex
   const { compile } = require('../database/query');
   const ids = Array.from({ length: 2500 }, () => String(new persistence.Types.ObjectId()));
   const sessions = compile(spec('AttendanceSession'), { _id: { $in: ids } });
-  assert.ok(sessions.parameters.length < 10); assert.match(sessions.text, /OPENJSON/);
+  assert.ok(sessions.parameters.length < 10);
+  assert.match(sessions.text, /OPENJSON/);
   assert.ok(sessions.parameters.some(p => p.value === JSON.stringify(ids)));
   const clubs = compile(spec('ClubAccount'), { assignedClubIds: { $in: Array.from({ length: 2500 }, (_, i) => String(i + 1)) } });
-  assert.ok(clubs.parameters.length < 10); assert.match(clubs.text, /CROSS JOIN OPENJSON/); assert.match(clubs.text, /WITH \(\[value\] FLOAT/);
+  assert.ok(clubs.parameters.length < 10);
+  assert.match(clubs.text, /CROSS JOIN OPENJSON/);
+  assert.match(clubs.text, /WITH \(\[value\] FLOAT/);
 });
 test('streamed totals include more than 20,000 source records without retaining every input document', async () => {
-  async function* rows() { for (let i = 0; i < 25003; i++) yield { clubId: i % 2, value: 2 }; }
-  const result = await aggregateStream(rows(), [{ $group: { _id: '$clubId', count: { $sum: 1 }, average: { $avg: '$value' } } }, { $sort: { _id: 1 } }]);
-  assert.deepEqual(result, [{ _id: 0, count: 12502, average: 2 }, { _id: 1, count: 12501, average: 2 }]);
+  async function* rows() {
+    for (let i = 0; i < 25003; i++) yield { clubId: i % 2, value: 2 };
+  }
+  const result = await aggregateStream(rows(), [
+    { $group: { _id: '$clubId', count: { $sum: 1 }, average: { $avg: '$value' } } },
+    { $sort: { _id: 1 } }
+  ]);
+  assert.deepEqual(result, [
+    { _id: 0, count: 12502, average: 2 },
+    { _id: 1, count: 12501, average: 2 }
+  ]);
 });
 test('streamed public club, membership, feedback and supervisor report expressions match prior response shaping', async () => {
-  const rows = [{ _id: new persistence.Types.ObjectId(), id: 1, clubId: 1, email: ' A@EXAMPLE.TEST ', value: 4, events: [{ title: 'One', image: 'data:image/png;base64,AAAA' }], updatedAt: new Date(1000) },
-    { _id: new persistence.Types.ObjectId(), id: 2, clubId: 1, email: '', value: 2, events: [] }];
+  const rows = [
+    {
+      _id: new persistence.Types.ObjectId(),
+      id: 1,
+      clubId: 1,
+      email: ' A@EXAMPLE.TEST ',
+      value: 4,
+      events: [{ title: 'One', image: 'data:image/png;base64,AAAA' }],
+      updatedAt: new Date(1000)
+    },
+    { _id: new persistence.Types.ObjectId(), id: 2, clubId: 1, email: '', value: 2, events: [] }
+  ];
   const pipelines = [
     [{ $project: require('../services/clubs/public-club-media').publicClubProjection() }],
-    [{ $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } }, { $group: { _id: '$clubId', emails: { $addToSet: '$email' }, blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } } } }],
+    [
+      { $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } },
+      { $group: { _id: '$clubId', emails: { $addToSet: '$email' }, blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } } } }
+    ],
     [{ $group: { _id: '$clubId', average: { $avg: '$value' }, count: { $sum: 1 } } }],
-    [{ $group: { _id: { clubId: '$clubId' }, title: { $first: '$id' }, people: { $push: { email: '$email', at: '$updatedAt' } }, count: { $sum: 1 } } }],
+    [
+      {
+        $group: {
+          _id: { clubId: '$clubId' },
+          title: { $first: '$id' },
+          people: { $push: { email: '$email', at: '$updatedAt' } },
+          count: { $sum: 1 }
+        }
+      }
+    ],
     [{ $unwind: '$events' }, { $count: 'count' }]
   ];
-  for (const pipeline of pipelines) assert.deepEqual(await aggregateStream(Readable.from(rows), pipeline), values.aggregate(rows, pipeline));
+  for (const pipeline of pipelines)
+    assert.deepEqual(await aggregateStream(Readable.from(rows), pipeline), values.aggregate(rows, pipeline));
   assert.deepEqual(await aggregateStream(Readable.from([]), [{ $count: 'count' }]), []);
 });
 test('SQL aggregate request uses a streaming query and preserves complete totals', async t => {
   const original = runtime.request;
-  const statements = []; let options;
-  runtime.request = () => ({ input() { return this; }, toReadableStream(config) {
-    options = config;
-    return Readable.from((function* () { for (let i = 0; i < 20001; i++) yield { _payload: require('bson').EJSON.stringify({ clubId: 1 }) }; })());
-  }, async query(sql) { statements.push(sql); }, cancel() {} });
-  t.after(() => { runtime.request = original; });
+  const statements = [];
+  let options;
+  runtime.request = () => ({
+    input() {
+      return this;
+    },
+    toReadableStream(config) {
+      options = config;
+      return Readable.from(
+        (function* () {
+          for (let i = 0; i < 20001; i++) yield { _payload: require('bson').EJSON.stringify({ clubId: 1 }) };
+        })()
+      );
+    },
+    async query(sql) {
+      statements.push(sql);
+    },
+    cancel() {}
+  });
+  t.after(() => {
+    runtime.request = original;
+  });
   const result = await new Query(spec('Application'), 'aggregate', {}, [{ $group: { _id: '$clubId', count: { $sum: 1 } } }]);
-  assert.deepEqual(result, [{ _id: 1, count: 20001 }]); assert.equal(options.highWaterMark, 50);
+  assert.deepEqual(result, [{ _id: 1, count: 20001 }]);
+  assert.equal(options.highWaterMark, 50);
   assert.ok(!statements[0].includes('TOP'));
 });
 test('a failed streamed SQL read cannot return partially accumulated reports', async t => {
   const original = runtime.request;
-  let stream, cancelled = false;
-  runtime.request = () => ({ input() { return this; }, toReadableStream() { return stream = new Readable({ objectMode: true, read() {} }); },
-    async query() { stream.push({ _payload: require('bson').EJSON.stringify({ clubId: 1 }) }); throw Object.assign(new Error('Injected lost SQL connection.'), { code: 'ECONNCLOSED' }); },
-    cancel() { cancelled = true; } });
-  t.after(() => { runtime.request = original; });
-  await assert.rejects(new Query(spec('Application'), 'aggregate', {}, [{ $group: { _id: '$clubId', count: { $sum: 1 } } }]), { code: 'ECONNCLOSED' });
+  let stream,
+    cancelled = false;
+  runtime.request = () => ({
+    input() {
+      return this;
+    },
+    toReadableStream() {
+      return (stream = new Readable({ objectMode: true, read() {} }));
+    },
+    async query() {
+      stream.push({ _payload: require('bson').EJSON.stringify({ clubId: 1 }) });
+      throw Object.assign(new Error('Injected lost SQL connection.'), { code: 'ECONNCLOSED' });
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  t.after(() => {
+    runtime.request = original;
+  });
+  await assert.rejects(new Query(spec('Application'), 'aggregate', {}, [{ $group: { _id: '$clubId', count: { $sum: 1 } } }]), {
+    code: 'ECONNCLOSED'
+  });
   assert.equal(cancelled, true);
 });

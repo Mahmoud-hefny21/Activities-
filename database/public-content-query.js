@@ -7,40 +7,64 @@ const { decorateItems } = require('../services/content/collaboration');
 // the connection; original array indexes remain intact for registration/media URLs.
 // A club also lists an item another club published with it (one row per item: the owner's), so a student who
 // follows several participating clubs still gets it once.
-const collaborates = ids => `EXISTS (SELECT 1 FROM OPENJSON(a.[value], '$.collaboratorIds') x WHERE TRY_CONVERT(BIGINT,x.[value]) IN (${ids}))`;
+const collaborates = ids =>
+  `EXISTS (SELECT 1 FROM OPENJSON(a.[value], '$.collaboratorIds') x WHERE TRY_CONVERT(BIGINT,x.[value]) IN (${ids}))`;
 function pageQuery(o) {
   const collections = o.section === 'feed' ? ['events', 'posts'] : o.section === 'updates' ? ['posts'] : [o.section];
   if (collections.some(name => !['events', 'posts', 'sponsors', 'booths'].includes(name))) throw new Error('Invalid content section.');
-  const clubSources = collections.map(collection => `SELECT c.id AS clubId, c.name AS clubName,
+  const clubSources = collections.map(
+    collection => `SELECT c.id AS clubId, c.name AS clubName,
     c.updatedAt, c._version AS sourceVersion, CAST(0 AS BIT) AS university, '${collection}' AS collection, TRY_CONVERT(INT,a.[key]) AS [index], a.[value] AS item
     FROM dbo.Club c CROSS APPLY OPENJSON(c._payload, '$.${collection}') a
     WHERE c.archivedAt IS NULL AND a.[type]=5
     ${o.clubId ? `AND (c.id=@clubId OR ${collaborates('@clubId')})` : ''}
-    ${o.memberClubIds ? `AND (c.id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds)) OR ${collaborates('(SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds))')})` : ''}`);
+    ${o.memberClubIds ? `AND (c.id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds)) OR ${collaborates('(SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds))')})` : ''}`
+  );
   // Feed and Events are club-only; official MIU and faculty content is listed in MIU Hub.
-  if (['updates', 'events'].includes(o.section) && !o.clubId) clubSources.push(`SELECT 0, N'Misr International University',
+  if (['updates', 'events'].includes(o.section) && !o.clubId)
+    clubSources.push(`SELECT 0, N'Misr International University',
     NULL, u._version, CAST(1 AS BIT), CASE WHEN JSON_VALUE(u._payload,'$.type')='event' THEN 'events' ELSE 'posts' END, u.id, u._payload
     FROM dbo.UniversityContent u WHERE u.[publishAt] IS NULL AND u.[type] ${o.section === 'events' ? "= 'event'" : o.section === 'updates' ? "= 'announcement'" : "IN ('event','announcement')"}`);
   const where = [];
   const upcomingEvents = o.section === 'events' && o.filter === 'upcoming';
-  if (o.section === 'events') where.push(upcomingEvents
-    ? 'CONVERT(DATE,eventDate) BETWEEN CONVERT(DATE,@today) AND DATEADD(day,30,CONVERT(DATE,@today))'
-    : '(university=1 OR eventDate IS NOT NULL)');
+  if (o.section === 'events')
+    where.push(
+      upcomingEvents
+        ? 'CONVERT(DATE,eventDate) BETWEEN CONVERT(DATE,@today) AND DATEADD(day,30,CONVERT(DATE,@today))'
+        : '(university=1 OR eventDate IS NOT NULL)'
+    );
   if (o.section === 'feed') {
     where.push(`(university=1 OR (collection='events' AND eventDate IS NOT NULL AND LEN(LTRIM(RTRIM(ISNULL(title,''))))>0)
       OR (collection='posts' AND LEN(LTRIM(RTRIM(CONCAT(title,bodyText,description))))>0))`);
-    if (o.filter === 'events') where.push("collection='events' AND (eventDate>=TRY_CONVERT(DATETIMEOFFSET,@today) OR (university=1 AND eventDate IS NULL))");
+    if (o.filter === 'events')
+      where.push("collection='events' AND (eventDate>=TRY_CONVERT(DATETIMEOFFSET,@today) OR (university=1 AND eventDate IS NULL))");
     if (o.filter === 'announcements') where.push("collection='posts' AND announcement=1");
     if (o.filter === 'activities') where.push("collection='posts' AND announcement=0");
   }
   if (o.section === 'updates') where.push('published IS NOT NULL');
   // Every normalized query word (see search-text.js) must appear; Arabic letter variants are folded on both sides.
-  const haystack = [['أ', 'ا'], ['إ', 'ا'], ['آ', 'ا'], ['ٱ', 'ا'], ['ة', 'ه'], ['ى', 'ي'], ['ؤ', 'و'], ['ئ', 'ي'], ['ـ', '']]
-    .reduce((text, [from, to]) => `REPLACE(${text},N'${from}',N'${to}')`, "LOWER(CONCAT(title,N' ',bodyText,N' ',description,N' ',clubName))");
+  const haystack = [
+    ['أ', 'ا'],
+    ['إ', 'ا'],
+    ['آ', 'ا'],
+    ['ٱ', 'ا'],
+    ['ة', 'ه'],
+    ['ى', 'ي'],
+    ['ؤ', 'و'],
+    ['ئ', 'ي'],
+    ['ـ', '']
+  ].reduce(
+    (text, [from, to]) => `REPLACE(${text},N'${from}',N'${to}')`,
+    "LOWER(CONCAT(title,N' ',bodyText,N' ',description,N' ',clubName))"
+  );
   where.push(`NOT EXISTS (SELECT 1 FROM OPENJSON(@qTerms) term WHERE CHARINDEX(term.[value], ${haystack})=0)`);
-  const ordering = upcomingEvents ? 'eventDate, published DESC'
-    : o.section === 'booths' ? 'CASE WHEN opening IS NULL THEN 1 ELSE 0 END, opening, created DESC, requestId DESC'
-      : o.section === 'sponsors' ? 'created DESC, requestId DESC' : 'published DESC';
+  const ordering = upcomingEvents
+    ? 'eventDate, published DESC'
+    : o.section === 'booths'
+      ? 'CASE WHEN opening IS NULL THEN 1 ELSE 0 END, opening, created DESC, requestId DESC'
+      : o.section === 'sponsors'
+        ? 'created DESC, requestId DESC'
+        : 'published DESC';
   // JSON cardinality estimates can request excessive workspace memory on small
   // SQL instances. Bound the grant and avoid parallel exchange buffers; larger
   // sorts can spill to tempdb instead of leaving public requests queued.
@@ -76,10 +100,17 @@ function pageQuery(o) {
 }
 async function readPublicContentPage(o, attempt = 0) {
   const sql = runtime.driver();
-  const result = await runtime.request().input('clubId', sql.BigInt, o.clubId).input('q', sql.NVarChar(200), o.q)
+  const result = await runtime
+    .request()
+    .input('clubId', sql.BigInt, o.clubId)
+    .input('q', sql.NVarChar(200), o.q)
     .input('qTerms', sql.NVarChar(sql.MAX), JSON.stringify(searchTerms(o.q)))
-    .input('today', sql.NVarChar(10), o.today).input('page', sql.Int, o.page).input('pageSize', sql.Int, o.pageSize)
-    .input('post', sql.BigInt, o.post).input('memberClubIds', sql.NVarChar(sql.MAX), JSON.stringify(o.memberClubIds || [])).query(pageQuery(o));
+    .input('today', sql.NVarChar(10), o.today)
+    .input('page', sql.Int, o.page)
+    .input('pageSize', sql.Int, o.pageSize)
+    .input('post', sql.BigInt, o.post)
+    .input('memberClubIds', sql.NVarChar(sql.MAX), JSON.stringify(o.memberClubIds || []))
+    .query(pageQuery(o));
   const summary = result.recordsets[0][0];
   if (result.recordsets[1].some(row => !row.item)) {
     if (attempt < 2) return readPublicContentPage(o, attempt + 1);
@@ -91,11 +122,24 @@ async function readPublicContentPage(o, attempt = 0) {
 }
 // Adds the name and logo of each accepted collaborating club to the items on this page.
 async function addCollaborators(entries) {
-  const ids = [...new Set(entries.flatMap(entry => entry.item?.collaboratorIds || []).map(Number).filter(Number.isSafeInteger))];
+  const ids = [
+    ...new Set(
+      entries
+        .flatMap(entry => entry.item?.collaboratorIds || [])
+        .map(Number)
+        .filter(Number.isSafeInteger)
+    )
+  ];
   if (!ids.length) return;
   const sql = runtime.driver();
-  const rows = (await runtime.request().input('ids', sql.NVarChar(sql.MAX), JSON.stringify(ids))
-    .query('SELECT id, name, image FROM dbo.Club WHERE archivedAt IS NULL AND id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@ids))')).recordset;
+  const rows = (
+    await runtime
+      .request()
+      .input('ids', sql.NVarChar(sql.MAX), JSON.stringify(ids))
+      .query(
+        'SELECT id, name, image FROM dbo.Club WHERE archivedAt IS NULL AND id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@ids))'
+      )
+  ).recordset;
   const byId = new Map(rows.map(row => [Number(row.id), { id: Number(row.id), name: row.name, image: row.image }]));
   for (const entry of entries) entry.item = decorateItems([entry.item], byId)[0];
 }

@@ -8,5 +8,7 @@ Layer.prototype.handle_request = function handleRequest(req, res, next) {
   try {
     const result = this.handle(req, res, next);
     if (typeof result?.catch === 'function') result.catch(error => next(error || new Error('Request failed')));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 };

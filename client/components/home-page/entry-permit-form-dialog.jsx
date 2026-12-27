@@ -4,7 +4,12 @@ export const EntryPermitFormDialog = () => (
   <dialog id="entryPermitDialog" className="committee-attendance-dialog entry-permit-dialog" aria-labelledby="entryPermitDialogTitle">
     <div className="committee-attendance-inner">
       <div className="modal-close-rail">
-        <button id="closeEntryPermitDialogBtn" className="calendar-close-btn booth-sheet-close" type="button" aria-label="Close entry permit form">
+        <button
+          id="closeEntryPermitDialogBtn"
+          className="calendar-close-btn booth-sheet-close"
+          type="button"
+          aria-label="Close entry permit form"
+        >
           ×
         </button>
       </div>
@@ -55,7 +60,9 @@ export const EntryPermitFormDialog = () => (
               <h3 id="entryPermitItemsTitle">People and items to bring in</h3>
               <p>One row each.</p>
             </div>
-            <button id="addPermitItemRowBtn" className="secondary-btn" type="button">Add row</button>
+            <button id="addPermitItemRowBtn" className="secondary-btn" type="button">
+              Add row
+            </button>
           </div>
           <div className="entry-permit-table-wrap">
             <table className="entry-permit-table">
@@ -64,7 +71,9 @@ export const EntryPermitFormDialog = () => (
                   <th scope="col">Quantity</th>
                   <th scope="col">Number / ID</th>
                   <th scope="col">Details</th>
-                  <th scope="col"><span className="sr-only">Remove row</span></th>
+                  <th scope="col">
+                    <span className="sr-only">Remove row</span>
+                  </th>
                 </tr>
               </thead>
               <tbody id="dashboardPermitItemsBody"></tbody>
@@ -73,7 +82,9 @@ export const EntryPermitFormDialog = () => (
         </section>
         <div className="entry-permit-form-footer">
           <p id="dashboardEntryPermitFeedback" role="status" aria-live="polite"></p>
-          <button id="submitEntryPermitBtn" className="primary-btn" type="submit">Submit to Public Relations</button>
+          <button id="submitEntryPermitBtn" className="primary-btn" type="submit">
+            Submit to Public Relations
+          </button>
         </div>
       </form>
     </div>

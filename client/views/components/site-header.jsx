@@ -8,15 +8,46 @@ export function Body() {
       <header className="topbar-nav" id="topbarNav">
         <div className="topbar-container">
           <a className="brand-link" href="/" aria-label="MIU Activities Portal Home">
-            <img className="brand-logo" data-light-logo-src={MIU_LOGO} data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src={MIU_LOGO} width="1940" height="800" alt="Misr International University" />
+            <img
+              className="brand-logo"
+              data-light-logo-src={MIU_LOGO}
+              data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1"
+              src={MIU_LOGO}
+              width="1940"
+              height="800"
+              alt="Misr International University"
+            />
           </a>
-          <button className="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
-            <svg className="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <button
+            className="mobile-menu-toggle"
+            id="mobileMenuToggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="navLinks"
+          >
+            <svg
+              className="icon-menu"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <line x1="4" x2="20" y1="12" y2="12"></line>
               <line x1="4" x2="20" y1="6" y2="6"></line>
               <line x1="4" x2="20" y1="18" y2="18"></line>
             </svg>
-            <svg className="icon-close hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className="icon-close hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M18 6 6 18"></path>
               <path d="m6 6 12 12"></path>
             </svg>
@@ -83,17 +114,33 @@ export function Body() {
               <span>Booths</span>
             </a>
             <a className="nav-link" href="/pages/ask-ai.html" data-nav="askai" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M12 3 13.8 9.2 20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"></path>
                 <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path>
-              </svg>
-              {' '}
+              </svg>{' '}
               <span>Ask AI</span>
             </a>
           </nav>
           <div className="nav-right">
             <a className="site-theme-toggle" href="/pages/saved.html" data-nav="saved" aria-label="Saved" title="Saved">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="site-saved-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="site-saved-icon"
+              >
                 <path d="M6 3h12v18l-6-4-6 4z"></path>
               </svg>
             </a>
@@ -102,20 +149,41 @@ export function Body() {
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
                 <polyline points="10 17 15 12 10 7"></polyline>
                 <line x1="15" x2="3" y1="12" y2="12"></line>
-              </svg>
-              {' '}
+              </svg>{' '}
               <span>Sign in</span>
             </a>
             <div className="nav-profile-menu" id="headerStudentProfileMenu" hidden>
-              <button className="nav-profile-trigger" id="headerStudentProfileTrigger" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="headerStudentProfileDropdown">
+              <button
+                className="nav-profile-trigger"
+                id="headerStudentProfileTrigger"
+                type="button"
+                aria-label="Open account menu"
+                aria-expanded="false"
+                aria-controls="headerStudentProfileDropdown"
+              >
                 <span className="nav-profile-initial" aria-hidden="true"></span>
-                <svg className="nav-profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg
+                  className="nav-profile-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
                   <path d="m6 9 6 6 6-6"></path>
                 </svg>
               </button>
               <div className="nav-profile-dropdown" id="headerStudentProfileDropdown" role="menu" hidden>
-                <a className="nav-profile-account" id="headerStudentProfileLink" href="/?myForms=1&section=profile" role="menuitem" aria-label="Open your account profile">
-                  <span className="nav-profile-avatar" id="headerStudentAvatar" aria-hidden="true">S</span>
+                <a
+                  className="nav-profile-account"
+                  id="headerStudentProfileLink"
+                  href="/?myForms=1&section=profile"
+                  role="menuitem"
+                  aria-label="Open your account profile"
+                >
+                  <span className="nav-profile-avatar" id="headerStudentAvatar" aria-hidden="true">
+                    S
+                  </span>
                   <span className="nav-profile-account-copy">
                     <strong>My account</strong>
                     <span id="headerStudentName">Student account</span>
@@ -130,42 +198,44 @@ export function Body() {
                     Delete photo
                   </button>
                 </div>
-                <input id="headerAccountPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-                {' '}
-                <span className="nav-profile-notice" id="headerAccountPhotoStatus" role="status" aria-live="polite" hidden></span>
-                {' '}
+                <input id="headerAccountPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />{' '}
+                <span className="nav-profile-notice" id="headerAccountPhotoStatus" role="status" aria-live="polite" hidden></span>{' '}
                 <a className="nav-profile-item" id="headerAccountDashboardLink" href="/?myForms=1" role="menuitem" hidden>
                   Dashboard
-                </a>
-                {' '}
+                </a>{' '}
                 <div className="nav-profile-dashboard-choices" id="headerDashboardChoices" hidden>
                   <span className="nav-profile-dashboard-label">My dashboards</span>
                   <div id="headerDashboardChoiceList"></div>
                   <span id="headerDashboardSwitchStatus" className="visually-hidden" role="status" aria-live="polite"></span>
-                </div>
-                {' '}
+                </div>{' '}
                 <a className="nav-profile-item" id="headerStudentFormsLink" href="/?myForms=1&section=forms" role="menuitem">
                   Forms
-                </a>
-                {' '}
+                </a>{' '}
                 <a className="nav-profile-item" id="headerPersonalAttendanceLink" href="/pages/attendance-qr.html" role="menuitem" hidden>
                   My attendance QR
-                </a>
-                {' '}
-                <a className="nav-profile-item" id="headerAttendanceScannerLink" href="/pages/attendance-scanner.html" role="menuitem" hidden>
+                </a>{' '}
+                <a
+                  className="nav-profile-item"
+                  id="headerAttendanceScannerLink"
+                  href="/pages/attendance-scanner.html"
+                  role="menuitem"
+                  hidden
+                >
                   Attendance scanner
-                </a>
-                {' '}
-                <a className="nav-profile-item" id="headerAttendanceUsherTaskLink" href="/pages/my-attendance-task.html" role="menuitem" hidden>
+                </a>{' '}
+                <a
+                  className="nav-profile-item"
+                  id="headerAttendanceUsherTaskLink"
+                  href="/pages/my-attendance-task.html"
+                  role="menuitem"
+                  hidden
+                >
                   Attendance usher task
-                </a>
-                {' '}
+                </a>{' '}
                 <button className="nav-profile-item" id="headerNotificationToggle" type="button" role="menuitem" hidden>
                   Turn on notifications
-                </button>
-                {' '}
-                <span className="nav-profile-notice" id="headerNotificationStatus" role="status" aria-live="polite" hidden></span>
-                {' '}
+                </button>{' '}
+                <span className="nav-profile-notice" id="headerNotificationStatus" role="status" aria-live="polite" hidden></span>{' '}
                 <button className="nav-profile-item" id="headerStudentSignoutBtn" type="button" role="menuitem">
                   Sign out
                 </button>

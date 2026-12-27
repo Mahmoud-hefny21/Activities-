@@ -14,7 +14,10 @@
       link.href = '/pages/workflow.html';
       link.textContent = 'Approval requests';
       sidebar.append(link);
-    } catch { /* Existing dashboards remain usable during a workflow outage. */ }
+    } catch {
+      /* Existing dashboards remain usable during a workflow outage. */
+    }
   }
-  if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(mount); else void mount();
+  if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(mount);
+  else void mount();
 })();

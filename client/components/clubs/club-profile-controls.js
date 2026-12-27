@@ -5,14 +5,19 @@ export function bindClubProfileControls(clubDetail, club, applyForClub) {
   const normalizedClubId = Number(club.id);
   clubDetail.querySelector('[data-action="apply-club"]').addEventListener('click', () => applyForClub(normalizedClubId));
   // Section tabs: jump to Overview / Events / Feed / Sponsors / Booths; hide tabs for empty sections.
-  clubDetail.querySelectorAll('[data-club-tab]').forEach((tab) => {
+  clubDetail.querySelectorAll('[data-club-tab]').forEach(tab => {
     const type = tab.dataset.clubTab;
-    const target = type ? clubDetail.querySelector(`[data-club-content-type="${type}"]`) : clubDetail.querySelector('.club-profile-overview');
+    const target = type
+      ? clubDetail.querySelector(`[data-club-content-type="${type}"]`)
+      : clubDetail.querySelector('.club-profile-overview');
     if (!target) return;
-    tab.addEventListener('click', (event) => {
+    tab.addEventListener('click', event => {
       event.preventDefault();
-      clubDetail.querySelectorAll('[data-club-tab]').forEach((item) => item.classList.toggle('is-active', item === tab));
-      target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      clubDetail.querySelectorAll('[data-club-tab]').forEach(item => item.classList.toggle('is-active', item === tab));
+      target.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
     });
   });
   // Long descriptions show three lines first; "Read more" opens the rest.
@@ -20,7 +25,9 @@ export function bindClubProfileControls(clubDetail, club, applyForClub) {
   const readMore = clubDetail.querySelector('[data-action="read-more"]');
   if (description && readMore) {
     description.classList.add('is-clamped');
-    requestAnimationFrame(() => { readMore.hidden = description.scrollHeight <= description.clientHeight + 2; });
+    requestAnimationFrame(() => {
+      readMore.hidden = description.scrollHeight <= description.clientHeight + 2;
+    });
     readMore.addEventListener('click', () => {
       const open = description.classList.toggle('is-clamped') === false;
       readMore.textContent = open ? 'Show less' : 'Read more';
@@ -30,14 +37,18 @@ export function bindClubProfileControls(clubDetail, club, applyForClub) {
   // Rating needs a signed-in student: guests go to sign in, then come straight back to this rating.
   clubDetail.querySelector('[data-action="rate-club"]').addEventListener('click', async () => {
     const session = await studentSessionState();
-    if (session !== 'student') { window.location.assign(studentSignInUrl(`/?rate=${normalizedClubId}`, session === 'staff')); return; }
+    if (session !== 'student') {
+      window.location.assign(studentSignInUrl(`/?rate=${normalizedClubId}`, session === 'staff'));
+      return;
+    }
     ratingDialog.showModal();
   });
   clubDetail.querySelector('[data-action="close-rating"]').addEventListener('click', () => ratingDialog.close());
-  ratingDialog.addEventListener('click', (event) => {
+  ratingDialog.addEventListener('click', event => {
     if (event.target !== ratingDialog) return;
     const bounds = ratingDialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) ratingDialog.close();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)
+      ratingDialog.close();
   });
 
   clubDetail.querySelectorAll('.detail-club-cards .club-card').forEach(card => {
@@ -79,18 +90,20 @@ export function bindClubProfileControls(clubDetail, club, applyForClub) {
   };
   window.addEventListener('resize', resizeCarousels, { passive: true });
   // Opens the site calendar filtered to this club: its events plus its approved year plan.
-  clubDetail.querySelector('[data-action="show-year-plan"]').addEventListener('click', async (event) => {
+  clubDetail.querySelector('[data-action="show-year-plan"]').addEventListener('click', async event => {
     const button = event.currentTarget;
     button.setAttribute('aria-busy', 'true');
     let plan = [];
     try {
       const response = await fetch(`/api/clubs/${encodeURIComponent(normalizedClubId)}/year-plan`, { cache: 'no-store' });
       if (response.ok) plan = (await response.json()).entries || [];
-    } catch { /* Still open the calendar with the club's events. */ }
+    } catch {
+      /* Still open the calendar with the club's events. */
+    }
     button.removeAttribute('aria-busy');
     window.openClubCalendar?.(club, plan);
   });
-  clubDetail.querySelectorAll('.event-info-btn').forEach((btn) => {
+  clubDetail.querySelectorAll('.event-info-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const section = CLUB_CONTENT_SECTIONS.find(section => section.key === btn.dataset.contentSection);
       const index = Number(btn.dataset.contentIndex);

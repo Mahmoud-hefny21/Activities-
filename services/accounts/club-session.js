@@ -17,18 +17,27 @@ function getStaffDashboardOptions(account) {
   const clubName = clubId => site.clubs.find(club => Number(club.id) === clubId)?.name || '';
   return staffRoleAssignments(account).flatMap(({ role, clubId, committee, assignedClubIds }) => {
     const href = staffRoute(role);
-    const advisorClubs = role === 'supervisor'
-      ? [...new Set(assignedClubIds.filter(id => Number.isSafeInteger(id) && id > 0))] : [];
+    const advisorClubs = role === 'supervisor' ? [...new Set(assignedClubIds.filter(id => Number.isSafeInteger(id) && id > 0))] : [];
     if (advisorClubs.length) {
       return advisorClubs.map(id => ({
-        role, clubId: id, committee, label: STAFF_ROLE_LABELS.supervisor, href: `${href}?club=${id}`, clubName: clubName(id)
+        role,
+        clubId: id,
+        committee,
+        label: STAFF_ROLE_LABELS.supervisor,
+        href: `${href}?club=${id}`,
+        clubName: clubName(id)
       }));
     }
-    return [{
-      role, clubId, committee,
-      label: account.customRoles?.find(item => item.key === role)?.name || STAFF_ROLE_LABELS[role] || role,
-      href, clubName: ['president', 'vice_president', 'head'].includes(role) ? clubName(clubId) : ''
-    }];
+    return [
+      {
+        role,
+        clubId,
+        committee,
+        label: account.customRoles?.find(item => item.key === role)?.name || STAFF_ROLE_LABELS[role] || role,
+        href,
+        clubName: ['president', 'vice_president', 'head'].includes(role) ? clubName(clubId) : ''
+      }
+    ];
   });
 }
 
@@ -39,7 +48,9 @@ async function staffDashboardOptionsWithNames(account) {
   try {
     const decorated = await require('../staff/custom-staff-access').decorateCustomStaff(account);
     return decorated ? getStaffDashboardOptions(decorated) : [];
-  } catch { return getStaffDashboardOptions(account); }
+  } catch {
+    return getStaffDashboardOptions(account);
+  }
 }
 
 // Club routes opened by the administrator without a club role chosen act as a club president.
@@ -55,9 +66,11 @@ async function adminClubFallbackAccount(req, res) {
 async function requireClubAuth(req, res, next) {
   try {
     let account = await getClubAccountFromRequest(req, res);
-    const clubRole = value => value && !['supervisor', 'miu_events', 'software_development'].includes(value.role) && !value.role.startsWith('custom_');
+    const clubRole = value =>
+      value && !['supervisor', 'miu_events', 'software_development'].includes(value.role) && !value.role.startsWith('custom_');
     // The administrator never meets "use your assigned dashboard": without a club role chosen, it acts as a president.
-    if (!clubRole(account) && typeof adminClubFallbackAccount === 'function') account = await adminClubFallbackAccount(req, res) || account;
+    if (!clubRole(account) && typeof adminClubFallbackAccount === 'function')
+      account = (await adminClubFallbackAccount(req, res)) || account;
     if (!account) return res.status(401).json({ message: 'Club sign-in required.' });
     if (!clubRole(account)) return res.status(403).json({ message: 'Use your assigned dashboard for access.' });
     req.clubAccount = account;

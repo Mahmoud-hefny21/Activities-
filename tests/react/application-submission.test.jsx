@@ -20,9 +20,14 @@ test('the React application submission listener reports failure and closes after
   form.elements.namedItem('firstName').value = 'Test';
   form.elements.namedItem('lastName').value = 'Student';
   const remember = vi.fn();
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({ message: 'Try again.' }) })
-    .mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ application: { id: 17, clubId: 3 }, managementToken: 'fixture' }) });
+    .mockResolvedValueOnce({
+      ok: true,
+      status: 201,
+      json: async () => ({ application: { id: 17, clubId: 3 }, managementToken: 'fixture' })
+    });
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('applicationForm', form);
   vi.stubGlobal('applicantPhotoInput', container.querySelector('#applicantPhotoInput'));
@@ -32,12 +37,16 @@ test('the React application submission listener reports failure and closes after
   vi.stubGlobal('rememberMyForm', remember);
   submission.version = 1;
 
-  await act(async () => { fireEvent.submit(form); });
+  await act(async () => {
+    fireEvent.submit(form);
+  });
   expect(feedback.textContent).toBe('Try again.');
   expect(feedback.classList.contains('is-error')).toBe(true);
   expect(form.elements.namedItem('firstName').value).toBe('Test');
   expect(remember).not.toHaveBeenCalled();
-  await act(async () => { fireEvent.submit(form); });
+  await act(async () => {
+    fireEvent.submit(form);
+  });
   expect(feedback.textContent).toBe('Your application to Art Club was submitted.');
   expect(form.elements.namedItem('firstName').value).toBe('');
   expect(remember).toHaveBeenCalledWith(17, 'fixture');

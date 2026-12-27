@@ -9,7 +9,7 @@ function feedEntryKey(clubId, collection, item) {
   const requestId = Number(item.requestId);
   if (Number.isSafeInteger(requestId) && requestId > 0) return `${clubId}.${collection}.r${requestId}`;
   // Legacy items have no request ID. Use published fields that survive media rewrites and reordering.
-  const values = legacyFields.map(field => item[field] instanceof Date ? item[field].toISOString() : String(item[field] ?? ''));
+  const values = legacyFields.map(field => (item[field] instanceof Date ? item[field].toISOString() : String(item[field] ?? '')));
   const digest = createHash('sha256').update(JSON.stringify(values)).digest('hex').slice(0, 32);
   return `${clubId}.${collection}.h${digest}`;
 }

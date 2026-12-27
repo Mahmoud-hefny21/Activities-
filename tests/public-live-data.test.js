@@ -4,12 +4,24 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 function browser(storage = new Map(), fetcher = async () => new Response('[]'), origin = 'https://example.test') {
-  const timers = new Map(), events = {}, documentEvents = {}, sources = [];
+  const timers = new Map(),
+    events = {},
+    documentEvents = {},
+    sources = [];
   let id = 0;
-  const listen = target => (key, fn) => { (target[key] ||= []).push(fn); };
+  const listen = target => (key, fn) => {
+    (target[key] ||= []).push(fn);
+  };
   class EventSource {
-    constructor(url) { this.url = url; this.events = {}; this.addEventListener = listen(this.events); sources.push(this); }
-    close() { this.closed = true; }
+    constructor(url) {
+      this.url = url;
+      this.events = {};
+      this.addEventListener = listen(this.events);
+      sources.push(this);
+    }
+    close() {
+      this.closed = true;
+    }
     send(type, keys = [], token = 'resume-token') {
       for (const fn of this.events[type] || []) fn({ data: JSON.stringify({ keys }), lastEventId: token });
     }
@@ -19,39 +31,66 @@ function browser(storage = new Map(), fetcher = async () => new Response('[]'), 
   const navigator = { onLine: true };
   const window = { fetch: fetcher, addEventListener: listen(events) };
   vm.runInNewContext(fs.readFileSync('public/assets/js/public-live-data.js', 'utf8'), {
-    window, document, navigator, location, Request, Response, URL, EventSource, AbortController,
+    window,
+    document,
+    navigator,
+    location,
+    Request,
+    Response,
+    URL,
+    EventSource,
+    AbortController,
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
-    setTimeout: (fn, delay = 0) => { timers.set(++id, { fn, delay }); return id; }, clearTimeout: key => timers.delete(key)
+    setTimeout: (fn, delay = 0) => {
+      timers.set(++id, { fn, delay });
+      return id;
+    },
+    clearTimeout: key => timers.delete(key)
   });
   return {
-    window, sources, storage, document, navigator,
+    window,
+    sources,
+    storage,
+    document,
+    navigator,
     emit: (type, event = {}) => (events[type] || []).forEach(fn => fn(event)),
-    visibility(value) { document.visibilityState = value; (documentEvents.visibilitychange || []).forEach(fn => fn()); },
+    visibility(value) {
+      document.visibilityState = value;
+      (documentEvents.visibilitychange || []).forEach(fn => fn());
+    },
     async flush() {
       for (let turn = 0; turn < 20; turn++) {
-        const tasks = [...timers.values()]; timers.clear(); tasks.forEach(task => task.fn());
+        const tasks = [...timers.values()];
+        timers.clear();
+        tasks.forEach(task => task.fn());
         await new Promise(resolve => setImmediate(resolve));
       }
     },
     runTimer(delay) {
       const [key, task] = [...timers].find(([, value]) => value.delay === delay) || [];
       if (key === undefined) return false;
-      timers.delete(key); task.fn(); return true;
+      timers.delete(key);
+      task.fn();
+      return true;
     },
     timers
   };
 }
-const seed = () => new Map([
-  ['miu-public-clubs-v1', JSON.stringify({ data: [{ id: 1, name: 'Saved' }] })],
-  ['miu-public-university-content-v1', JSON.stringify({ data: [{ id: 2 }] })],
-  ['miu:public-live-token', 'old-token']
-]);
+const seed = () =>
+  new Map([
+    ['miu-public-clubs-v1', JSON.stringify({ data: [{ id: 1, name: 'Saved' }] })],
+    ['miu-public-university-content-v1', JSON.stringify({ data: [{ id: 2 }] })],
+    ['miu:public-live-token', 'old-token']
+  ]);
 
 test('cached public data survives navigation and reopening without another download', async () => {
   let downloads = 0;
   const storage = seed();
   for (let visit = 0; visit < 2; visit++) {
-    const app = browser(storage, async () => { downloads++; return new Response('[]'); });
+    const app = browser(storage, async () => {
+      downloads++;
+      return new Response('[]');
+    });
     assert.equal((await (await app.window.fetch('/api/clubs?media=links')).json())[0].name, 'Saved');
     app.sources[0].send('ready');
     await app.flush();
@@ -62,7 +101,10 @@ test('cached public data survives navigation and reopening without another downl
 
 test('initial stream connection does not repeat initial reads, while a reconnect refreshes watchers', async () => {
   const downloads = [];
-  const app = browser(seed(), async url => { downloads.push(url); return new Response('[]'); });
+  const app = browser(seed(), async url => {
+    downloads.push(url);
+    return new Response('[]');
+  });
   app.window.miuLiveData.watch(() => app.window.fetch('/api/clubs?media=links', { cache: 'no-store' }));
   await app.flush();
   assert.deepEqual(downloads, [], 'The page owns its first public-data read');
@@ -75,7 +117,10 @@ test('initial stream connection does not repeat initial reads, while a reconnect
 
 test('a change downloads only the affected dataset and coalesces simultaneous reads', async () => {
   const downloads = [];
-  const app = browser(seed(), async url => { downloads.push(url); return new Response('[{"id":1,"name":"Updated"}]'); });
+  const app = browser(seed(), async url => {
+    downloads.push(url);
+    return new Response('[{"id":1,"name":"Updated"}]');
+  });
   app.window.miuLiveData.watch(async () => {
     await Promise.all([
       app.window.fetch('/api/clubs?media=links'),
@@ -93,7 +138,10 @@ test('a change downloads only the affected dataset and coalesces simultaneous re
 
 test('private APIs always use the network and failed refreshes remain dirty for reconnection', async () => {
   const downloads = [];
-  const app = browser(seed(), async url => { downloads.push(url); return new Response('[]', { status: 503 }); });
+  const app = browser(seed(), async url => {
+    downloads.push(url);
+    return new Response('[]', { status: 503 });
+  });
   await app.window.fetch('/api/student/my-forms');
   await app.window.fetch('/api/clubs?media=links', { method: 'POST' });
   app.window.miuLiveData.watch(() => app.window.fetch('/api/clubs?media=links'));
@@ -106,15 +154,23 @@ test('private APIs always use the network and failed refreshes remain dirty for 
   await app.flush();
   assert.equal(app.sources.length, 2);
   assert.ok(app.sources[1].url.includes('since=resume-token'));
-  const path = url => { const parsed = new URL(url, 'https://example.test'); parsed.searchParams.delete('fresh'); return parsed.pathname + parsed.search; };
+  const path = url => {
+    const parsed = new URL(url, 'https://example.test');
+    parsed.searchParams.delete('fresh');
+    return parsed.pathname + parsed.search;
+  };
   assert.equal(downloads.filter(url => path(url) === '/api/clubs?media=links').length, 3);
 });
 
 test('explicit fresh reads bypass saved university data even before a live invalidation arrives', async () => {
   let downloads = 0;
-  const app = browser(seed(), async () => { downloads++; return new Response('[{"id":3,"title":"Current university event"}]'); });
+  const app = browser(seed(), async () => {
+    downloads++;
+    return new Response('[{"id":3,"title":"Current university event"}]');
+  });
   const result = await (await app.window.fetch('/api/university-content', { cache: 'no-store' })).json();
-  assert.equal(result[0].id, 3); assert.equal(downloads, 1);
+  assert.equal(result[0].id, 3);
+  assert.equal(downloads, 1);
   assert.equal(JSON.parse(app.storage.get('miu-public-university-content-v1')).data[0].id, 3);
 });
 
@@ -122,7 +178,11 @@ test('transient stream reconnects keep the cache; bounded fallback refreshes onl
   const app = browser(seed());
   await app.flush();
   app.sources[0].send('error');
-  assert.equal(app.storage.get('miu:public-dirty:universityContent'), undefined, 'A short reconnect gap does not invalidate usable cached content');
+  assert.equal(
+    app.storage.get('miu:public-dirty:universityContent'),
+    undefined,
+    'A short reconnect gap does not invalidate usable cached content'
+  );
   assert.equal(app.sources[0].closed, true, 'Browser automatic reconnect is replaced by controlled retries');
   assert.equal(app.timers.size, 2, 'One reconnect and one fallback are scheduled');
   assert.ok(app.runTimer(1500), 'The first reconnect is quick');
@@ -145,11 +205,15 @@ test('transient stream reconnects keep the cache; bounded fallback refreshes onl
 test('localhost checks revisions with short requests and preserves the cursor after a failure', async () => {
   const urls = [];
   const storage = seed();
-  const app = browser(storage, async url => {
-    urls.push(url);
-    if (urls.length === 2) throw new TypeError('Connection reset');
-    return Response.json({ keys: urls.length === 3 ? ['clubs'] : [], token: `revision-${urls.length}` });
-  }, 'http://localhost:1111');
+  const app = browser(
+    storage,
+    async url => {
+      urls.push(url);
+      if (urls.length === 2) throw new TypeError('Connection reset');
+      return Response.json({ keys: urls.length === 3 ? ['clubs'] : [], token: `revision-${urls.length}` });
+    },
+    'http://localhost:1111'
+  );
   const settle = () => new Promise(resolve => setImmediate(resolve));
   await settle();
   assert.equal(app.sources.length, 0);

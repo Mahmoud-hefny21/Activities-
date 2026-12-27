@@ -19,14 +19,16 @@ function cellText(value) {
   if (value instanceof Date) return value;
   if (typeof value === 'object') {
     if (value.result !== undefined) return cellText(value.result);
-    if (Array.isArray(value.richText)) return value.richText.map((part) => part.text).join('');
+    if (Array.isArray(value.richText)) return value.richText.map(part => part.text).join('');
     if (value.text !== undefined) return String(value.text);
     return '';
   }
   return value;
 }
 
-function pad(number) { return String(number).padStart(2, '0'); }
+function pad(number) {
+  return String(number).padStart(2, '0');
+}
 
 function toIsoDate(value) {
   const raw = cellText(value);
@@ -64,36 +66,48 @@ async function parseYearPlanWorkbook(buffer) {
   } catch {
     throw new YearPlanError('This file could not be read. Upload an .xlsx Excel file.');
   }
-  const sheet = workbook.worksheets.find((item) => item.actualRowCount > 0);
+  const sheet = workbook.worksheets.find(item => item.actualRowCount > 0);
   if (!sheet) throw new YearPlanError('The Excel file is empty.');
 
   // The column names are in the first rows: the template has its letterhead above them.
-  let headerRow = 0, columnIndex = {};
+  let headerRow = 0,
+    columnIndex = {};
   while (headerRow < Math.min(10, sheet.rowCount) && !(columnIndex.title && columnIndex.date && columnIndex.description)) {
     columnIndex = {};
     sheet.getRow(++headerRow).eachCell((cell, index) => {
       const name = String(cellText(cell.value)).trim().toLowerCase();
-      const column = COLUMNS.find((item) => item.aliases.includes(name));
+      const column = COLUMNS.find(item => item.aliases.includes(name));
       if (column && !columnIndex[column.key]) columnIndex[column.key] = index;
     });
   }
   if (!columnIndex.title || !columnIndex.date || !columnIndex.description) {
-    throw new YearPlanError('The file must have the columns "Event Name", "Date" and "Description". Download the template to see the layout.');
+    throw new YearPlanError(
+      'The file must have the columns "Event Name", "Date" and "Description". Download the template to see the layout.'
+    );
   }
 
   const entries = [];
   const skipped = [];
   for (let rowNumber = headerRow + 1; rowNumber <= sheet.rowCount; rowNumber += 1) {
     const row = sheet.getRow(rowNumber);
-    const read = (key) => (columnIndex[key] ? row.getCell(columnIndex[key]).value : '');
+    const read = key => (columnIndex[key] ? row.getCell(columnIndex[key]).value : '');
     const title = cleanText(read('title'), TEXT_LIMITS.title);
     const dateValue = read('date');
     const description = cleanText(read('description'), TEXT_LIMITS.description);
     if (!title && cellText(dateValue) === '' && !description) continue;
     const date = toIsoDate(dateValue);
-    if (!title) { skipped.push({ row: rowNumber, reason: 'Event name is empty.' }); continue; }
-    if (!date) { skipped.push({ row: rowNumber, reason: 'Date is missing or not a valid date.' }); continue; }
-    if (!description) { skipped.push({ row: rowNumber, reason: 'Description is empty.' }); continue; }
+    if (!title) {
+      skipped.push({ row: rowNumber, reason: 'Event name is empty.' });
+      continue;
+    }
+    if (!date) {
+      skipped.push({ row: rowNumber, reason: 'Date is missing or not a valid date.' });
+      continue;
+    }
+    if (!description) {
+      skipped.push({ row: rowNumber, reason: 'Description is empty.' });
+      continue;
+    }
     entries.push({ date, title, description });
     if (entries.length > MAX_PLAN_ROWS) throw new YearPlanError(`A year plan can have at most ${MAX_PLAN_ROWS} activities.`);
   }
@@ -103,11 +117,20 @@ async function parseYearPlanWorkbook(buffer) {
 }
 
 async function buildYearPlanTemplate() {
-  const workbook = newWorkbook(), year = new Date().getFullYear();
-  formatSheet(workbook, [COLUMNS.map((column) => column.label), ...[
-    { title: 'Orientation day', date: `${year}-10-15`, description: 'Meet the board and the committees.' },
-    { title: 'Training workshop', date: `${year}-11-03`, description: 'Hands-on training for new members.' }
-  ].map((example) => COLUMNS.map((column) => example[column.key]))], 'Year plan', { title: 'Club Year Plan', subtitle: 'One activity in each row.' });
+  const workbook = newWorkbook(),
+    year = new Date().getFullYear();
+  formatSheet(
+    workbook,
+    [
+      COLUMNS.map(column => column.label),
+      ...[
+        { title: 'Orientation day', date: `${year}-10-15`, description: 'Meet the board and the committees.' },
+        { title: 'Training workshop', date: `${year}-11-03`, description: 'Hands-on training for new members.' }
+      ].map(example => COLUMNS.map(column => example[column.key]))
+    ],
+    'Year plan',
+    { title: 'Club Year Plan', subtitle: 'One activity in each row.' }
+  );
   return workbook.xlsx.writeBuffer();
 }
 

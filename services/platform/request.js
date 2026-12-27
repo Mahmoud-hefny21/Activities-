@@ -11,7 +11,13 @@ function isSameOriginRequest(req) {
 
 function requestCookie(req, name) {
   const prefix = `${name}=`;
-  return String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith(prefix))?.slice(prefix.length) || '';
+  return (
+    String(req.headers.cookie || '')
+      .split(';')
+      .map(part => part.trim())
+      .find(part => part.startsWith(prefix))
+      ?.slice(prefix.length) || ''
+  );
 }
 
 module.exports = { secureCookieSuffix, isSameOriginRequest, requestCookie };

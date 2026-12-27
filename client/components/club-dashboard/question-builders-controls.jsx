@@ -11,35 +11,71 @@ export function initializeQuestionBuilders() {
   const HOURS = ['1–3 hours', '4–6 hours', '7–10 hours', 'More than 10 hours'];
   // Ready questions for the application form (the standard fields such as motivation are already on every form).
   const APPLICATION_QUESTION_TEMPLATES = [
-    { label: 'Which year are you in?', type: 'select', required: true, options: ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year'] },
+    {
+      label: 'Which year are you in?',
+      type: 'select',
+      required: true,
+      options: ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year']
+    },
     { label: 'How many hours per week can you give to the club?', type: 'select', required: true, options: HOURS },
     { label: 'Have you been a member of a student club before?', type: 'select', required: false, options: ['Yes', 'No'] },
     { label: 'Tell us about any experience related to this committee', type: 'textarea', required: false },
     { label: 'What skills would you bring to the team?', type: 'textarea', required: false },
     { label: 'Link to your LinkedIn or portfolio', type: 'text', required: false },
-    { label: 'How did you hear about us?', type: 'select', required: false, options: ['Instagram', 'Facebook', 'A friend', 'Club booth', 'Other'] }
+    {
+      label: 'How did you hear about us?',
+      type: 'select',
+      required: false,
+      options: ['Instagram', 'Facebook', 'A friend', 'Club booth', 'Other']
+    }
   ];
   // The standard interview evaluation used by clubs.
   const INTERVIEW_TEMPLATE = [
-    { title: 'First impression', questions: [
-      { label: 'Communication skills', type: 'select', required: true, options: RATING },
-      { label: 'Confidence', type: 'select', required: true, options: RATING },
-      { label: 'Punctuality and appearance', type: 'select', required: false, options: RATING }] },
-    { title: 'Motivation and commitment', questions: [
-      { label: 'Why does the applicant want to join?', type: 'textarea', required: true },
-      { label: 'Hours per week they can commit', type: 'select', required: true, options: HOURS },
-      { label: 'Teamwork', type: 'select', required: false, options: RATING }] },
-    { title: 'Skills and experience', questions: [
-      { label: 'Relevant skills or experience', type: 'textarea', required: false },
-      { label: 'Fit for the chosen committee', type: 'select', required: true, options: RATING }] },
-    { title: 'Final decision', questions: [
-      { label: 'Overall rating', type: 'select', required: true, options: ['1 – Poor', '2 – Fair', '3 – Good', '4 – Very good', '5 – Excellent'] },
-      { label: 'Recommendation', type: 'select', required: true, options: ['Accept', 'Waiting list', 'Reject'] },
-      { label: 'Interviewer notes', type: 'textarea', required: false }] }
+    {
+      title: 'First impression',
+      questions: [
+        { label: 'Communication skills', type: 'select', required: true, options: RATING },
+        { label: 'Confidence', type: 'select', required: true, options: RATING },
+        { label: 'Punctuality and appearance', type: 'select', required: false, options: RATING }
+      ]
+    },
+    {
+      title: 'Motivation and commitment',
+      questions: [
+        { label: 'Why does the applicant want to join?', type: 'textarea', required: true },
+        { label: 'Hours per week they can commit', type: 'select', required: true, options: HOURS },
+        { label: 'Teamwork', type: 'select', required: false, options: RATING }
+      ]
+    },
+    {
+      title: 'Skills and experience',
+      questions: [
+        { label: 'Relevant skills or experience', type: 'textarea', required: false },
+        { label: 'Fit for the chosen committee', type: 'select', required: true, options: RATING }
+      ]
+    },
+    {
+      title: 'Final decision',
+      questions: [
+        {
+          label: 'Overall rating',
+          type: 'select',
+          required: true,
+          options: ['1 – Poor', '2 – Fair', '3 – Good', '4 – Very good', '5 – Excellent']
+        },
+        { label: 'Recommendation', type: 'select', required: true, options: ['Accept', 'Waiting list', 'Reject'] },
+        { label: 'Interviewer notes', type: 'textarea', required: false }
+      ]
+    }
   ];
   const newKey = prefix => `${prefix}_${crypto.randomUUID().replaceAll('-', '')}`;
-  const newQuestion = (template = {}) => ({ key: newKey('q'), label: template.label || '', type: template.type || 'text',
-    required: Boolean(template.required), options: Array.isArray(template.options) ? [...template.options] : [] });
+  const newQuestion = (template = {}) => ({
+    key: newKey('q'),
+    label: template.label || '',
+    type: template.type || 'text',
+    required: Boolean(template.required),
+    options: Array.isArray(template.options) ? [...template.options] : []
+  });
   const cloneQuestion = question => ({ ...question, options: Array.isArray(question.options) ? [...question.options] : [] });
   // Turns editor state into the saved shape, or explains the first problem (and which input to focus).
   function cleanQuestions(questions, where = '') {
@@ -53,7 +89,8 @@ export function initializeQuestionBuilders() {
       if (question.type === 'select') {
         options = question.options.map(option => String(option || '').trim()).filter(Boolean);
         if (options.length < 2) return { error: `Add at least two choices to ${name}.`, index, focus: '[data-qo]' };
-        if (new Set(options.map(option => option.toLowerCase())).size !== options.length) return { error: `Each choice in ${name} must be different.`, index, focus: '[data-qo]' };
+        if (new Set(options.map(option => option.toLowerCase())).size !== options.length)
+          return { error: `Each choice in ${name} must be different.`, index, focus: '[data-qo]' };
       }
       cleaned.push({ key: question.key, label, type: question.type, required: Boolean(question.required), options });
     }
@@ -71,7 +108,8 @@ export function initializeQuestionBuilders() {
       const action = event.target.closest('[data-qb]')?.dataset.qb;
       if (!action) return false;
       if (action === 'up' && index > 0) [questions[index - 1], questions[index]] = [questions[index], questions[index - 1]];
-      else if (action === 'down' && index < questions.length - 1) [questions[index + 1], questions[index]] = [questions[index], questions[index + 1]];
+      else if (action === 'down' && index < questions.length - 1)
+        [questions[index + 1], questions[index]] = [questions[index], questions[index + 1]];
       else if (action === 'remove') questions.splice(index, 1);
       else if (action === 'add-option') {
         if (question.options.length < 2) question.options = [...question.options, '', ''].slice(0, 2);
@@ -79,8 +117,14 @@ export function initializeQuestionBuilders() {
       } else if (action === 'remove-option') {
         question.options.splice(Number(event.target.closest('li').querySelector('[data-qo]').dataset.qo), 1);
       } else return false;
-      const focusAfter = action === 'add-option' ? { q: index, option: question.options.length - 1 }
-        : action === 'up' ? { q: index - 1, tool: 'up' } : action === 'down' ? { q: index + 1, tool: 'down' } : null;
+      const focusAfter =
+        action === 'add-option'
+          ? { q: index, option: question.options.length - 1 }
+          : action === 'up'
+            ? { q: index - 1, tool: 'up' }
+            : action === 'down'
+              ? { q: index + 1, tool: 'down' }
+              : null;
       rerender(focusAfter);
       return true;
     }
@@ -89,7 +133,8 @@ export function initializeQuestionBuilders() {
     else if (property === 'label') question.label = event.target.value;
     else if (property === 'type') {
       question.type = event.target.value;
-      if (question.type === 'select' && question.options.filter(option => option.trim()).length < 2) question.options = [...question.options.filter(option => option.trim()), '', ''].slice(0, Math.max(2, question.options.length));
+      if (question.type === 'select' && question.options.filter(option => option.trim()).length < 2)
+        question.options = [...question.options.filter(option => option.trim()), '', ''].slice(0, Math.max(2, question.options.length));
       if (event.type === 'change') rerender({ q: index, type: true });
     } else if (event.target.dataset.qo !== undefined) question.options[Number(event.target.dataset.qo)] = event.target.value;
     else return false;
@@ -99,9 +144,14 @@ export function initializeQuestionBuilders() {
   function focusAfterRender(list, focus) {
     if (!focus) return;
     const card = list.querySelector(`[data-q="${focus.q}"]`) || list.querySelector('[data-q]:last-of-type');
-    const target = focus.option !== undefined ? card?.querySelector(`[data-qo="${focus.option}"]`)
-      : focus.tool ? (card?.querySelector(`[data-qb="${focus.tool}"]:not(:disabled)`) || card?.querySelector('[data-qp="label"]'))
-        : focus.type ? card?.querySelector('[data-qp="type"]') : card?.querySelector('[data-qp="label"]');
+    const target =
+      focus.option !== undefined
+        ? card?.querySelector(`[data-qo="${focus.option}"]`)
+        : focus.tool
+          ? card?.querySelector(`[data-qb="${focus.tool}"]:not(:disabled)`) || card?.querySelector('[data-qp="label"]')
+          : focus.type
+            ? card?.querySelector('[data-qp="type"]')
+            : card?.querySelector('[data-qp="label"]');
     target?.focus();
     if (focus.scroll) card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -125,7 +175,8 @@ export function initializeQuestionBuilders() {
   function updateQuestionScope(kind, result) {
     const select = questionEditorScope(kind);
     select.replaceChildren();
-    if (!ownCommitteeOnly(state.clubAccount, 'recruitment')) select.add(new Option(kind === 'application' ? 'Whole club' : 'Club interviews', ''));
+    if (!ownCommitteeOnly(state.clubAccount, 'recruitment'))
+      select.add(new Option(kind === 'application' ? 'Whole club' : 'Club interviews', ''));
     for (const committee of result.committees || []) select.add(new Option(committee, committee));
     if (Array.isArray(result.committees) && result.committees.length && typeof state === 'object' && state) {
       const merged = new Map();
@@ -138,7 +189,8 @@ export function initializeQuestionBuilders() {
     }
     select.value = result.committee || '';
     select.disabled = ownCommitteeOnly(state.clubAccount, 'recruitment');
-    if (kind === 'application') document.getElementById('presidentApplicationIntro').closest('.field-group').classList.toggle('hidden', Boolean(result.committee));
+    if (kind === 'application')
+      document.getElementById('presidentApplicationIntro').closest('.field-group').classList.toggle('hidden', Boolean(result.committee));
   }
   for (const kind of ['application', 'interview']) {
     questionEditorScope(kind)?.addEventListener('change', () => {
@@ -153,7 +205,9 @@ export function initializeQuestionBuilders() {
     button.disabled = true;
     setQuestionFeedback('presidentFormFeedback', 'Loading questions…');
     try {
-      const scope = ownCommitteeOnly(state.clubAccount, 'recruitment') ? state.clubAccount.committee : questionEditorScope('application').value;
+      const scope = ownCommitteeOnly(state.clubAccount, 'recruitment')
+        ? state.clubAccount.committee
+        : questionEditorScope('application').value;
       const response = await fetch('/api/club/application-form?committee=' + encodeURIComponent(scope || ''), { cache: 'no-store' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load your application form.');
@@ -165,7 +219,10 @@ export function initializeQuestionBuilders() {
       markQuestionFormDirty('application', false);
       setQuestionFeedback('presidentFormFeedback', '');
       button.disabled = false;
-    } catch (error) { setQuestionFeedback('presidentFormFeedback', error.message, true); throw error; }
+    } catch (error) {
+      setQuestionFeedback('presidentFormFeedback', error.message, true);
+      throw error;
+    }
   }
 
   function renderPresidentApplicationFields(focus = null) {
@@ -175,15 +232,23 @@ export function initializeQuestionBuilders() {
     document.getElementById('presidentQuestionCount').textContent = `${fields.length} of ${QUESTION_LIMIT} questions`;
     document.getElementById('addPresidentApplicationFieldBtn').disabled = fields.length >= QUESTION_LIMIT;
     const templates = document.getElementById('presidentQuestionTemplate');
-    const used = new Set(fields.map(field => String(field.label || '').trim().toLowerCase()));
+    const used = new Set(
+      fields.map(field =>
+        String(field.label || '')
+          .trim()
+          .toLowerCase()
+      )
+    );
     templates.disabled = fields.length >= QUESTION_LIMIT;
-    [...templates.options].slice(1).forEach(option => { option.disabled = used.has(APPLICATION_QUESTION_TEMPLATES[Number(option.value)].label.toLowerCase()); });
+    [...templates.options].slice(1).forEach(option => {
+      option.disabled = used.has(APPLICATION_QUESTION_TEMPLATES[Number(option.value)].label.toLowerCase());
+    });
     focusAfterRender(list, focus);
   }
 
   const presidentApplicationFieldList = document.getElementById('presidentApplicationFieldList');
   for (const type of ['click', 'input', 'change']) {
-    presidentApplicationFieldList.addEventListener(type, (event) => {
+    presidentApplicationFieldList.addEventListener(type, event => {
       if (type === 'input' && event.target.dataset.qp === 'type') return;
       if (editQuestionList(state.presidentApplicationFields, event, focus => renderPresidentApplicationFields(focus))) {
         event.target.classList?.remove('is-invalid');
@@ -196,7 +261,8 @@ export function initializeQuestionBuilders() {
   function questionListKeydown(event) {
     if (event.key !== 'Enter' || event.target.tagName !== 'INPUT' || event.target.type === 'checkbox') return;
     event.preventDefault();
-    if (event.target.dataset.qo !== undefined) event.target.closest('[data-q]')?.querySelector('[data-qb="add-option"]:not(:disabled)')?.click();
+    if (event.target.dataset.qo !== undefined)
+      event.target.closest('[data-q]')?.querySelector('[data-qb="add-option"]:not(:disabled)')?.click();
   }
   presidentApplicationFieldList.addEventListener('keydown', questionListKeydown);
 
@@ -210,13 +276,13 @@ export function initializeQuestionBuilders() {
     renderPresidentApplicationFields({ q: state.presidentApplicationFields.length - 1, scroll: true });
   }
   document.getElementById('addPresidentApplicationFieldBtn').addEventListener('click', () => addApplicationQuestion());
-  document.getElementById('presidentQuestionTemplate').addEventListener('change', (event) => {
+  document.getElementById('presidentQuestionTemplate').addEventListener('change', event => {
     const template = APPLICATION_QUESTION_TEMPLATES[Number(event.target.value)];
     event.target.value = '';
     if (template) addApplicationQuestion(template);
   });
 
-  document.getElementById('presidentFormEditor').addEventListener('submit', async (event) => {
+  document.getElementById('presidentFormEditor').addEventListener('submit', async event => {
     event.preventDefault();
     const button = document.getElementById('savePresidentApplicationFormBtn');
     if (button.disabled) return;
@@ -236,7 +302,8 @@ export function initializeQuestionBuilders() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           applicationIntro: document.getElementById('presidentApplicationIntro').value,
-          committee: questionEditorScope('application').value, version: state.applicationQuestionVersion,
+          committee: questionEditorScope('application').value,
+          version: state.applicationQuestionVersion,
           applicationFields: questions
         })
       });
@@ -246,10 +313,13 @@ export function initializeQuestionBuilders() {
       state.presidentApplicationFields = (result.applicationFields || []).map(cloneQuestion);
       renderPresidentApplicationFields();
       markQuestionFormDirty('application', false);
-      const club = state.clubs.find((item) => item.id === state.clubAccount.id);
+      const club = state.clubs.find(item => item.id === state.clubAccount.id);
       if (club) {
         club.applicationIntro = result.applicationIntro;
-        club.applicationFields = [...(club.applicationFields || []).filter(f => (f.committee || '') !== (result.committee || '')), ...result.applicationFields];
+        club.applicationFields = [
+          ...(club.applicationFields || []).filter(f => (f.committee || '') !== (result.committee || '')),
+          ...result.applicationFields
+        ];
       }
       setQuestionFeedback('presidentFormFeedback', 'Application form saved.');
     } catch (error) {
@@ -260,25 +330,35 @@ export function initializeQuestionBuilders() {
   });
 
   // ---- Interview form ----
-  function setInterviewFeedback(message, isError = false) { setQuestionFeedback('interviewFormFeedback', message, isError); }
+  function setInterviewFeedback(message, isError = false) {
+    setQuestionFeedback('interviewFormFeedback', message, isError);
+  }
 
   async function loadInterviewForm() {
     const button = document.getElementById('saveInterviewFormBtn');
     button.disabled = true;
     setInterviewFeedback('Loading questions…');
     try {
-      const scope = ownCommitteeOnly(state.clubAccount, 'recruitment') ? state.clubAccount.committee : questionEditorScope('interview').value;
+      const scope = ownCommitteeOnly(state.clubAccount, 'recruitment')
+        ? state.clubAccount.committee
+        : questionEditorScope('interview').value;
       const response = await fetch('/api/club/interview-form?committee=' + encodeURIComponent(scope || ''), { cache: 'no-store' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
       updateQuestionScope('interview', result);
       state.interviewQuestionVersion = result.version;
-      state.interviewSections = (result.sections || []).map(section => ({ ...section, questions: (section.questions || []).map(cloneQuestion) }));
+      state.interviewSections = (result.sections || []).map(section => ({
+        ...section,
+        questions: (section.questions || []).map(cloneQuestion)
+      }));
       renderInterviewSections();
       markQuestionFormDirty('interview', false);
       setInterviewFeedback('');
       button.disabled = false;
-    } catch (error) { setInterviewFeedback(error.message, true); throw error; }
+    } catch (error) {
+      setInterviewFeedback(error.message, true);
+      throw error;
+    }
   }
 
   function renderInterviewSections(focus = null) {
@@ -302,7 +382,7 @@ export function initializeQuestionBuilders() {
   const interviewSectionList = document.getElementById('interviewSectionList');
   interviewSectionList.addEventListener('keydown', questionListKeydown);
   for (const type of ['click', 'input', 'change']) {
-    interviewSectionList.addEventListener(type, async (event) => {
+    interviewSectionList.addEventListener(type, async event => {
       const sectionElement = event.target.closest('[data-s]');
       if (!sectionElement) return;
       const sectionIndex = Number(sectionElement.dataset.s);
@@ -313,27 +393,45 @@ export function initializeQuestionBuilders() {
         const action = event.target.closest('[data-qb]')?.dataset.qb;
         if (action === 'section-up' && sectionIndex > 0) {
           [sections[sectionIndex - 1], sections[sectionIndex]] = [sections[sectionIndex], sections[sectionIndex - 1]];
-          markQuestionFormDirty('interview'); renderInterviewSections({ s: sectionIndex - 1, sectionTool: 'section-up' }); return;
+          markQuestionFormDirty('interview');
+          renderInterviewSections({ s: sectionIndex - 1, sectionTool: 'section-up' });
+          return;
         }
         if (action === 'section-down' && sectionIndex < sections.length - 1) {
           [sections[sectionIndex + 1], sections[sectionIndex]] = [sections[sectionIndex], sections[sectionIndex + 1]];
-          markQuestionFormDirty('interview'); renderInterviewSections({ s: sectionIndex + 1, sectionTool: 'section-down' }); return;
+          markQuestionFormDirty('interview');
+          renderInterviewSections({ s: sectionIndex + 1, sectionTool: 'section-down' });
+          return;
         }
         if (action === 'remove-section') {
           const name = section.title.trim() || `Section ${sectionIndex + 1}`;
-          if (section.questions.length && !await confirmAction(`Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? You can undo with “Reload questions” before saving.`)) return;
+          if (
+            section.questions.length &&
+            !(await confirmAction(
+              `Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? You can undo with “Reload questions” before saving.`
+            ))
+          )
+            return;
           sections.splice(sectionIndex, 1);
-          markQuestionFormDirty('interview'); renderInterviewSections(); return;
+          markQuestionFormDirty('interview');
+          renderInterviewSections();
+          return;
         }
         if (action === 'add-question') {
-          if (section.questions.length >= QUESTION_LIMIT) return setInterviewFeedback(`A section can have up to ${QUESTION_LIMIT} questions.`, true);
+          if (section.questions.length >= QUESTION_LIMIT)
+            return setInterviewFeedback(`A section can have up to ${QUESTION_LIMIT} questions.`, true);
           section.questions.push(newQuestion());
           markQuestionFormDirty('interview');
-          renderInterviewSections({ s: sectionIndex, q: section.questions.length - 1, scroll: true }); return;
+          renderInterviewSections({ s: sectionIndex, q: section.questions.length - 1, scroll: true });
+          return;
         }
       }
       if (event.target.dataset.sp === 'title') {
-        if (type !== 'click') { section.title = event.target.value; event.target.classList.remove('is-invalid'); markQuestionFormDirty('interview'); }
+        if (type !== 'click') {
+          section.title = event.target.value;
+          event.target.classList.remove('is-invalid');
+          markQuestionFormDirty('interview');
+        }
         return;
       }
       if (type === 'input' && event.target.dataset.qp === 'type') return;
@@ -345,15 +443,19 @@ export function initializeQuestionBuilders() {
   }
 
   document.getElementById('addInterviewSectionBtn').addEventListener('click', () => {
-    if (state.interviewSections.length >= SECTION_LIMIT) return setInterviewFeedback(`An interview form can have up to ${SECTION_LIMIT} sections.`, true);
+    if (state.interviewSections.length >= SECTION_LIMIT)
+      return setInterviewFeedback(`An interview form can have up to ${SECTION_LIMIT} sections.`, true);
     state.interviewSections.push({ key: newKey('s'), title: '', questions: [newQuestion()] });
     markQuestionFormDirty('interview');
     renderInterviewSections({ s: state.interviewSections.length - 1, title: true, scroll: true });
   });
   document.getElementById('useInterviewTemplateBtn').addEventListener('click', () => {
-    if (state.interviewSections.length + INTERVIEW_TEMPLATE.length > SECTION_LIMIT) return setInterviewFeedback(`An interview form can have up to ${SECTION_LIMIT} sections.`, true);
+    if (state.interviewSections.length + INTERVIEW_TEMPLATE.length > SECTION_LIMIT)
+      return setInterviewFeedback(`An interview form can have up to ${SECTION_LIMIT} sections.`, true);
     const first = state.interviewSections.length;
-    state.interviewSections.push(...INTERVIEW_TEMPLATE.map(section => ({ key: newKey('s'), title: section.title, questions: section.questions.map(newQuestion) })));
+    state.interviewSections.push(
+      ...INTERVIEW_TEMPLATE.map(section => ({ key: newKey('s'), title: section.title, questions: section.questions.map(newQuestion) }))
+    );
     markQuestionFormDirty('interview');
     renderInterviewSections({ s: first, title: true, scroll: true });
     setInterviewFeedback('Template added. Save when ready.');
@@ -370,17 +472,22 @@ export function initializeQuestionBuilders() {
       if (!title) {
         setInterviewFeedback(`Give section ${sectionIndex + 1} a name.`, true);
         const input = sectionElement?.querySelector('[data-sp="title"]');
-        input?.classList.add('is-invalid'); input?.focus();
+        input?.classList.add('is-invalid');
+        input?.focus();
         return;
       }
       const { questions, error, index, focus } = cleanQuestions(section.questions, `section ${sectionIndex + 1}, `);
       if (error) {
         setInterviewFeedback(error, true);
         const field = sectionElement?.querySelector(`[data-q="${index}"] ${focus}`);
-        field?.classList.add('is-invalid'); field?.focus();
+        field?.classList.add('is-invalid');
+        field?.focus();
         return;
       }
-      for (const question of questions) { if (seen.has(question.key)) question.key = newKey('q'); seen.add(question.key); }
+      for (const question of questions) {
+        if (seen.has(question.key)) question.key = newKey('q');
+        seen.add(question.key);
+      }
       sections.push({ key: section.key, title, questions });
     }
     button.disabled = true;
@@ -394,7 +501,10 @@ export function initializeQuestionBuilders() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not save interview questions.');
       state.interviewQuestionVersion = result.version;
-      state.interviewSections = (result.sections || []).map(section => ({ ...section, questions: (section.questions || []).map(cloneQuestion) }));
+      state.interviewSections = (result.sections || []).map(section => ({
+        ...section,
+        questions: (section.questions || []).map(cloneQuestion)
+      }));
       renderInterviewSections();
       markQuestionFormDirty('interview', false);
       setInterviewFeedback('Interview form saved.');

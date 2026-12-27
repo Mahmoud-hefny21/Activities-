@@ -20,7 +20,8 @@ test('My Forms merges device and student forms, opens edits and reports removal 
   const account = { id: 1, application: { ...local.application, committee: 'Studio' }, canEdit: true };
   const locked = { id: 2, application: { clubId: 20, status: 'rejected' } };
   const ok = data => ({ ok: true, json: async () => data });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce(ok(local))
     .mockResolvedValueOnce(ok({ forms: [account, locked] }))

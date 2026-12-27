@@ -12,16 +12,30 @@ function guard({ staff = null, admin = false }) {
   const context = {
     getClubAccountFromRequest: async () => staff,
     isAdminSessionValid: async () => admin,
-    adminAuthState: { email: 'admin@miuegypt.edu.eg' }, getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg'
+    adminAuthState: { email: 'admin@miuegypt.edu.eg' },
+    getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg'
   };
   vm.createContext(context);
   vm.runInContext(code + '\nthis.requireAttendanceSessionManager = requireAttendanceSessionManager;', context);
   return context.requireAttendanceSessionManager;
 }
-const run = async (fn) => {
-  const req = {}, res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
+const run = async fn => {
+  const req = {},
+    res = {
+      statusCode: 200,
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(body) {
+        this.body = body;
+        return this;
+      }
+    };
   let nextCalled = false;
-  await fn(req, res, () => { nextCalled = true; });
+  await fn(req, res, () => {
+    nextCalled = true;
+  });
   return { req, res, nextCalled };
 };
 

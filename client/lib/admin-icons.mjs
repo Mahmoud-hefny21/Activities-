@@ -24,14 +24,16 @@ export const paths = {
   crown: '<path d="m3 6 5 4 4-7 4 7 5-4-2 12H5L3 6Zm2 15h14"/>',
   userCheck: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/>',
   userPlus: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-13v6m-3-3h6"/>',
-  addressBook: '<rect x="5" y="3" width="16" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/><circle cx="13" cy="10" r="2"/>',
+  addressBook:
+    '<rect x="5" y="3" width="16" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/><circle cx="13" cy="10" r="2"/>',
   megaphone: '<path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/>',
   calendarCheck: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/>',
   badgeCheck: '<path d="M9 3h6l2 3 4 1v6l-2 3-1 4-6 1-6-1-1-4-2-3V7l4-1 2-3Zm-1 9 3 3 5-6"/>',
   ticket: '<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm12 0v2m0 3v2m0 3v2"/>',
   sort: '<path d="M7 3v18m-4-4 4 4 4-4M17 21V3m-4 4 4-4 4 4"/>',
   form: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h2m4 0h4M7 12h2m4 0h4M7 17h2m4 0h4"/>',
-  messageStar: '<path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/><path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/>',
+  messageStar:
+    '<path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/><path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/>',
   vote: '<path d="m8 3 10 5-5 9-10-5L8 3Zm0 5 1 3 4-1M3 16v5h18v-5h-4"/>',
   trend: '<path d="M3 3v18h18M6 16l5-5 4 3 6-8m-5 0h5v5"/>',
   calendarChart: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 17v-3m5 3v-5m5 5v-2"/>',
@@ -45,7 +47,8 @@ export const paths = {
   flow: '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/>',
   scan: '<path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm6 1v2h2"/>',
   cap: '<path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/>',
-  sliders: '<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>',
+  sliders:
+    '<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>',
   grip: '<path d="M9 5v.01M15 5v.01M9 12v.01M15 12v.01M9 19v.01M15 19v.01" stroke-width="3"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',

@@ -14,15 +14,18 @@ test('loads homepage copy through the classic startup bridge and preserves defau
   const defaultTitleMarkup = title.innerHTML;
   const defaultText = subtitle.textContent;
   const success = settings => ({ ok: true, json: async () => settings });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false })
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce(success({}))
     .mockResolvedValueOnce(success({ title: '<b>Clubs</b>', subtitle: 'Explore student clubs.' }))
-    .mockResolvedValueOnce(success({
-      title: 'University Clubs',
-      subtitle: 'Explore all clubs and apply to the ones that match your interests.'
-    }));
+    .mockResolvedValueOnce(
+      success({
+        title: 'University Clubs',
+        subtitle: 'Explore all clubs and apply to the ones that match your interests.'
+      })
+    );
   vi.stubGlobal('fetch', fetch);
   expect(window.loadHomepageSettings).toBe(loadHomepageSettings);
 

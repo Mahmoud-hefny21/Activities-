@@ -1,7 +1,7 @@
 // The page at /pages/ask-ai.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { asset, AppIcons, CoreScripts, PageMeta, pageFrame, SiteFont } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export function Head() {
   return (
@@ -9,7 +9,7 @@ export function Head() {
       <PageMeta />
       <CoreScripts />
       <meta name="description" content="Ask questions about MIU student clubs, events, announcements, and applications." />
-      <title>{"Ask AI · MIU Activities"}</title>
+      <title>{'Ask AI · MIU Activities'}</title>
       <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
@@ -35,7 +35,7 @@ const SUGGESTIONS = [
   ['How do I find my submitted application?', 'Find my application'],
   ['What announcements were published recently?', 'Recent announcements']
 ];
-const safePath = value => typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/pages/help.html';
+const safePath = value => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/pages/help.html');
 let nextId = 1;
 const greeting = () => ({ id: nextId++, role: 'assistant', text: GREETING });
 
@@ -44,25 +44,46 @@ function Message({ message, onRetry }) {
   if (typing) {
     return (
       <article className="ask-message assistant-message" aria-label="Assistant is responding">
-        <span className="message-avatar" aria-hidden="true">✦</span>
-        <div className="message-body"><p className="message-meta">Thinking</p><span className="ask-ai-typing" aria-hidden="true"><span></span><span></span><span></span></span></div>
+        <span className="message-avatar" aria-hidden="true">
+          ✦
+        </span>
+        <div className="message-body">
+          <p className="message-meta">Thinking</p>
+          <span className="ask-ai-typing" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </div>
       </article>
     );
   }
   const user = role === 'user';
   return (
     <article className={'ask-message ' + (user ? 'user-message' : 'assistant-message')}>
-      {!user && <span className="message-avatar" aria-hidden="true">✦</span>}
+      {!user && (
+        <span className="message-avatar" aria-hidden="true">
+          ✦
+        </span>
+      )}
       <div className="message-body">
         {!user && meta && <p className="message-meta">{meta}</p>}
         <p>{text}</p>
         {notice && <p className="message-notice">{notice}</p>}
         {Array.isArray(sources) && sources.length > 0 && (
           <nav className="message-sources" aria-label="Related pages">
-            {sources.slice(0, 5).map((source, index) => <a key={index} href={safePath(source.url)}>{source.label || 'Related page'}</a>)}
+            {sources.slice(0, 5).map((source, index) => (
+              <a key={index} href={safePath(source.url)}>
+                {source.label || 'Related page'}
+              </a>
+            ))}
           </nav>
         )}
-        {retry && <button type="button" className="message-retry" onClick={onRetry}>Try again</button>}
+        {retry && (
+          <button type="button" className="message-retry" onClick={onRetry}>
+            Try again
+          </button>
+        )}
       </div>
     </article>
   );
@@ -83,12 +104,19 @@ export function App() {
 
   useEffect(() => {
     fetch('/api/ask-ai/status', { cache: 'no-store' })
-      .then(response => response.ok ? response.json() : null)
+      .then(response => (response.ok ? response.json() : null))
       .then(status => setMode(status?.aiConfigured ? 'AI assisted' : 'Website answers'))
       .catch(() => setMode('Website answers'));
   }, []);
-  useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [messages]);
-  useEffect(() => { if (focusAfter.current && !pending) { focusAfter.current = false; inputRef.current?.focus(); } });
+  useEffect(() => {
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+  }, [messages]);
+  useEffect(() => {
+    if (focusAfter.current && !pending) {
+      focusAfter.current = false;
+      inputRef.current?.focus();
+    }
+  });
 
   const add = (...items) => setMessages(list => [...list.filter(item => !item.typing), ...items.map(item => ({ id: nextId++, ...item }))]);
 
@@ -117,8 +145,13 @@ export function App() {
         add({ role: 'assistant', text: result.message || 'I could not send that question right now. Please try again.', retry: true });
       } else {
         setMode(result.mode === 'ai' ? 'AI assisted' : 'Website answers');
-        add({ role: 'assistant', text: result.answer || 'I could not find a verified answer in the published website information.',
-          meta: result.mode === 'ai' ? 'AI answer' : 'Website data answer', notice: result.notice, sources: result.sources });
+        add({
+          role: 'assistant',
+          text: result.answer || 'I could not find a verified answer in the published website information.',
+          meta: result.mode === 'ai' ? 'AI answer' : 'Website data answer',
+          notice: result.notice,
+          sources: result.sources
+        });
       }
     } catch {
       add({ role: 'assistant', text: 'I could not connect just now. Check your connection and try again.', retry: true });
@@ -150,30 +183,57 @@ export function App() {
   return (
     <>
       <header className="ask-ai-heading">
-        <span className="ask-ai-mark" aria-hidden="true">✦</span>{' '}
+        <span className="ask-ai-mark" aria-hidden="true">
+          ✦
+        </span>{' '}
         <div>
-          <p className="ask-ai-eyebrow">YOUR CLUBS, MADE EASIER</p>{' '}
-          <h1>Ask AI</h1>{' '}
+          <p className="ask-ai-eyebrow">YOUR CLUBS, MADE EASIER</p> <h1>Ask AI</h1>{' '}
         </div>
       </header>{' '}
       <section className="ask-ai-card" aria-label="Ask AI chat">
         <div className="ask-ai-card-head">
           <div className="ask-ai-assistant-id">
-            <span className="ask-ai-avatar" aria-hidden="true">✦</span>
-            <span><strong>Club assistant</strong><small id="askAiMode">{mode}</small></span>
+            <span className="ask-ai-avatar" aria-hidden="true">
+              ✦
+            </span>
+            <span>
+              <strong>Club assistant</strong>
+              <small id="askAiMode">{mode}</small>
+            </span>
           </div>{' '}
-          <button id="clearChatButton" className="ask-ai-clear" type="button" disabled={pending || !hasConversation} onClick={clearChat}>New chat</button>
+          <button id="clearChatButton" className="ask-ai-clear" type="button" disabled={pending || !hasConversation} onClick={clearChat}>
+            New chat
+          </button>
         </div>{' '}
         <div id="askAiMessages" className="ask-ai-messages" role="log" aria-live="polite" aria-relevant="additions text" ref={logRef}>
-          {messages.map(message => <Message key={message.id} message={message} onRetry={() => sendQuestion(state.current.lastFailed, false)} />)}
+          {messages.map(message => (
+            <Message key={message.id} message={message} onRetry={() => sendQuestion(state.current.lastFailed, false)} />
+          ))}
         </div>{' '}
         <div id="askAiSuggestions" className="ask-ai-suggestions" aria-label="Suggested questions" hidden={!showSuggestions}>
-          {SUGGESTIONS.map(([ask, label], index) => <Fragment key={ask}>{index > 0 && ' '}<button type="button" data-question={ask} onClick={() => sendQuestion(ask)}>{label}</button></Fragment>)}
+          {SUGGESTIONS.map(([ask, label], index) => (
+            <Fragment key={ask}>
+              {index > 0 && ' '}
+              <button type="button" data-question={ask} onClick={() => sendQuestion(ask)}>
+                {label}
+              </button>
+            </Fragment>
+          ))}
         </div>{' '}
         <form id="askAiForm" className="ask-ai-form" ref={formRef} onSubmit={submit}>
-          <label className="visually-hidden" htmlFor="askAiInput">Your question</label>{' '}
-          <textarea id="askAiInput" name="message" rows="1" maxLength="1000" placeholder="Ask a question…" required
-            ref={inputRef} value={question} disabled={pending}
+          <label className="visually-hidden" htmlFor="askAiInput">
+            Your question
+          </label>{' '}
+          <textarea
+            id="askAiInput"
+            name="message"
+            rows="1"
+            maxLength="1000"
+            placeholder="Ask a question…"
+            required
+            ref={inputRef}
+            value={question}
+            disabled={pending}
             onChange={event => {
               setQuestion(event.target.value);
               event.target.style.height = 'auto';
@@ -184,18 +244,26 @@ export function App() {
                 event.preventDefault();
                 formRef.current.requestSubmit();
               }
-            }} />{' '}
+            }}
+          />{' '}
           <button id="askAiSend" className="primary-btn ask-ai-send" type="submit" aria-label="Send question" disabled={pending}>
             <span>Send</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m22 2-7 20-4-9-9-4Z"></path>
               <path d="M22 2 11 13"></path>
             </svg>
           </button>
         </form>{' '}
         <p className="ask-ai-disclaimer">
-          Questions may be sent to OpenAI. Don’t share private details.{' '}
-          <a href="/pages/privacy-policy.html">Privacy Policy</a>
+          Questions may be sent to OpenAI. Don’t share private details. <a href="/pages/privacy-policy.html">Privacy Policy</a>
         </p>
       </section>
     </>

@@ -6,7 +6,7 @@
   const enhanced = new WeakMap();
   let openState = null;
 
-  const isEligible = (select) => {
+  const isEligible = select => {
     if (!(select instanceof HTMLSelectElement)) return false;
     if (select.multiple || Number(select.getAttribute('size')) > 1) return false;
     if (select.id === 'applicationSlot' || select.classList.contains('has-slot-picker')) return false;
@@ -24,7 +24,7 @@
     openState = null;
   };
 
-  const syncSelect = (select) => {
+  const syncSelect = select => {
     const state = enhanced.get(select);
     if (!state) return;
     const { ui, trigger, text } = state;
@@ -59,10 +59,13 @@
     }
   };
 
-  const openMenu = (select) => {
+  const openMenu = select => {
     const state = enhanced.get(select);
     if (!state || select.disabled) return;
-    if (openState?.select === select) { closeOpen(); return; }
+    if (openState?.select === select) {
+      closeOpen();
+      return;
+    }
     closeOpen();
     const { ui, trigger } = state;
     const menu = document.createElement('div');
@@ -70,7 +73,7 @@
     menu.setAttribute('role', 'listbox');
     const currentValue = select.value;
     const options = [...select.options];
-    options.forEach((opt) => {
+    options.forEach(opt => {
       if (opt.hidden) return;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -91,7 +94,7 @@
         check.textContent = '✓';
         btn.append(check);
       }
-      btn.addEventListener('click', (event) => {
+      btn.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
         if (opt.disabled) return;
@@ -122,7 +125,7 @@
     }
   };
 
-  const attach = (select) => {
+  const attach = select => {
     if (!isEligible(select)) {
       const prev = enhanced.get(select);
       if (prev) {
@@ -136,7 +139,10 @@
     }
     if (enhanced.has(select)) {
       const prev = enhanced.get(select);
-      if (prev.ui.isConnected) { syncSelect(select); return; }
+      if (prev.ui.isConnected) {
+        syncSelect(select);
+        return;
+      }
       prev.observer.disconnect();
       enhanced.delete(select);
     }
@@ -154,7 +160,7 @@
     caret.setAttribute('aria-hidden', 'true');
     caret.textContent = '▾';
     trigger.append(text, caret);
-    trigger.addEventListener('click', (event) => {
+    trigger.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
       openMenu(select);
@@ -166,7 +172,12 @@
     select.after(ui);
 
     const observer = new MutationObserver(() => syncSelect(select));
-    observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'class', 'selected'] });
+    observer.observe(select, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'hidden', 'class', 'selected']
+    });
     select.addEventListener('change', () => syncSelect(select));
     select.addEventListener('input', () => syncSelect(select));
     enhanced.set(select, { ui, trigger, text, observer });
@@ -186,36 +197,52 @@
     });
   }
 
-  document.addEventListener('click', (event) => {
-    const label = event.target?.closest?.('label');
-    if (!label || event.target.closest('.miu-select-ui, .miu-select-menu, .slot-picker-dropdown')) return;
-    const ctrl = label.control;
-    if (!(ctrl instanceof HTMLSelectElement)) return;
-    if (enhanced.has(ctrl)) {
-      event.preventDefault();
-      openMenu(ctrl);
-    } else if (ctrl.classList.contains('has-slot-picker')) {
-      event.preventDefault();
-      document.querySelector('#applicationSlotPicker .slot-picker-trigger')?.click();
-    }
-  }, true);
+  document.addEventListener(
+    'click',
+    event => {
+      const label = event.target?.closest?.('label');
+      if (!label || event.target.closest('.miu-select-ui, .miu-select-menu, .slot-picker-dropdown')) return;
+      const ctrl = label.control;
+      if (!(ctrl instanceof HTMLSelectElement)) return;
+      if (enhanced.has(ctrl)) {
+        event.preventDefault();
+        openMenu(ctrl);
+      } else if (ctrl.classList.contains('has-slot-picker')) {
+        event.preventDefault();
+        document.querySelector('#applicationSlotPicker .slot-picker-trigger')?.click();
+      }
+    },
+    true
+  );
 
-  document.addEventListener('pointerdown', (event) => {
-    if (!openState) return;
-    if (openState.menu.contains(event.target) || openState.ui.contains(event.target)) return;
-    closeOpen();
-  }, true);
-  document.addEventListener('keydown', (event) => {
+  document.addEventListener(
+    'pointerdown',
+    event => {
+      if (!openState) return;
+      if (openState.menu.contains(event.target) || openState.ui.contains(event.target)) return;
+      closeOpen();
+    },
+    true
+  );
+  document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && openState) closeOpen();
   });
-  window.addEventListener('resize', () => {
-    if (openState) positionMenu(openState.trigger, openState.menu);
-  }, { passive: true });
-  window.addEventListener('scroll', (event) => {
-    if (!openState) return;
-    if (openState.menu.contains(event.target)) return;
-    closeOpen();
-  }, { capture: true, passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      if (openState) positionMenu(openState.trigger, openState.menu);
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'scroll',
+    event => {
+      if (!openState) return;
+      if (openState.menu.contains(event.target)) return;
+      closeOpen();
+    },
+    { capture: true, passive: true }
+  );
 
   const scan = () => {
     document.querySelectorAll('.miu-select-ui').forEach(ui => {
@@ -232,19 +259,28 @@
   const schedule = () => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; scan(); });
+    requestAnimationFrame(() => {
+      queued = false;
+      scan();
+    });
   };
 
   const start = () => {
     if (typeof MutationObserver === 'function') {
       new MutationObserver(records => {
-        if (records.some(r => [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && !n.classList?.contains('miu-select-ui') && !n.classList?.contains('miu-select-menu')))) {
+        if (
+          records.some(r =>
+            [...r.addedNodes, ...r.removedNodes].some(
+              n => n.nodeType === 1 && !n.classList?.contains('miu-select-ui') && !n.classList?.contains('miu-select-menu')
+            )
+          )
+        ) {
           schedule();
         }
       }).observe(document.body, { childList: true, subtree: true });
     }
     scan();
   };
-  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
 })();
-

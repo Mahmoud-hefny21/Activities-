@@ -18,7 +18,9 @@ export const ClubStatusPanel = () => (
           <option value="closed">Closed</option>
         </select>
       </label>
-      <button className="primary-btn" type="submit">Save status</button>
+      <button className="primary-btn" type="submit">
+        Save status
+      </button>
       <p id="presidentClubStatusFeedback" role="status" aria-live="polite"></p>
     </form>
     <div id="presidentInterviewSlots" className="president-interview-slots">
@@ -60,7 +62,9 @@ export const ClubStatusPanel = () => (
           Place (optional)
           <input name="location" maxLength="120" placeholder="e.g. Building B, Room 204" />
         </label>
-        <button className="primary-btn" type="submit">Add time</button>
+        <button className="primary-btn" type="submit">
+          Add time
+        </button>
       </form>
       <p id="interviewSlotFeedback" role="status" aria-live="polite"></p>
       <ul id="interviewSlotList" className="interview-slot-list" aria-label="Interview times"></ul>

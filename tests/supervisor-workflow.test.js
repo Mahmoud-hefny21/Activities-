@@ -9,11 +9,25 @@ const { ContentRequest, SpeakerRequest, AttendanceRecord } = require('../databas
 const query = value => ({ lean: async () => value });
 
 async function fixture(t) {
-  let record = { id: 7, _id: 'a'.repeat(24), clubId: 1, type: 'event', status: 'pending_supervisor', supervisorNextStage: 'pending_pr', workflowHistory: [] };
-  let unavailable = false; let ended = true; let attendanceStatus = 'pending_supervisor';
-  const changes = []; const notifications = [];
+  let record = {
+    id: 7,
+    _id: 'a'.repeat(24),
+    clubId: 1,
+    type: 'event',
+    status: 'pending_supervisor',
+    supervisorNextStage: 'pending_pr',
+    workflowHistory: []
+  };
+  let unavailable = false;
+  let ended = true;
+  let attendanceStatus = 'pending_supervisor';
+  const changes = [];
+  const notifications = [];
   const model = {
-    findOne(filter) { if (unavailable) throw new Error('DB_DOWN'); return query(filter.clubId === record.clubId ? record : null); },
+    findOne(filter) {
+      if (unavailable) throw new Error('DB_DOWN');
+      return query(filter.clubId === record.clubId ? record : null);
+    },
     findOneAndUpdate(filter, update) {
       if (record.status !== filter.status) return query(null);
       changes.push(update);
@@ -23,27 +37,59 @@ async function fixture(t) {
     }
   };
   const attendance = {
-    find() { return query(attendanceStatus === 'pending_supervisor' ? [{ clubId: 1, itemType: 'event', eventRequestId: 9, eventDate: '2099-01-01' }] : []); },
-    async updateMany(filter, update) { changes.push({ filter, update }); attendanceStatus = update.$set.approvalStatus; return { modifiedCount: 1 }; }
+    find() {
+      return query(
+        attendanceStatus === 'pending_supervisor' ? [{ clubId: 1, itemType: 'event', eventRequestId: 9, eventDate: '2099-01-01' }] : []
+      );
+    },
+    async updateMany(filter, update) {
+      changes.push({ filter, update });
+      attendanceStatus = update.$set.approvalStatus;
+      return { modifiedCount: 1 };
+    }
   };
-  const app = express(); app.use(express.json());
+  const app = express();
+  app.use(express.json());
   registerSupervisorDashboard(app, {
-    databaseReady: () => true, getAccount: async () => ({ _id: 'supervisor', email: 'supervisor@example.edu', role: 'supervisor', assignedClubIds: [1] }),
-    sameOrigin: () => true, ContentRequest: model, SpeakerRequest: model, AttendanceRecord: attendance,
-    notifyContent: async saved => notifications.push(saved.status), notifySpeaker: async saved => notifications.push(saved.status),
+    databaseReady: () => true,
+    getAccount: async () => ({ _id: 'supervisor', email: 'supervisor@example.edu', role: 'supervisor', assignedClubIds: [1] }),
+    sameOrigin: () => true,
+    ContentRequest: model,
+    SpeakerRequest: model,
+    AttendanceRecord: attendance,
+    notifyContent: async saved => notifications.push(saved.status),
+    notifySpeaker: async saved => notifications.push(saved.status),
     attendanceClosureMapFor: async () => new Map(ended ? [['ended', true]] : []),
-    attendanceActivityKey: () => 'ended', isAttendanceActivityEnded: () => false
+    attendanceActivityKey: () => 'ended',
+    isAttendanceActivityEnded: () => false
   });
-  const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });
+  const server = await new Promise(resolve => {
+    const instance = app.listen(0, '127.0.0.1', () => resolve(instance));
+  });
   t.after(() => new Promise(resolve => server.close(resolve)));
   const post = async (path, action = 'approve', comment = '') => {
     const response = await fetch(`http://127.0.0.1:${server.address().port}/api/supervisor/clubs${path}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, comment })
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, comment })
     });
     return { status: response.status, body: await response.json() };
   };
-  return { post, changes, notifications, setRecord: value => { record = value; }, record: () => record,
-    fail: () => { unavailable = true; }, setEnded: value => { ended = value; } };
+  return {
+    post,
+    changes,
+    notifications,
+    setRecord: value => {
+      record = value;
+    },
+    record: () => record,
+    fail: () => {
+      unavailable = true;
+    },
+    setEnded: value => {
+      ended = value;
+    }
+  };
 }
 
 test('every content type enters supervisor approval and resumes only its server-stored review stage', async t => {
@@ -51,7 +97,8 @@ test('every content type enters supervisor approval and resumes only its server-
   for (const type of ['event', 'feed', 'sponsor', 'booth', 'entry_permit']) {
     state.setRecord({ ...state.record(), type, status: 'pending_supervisor', supervisorNextStage: 'pending_pr' });
     const result = await state.post('/1/decisions/content/7');
-    assert.equal(result.status, 200); assert.equal(result.body.status, 'pending_pr');
+    assert.equal(result.status, 200);
+    assert.equal(result.body.status, 'pending_pr');
     assert.equal(state.record().workflowHistory.at(-1).role, 'supervisor');
     assert.equal((await state.post('/1/decisions/content/7')).status, 409);
   }
@@ -83,8 +130,10 @@ test('unassigned records and self review are denied; failed database reads do no
   assert.equal((await state.post('/2/decisions/content/7')).status, 404);
   state.setRecord({ ...state.record(), workflowHistory: [{ role: 'club', actorEmail: 'supervisor@example.edu' }] });
   assert.equal((await state.post('/1/decisions/content/7')).status, 403);
-  state.fail(); assert.equal((await state.post('/1/decisions/content/7')).status, 503);
-  assert.equal(state.changes.length, 0); assert.equal(state.notifications.length, 0);
+  state.fail();
+  assert.equal((await state.post('/1/decisions/content/7')).status, 503);
+  assert.equal(state.changes.length, 0);
+  assert.equal(state.notifications.length, 0);
 });
 test('speaker requests proceed to Dean only after supervisor approval', async t => {
   const state = await fixture(t);
@@ -107,8 +156,16 @@ test('attendance cannot advance before the event is closed and then proceeds to 
   assert.equal(state.changes[0].update.$push.approvalHistory.role, 'supervisor');
 });
 test('schemas accept the new approval stage and reviewer history without widening committee permissions', () => {
-  const content = new ContentRequest({ id: 1, clubId: 1, type: 'event', title: 'Talk', status: 'pending_supervisor',
-    editRequestedBy: 'supervisor', resubmitTo: 'pending_supervisor', workflowHistory: [{ role: 'supervisor', action: 'approve' }] });
+  const content = new ContentRequest({
+    id: 1,
+    clubId: 1,
+    type: 'event',
+    title: 'Talk',
+    status: 'pending_supervisor',
+    editRequestedBy: 'supervisor',
+    resubmitTo: 'pending_supervisor',
+    workflowHistory: [{ role: 'supervisor', action: 'approve' }]
+  });
   assert.equal(content.validateSync(), undefined);
   assert.ok(SpeakerRequest.schema.path('status').enumValues.includes('pending_supervisor'));
   assert.equal(new AttendanceRecord().approvalStatus, 'pending_supervisor');
@@ -118,38 +175,108 @@ test('schemas accept the new approval stage and reviewer history without widenin
 });
 
 test('real club submission handlers gate all modules and re-enter supervisor review after edits', async () => {
-  const fs = require('node:fs'); const vm = require('node:vm');
-  let record; let handler;
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  let record;
+  let handler;
   const context = {
-    collaboration: require('../services/content/collaboration'), validateFeedMedia: require('../services/content/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/content/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/security/attachment-validation').validSponsorAttachment,
-    console, dbReady: true, clubs: [{ id: 1, name: 'Test club' }],
+    collaboration: require('../services/content/collaboration'),
+    validateFeedMedia: require('../services/content/feed-video').validateFeedMedia,
+    validateFeedMediaList: require('../services/content/feed-video').validateFeedMediaList,
+    cloudinary: {},
+    cloudinaryCredentials: null,
+    validSponsorAttachment: require('../services/security/attachment-validation').validSponsorAttachment,
+    console,
+    dbReady: true,
+    clubs: [{ id: 1, name: 'Test club' }],
     isClubOwner: account => ['president', 'vice_president'].includes(account?.role),
-    canManageContentType: account => ['president', 'vice_president'].includes(account?.role), contentTypesFor: () => ['event'], refuseContentType: () => {},
-    canManageClubContent: account => ['president', 'vice_president'].includes(account?.role) || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || '')),
-    cleanText: value => String(value || '').trim(), contentTitle: (type, body) => body.title || '',
-    contentSingularLabel: type => type, contentRequiresTitle: () => true,
-    validEntryPermitItems: () => true, extractSponsorFields: () => ({}),
-    extractContentFields: type => type === 'sponsor' ? { sponsorCompany: 'Co', sponsorContact: 'Sara', sponsorEmail: 's@co.test', sponsorPhone: '01000000000', sponsorAmount: '5000', sponsorDescription: 'Text' }
-      : type === 'booth' ? { boothPurpose: 'Games', boothLocation: 'Hall', boothOpenDate: '2090-01-01', boothCloseDate: '2090-01-02', boothContact: 'Sara' } : {},
-    missingRequiredPublicContentImage: () => false, reviewProblem: require('../services/content/content-requirements').reviewProblem, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
+    canManageContentType: account => ['president', 'vice_president'].includes(account?.role),
+    contentTypesFor: () => ['event'],
+    refuseContentType: () => {},
+    canManageClubContent: account =>
+      ['president', 'vice_president'].includes(account?.role) ||
+      (account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''))),
+    cleanText: value => String(value || '').trim(),
+    contentTitle: (type, body) => body.title || '',
+    contentSingularLabel: type => type,
+    contentRequiresTitle: () => true,
+    validEntryPermitItems: () => true,
+    extractSponsorFields: () => ({}),
+    extractContentFields: type =>
+      type === 'sponsor'
+        ? {
+            sponsorCompany: 'Co',
+            sponsorContact: 'Sara',
+            sponsorEmail: 's@co.test',
+            sponsorPhone: '01000000000',
+            sponsorAmount: '5000',
+            sponsorDescription: 'Text'
+          }
+        : type === 'booth'
+          ? {
+              boothPurpose: 'Games',
+              boothLocation: 'Hall',
+              boothOpenDate: '2090-01-01',
+              boothCloseDate: '2090-01-02',
+              boothContact: 'Sara'
+            }
+          : {},
+    missingRequiredPublicContentImage: () => false,
+    reviewProblem: require('../services/content/content-requirements').reviewProblem,
+    notifyContentRequest: async () => {},
+    contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     committeeStage: { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security' },
-    appendWorkflowEvent(doc, role, action, fromStatus, toStatus) { doc.workflowHistory.push({ role, action, fromStatus, toStatus }); },
+    appendWorkflowEvent(doc, role, action, fromStatus, toStatus) {
+      doc.workflowHistory.push({ role, action, fromStatus, toStatus });
+    },
     AuditLog: { find: () => ({ select: () => ({ session: () => ({ lean: async () => [] }) }) }) },
     ContentRequest: {
       findOne: () => ({ sort: () => ({ select: () => ({ session: () => ({ lean: async () => null }) }) }) }),
       create: async value => {
         record = new ContentRequest(value);
-        record.save = async () => { const error = record.validateSync(); if (error) throw error; return record; };
+        record.save = async () => {
+          const error = record.validateSync();
+          if (error) throw error;
+          return record;
+        };
         return record;
       }
     },
-    requireClubAuth: () => {}, app: { put: (path, auth, callback) => { handler = callback; }, post() {} }
+    requireClubAuth: () => {},
+    app: {
+      put: (path, auth, callback) => {
+        handler = callback;
+      },
+      post() {}
+    }
   };
   vm.createContext(context);
-  vm.runInContext(serverPart('async function createContentRequest(', 'async function lastContentId(', 'async function createWithNextContentId('), context);
-  const req = { body: { title: 'Proposal', submit: true, attendanceAudience: 'all_students', date: '2020-01-01', time: '10:00', endTime: '12:00', location: 'Hall', description: 'Text' }, clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' }, params: { id: '1' } };
+  vm.runInContext(
+    serverPart('async function createContentRequest(', 'async function lastContentId(', 'async function createWithNextContentId('),
+    context
+  );
+  const req = {
+    body: {
+      title: 'Proposal',
+      submit: true,
+      attendanceAudience: 'all_students',
+      date: '2020-01-01',
+      time: '10:00',
+      endTime: '12:00',
+      location: 'Hall',
+      description: 'Text'
+    },
+    clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' },
+    params: { id: '1' }
+  };
   let code = 200;
-  const res = { status(value) { code = value; return this; }, json() {} };
+  const res = {
+    status(value) {
+      code = value;
+      return this;
+    },
+    json() {}
+  };
   await context.createContentRequest({ ...req, body: { title: 'Proposal', submit: true } }, res, 'event');
   assert.equal(code, 400);
   assert.equal(record, undefined);
@@ -166,15 +293,21 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   }
   vm.runInContext(serverPart("app.put('/api/club/content/:id'"), context);
   context.ContentRequest.findOne = async () => record;
-  record.type = 'event'; record.status = 'changes_requested'; record.editRequestedBy = 'english';
+  record.type = 'event';
+  record.status = 'changes_requested';
+  record.editRequestedBy = 'english';
   record.resubmitTo = 'pending_english';
   code = 200;
   await handler({ ...req, body: { ...req.body, endTime: '' } }, res);
-  assert.equal(code, 422); assert.equal(record.status, 'changes_requested');
+  assert.equal(code, 422);
+  assert.equal(record.status, 'changes_requested');
   await handler(req, res);
   assert.equal(record.endTime, '12:00');
-  assert.equal(record.status, 'pending_supervisor'); assert.equal(record.supervisorNextStage, 'pending_english');
-  record.status = 'changes_requested'; record.editRequestedBy = 'supervisor';
+  assert.equal(record.status, 'pending_supervisor');
+  assert.equal(record.supervisorNextStage, 'pending_english');
+  record.status = 'changes_requested';
+  record.editRequestedBy = 'supervisor';
   await handler(req, res);
-  assert.equal(record.status, 'pending_supervisor'); assert.equal(record.supervisorNextStage, 'pending_english');
+  assert.equal(record.status, 'pending_supervisor');
+  assert.equal(record.supervisorNextStage, 'pending_english');
 });

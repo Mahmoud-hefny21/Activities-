@@ -24,11 +24,16 @@ async function createClub(req, res) {
   if (!requireLiveDatabase(res)) return;
   let club;
   try {
-    const normalizeClubName = (value) => String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
+    const normalizeClubName = value =>
+      String(value || '')
+        .normalize('NFKC')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase('en-US');
     const requestedName = normalizeClubName(req.body?.name);
     if (requestedName) {
       const existingClubs = await Club.find().select('id name archivedAt').lean();
-      const duplicate = existingClubs.find((item) => normalizeClubName(item.name) === requestedName);
+      const duplicate = existingClubs.find(item => normalizeClubName(item.name) === requestedName);
       if (duplicate) {
         const archived = Boolean(duplicate.archivedAt);
         return res.status(409).json({
@@ -54,8 +59,10 @@ async function createClub(req, res) {
       session.startTransaction();
       await refuseGraduates(Graduate, [presidentEmail], session);
       await Club.create([club], { session });
-      if (presidentEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: presidentEmail, clubId: nextId, role: 'president' }));
-      if (supervisorEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: supervisorEmail, clubId: nextId, role: 'supervisor' }));
+      if (presidentEmail)
+        savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: presidentEmail, clubId: nextId, role: 'president' }));
+      if (supervisorEmail)
+        savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: supervisorEmail, clubId: nextId, role: 'supervisor' }));
       await session.commitTransaction();
     } catch (error) {
       await session.abortTransaction().catch(() => {});
@@ -66,7 +73,8 @@ async function createClub(req, res) {
     site.clubs.push(club);
     for (const account of savedAccounts) {
       const index = site.clubAccounts.findIndex(item => item.email === account.email);
-      if (index >= 0) site.clubAccounts[index] = account; else site.clubAccounts.push(account);
+      if (index >= 0) site.clubAccounts[index] = account;
+      else site.clubAccounts.push(account);
     }
     try {
       writePrivateClubAccountsFile();
@@ -92,8 +100,11 @@ function registerAdminClubs(app) {
     try {
       if (!requireLiveDatabase(res)) return;
       res.setHeader('Cache-Control', 'no-store');
-      const records = (await Club.find({ archivedAt: { $ne: null } })
-        .sort({ archivedAt: -1, name: 1 }).lean()).map(toApiRecord);
+      const records = (
+        await Club.find({ archivedAt: { $ne: null } })
+          .sort({ archivedAt: -1, name: 1 })
+          .lean()
+      ).map(toApiRecord);
       res.json(records);
     } catch (error) {
       console.error('Database operation failed:', error.name);
@@ -104,38 +115,49 @@ function registerAdminClubs(app) {
   app.post('/api/admin/clubs', createClub);
 
   // The Dean and Public Relations add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
-  app.post('/api/committee/clubs', requireClubAuth, (req, res, next) => {
-    if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean of Student Life, Public Relations and the administrator can add clubs.' });
-    if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
-    next();
-  }, createClub);
+  app.post(
+    '/api/committee/clubs',
+    requireClubAuth,
+    (req, res, next) => {
+      if (!['dean', 'pr'].includes(req.clubAccount.role))
+        return res.status(403).json({ message: 'Only the Dean of Student Life, Public Relations and the administrator can add clubs.' });
+      if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
+      next();
+    },
+    createClub
+  );
 
   app.put('/api/admin/clubs/order', async (req, res) => {
     const orderedIds = Array.isArray(req.body.ids) ? req.body.ids.map(Number) : [];
-    const activeClubs = site.clubs.filter((club) => !club.archivedAt);
-    const currentIds = activeClubs.map((club) => club.id);
+    const activeClubs = site.clubs.filter(club => !club.archivedAt);
+    const currentIds = activeClubs.map(club => club.id);
 
-    if (!Array.isArray(orderedIds) || orderedIds.length !== currentIds.length
-      || new Set(orderedIds).size !== currentIds.length
-      || orderedIds.some((id) => !currentIds.includes(id))) {
+    if (
+      !Array.isArray(orderedIds) ||
+      orderedIds.length !== currentIds.length ||
+      new Set(orderedIds).size !== currentIds.length ||
+      orderedIds.some(id => !currentIds.includes(id))
+    ) {
       return res.status(400).json({ message: 'Provide every club ID exactly once.' });
     }
 
     const orderedClubs = orderedIds.map((id, index) => ({
-      ...activeClubs.find((club) => club.id === id),
+      ...activeClubs.find(club => club.id === id),
       sortOrder: index + 1
     }));
 
     try {
       if (!requireLiveDatabase(res)) return;
-      await Club.bulkWrite(orderedClubs.map((club) => ({
-        updateOne: {
-          filter: { id: club.id },
-          update: { $set: { sortOrder: club.sortOrder } }
-        }
-      })));
-      const orderedById = new Map(orderedClubs.map((club) => [club.id, club]));
-      site.clubs = site.clubs.map((club) => orderedById.get(club.id) || club);
+      await Club.bulkWrite(
+        orderedClubs.map(club => ({
+          updateOne: {
+            filter: { id: club.id },
+            update: { $set: { sortOrder: club.sortOrder } }
+          }
+        }))
+      );
+      const orderedById = new Map(orderedClubs.map(club => [club.id, club]));
+      site.clubs = site.clubs.map(club => orderedById.get(club.id) || club);
       res.json(orderedClubs);
     } catch (error) {
       console.error('Database operation failed:', error.name);
@@ -145,7 +167,7 @@ function registerAdminClubs(app) {
 
   app.patch('/api/admin/clubs/:id', async (req, res) => {
     const clubId = Number(req.params.id);
-    const clubIndex = site.clubs.findIndex((item) => item.id === clubId);
+    const clubIndex = site.clubs.findIndex(item => item.id === clubId);
 
     if (clubIndex < 0) {
       return res.status(404).json({ message: 'Club not found.' });
@@ -161,13 +183,12 @@ function registerAdminClubs(app) {
       if (!updatedClub) {
         return res.status(400).json({ message: 'Complete the required fields and upload a valid image.' });
       }
-      updatedClub.applicationCycleStartedAt = updatedClub.status === 'open' && previousClub.status !== 'open'
-        ? new Date() : previousClub.applicationCycleStartedAt || null;
+      updatedClub.applicationCycleStartedAt =
+        updatedClub.status === 'open' && previousClub.status !== 'open' ? new Date() : previousClub.applicationCycleStartedAt || null;
       if (updatedClub.status === 'open' && previousClub.status !== 'open') updatedClub.sortOrder = await topOfHomePage(Club);
       // This form does not edit these. Writing back what was read would lose a member added meanwhile.
       const { memberRoster, members, applicants, committeeAvailability, ...edited } = updatedClub;
-      const savedClub = await Club.findOneAndUpdate({ id: clubId, status: previousClub.status }, { $set: edited },
-        { new: true });
+      const savedClub = await Club.findOneAndUpdate({ id: clubId, status: previousClub.status }, { $set: edited }, { new: true });
       if (!savedClub) return res.status(409).json({ message: 'Club status changed. Refresh and try again.' });
       site.clubs[clubIndex] = updatedClub;
       if (previousClub.image !== updatedClub.image) await removeClubImage(previousClub);
@@ -182,7 +203,7 @@ function registerAdminClubs(app) {
 
   app.post('/api/admin/clubs/:id/archive', async (req, res) => {
     const clubId = Number(req.params.id);
-    const clubIndex = site.clubs.findIndex((item) => item.id === clubId);
+    const clubIndex = site.clubs.findIndex(item => item.id === clubId);
 
     if (clubIndex < 0) {
       return res.status(404).json({ message: 'Club not found.' });
@@ -192,11 +213,7 @@ function registerAdminClubs(app) {
       if (!requireLiveDatabase(res)) return;
       if (site.clubs[clubIndex].archivedAt) return res.status(409).json({ message: 'This club is already archived.' });
       const archivedAt = new Date();
-      const updated = await Club.findOneAndUpdate(
-        { id: clubId, archivedAt: null },
-        { $set: { archivedAt } },
-        { new: true }
-      ).lean();
+      const updated = await Club.findOneAndUpdate({ id: clubId, archivedAt: null }, { $set: { archivedAt } }, { new: true }).lean();
       if (!updated) return res.status(404).json({ message: 'Club not found or already archived.' });
       site.clubs[clubIndex] = { ...site.clubs[clubIndex], archivedAt };
       res.json(toApiRecord(updated));
@@ -208,7 +225,7 @@ function registerAdminClubs(app) {
 
   app.post('/api/admin/clubs/:id/restore', async (req, res) => {
     const clubId = Number(req.params.id);
-    const clubIndex = site.clubs.findIndex((item) => item.id === clubId);
+    const clubIndex = site.clubs.findIndex(item => item.id === clubId);
     if (clubIndex < 0) return res.status(404).json({ message: 'Club not found.' });
 
     try {

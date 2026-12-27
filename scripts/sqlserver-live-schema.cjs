@@ -18,8 +18,11 @@ async function main() {
   await runtime.request().batch(sql);
   console.log('SQL public notification migration applied to the configured isolated target.');
 }
-if (require.main === module) main().catch(error => {
-  console.error('SQL notification migration stopped:', error.code || error.name);
-  process.exitCode = 1;
-}).finally(() => runtime.disconnect());
+if (require.main === module)
+  main()
+    .catch(error => {
+      console.error('SQL notification migration stopped:', error.code || error.name);
+      process.exitCode = 1;
+    })
+    .finally(() => runtime.disconnect());
 module.exports = { sql };

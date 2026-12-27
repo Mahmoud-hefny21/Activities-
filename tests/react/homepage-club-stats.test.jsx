@@ -8,7 +8,10 @@ import { HomepageClubStats } from '../../client/components/home/homepage-club-st
 import '../../client/entries/home-page.jsx';
 
 const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
-const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
+const loader = source.slice(
+  source.indexOf('async function loadClubs('),
+  source.indexOf('async function loadUniversityContentInBackground(')
+);
 const gridStart = source.indexOf('function renderClubGrid()');
 const grid = source.slice(gridStart, source.indexOf('  window.updateFeaturedClubs?.(state.clubs);', gridStart));
 
@@ -20,7 +23,8 @@ test('the club loader updates the unfiltered homepage totals and preserves them 
   const defaults = read();
   expect(defaults).toEqual(ids.map(() => '\u2014'));
 
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false, status: 404 })
     .mockResolvedValueOnce({
       ok: true,

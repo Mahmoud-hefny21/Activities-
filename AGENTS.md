@@ -42,12 +42,13 @@ anything users see or do. Read all of this before changing code.
 - Pages: `client/views/<path>.jsx` mirrors the URL (`/pages/events.html` comes from
   `client/views/pages/events.jsx`). Each page exports `Head`, `Body`, and optionally `App`
   (client logic), `panel`, `panelProps`, `pageProps`. Server-only templates: `client/templates/`.
-- `npm run build:react` compiles the pages into `build/react-pages.mjs` (server rendering) and the
-  client bundles into `public/assets/react/`. The server renders every page ONCE at startup:
-  **restart the server after every build** or it serves stale HTML.
+- `npm run build:react` writes the finished HTML of every page into `build/react-pages.mjs` (no code, never edited by hand) and the
+  client bundles into `public/assets/react/`. A page's `Head` and `Body` are rendered at build time, so they must not depend on the date or on `.env`.
+  The server reads the file at startup: **restart it after every build** or it serves stale HTML.
 - `client/app/` is the SPA router (`routes.js` lists in-app pages). Between two other pages of the site there is no loading screen: the browser keeps the old page until the new one is ready (`site-startup-quiet` in `site-loading.js` and `foundation.css`). Safari's engine crashes when it holds that picture: there the new page shows as soon as it is built. `client/components/` holds
   the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
   student, and shared (page head, navigation, small parts every page uses).
+- All code has one shape, Prettier's, with the settings in `.prettierrc.json` (the editor's Prettier extension reads them; `npx prettier@3 --write FILE` does the same). Stylesheets keep their own shape.
 - Code two files need is written once: in the browser `client/lib/helpers.js`, on the server `services/platform/helpers.js` (`norm`, `clean`, `fail`, `cairoDay`)
   and `services/clubs/club-activity.js` (an event or booth by its request). What the Content Studio and its forms look like together is `pages/content-studio.css`.
   A changed style replaces its old rule: never leave the old one under it.

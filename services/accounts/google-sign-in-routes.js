@@ -2,7 +2,13 @@
 const { personNameCase } = require('../clubs/excel-autofix');
 const persistence = require('../../database');
 const crypto = require('crypto');
-const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./google-auth');
+const {
+  verifyGoogleStudentCredential,
+  decideGoogleAccount,
+  decideGoogleLink,
+  googleCsrfMatches,
+  safeReturnPath
+} = require('./google-auth');
 const { cleanText } = require('../platform/helpers');
 const { Club, Application, ClubAccount, StudentAccount, AdminAuthState } = require('../../database/app-models');
 const { getConfiguredAdminEmail, setAdminSessionCookie } = require('./admin-session');
@@ -25,13 +31,15 @@ function clearGoogleNonceCookie(req, res) {
 const GOOGLE_REDIRECT_COOKIE_SCOPE = 'HttpOnly; SameSite=None; Secure; Path=/api/student-auth/google/redirect';
 
 function clearGoogleRedirectCookies(res) {
-  for (const name of ['miu_google_nonce_x', 'miu_google_return']) res.append('Set-Cookie', `${name}=; Max-Age=0; ${GOOGLE_REDIRECT_COOKIE_SCOPE}`);
+  for (const name of ['miu_google_nonce_x', 'miu_google_return'])
+    res.append('Set-Cookie', `${name}=; Max-Age=0; ${GOOGLE_REDIRECT_COOKIE_SCOPE}`);
 }
 
 async function verifyGoogleRequest(req, res, nonceCookie = 'miu_google_nonce') {
   const nonce = requestCookie(req, nonceCookie);
   clearGoogleNonceCookie(req, res);
-  if (!nonce || !/^[A-Za-z0-9_-]{32}$/.test(nonce)) throw Object.assign(new Error('GOOGLE_CREDENTIAL_INVALID'), { reason: 'nonce_missing' });
+  if (!nonce || !/^[A-Za-z0-9_-]{32}$/.test(nonce))
+    throw Object.assign(new Error('GOOGLE_CREDENTIAL_INVALID'), { reason: 'nonce_missing' });
   const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
   return verifyGoogleStudentCredential({ credential: req.body?.credential, expectedNonce: nonce, clientId });
 }
@@ -44,19 +52,24 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     const identity = await verifyIdentity();
     if (identity.email === getConfiguredAdminEmail()) {
       site.adminAuthState = await require('../staff/staff-google-auth').resolveAdminGoogleAccount({
-        AdminAuthState, identity, configuredEmail: getConfiguredAdminEmail(),
+        AdminAuthState,
+        identity,
+        configuredEmail: getConfiguredAdminEmail(),
         async fallbackCredentials() {
           if (process.env.ADMIN_EMAIL?.trim().toLowerCase() === identity.email && process.env.ADMIN_PASSWORD) {
             const salt = crypto.randomBytes(16).toString('hex');
-            const passwordHash = await new Promise((resolve, reject) => crypto.scrypt(process.env.ADMIN_PASSWORD, salt, 64,
-              (error, hash) => error ? reject(error) : resolve(hash.toString('hex'))));
+            const passwordHash = await new Promise((resolve, reject) =>
+              crypto.scrypt(process.env.ADMIN_PASSWORD, salt, 64, (error, hash) => (error ? reject(error) : resolve(hash.toString('hex'))))
+            );
             return { salt, passwordHash };
           }
-          return site.adminCredentials?.email === identity.email ? { salt: site.adminCredentials.salt, passwordHash: site.adminCredentials.passwordHash } : null;
+          return site.adminCredentials?.email === identity.email
+            ? { salt: site.adminCredentials.salt, passwordHash: site.adminCredentials.passwordHash }
+            : null;
         }
       });
       if (!site.adminAuthState) throw new Error('STAFF_GOOGLE_ACCOUNT_CONFLICT');
-      if (!await clearLoginSourceFailures(req, res)) return;
+      if (!(await clearLoginSourceFailures(req, res))) return;
       await recordSuccessfulSignIn('admin', identity.email);
       setAdminSessionCookie(req, res);
       res.append('Set-Cookie', `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
@@ -66,7 +79,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     }
     const staff = await require('../staff/staff-google-auth').resolveStaffGoogleAccount(ClubAccount, identity);
     if (staff) {
-      if (!await clearLoginSourceFailures(req, res)) return;
+      if (!(await clearLoginSourceFailures(req, res))) return;
       await recordSuccessfulSignIn('club', staff.account.email);
       await syncPersonToClubs(staff.account.email, { staff: staff.account, googleName: identity.name });
       setClubSessionCookie(req, res, staff.account);
@@ -74,8 +87,13 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
       clearGoogleNonceCookie(req, res);
       // Several dashboards (or a linked student account): stay on the page they signed in from and switch from there.
-      const multiRole = getStaffDashboardOptions(staff.account).length > 1
-        || Boolean(await StudentAccount.findOne({ email: staff.account.email }).lean().catch(() => null));
+      const multiRole =
+        getStaffDashboardOptions(staff.account).length > 1 ||
+        Boolean(
+          await StudentAccount.findOne({ email: staff.account.email })
+            .lean()
+            .catch(() => null)
+        );
       return res.json({ authenticated: true, role: staff.account.role, redirect: multiRole ? null : staff.redirect });
     }
     const accountBySubject = await StudentAccount.findOne({ googleSub: identity.googleSub }).lean();
@@ -89,7 +107,11 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     if (decision.action === 'claim') account = await require('./google-auth').claimGoogleAccount(StudentAccount, account, identity);
     if (decision.action === 'create') {
       try {
-        account = await StudentAccount.create({ email: identity.email, name: personNameCase(cleanText(identity.name, 160)) || identity.email.split('@')[0], googleSub: identity.googleSub });
+        account = await StudentAccount.create({
+          email: identity.email,
+          name: personNameCase(cleanText(identity.name, 160)) || identity.email.split('@')[0],
+          googleSub: identity.googleSub
+        });
         account = account.toObject();
       } catch (error) {
         if (error.code !== 11000) throw error;
@@ -98,7 +120,9 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
           const emailAccount = await StudentAccount.findOne({ email: identity.email }).lean();
           if (emailAccount) {
             if (await countLoginSourceFailure(req, res)) return;
-            return res.status(409).json({ message: 'This email has an account. Sign in with your password, then choose Link Google account.' });
+            return res
+              .status(409)
+              .json({ message: 'This email has an account. Sign in with your password, then choose Link Google account.' });
           }
           throw error;
         }
@@ -108,8 +132,11 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       if (await countLoginSourceFailure(req, res)) return;
       return res.status(403).json({ message: 'This Google account could not be matched to a student account.' });
     }
-    if (!await clearLoginSourceFailures(req, res)) return;
-    await require('./student-profile-sync').correctMisspelledEmail({ Club, StudentAccount, ClubAccount, persistence, clubs: site.clubs }, account.email);
+    if (!(await clearLoginSourceFailures(req, res))) return;
+    await require('./student-profile-sync').correctMisspelledEmail(
+      { Club, StudentAccount, ClubAccount, persistence, clubs: site.clubs },
+      account.email
+    );
     account = await require('./student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
     req.securityActor = { email: account.email, role: 'student' };
     await recordSuccessfulSignIn('student', account.email);
@@ -135,7 +162,8 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       miu_domain_mismatch: 'Choose your MIU Google Workspace account ending in @miuegypt.edu.eg.',
       email_unverified: 'Google did not confirm this email address. Verify it in your MIU Google account and try again.',
       client_not_configured: 'Google sign-in is not configured correctly on this site. Contact the site administrator.',
-      token_rejected: 'Google could not verify this sign-in. Reload and try again; if it continues, the site administrator should check the Google OAuth client ID.'
+      token_rejected:
+        'Google could not verify this sign-in. Reload and try again; if it continues, the site administrator should check the Google OAuth client ID.'
     };
     res.status(401).json({ message: messages[error.reason] || 'Use a verified Google account from the MIU university domain.' });
   }
@@ -148,7 +176,10 @@ function registerGoogleSignIn(app) {
     if (!clientId) return res.json({ enabled: false });
     if (['localhost', '127.0.0.1', '[::1]', '::1'].includes(req.hostname?.toLowerCase())) {
       const origin = URL.parse(`${req.protocol}://${req.get('host')}`)?.origin;
-      const localOrigins = (process.env.GOOGLE_LOCAL_ORIGINS || '').split(',').map(value => URL.parse(value.trim())?.origin).filter(Boolean);
+      const localOrigins = (process.env.GOOGLE_LOCAL_ORIGINS || '')
+        .split(',')
+        .map(value => URL.parse(value.trim())?.origin)
+        .filter(Boolean);
       if (!localOrigins.includes(origin)) {
         return res.json({ enabled: false, message: 'Google sign-in is unavailable on this local address.' });
       }
@@ -158,7 +189,10 @@ function registerGoogleSignIn(app) {
     const cookies = [`miu_google_nonce=${nonce}; Max-Age=600; HttpOnly; SameSite=Strict; Path=/;${secure}`];
     if (req.query.ux === 'redirect') {
       const returnTo = encodeURIComponent(safeReturnPath(String(req.query.returnTo || '/')));
-      cookies.push(`miu_google_nonce_x=${nonce}; Max-Age=600; ${GOOGLE_REDIRECT_COOKIE_SCOPE}`, `miu_google_return=${returnTo}; Max-Age=600; ${GOOGLE_REDIRECT_COOKIE_SCOPE}`);
+      cookies.push(
+        `miu_google_nonce_x=${nonce}; Max-Age=600; ${GOOGLE_REDIRECT_COOKIE_SCOPE}`,
+        `miu_google_return=${returnTo}; Max-Age=600; ${GOOGLE_REDIRECT_COOKIE_SCOPE}`
+      );
     }
     res.setHeader('Set-Cookie', cookies);
     res.json({ enabled: true, clientId, nonce });
@@ -166,7 +200,8 @@ function registerGoogleSignIn(app) {
 
   app.post('/api/student-auth/google', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Google sign-in request was blocked. Reload this page and try again.' });
+    if (!isSameOriginRequest(req))
+      return res.status(403).json({ message: 'Google sign-in request was blocked. Reload this page and try again.' });
     await completeGoogleSignIn(req, res, () => verifyGoogleRequest(req, res));
   });
 
@@ -176,11 +211,14 @@ function registerGoogleSignIn(app) {
   app.post('/api/student-auth/google/redirect', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     let returnTo = '/';
-    try { returnTo = safeReturnPath(decodeURIComponent(requestCookie(req, 'miu_google_return'))); } catch {}
+    try {
+      returnTo = safeReturnPath(decodeURIComponent(requestCookie(req, 'miu_google_return')));
+    } catch {}
     clearGoogleRedirectCookies(res);
-    const loginPage = (params, destination = returnTo) => `/pages/applicant-login.html?${new URLSearchParams({ ...params, ...(destination !== '/' ? { redirect: destination } : {}) })}`;
+    const loginPage = (params, destination = returnTo) =>
+      `/pages/applicant-login.html?${new URLSearchParams({ ...params, ...(destination !== '/' ? { redirect: destination } : {}) })}`;
     // The message goes in a short-lived cookie, not the URL, so a link cannot put its own text on the login page.
-    const fail = (message) => {
+    const fail = message => {
       const text = encodeURIComponent(String(message || 'Google sign-in failed. Try again.').slice(0, 300));
       res.append('Set-Cookie', `miu_google_error=${text}; Max-Age=120; SameSite=Lax; Path=/;${secureCookieSuffix(req)}`);
       return res.redirect(303, loginPage({ google_error: '1' }));
@@ -188,7 +226,8 @@ function registerGoogleSignIn(app) {
     const origin = req.get('origin');
     // Browsers send Origin "null" for Google's cross-site form post after redirects; the g_csrf_token
     // double-submit check and the Google nonce below still verify the request.
-    if (origin && !['https://accounts.google.com', 'null'].includes(origin) && !isSameOriginRequest(req)) return fail('Google sign-in request was blocked. Reload this page and try again.');
+    if (origin && !['https://accounts.google.com', 'null'].includes(origin) && !isSameOriginRequest(req))
+      return fail('Google sign-in request was blocked. Reload this page and try again.');
     if (!googleCsrfMatches(requestCookie(req, 'g_csrf_token'), req.body?.g_csrf_token)) {
       return fail('Google sign-in could not be verified. Reload this page and try again.');
     }
@@ -197,11 +236,12 @@ function registerGoogleSignIn(app) {
     const pageRes = new Proxy(res, {
       get(target, prop) {
         if (prop === 'status') return () => pageRes;
-        if (prop === 'json') return (body) => {
-          if (body?.authenticated !== true) return fail(body?.message);
-          const destination = body.role !== 'student' && body.redirect ? safeReturnPath(body.redirect) : returnTo;
-          return target.redirect(303, loginPage({ google: 'signed-in' }, destination));
-        };
+        if (prop === 'json')
+          return body => {
+            if (body?.authenticated !== true) return fail(body?.message);
+            const destination = body.role !== 'student' && body.redirect ? safeReturnPath(body.redirect) : returnTo;
+            return target.redirect(303, loginPage({ google: 'signed-in' }, destination));
+          };
         const value = Reflect.get(target, prop);
         return typeof value === 'function' ? value.bind(target) : value;
       }
@@ -211,13 +251,18 @@ function registerGoogleSignIn(app) {
 
   app.post('/api/student-auth/google/link', requireStudentAuth, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Google account linking request was blocked. Reload this page and try again.' });
+    if (!isSameOriginRequest(req))
+      return res.status(403).json({ message: 'Google account linking request was blocked. Reload this page and try again.' });
     if (await checkLoginSourceLock(req, res)) return;
     if (!site.dbReady) return res.status(503).json({ message: 'Google account linking requires the database.' });
     try {
       const identity = await verifyGoogleRequest(req, res);
       if (identity.email !== String(req.studentAccount.email || '').toLowerCase()) {
-        return res.status(403).json({ message: `The Google account you chose (${identity.email}) does not match the signed-in student account (${String(req.studentAccount.email || '').toLowerCase()}). Choose the matching MIU account.` });
+        return res
+          .status(403)
+          .json({
+            message: `The Google account you chose (${identity.email}) does not match the signed-in student account (${String(req.studentAccount.email || '').toLowerCase()}). Choose the matching MIU account.`
+          });
       }
       const subjectOwner = await StudentAccount.findOne({ googleSub: identity.googleSub }).select('email').lean();
       const linkDecision = decideGoogleLink({
@@ -233,17 +278,25 @@ function registerGoogleSignIn(app) {
       if (linkDecision === 'different_google_account_linked') {
         return res.status(409).json({ message: 'A different Google account is already linked to this student account.' });
       }
-      if (linkDecision !== 'link') return res.status(403).json({ message: 'The Google account email must match the signed-in student account.' });
-      const result = await StudentAccount.updateOne({
-        email: req.studentAccount.email,
-        sessionVersion: req.studentAccount.sessionVersion,
-        $or: [{ googleSub: { $exists: false } }, { googleSub: null }, { googleSub: identity.googleSub }]
-      }, { $set: { googleSub: identity.googleSub } });
-      if (!result.matchedCount) return res.status(409).json({ message: 'A different Google account is already linked, or this session expired. Sign in again and retry.' });
-      if (!await clearLoginSourceFailures(req, res)) return;
+      if (linkDecision !== 'link')
+        return res.status(403).json({ message: 'The Google account email must match the signed-in student account.' });
+      const result = await StudentAccount.updateOne(
+        {
+          email: req.studentAccount.email,
+          sessionVersion: req.studentAccount.sessionVersion,
+          $or: [{ googleSub: { $exists: false } }, { googleSub: null }, { googleSub: identity.googleSub }]
+        },
+        { $set: { googleSub: identity.googleSub } }
+      );
+      if (!result.matchedCount)
+        return res
+          .status(409)
+          .json({ message: 'A different Google account is already linked, or this session expired. Sign in again and retry.' });
+      if (!(await clearLoginSourceFailures(req, res))) return;
       return res.json({ linked: true });
     } catch (error) {
-      if (error.code === 11000) return res.status(409).json({ message: 'This Google account is already linked to another student account.' });
+      if (error.code === 11000)
+        return res.status(409).json({ message: 'This Google account is already linked to another student account.' });
       if (error.message !== 'GOOGLE_ACCOUNT_NOT_ALLOWED' && error.message !== 'GOOGLE_CREDENTIAL_INVALID') {
         console.error('Google account linking failed:', error.name);
         return res.status(503).json({ message: 'Google account linking is temporarily unavailable.' });
@@ -255,9 +308,14 @@ function registerGoogleSignIn(app) {
         miu_domain_mismatch: 'Google selected an account outside MIU Workspace. Choose the MIU account ending in @miuegypt.edu.eg.',
         email_unverified: 'Google did not confirm this email address. Verify your MIU account and try again.',
         client_not_configured: 'Google sign-in is not configured correctly on this site. Contact the site administrator.',
-        token_rejected: 'Google could not verify this sign-in. Try again; if it continues, the site administrator should check the Google OAuth client ID.'
+        token_rejected:
+          'Google could not verify this sign-in. Try again; if it continues, the site administrator should check the Google OAuth client ID.'
       };
-      return res.status(401).json({ message: messages[error.reason] || 'Google could not verify this MIU account. Try again with your university Google account.' });
+      return res
+        .status(401)
+        .json({
+          message: messages[error.reason] || 'Google could not verify this MIU account. Try again with your university Google account.'
+        });
     }
   });
 }

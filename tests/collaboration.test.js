@@ -1,9 +1,25 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { allowsCollaborators, acceptedIds, resolveCollaborators, decorateItems, collaborationsFor } = require('../services/content/collaboration');
+const {
+  allowsCollaborators,
+  acceptedIds,
+  resolveCollaborators,
+  decorateItems,
+  collaborationsFor
+} = require('../services/content/collaboration');
 const { pageQuery } = require('../database/public-content-query');
 
-const Club = { find: filter => ({ select: () => ({ lean: async () => [{ id: 2, name: 'ACM' }, { id: 3, name: 'Enactus' }].filter(club => filter.id.$in.includes(club.id)) }) }) };
+const Club = {
+  find: filter => ({
+    select: () => ({
+      lean: async () =>
+        [
+          { id: 2, name: 'ACM' },
+          { id: 3, name: 'Enactus' }
+        ].filter(club => filter.id.$in.includes(club.id))
+    })
+  })
+};
 
 test('collaborators are allowed on events and feed posts, not stories or other content', () => {
   assert.equal(allowsCollaborators('event'), true);
@@ -23,16 +39,37 @@ test('the publisher cannot add itself, the same club twice, or an unknown club',
 
 test('new invitations start pending and kept clubs keep their answer', async () => {
   const { value } = await resolveCollaborators(Club, [2, 3], 1, [{ clubId: 3, clubName: 'Old', status: 'accepted' }]);
-  assert.deepEqual(value.map(item => [item.clubId, item.status, item.clubName]), [[2, 'pending', 'ACM'], [3, 'accepted', 'Enactus']]);
+  assert.deepEqual(
+    value.map(item => [item.clubId, item.status, item.clubName]),
+    [
+      [2, 'pending', 'ACM'],
+      [3, 'accepted', 'Enactus']
+    ]
+  );
 });
 
 test('only accepted clubs are public', () => {
-  assert.deepEqual(acceptedIds({ collaborators: [{ clubId: 2, status: 'accepted' }, { clubId: 3, status: 'declined' }, { clubId: 4, status: 'pending' }] }), [2]);
+  assert.deepEqual(
+    acceptedIds({
+      collaborators: [
+        { clubId: 2, status: 'accepted' },
+        { clubId: 3, status: 'declined' },
+        { clubId: 4, status: 'pending' }
+      ]
+    }),
+    [2]
+  );
 });
 
 test('a shared item is listed once per collaborating club page and points at the owner record', () => {
   const clubs = [
-    { id: 1, name: 'IEEE', image: 'i.png', events: [{ requestId: 10, title: 'Summit', collaboratorIds: [2], feedKey: '1.events.r10' }], posts: [] },
+    {
+      id: 1,
+      name: 'IEEE',
+      image: 'i.png',
+      events: [{ requestId: 10, title: 'Summit', collaboratorIds: [2], feedKey: '1.events.r10' }],
+      posts: []
+    },
     { id: 2, name: 'ACM', image: 'a.png', events: [], posts: [] },
     { id: 3, name: 'Enactus', image: 'e.png', events: [], posts: [] }
   ];

@@ -12,7 +12,12 @@ document.addEventListener('submit', async event => {
   const button = form.querySelector('button');
   button.disabled = true;
   status.textContent = 'Saving…';
-  try { const message = await submitFeedbackForm(form); if (message != null) status.textContent = message; }
-  catch (error) { status.textContent = error.message || 'Could not save your response.'; }
-  finally { button.disabled = false; }
+  try {
+    const message = await submitFeedbackForm(form);
+    if (message != null) status.textContent = message;
+  } catch (error) {
+    status.textContent = error.message || 'Could not save your response.';
+  } finally {
+    button.disabled = false;
+  }
 });

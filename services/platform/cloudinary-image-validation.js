@@ -2,16 +2,24 @@ const crypto = require('node:crypto');
 
 function publicIdFromCloudinaryUrl(value, cloudName) {
   let parsed;
-  try { parsed = new URL(value); } catch { return null; }
-  if (parsed.protocol !== 'https:' || parsed.hostname !== 'res.cloudinary.com'
-    || parsed.port || parsed.search || parsed.hash || !cloudName) return null;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'res.cloudinary.com' || parsed.port || parsed.search || parsed.hash || !cloudName)
+    return null;
   const prefix = `/${cloudName}/image/upload/`;
   if (!parsed.pathname.startsWith(prefix)) return null;
   const parts = parsed.pathname.slice(prefix.length).split('/');
   if (/^v\d+$/.test(parts[0] || '')) parts.shift();
   if (!parts.length) return null;
   let assetPath;
-  try { assetPath = parts.map(decodeURIComponent).join('/'); } catch { return null; }
+  try {
+    assetPath = parts.map(decodeURIComponent).join('/');
+  } catch {
+    return null;
+  }
   const lastSlash = assetPath.lastIndexOf('/');
   const fileName = assetPath.slice(lastSlash + 1).replace(/\.(?:png|jpe?g|webp)$/i, '');
   return `${assetPath.slice(0, lastSlash + 1)}${fileName}`;
@@ -25,14 +33,24 @@ function getImageFormat(bytes) {
 }
 
 function verifyCloudinaryUploadResponse(url, publicId, version, signature, expectedFolder, cloudName, apiSecret, cloudinaryUtils) {
-  if (typeof publicId !== 'string' || typeof version !== 'string' && typeof version !== 'number'
-    || !/^\d+$/.test(String(version)) || typeof signature !== 'string' || !/^[a-f\d]{40,64}$/i.test(signature)) return false;
+  if (
+    typeof publicId !== 'string' ||
+    (typeof version !== 'string' && typeof version !== 'number') ||
+    !/^\d+$/.test(String(version)) ||
+    typeof signature !== 'string' ||
+    !/^[a-f\d]{40,64}$/i.test(signature)
+  )
+    return false;
   const parts = publicId.split('/');
   const leafId = parts.at(-1);
-  if (!leafId?.startsWith(`${expectedFolder}-`)
-    || !new RegExp(`^${expectedFolder}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, 'i').test(leafId)
-    || parts.length > 2 || (parts.length === 2 && parts[0] !== expectedFolder)
-    || publicIdFromCloudinaryUrl(url, cloudName) !== publicId) return false;
+  if (
+    !leafId?.startsWith(`${expectedFolder}-`) ||
+    !new RegExp(`^${expectedFolder}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, 'i').test(leafId) ||
+    parts.length > 2 ||
+    (parts.length === 2 && parts[0] !== expectedFolder) ||
+    publicIdFromCloudinaryUrl(url, cloudName) !== publicId
+  )
+    return false;
   try {
     // Cloudinary signs its upload response using public_id and version with
     // signature version 1. This proves the asset was actually accepted by

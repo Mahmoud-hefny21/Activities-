@@ -16,16 +16,17 @@ export const AttendanceQrDialog = () => (
       </header>
       <form id="attendanceQrForm" className="attendance-qr-form">
         <label className="attendance-all-students-option">
-          <input id="attendanceAllStudents" type="checkbox" />
-          {' '}
-          Open to all MIU students
+          <input id="attendanceAllStudents" type="checkbox" /> Open to all MIU students
         </label>
         <label>
-          Event or booth happening today
-          {' '}
-          <select id="attendanceEventSelect" required><option value="">Loading activities…</option></select>
+          Event or booth happening today{' '}
+          <select id="attendanceEventSelect" required>
+            <option value="">Loading activities…</option>
+          </select>
         </label>
-        <button id="createAttendanceQrBtn" className="primary-btn" type="submit">Take attendance</button>
+        <button id="createAttendanceQrBtn" className="primary-btn" type="submit">
+          Take attendance
+        </button>
       </form>
       <section className="attendance-activity-manager" aria-labelledby="attendanceActivityManagerTitle">
         <div className="attendance-activity-manager-heading">
@@ -40,24 +41,44 @@ export const AttendanceQrDialog = () => (
         <p id="attendanceSelfCheckinWho" className="attendance-self-checkin-who" hidden></p>
         <label>
           Your name
-          <input id="attendanceSelfCheckinName" name="name" type="text" maxLength="160" autoComplete="name" required placeholder="Enter your name" />
+          <input
+            id="attendanceSelfCheckinName"
+            name="name"
+            type="text"
+            maxLength="160"
+            autoComplete="name"
+            required
+            placeholder="Enter your name"
+          />
         </label>
         <label>
           MIU ID
-          <input id="attendanceSelfCheckinId" name="universityId" type="text" maxLength="12" required placeholder="e.g. 2024/06700" title="MIU ID like 2024/06700 (entry year / 5-digit number)" />
+          <input
+            id="attendanceSelfCheckinId"
+            name="universityId"
+            type="text"
+            maxLength="12"
+            required
+            placeholder="e.g. 2024/06700"
+            title="MIU ID like 2024/06700 (entry year / 5-digit number)"
+          />
         </label>
         <label>
           Major
           <input id="attendanceSelfCheckinMajor" name="major" type="text" maxLength="120" required placeholder="Enter your major" />
-        </label>
-        {' '}
+        </label>{' '}
         <label>
           Today’s event or booth
-          <select id="attendanceSelfCheckinEvent" required><option value="">Loading activities…</option></select>
+          <select id="attendanceSelfCheckinEvent" required>
+            <option value="">Loading activities…</option>
+          </select>
         </label>
-        <button id="attendanceSelfCheckinBtn" className="primary-btn" type="submit">Record my attendance</button>
-        {' '}
-        <button id="attendanceSelfCheckoutBtn" className="secondary-btn" type="submit" value="checkout" formNoValidate>Check out</button>
+        <button id="attendanceSelfCheckinBtn" className="primary-btn" type="submit">
+          Record my attendance
+        </button>{' '}
+        <button id="attendanceSelfCheckoutBtn" className="secondary-btn" type="submit" value="checkout" formNoValidate>
+          Check out
+        </button>
         <p id="attendanceSelfCheckinFeedback" className="admin-feedback" aria-live="polite"></p>
       </form>
       <details id="attendanceDelegationPanel" className="attendance-delegation-panel attendance-delegation-details hidden">
@@ -79,7 +100,9 @@ export const AttendanceQrDialog = () => (
                 <option value="">Load today’s activities…</option>
               </select>
             </label>
-            <button id="sendAttendanceDelegationBtn" className="primary-btn" type="submit">Send request</button>
+            <button id="sendAttendanceDelegationBtn" className="primary-btn" type="submit">
+              Send request
+            </button>
           </form>
           <p id="attendanceDelegationFeedback" className="admin-feedback" aria-live="polite"></p>
           <div id="attendanceDelegationList" className="attendance-delegation-list" aria-label="Members assigned today"></div>
@@ -97,13 +120,14 @@ export const AttendanceQrDialog = () => (
         <summary>Attendance records</summary>
         <div className="attendance-records-toolbar">
           <label className="attendance-record-filter">
-            Activity
-            {' '}
+            Activity{' '}
             <select id="attendanceRecordsActivityFilter">
               <option value="all">All events and booths</option>
             </select>
           </label>
-          <button id="refreshAttendanceBtn" className="secondary-btn" type="button">Refresh records</button>
+          <button id="refreshAttendanceBtn" className="secondary-btn" type="button">
+            Refresh records
+          </button>
         </div>
         <div id="attendanceRecordsList" className="attendance-records-list" aria-live="polite"></div>
       </details>

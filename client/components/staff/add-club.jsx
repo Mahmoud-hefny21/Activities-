@@ -18,10 +18,26 @@ export function AddClubPanel() {
   );
 }
 
-const STATUSES = [['open', 'Open'], ['opening-soon', 'Opening soon'], ['closed', 'Closed']];
-const MIU_EMAIL = { type: 'email', maxLength: 254, placeholder: 'name@miuegypt.edu.eg', pattern: '[A-Za-z0-9._%+\\-]+@miuegypt\\.edu\\.eg', title: 'An MIU email ending in @miuegypt.edu.eg', autoComplete: 'off' };
+const STATUSES = [
+  ['open', 'Open'],
+  ['opening-soon', 'Opening soon'],
+  ['closed', 'Closed']
+];
+const MIU_EMAIL = {
+  type: 'email',
+  maxLength: 254,
+  placeholder: 'name@miuegypt.edu.eg',
+  pattern: '[A-Za-z0-9._%+\\-]+@miuegypt\\.edu\\.eg',
+  title: 'An MIU email ending in @miuegypt.edu.eg',
+  autoComplete: 'off'
+};
 const WIDE = { gridColumn: '1 / -1' };
-const Field = ({ label, children, ...rest }) => <label className="field-group" {...rest}><span>{label}</span>{children}</label>;
+const Field = ({ label, children, ...rest }) => (
+  <label className="field-group" {...rest}>
+    <span>{label}</span>
+    {children}
+  </label>
+);
 
 function AddClubForm() {
   const [busy, setBusy] = useState(false);
@@ -42,10 +58,18 @@ function AddClubForm() {
       });
       const club = await response.json().catch(() => ({}));
       // The server's own words send people to Club management, which only the administrator has.
-      if (club.code === 'CLUB_ALREADY_EXISTS') throw new Error(club.archived ? 'An archived club already has this name. Ask the administrator to restore it.' : 'A club with this name already exists.');
+      if (club.code === 'CLUB_ALREADY_EXISTS')
+        throw new Error(
+          club.archived
+            ? 'An archived club already has this name. Ask the administrator to restore it.'
+            : 'A club with this name already exists.'
+        );
       if (!response.ok) throw new Error(club.message || 'Could not add this club.');
       setAdded(count => count + 1); // a new key draws an empty form; form.reset() leaves the site's own dropdown as it was
-      setMessage({ text: `${club.name} was added.${values.clubLoginEmail ? ' Its president can sign in with their MIU Google account now.' : ''}`, error: false });
+      setMessage({
+        text: `${club.name} was added.${values.clubLoginEmail ? ' Its president can sign in with their MIU Google account now.' : ''}`,
+        error: false
+      });
     } catch (error) {
       setMessage({ text: error.message, error: true });
     } finally {
@@ -54,21 +78,62 @@ function AddClubForm() {
   }
   return (
     <>
-    <form key={added} id="addClubForm" className="committee-head-form" style={{ alignItems: 'start' }} onSubmit={submit}>
-      <Field label="Club name"><input name="name" required maxLength={80} autoComplete="off" /></Field>
-      <Field label="Category"><input name="category" required maxLength={80} placeholder="Technology, Cultural, Media…" /></Field>
-      <Field label="Tagline"><input name="tagline" required maxLength={140} placeholder="Art workshops and activities" /><small style={{ fontWeight: 500, lineHeight: 1.5 }}>What the club does, in a few words. Students see it under the club’s name.</small></Field>
-      <Field label="About the club" style={WIDE}><textarea name="description" required maxLength={1200} rows={4} placeholder="What the club does, its activities and its mission" /></Field>
-      <Field label="Logo (PNG, JPG or WebP)"><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required /></Field>
-      <Field label="Registration">
-        <select name="status" defaultValue="closed">{STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-      </Field>
-      <Field label="President’s MIU email (optional)"><input name="clubLoginEmail" {...MIU_EMAIL} /></Field>
-      <Field label="Faculty Advisor’s MIU email (optional)"><input name="supervisorEmail" {...MIU_EMAIL} /></Field>
-      <p className="admin-form-hint" style={WIDE}>Open registration notifies everyone. Only an admin can add the emails later.</p>
-      <button type="submit" className="primary-btn" disabled={busy}>{busy ? 'Adding…' : 'Add club'}</button>
-    </form>
-    <p id="addClubFeedback" className={'admin-feedback' + (message.error ? ' is-error' : '')} style={message.text ? undefined : { minHeight: 0, margin: 0 }} role="status" aria-live="polite">{message.text}</p>
+      <form key={added} id="addClubForm" className="committee-head-form" style={{ alignItems: 'start' }} onSubmit={submit}>
+        <Field label="Club name">
+          <input name="name" required maxLength={80} autoComplete="off" />
+        </Field>
+        <Field label="Category">
+          <input name="category" required maxLength={80} placeholder="Technology, Cultural, Media…" />
+        </Field>
+        <Field label="Tagline">
+          <input name="tagline" required maxLength={140} placeholder="Art workshops and activities" />
+          <small style={{ fontWeight: 500, lineHeight: 1.5 }}>
+            What the club does, in a few words. Students see it under the club’s name.
+          </small>
+        </Field>
+        <Field label="About the club" style={WIDE}>
+          <textarea
+            name="description"
+            required
+            maxLength={1200}
+            rows={4}
+            placeholder="What the club does, its activities and its mission"
+          />
+        </Field>
+        <Field label="Logo (PNG, JPG or WebP)">
+          <input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required />
+        </Field>
+        <Field label="Registration">
+          <select name="status" defaultValue="closed">
+            {STATUSES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="President’s MIU email (optional)">
+          <input name="clubLoginEmail" {...MIU_EMAIL} />
+        </Field>
+        <Field label="Faculty Advisor’s MIU email (optional)">
+          <input name="supervisorEmail" {...MIU_EMAIL} />
+        </Field>
+        <p className="admin-form-hint" style={WIDE}>
+          Open registration notifies everyone. Only an admin can add the emails later.
+        </p>
+        <button type="submit" className="primary-btn" disabled={busy}>
+          {busy ? 'Adding…' : 'Add club'}
+        </button>
+      </form>
+      <p
+        id="addClubFeedback"
+        className={'admin-feedback' + (message.error ? ' is-error' : '')}
+        style={message.text ? undefined : { minHeight: 0, margin: 0 }}
+        role="status"
+        aria-live="polite"
+      >
+        {message.text}
+      </p>
     </>
   );
 }

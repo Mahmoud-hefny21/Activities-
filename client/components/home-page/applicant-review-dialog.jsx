@@ -5,11 +5,15 @@ export const ApplicantReviewDialog = () => (
     <div className="modal-card">
       <div className="modal-header">
         <h3>Interview evaluation</h3>
-        <button id="closeModalBtn" className="close-btn" type="button" aria-label="Close interview">×</button>
+        <button id="closeModalBtn" className="close-btn" type="button" aria-label="Close interview">
+          ×
+        </button>
       </div>
       <div className="review-applicant-summary">
         <img id="modalApplicantPhoto" className="review-applicant-photo hidden" alt="Applicant photo" />
-        <div id="modalApplicantAvatar" className="avatar-box">A</div>
+        <div id="modalApplicantAvatar" className="avatar-box">
+          A
+        </div>
         <div className="form-row">
           <div className="modal-field">
             <label>Applicant</label>
@@ -57,9 +61,15 @@ export const ApplicantReviewDialog = () => (
       <p id="modalInterviewFeedback" className="application-feedback" aria-live="polite"></p>
       <div id="modalCustomAnswers" className="modal-custom-answers hidden"></div>
       <div className="modal-actions">
-        <button type="button" className="action-btn primary-btn" id="saveReviewBtn">Save</button>
-        <button type="button" className="action-btn success" id="acceptReviewBtn">Accept</button>
-        <button type="button" className="action-btn danger" id="rejectReviewBtn">Reject</button>
+        <button type="button" className="action-btn primary-btn" id="saveReviewBtn">
+          Save
+        </button>
+        <button type="button" className="action-btn success" id="acceptReviewBtn">
+          Accept
+        </button>
+        <button type="button" className="action-btn danger" id="rejectReviewBtn">
+          Reject
+        </button>
       </div>
     </div>
   </div>

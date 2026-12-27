@@ -20,13 +20,28 @@ async function requireMiuMemberRegistrationAuth(req, res, next) {
 }
 async function handleUniversityEventRegistration(req, res) {
   if (!requireLiveDatabase(res)) return;
-  try { if (!req.studentAccount) req.studentAccount = await getStudentAccountFromRequest(req, res); }
-  catch { return res.status(503).json({ message: 'Registration identity could not be confirmed. Please retry.' }); }
-  return require('./university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: persistence, sameOrigin: isSameOriginRequest, hydrateStudent: hydrateStudentProfile });
+  try {
+    if (!req.studentAccount) req.studentAccount = await getStudentAccountFromRequest(req, res);
+  } catch {
+    return res.status(503).json({ message: 'Registration identity could not be confirmed. Please retry.' });
+  }
+  return require('./university-event-registration').handleUniversityRegistration(req, res, {
+    Club,
+    UniversityContent,
+    Application,
+    EventRegistration,
+    database: persistence,
+    sameOrigin: isSameOriginRequest,
+    hydrateStudent: hydrateStudentProfile
+  });
 }
 
 function registerUniversityRegistrations(app) {
-  app.get('/api/university-content/:id/registrations', require('../accounts/signed-out-status').allowSignedOutStatus(requireMiuMemberRegistrationAuth), handleUniversityEventRegistration);
+  app.get(
+    '/api/university-content/:id/registrations',
+    require('../accounts/signed-out-status').allowSignedOutStatus(requireMiuMemberRegistrationAuth),
+    handleUniversityEventRegistration
+  );
 
   app.post('/api/university-content/:id/registrations', requireMiuMemberRegistrationAuth, handleUniversityEventRegistration);
 

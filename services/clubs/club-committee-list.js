@@ -10,10 +10,14 @@ const { site, writePrivateClubAccountsFile } = require('../platform/site-state')
 // Heads and committee statuses may have been changed on another server instance: read them again before offering committees.
 async function refreshClubCommittees(clubId) {
   if (!site.dbReady || !Number.isSafeInteger(clubId)) return;
-  const [heads, club] = await Promise.all([committeeHeads.listHeads(ClubAccount, clubId),
-    Club.findOne({ id: clubId }).select('committeeAvailability').lean()]);
+  const [heads, club] = await Promise.all([
+    committeeHeads.listHeads(ClubAccount, clubId),
+    Club.findOne({ id: clubId }).select('committeeAvailability').lean()
+  ]);
   const { staffRoleAssignments } = require('../staff/staff-google-auth');
-  const cached = site.clubAccounts.filter(account => staffRoleAssignments(account).some(item => item.role === 'head' && item.clubId === clubId));
+  const cached = site.clubAccounts.filter(account =>
+    staffRoleAssignments(account).some(item => item.role === 'head' && item.clubId === clubId)
+  );
   const key = (email, committee) => `${email}|${committee}`;
   const stored = new Set(heads.map(head => key(head.email, head.committee)));
   const known = new Set(committeeHeads.headsOf(cached, clubId).map(head => key(head.email, head.committee)));
@@ -25,18 +29,20 @@ async function refreshClubCommittees(clubId) {
 
 function getManagedCommittees(clubId) {
   const names = new Map();
-  const add = (value) => {
+  const add = value => {
     // Students join committees: "Head of HR" is the HR committee, and Vice President or Board is not a committee.
     const name = withoutHeadTitle(value);
     if (!name || require('./member-badges').isBoardBadge(name)) return;
     if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
   };
   site.clubAccounts
-    .flatMap(account => account.roleAssignments?.length ? account.roleAssignments : [account])
-    .filter((account) => account.clubId === clubId && account.role === 'head' && account.committee)
-    .forEach((account) => add(account.committee));
+    .flatMap(account => (account.roleAssignments?.length ? account.roleAssignments : [account]))
+    .filter(account => account.clubId === clubId && account.role === 'head' && account.committee)
+    .forEach(account => add(account.committee));
   // Committees the president or vice president added stay offered while they have no head.
-  (site.clubs.find(item => item.id === clubId)?.committeeAvailability || []).filter(item => item.created).forEach(item => add(item.committee));
+  (site.clubs.find(item => item.id === clubId)?.committeeAvailability || [])
+    .filter(item => item.created)
+    .forEach(item => add(item.committee));
   return [...names.values()].sort((left, right) => left.localeCompare(right));
 }
 
@@ -66,46 +72,46 @@ function clubBadgeNames(roster = [], applications = []) {
     const name = String(value || '').trim();
     if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
   }
-  return [...names.values()].sort((left, right) => left === 'Member' ? -1 : right === 'Member' ? 1 : left.localeCompare(right));
+  return [...names.values()].sort((left, right) => (left === 'Member' ? -1 : right === 'Member' ? 1 : left.localeCompare(right)));
 }
 
 // What a committee's name already gives its head, whatever permissions they hold (shown where permissions are given).
-const committeeAlready = committee => ({ content: isMediaHead({ role: 'head', committee }), attendance: isItCommitteeHead({ role: 'head', committee }) });
+const committeeAlready = committee => ({
+  content: isMediaHead({ role: 'head', committee }),
+  attendance: isItCommitteeHead({ role: 'head', committee })
+});
 
 const committeeStatusKey = committee => withoutHeadTitle(committee).toLowerCase();
 
 function getCommitteeAvailability(clubId) {
-  const club = site.clubs.find((item) => item.id === clubId);
+  const club = site.clubs.find(item => item.id === clubId);
   if (!club) return null;
-  const saved = new Map((club.committeeAvailability || []).map((item) => [committeeStatusKey(item.committee), item.status]));
-  return getManagedCommittees(clubId).map((committee) => ({
+  const saved = new Map((club.committeeAvailability || []).map(item => [committeeStatusKey(item.committee), item.status]));
+  return getManagedCommittees(clubId).map(committee => ({
     committee,
-    status: ['open', 'full', 'closed'].includes(saved.get(committee.toLowerCase()))
-      ? saved.get(committee.toLowerCase())
-      : 'open'
+    status: ['open', 'full', 'closed'].includes(saved.get(committee.toLowerCase())) ? saved.get(committee.toLowerCase()) : 'open'
   }));
 }
 
 function getCommitteeApplicationStatus(club, committee) {
-  const setting = (club?.committeeAvailability || []).find((item) =>
-    committeeStatusKey(item.committee) === committeeStatusKey(committee));
+  const setting = (club?.committeeAvailability || []).find(item => committeeStatusKey(item.committee) === committeeStatusKey(committee));
   return ['open', 'full', 'closed'].includes(setting?.status) ? setting.status : 'open';
 }
 
 function normalizeCommitteeAvailability(clubId, entries) {
   if (!Array.isArray(entries)) return null;
   const allowedCommittees = getManagedCommittees(clubId);
-  const allowed = new Map(allowedCommittees.map((committee) => [committee.toLowerCase(), committee]));
+  const allowed = new Map(allowedCommittees.map(committee => [committee.toLowerCase(), committee]));
   const requested = new Map();
   for (const entry of entries) {
     const key = cleanText(entry?.committee, 100).toLowerCase();
     if (!allowed.has(key) || requested.has(key) || !['open', 'full', 'closed'].includes(entry?.status)) return null;
     requested.set(key, entry.status);
   }
-  const saved = site.clubs.find((item) => item.id === clubId)?.committeeAvailability || [];
-  const current = new Map(saved.map((item) => [committeeStatusKey(item.committee), item.status]));
+  const saved = site.clubs.find(item => item.id === clubId)?.committeeAvailability || [];
+  const current = new Map(saved.map(item => [committeeStatusKey(item.committee), item.status]));
   const created = new Set(saved.filter(item => item.created).map(item => committeeStatusKey(item.committee)));
-  return allowedCommittees.map((committee) => ({
+  return allowedCommittees.map(committee => ({
     committee,
     status: requested.get(committee.toLowerCase()) || current.get(committee.toLowerCase()) || 'open',
     ...(created.has(committee.toLowerCase()) ? { created: true } : {})
@@ -114,7 +120,9 @@ function normalizeCommitteeAvailability(clubId, entries) {
 
 // Reads the committees again first; if the database is briefly unavailable the last known list is used.
 async function withFreshCommittees(req, res, next) {
-  await refreshClubCommittees(Number(req.params.id || req.clubAccount?.clubId)).catch(error => console.error('Committee refresh failed:', error.name));
+  await refreshClubCommittees(Number(req.params.id || req.clubAccount?.clubId)).catch(error =>
+    console.error('Committee refresh failed:', error.name)
+  );
   next();
 }
 
@@ -135,7 +143,7 @@ async function updateCommitteeAvailability(clubId, entries, res) {
       res.status(404).json({ message: 'Club not found.' });
       return false;
     }
-    const club = site.clubs.find((item) => item.id === clubId);
+    const club = site.clubs.find(item => item.id === clubId);
     if (club) club.committeeAvailability = availability;
     res.json({ committees: availability });
     return true;
@@ -148,16 +156,32 @@ async function updateCommitteeAvailability(clubId, entries, res) {
 
 async function refreshCachedClubAccounts(emails) {
   for (const changedEmail of new Set(emails.filter(Boolean))) {
-    const account = await ClubAccount.findOne({ email: changedEmail }).lean().catch(() => undefined);
+    const account = await ClubAccount.findOne({ email: changedEmail })
+      .lean()
+      .catch(() => undefined);
     if (account === undefined) continue;
-    const index = site.clubAccounts.findIndex((item) => item.email === changedEmail);
-    if (account) { if (index >= 0) site.clubAccounts[index] = account; else site.clubAccounts.push(account); }
-    else if (index >= 0) site.clubAccounts.splice(index, 1);
+    const index = site.clubAccounts.findIndex(item => item.email === changedEmail);
+    if (account) {
+      if (index >= 0) site.clubAccounts[index] = account;
+      else site.clubAccounts.push(account);
+    } else if (index >= 0) site.clubAccounts.splice(index, 1);
   }
-  try { writePrivateClubAccountsFile(); } catch (error) { console.error('Club credential cache update failed:', error.name); }
+  try {
+    writePrivateClubAccountsFile();
+  } catch (error) {
+    console.error('Club credential cache update failed:', error.name);
+  }
 }
 
 module.exports = {
-  getManagedCommittees, withFreshCommittees, getCommitteeAvailability, updateCommitteeAvailability, committeeAlready, clubCommitteeNames, clubBadgeNames,
-  refreshCachedClubAccounts, refreshClubCommittees, getCommitteeApplicationStatus
+  getManagedCommittees,
+  withFreshCommittees,
+  getCommitteeAvailability,
+  updateCommitteeAvailability,
+  committeeAlready,
+  clubCommitteeNames,
+  clubBadgeNames,
+  refreshCachedClubAccounts,
+  refreshClubCommittees,
+  getCommitteeApplicationStatus
 };

@@ -4,7 +4,6 @@ import { CalendarMonth } from '../home/home-calendar.jsx';
 import { MIU_SEAL_SMALL } from '../../lib/brand.js';
 import { eventTime } from '../../lib/helpers.js';
 
-
 const parseDate = value => {
   const plain = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const date = plain ? new Date(+plain[1], +plain[2] - 1, +plain[3]) : new Date(value);
@@ -22,12 +21,26 @@ async function loadEvents() {
   if (clubs.status === 'rejected' && university.status === 'rejected') throw clubs.reason;
   const clubList = clubs.status === 'fulfilled' && Array.isArray(clubs.value) ? clubs.value : [];
   const universityList = university.status === 'fulfilled' && Array.isArray(university.value) ? university.value : [];
-  const clubEvents = clubList.flatMap(club => (Array.isArray(club.events) ? club.events : [])
-    .map((event, eventIndex) => ({ ...event, clubId: club.id, clubName: club.name, clubImage: club.image, eventIndex })));
-  const universityEvents = universityList.filter(item => item.type === 'event').map(event => ({
-    ...event, clubId: 0, clubName: event.organization?.name || 'Misr International University',
-    clubImage: event.organization?.image || MIU_SEAL_SMALL, eventIndex: event.id, university: true, universityContentId: event.id
-  }));
+  const clubEvents = clubList.flatMap(club =>
+    (Array.isArray(club.events) ? club.events : []).map((event, eventIndex) => ({
+      ...event,
+      clubId: club.id,
+      clubName: club.name,
+      clubImage: club.image,
+      eventIndex
+    }))
+  );
+  const universityEvents = universityList
+    .filter(item => item.type === 'event')
+    .map(event => ({
+      ...event,
+      clubId: 0,
+      clubName: event.organization?.name || 'Misr International University',
+      clubImage: event.organization?.image || MIU_SEAL_SMALL,
+      eventIndex: event.id,
+      university: true,
+      universityContentId: event.id
+    }));
   return [...clubEvents, ...universityEvents].map(event => ({ ...event, parsed: parseDate(event.date) })).filter(event => event.parsed);
 }
 
@@ -44,7 +57,6 @@ async function openEvent(event) {
   await window.openEventModal(event);
 }
 
-
 function CalendarPopupDayEvent({ event, onOpen }) {
   const image = useRef(null);
   const hasImage = window.miuEventPictures(event, 160).length > 0;
@@ -53,10 +65,15 @@ function CalendarPopupDayEvent({ event, onOpen }) {
   }, [event]);
 
   const meta = [event.clubName, eventTime(event.time), event.location].filter(Boolean).join(' \u00b7 ');
-  return <button type="button" className="calendar-day-event-option" onClick={() => onOpen(event)}>
-    {hasImage && <img ref={image} alt="" />}
-    <span className="calendar-day-event-copy"><strong>{event.title || 'Event'}</strong><span>{meta}</span></span>
-  </button>;
+  return (
+    <button type="button" className="calendar-day-event-option" onClick={() => onOpen(event)}>
+      {hasImage && <img ref={image} alt="" />}
+      <span className="calendar-day-event-copy">
+        <strong>{event.title || 'Event'}</strong>
+        <span>{meta}</span>
+      </span>
+    </button>
+  );
 }
 
 export function CalendarPopup() {
@@ -85,7 +102,10 @@ export function CalendarPopup() {
 
     const showDay = (events, year, monthIndex, selected) => {
       const title = new Date(year, monthIndex, selected).toLocaleDateString('en-US', {
-        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
       });
       setDay(previous => ({ events, title, revision: (previous?.revision || 0) + 1 }));
       dayModal.current.classList.remove('hidden');
@@ -100,7 +120,10 @@ export function CalendarPopup() {
       cache.events.forEach((event, index) => {
         if (event.parsed.getFullYear() !== year || event.parsed.getMonth() !== monthIndex) return;
         days[event.parsed.getDate() - 1].events.push({
-          event, index, picture: window.miuEventPictures(event, 120)[0], title: String(event.title || '')
+          event,
+          index,
+          picture: window.miuEventPictures(event, 120)[0],
+          title: String(event.title || '')
         });
       });
       const shift = direction => renderMonth(year, monthIndex + direction);
@@ -149,33 +172,83 @@ export function CalendarPopup() {
   }, []);
 
   if (!built) return null;
-  return createPortal(<>
-    <div ref={modal} className="calendar-modal hidden" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"
-      onClick={event => { if (event.target === modal.current) close(); }}>
-      <div className="calendar-panel">
-        <div className="modal-close-rail">
-          <button id="calendarClose" className="calendar-close-btn" type="button" data-site-calendar-close="" aria-label="Close calendar" onClick={close}>{'\u00d7'}</button>
+  return createPortal(
+    <>
+      <div
+        ref={modal}
+        className="calendar-modal hidden"
+        id="calendarModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calendarTitle"
+        onClick={event => {
+          if (event.target === modal.current) close();
+        }}
+      >
+        <div className="calendar-panel">
+          <div className="modal-close-rail">
+            <button
+              id="calendarClose"
+              className="calendar-close-btn"
+              type="button"
+              data-site-calendar-close=""
+              aria-label="Close calendar"
+              onClick={close}
+            >
+              {'\u00d7'}
+            </button>
+          </div>
+          <div className="calendar-head">
+            <div className="calendar-head-title">
+              <h2 id="calendarTitle">Events calendar</h2>
+            </div>
+          </div>
+          <div className="calendar-grid" id="calendarGrid">
+            {month && <CalendarMonth month={month} popup key={month.revision} />}
+          </div>
         </div>
-        <div className="calendar-head">
-          <div className="calendar-head-title"><h2 id="calendarTitle">Events calendar</h2></div>
-        </div>
-        <div className="calendar-grid" id="calendarGrid">{month && <CalendarMonth month={month} popup key={month.revision} />}</div>
       </div>
-    </div>
-    <div ref={dayModal} className="event-modal hidden" id="calendarDayEventsModal" role="dialog" aria-modal="true" aria-labelledby="calendarDayEventsTitle"
-      onClick={event => { if (event.target === dayModal.current) closeDay(); }}>
-      <section className="event-modal-panel calendar-day-events-panel">
-        <div className="modal-close-rail">
-          <button className="calendar-close-btn event-modal-close" type="button" data-site-calendar-day-close="" aria-label="Close day events" onClick={closeDay}>{'\u00d7'}</button>
-        </div>
-        <h2 id="calendarDayEventsTitle" className="calendar-day-events-title">{day?.title || 'Events'}</h2>
-        <div id="calendarDayEventsList" className="calendar-day-events-list">
-          {day?.events.map((event, index) => <CalendarPopupDayEvent key={day.revision + '-' + index} event={event} onOpen={event => {
-            closeDay();
-            openEvent(event).catch(() => {});
-          }} />)}
-        </div>
-      </section>
-    </div>
-  </>, document.body);
+      <div
+        ref={dayModal}
+        className="event-modal hidden"
+        id="calendarDayEventsModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calendarDayEventsTitle"
+        onClick={event => {
+          if (event.target === dayModal.current) closeDay();
+        }}
+      >
+        <section className="event-modal-panel calendar-day-events-panel">
+          <div className="modal-close-rail">
+            <button
+              className="calendar-close-btn event-modal-close"
+              type="button"
+              data-site-calendar-day-close=""
+              aria-label="Close day events"
+              onClick={closeDay}
+            >
+              {'\u00d7'}
+            </button>
+          </div>
+          <h2 id="calendarDayEventsTitle" className="calendar-day-events-title">
+            {day?.title || 'Events'}
+          </h2>
+          <div id="calendarDayEventsList" className="calendar-day-events-list">
+            {day?.events.map((event, index) => (
+              <CalendarPopupDayEvent
+                key={day.revision + '-' + index}
+                event={event}
+                onOpen={event => {
+                  closeDay();
+                  openEvent(event).catch(() => {});
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
+    </>,
+    document.body
+  );
 }

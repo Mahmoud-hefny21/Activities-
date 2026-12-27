@@ -6,16 +6,42 @@ import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 afterEach(closeAdmin);
 const answers = {
   '/api/clubs': [{ id: 3, name: 'Chess Club', category: 'Mind sports', image: '' }],
-  '/api/admin/staff-accounts': { accounts: [{ email: 'mona@miuegypt.edu.eg', role: 'president', clubId: 3, assignments: [{ role: 'president', clubId: 3 }] }] },
-  '/api/admin/club-members': [{ id: 3, name: 'Chess Club', members: [{ name: 'Mona Adel', email: 'mona@miuegypt.edu.eg' }, { name: 'Omar Sami', email: 'omar@miuegypt.edu.eg' }] }],
-  '/api/admin/applications': [{ id: 'a', status: 'pending' }, { id: 'b', status: 'accepted' }],
+  '/api/admin/staff-accounts': {
+    accounts: [{ email: 'mona@miuegypt.edu.eg', role: 'president', clubId: 3, assignments: [{ role: 'president', clubId: 3 }] }]
+  },
+  '/api/admin/club-members': [
+    {
+      id: 3,
+      name: 'Chess Club',
+      members: [
+        { name: 'Mona Adel', email: 'mona@miuegypt.edu.eg' },
+        { name: 'Omar Sami', email: 'omar@miuegypt.edu.eg' }
+      ]
+    }
+  ],
+  '/api/admin/applications': [
+    { id: 'a', status: 'pending' },
+    { id: 'b', status: 'accepted' }
+  ],
   '/api/admin/workflows/blocked': { total: 2, keys: ['x', 'y'] },
-  '/api/site/account-session': { role: 'admin', name: 'Sara', email: 'sara@miuegypt.edu.eg', dashboards: [{ role: 'admin' }, { role: 'dean', clubId: 0 }, { role: 'president', clubId: 3, clubName: 'Chess Club' }, { role: 'head', clubId: 3, clubName: 'Chess Club', committee: 'Media' }] },
+  '/api/site/account-session': {
+    role: 'admin',
+    name: 'Sara',
+    email: 'sara@miuegypt.edu.eg',
+    dashboards: [
+      { role: 'admin' },
+      { role: 'dean', clubId: 0 },
+      { role: 'president', clubId: 3, clubName: 'Chess Club' },
+      { role: 'head', clubId: 3, clubName: 'Chess Club', committee: 'Media' }
+    ]
+  },
   '/api/site/account-photo': {}
 };
 async function shell(tool, native = true, more = {}) {
   const page = await openAdmin(tool, { ...answers, ...more });
-  await act(async () => { render(<AdminShell tool={tool} native={native} />, { container: page.container.querySelector('#adminShell') }); });
+  await act(async () => {
+    render(<AdminShell tool={tool} native={native} />, { container: page.container.querySelector('#adminShell') });
+  });
   await settle();
   return page;
 }
@@ -27,13 +53,16 @@ test('Ctrl K finds tools, clubs and people in one box, and the arrow keys move t
   fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
   await settle();
   expect(choices().some(item => item.startsWith('Add a club'))).toBe(true);
-  typed('chess'); expect(choices()).toEqual(['CChess ClubMind sports']);
-  typed('mona'); expect(choices()).toEqual(['MMona Adelmona@miuegypt.edu.eg, President, Chess Club']);
+  typed('chess');
+  expect(choices()).toEqual(['CChess ClubMind sports']);
+  typed('mona');
+  expect(choices()).toEqual(['MMona Adelmona@miuegypt.edu.eg, President, Chess Club']);
   typed('performance');
   expect(text(document.querySelector('[aria-selected="true"]'))).toContain('Club performance');
   fireEvent.keyDown(document.querySelector('[role="combobox"]'), { key: 'ArrowDown' });
   expect(text(document.querySelector('[aria-selected="true"]'))).not.toContain('Club performance');
-  typed('zzzz'); expect(text(document.querySelector('.ad-choices'))).toContain('Nothing matches');
+  typed('zzzz');
+  expect(text(document.querySelector('.ad-choices'))).toContain('Nothing matches');
   fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
   expect(document.querySelector('.ad-palette')).toBeNull();
 });
@@ -42,7 +71,8 @@ test('"Open as" lists university roles and club Presidents, and finds a committe
   const { container } = await shell('');
   fireEvent.click(container.querySelector('#adminOpenAs'));
   expect(choices()).toEqual(['Dean of Student Life', 'Chess Club, President']);
-  typed('chess media'); expect(choices()).toEqual(['Chess Club, Media head']);
+  typed('chess media');
+  expect(choices()).toEqual(['Chess Club, Media head']);
 });
 
 test('the sidebar shows the waiting counts, and who is signed in', async () => {
@@ -55,7 +85,8 @@ test('the sidebar shows the waiting counts, and who is signed in', async () => {
 
 test('loading the latest data keeps a moved tool on screen and tells it to read again', async () => {
   const { container } = await shell('clubs');
-  const reload = vi.fn(); window.addEventListener('admin:reload', reload);
+  const reload = vi.fn();
+  window.addEventListener('admin:reload', reload);
   fireEvent.click(container.querySelector('#adminNavRefresh'));
   await settle();
   window.removeEventListener('admin:reload', reload);
@@ -67,7 +98,8 @@ test('a chosen workbook, a running import and an edited form are never dropped w
   const { container } = await shell('excel-review', false);
   const host = container.querySelector('#toolContent');
   const asks = async () => {
-    fireEvent.click(container.querySelector('#adminNavRefresh')); await settle();
+    fireEvent.click(container.querySelector('#adminNavRefresh'));
+    await settle();
     const question = text(document.querySelector('.ad-confirm h2'));
     if (question) fireEvent.click([...document.querySelectorAll('.ad-confirm button')].find(button => text(button) === 'Keep editing'));
     await settle();

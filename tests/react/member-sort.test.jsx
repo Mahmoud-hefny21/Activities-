@@ -50,7 +50,19 @@ test('opening the custom sort menu keeps scrolling inside the options', () => {
 test('the Sort menu reorders the roster and keeps the search and committee filter', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const get = id => container.querySelector('#' + id);
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ members, committees: ['Board', 'PR', 'Operations', 'Media'], badges: ['Member'], totalCount: 7, canManage: true }) })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        members,
+        committees: ['Board', 'PR', 'Operations', 'Media'],
+        badges: ['Member'],
+        totalCount: 7,
+        canManage: true
+      })
+    }))
+  );
   vi.stubGlobal('state', { clubAccount: { role: 'president' } });
   initializeMemberRoster();
   await act(() => loadClubMembers(true));
@@ -60,6 +72,8 @@ test('the Sort menu reorders the roster and keeps the search and committee filte
   fireEvent.input(get('memberSearchInput'), { target: { value: 'member' } });
   fireEvent.change(get('memberSortSelect'), { target: { value: 'name' } });
   expect(order()).toEqual(['Adam', 'Ali', 'Basel', 'Hana', 'Mona', 'Omar', 'Zeina']);
-  const visible = [...get('clubMemberList').querySelectorAll('.member-roster-card')].filter(card => !card.hidden).map(card => card.querySelector('strong').textContent);
+  const visible = [...get('clubMemberList').querySelectorAll('.member-roster-card')]
+    .filter(card => !card.hidden)
+    .map(card => card.querySelector('strong').textContent);
   expect(visible).toEqual(['Ali Member', 'Zeina Member']);
 });

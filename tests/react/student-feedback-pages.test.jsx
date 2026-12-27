@@ -5,7 +5,16 @@ import { act, cleanup, render } from '@testing-library/react';
 import { App as EventApp } from '../../client/views/pages/event.jsx';
 import { App as HubApp } from '../../client/views/pages/miu-hub.jsx';
 
-const event = { id: 42, title: 'MIU Poll Day', date: '2030-10-20', description: 'Details', interaction: 'poll', question: 'Pick a day?', options: ['Mon', 'Tue'], organization: { name: 'MIU' } };
+const event = {
+  id: 42,
+  title: 'MIU Poll Day',
+  date: '2030-10-20',
+  description: 'Details',
+  interaction: 'poll',
+  question: 'Pick a day?',
+  options: ['Mon', 'Tue'],
+  organization: { name: 'MIU' }
+};
 let urls;
 
 beforeEach(() => {
@@ -13,21 +22,42 @@ beforeEach(() => {
   urls = [];
   Object.assign(window, {
     FeedMedia: { isVideo: () => false, poster: src => src },
-    miuEventPictures: e => [{ src: e.image || '', isLogo: true }].filter(p => p.src), isMiuEventLogo: () => false, miuImage: u => u,
+    miuEventPictures: e => [{ src: e.image || '', isLogo: true }].filter(p => p.src),
+    isMiuEventLogo: () => false,
+    miuImage: u => u,
     MiuSaved: { load: async () => {}, has: () => false, set: async () => {} },
     siteStartup: { watch: () => () => {} }
   });
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   window.fetch = async url => {
-    url = String(url); urls.push(url);
-    const json = url.startsWith('/api/university-content/42') ? event
-      : url.startsWith('/api/miu-hub') ? { items: [{ id: 7, type: 'announcement', title: 'Vote now', interaction: 'evaluation', question: 'Rate us', createdAt: '2026-10-18T10:00:00Z' }, { id: 8, type: 'announcement', title: 'Plain', createdAt: '2026-10-18T10:00:00Z' }], pagination: { page: 1, totalPages: 1 } }
-      : {};
+    url = String(url);
+    urls.push(url);
+    const json = url.startsWith('/api/university-content/42')
+      ? event
+      : url.startsWith('/api/miu-hub')
+        ? {
+            items: [
+              {
+                id: 7,
+                type: 'announcement',
+                title: 'Vote now',
+                interaction: 'evaluation',
+                question: 'Rate us',
+                createdAt: '2026-10-18T10:00:00Z'
+              },
+              { id: 8, type: 'announcement', title: 'Plain', createdAt: '2026-10-18T10:00:00Z' }
+            ],
+            pagination: { page: 1, totalPages: 1 }
+          }
+        : {};
     return { ok: url.startsWith('/api/university-content/42') || url.startsWith('/api/miu-hub'), status: 200, json: async () => json };
   };
 });
 afterEach(cleanup);
-const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+const settle = () =>
+  act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 30));
+  });
 
 test('university event page renders the feedback form without the window bridge', async () => {
   history.replaceState(null, '', '/pages/event.html?university=42');

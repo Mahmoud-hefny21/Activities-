@@ -5,13 +5,36 @@ const { shapeCommitteeWorkflowRequest } = require('../services/workflow/committe
 function record(stageId, status = 'pending_pr') {
   const stages = [
     { id: 'supervisor', roles: ['supervisor'], reviewFields: ['title'], permissions: { supervisor: ['approve', 'view_all'] } },
-    { id: 'pr', roles: ['pr'], reviewFields: ['title', 'date'], editableFields: ['date'], permissions: { pr: ['approve', 'request_changes', 'view_all'] } },
+    {
+      id: 'pr',
+      roles: ['pr'],
+      reviewFields: ['title', 'date'],
+      editableFields: ['date'],
+      permissions: { pr: ['approve', 'request_changes', 'view_all'] }
+    },
     { id: 'english', roles: ['english'], reviewFields: ['title'], permissions: { english: ['approve', 'view_all'] } },
     { id: 'dean', roles: ['dean'], reviewFields: ['title'], permissions: { dean: ['approve', 'view_all'] } }
   ];
-  return { id: 42, clubId: 7, clubName: 'Robotics', type: 'event', title: 'Robotics night', date: '2026-10-25',
-    privateField: 'do not expose', status, updatedAt: new Date(), workflow: { state: 'review', stageId, ownerEmail: 'club@example.edu',
-      revision: 2, assignedEmails: [], definition: { stages }, history: [] } };
+  return {
+    id: 42,
+    clubId: 7,
+    clubName: 'Robotics',
+    type: 'event',
+    title: 'Robotics night',
+    date: '2026-10-25',
+    privateField: 'do not expose',
+    status,
+    updatedAt: new Date(),
+    workflow: {
+      state: 'review',
+      stageId,
+      ownerEmail: 'club@example.edu',
+      revision: 2,
+      assignedEmails: [],
+      definition: { stages },
+      history: []
+    }
+  };
 }
 
 test('committee dashboard exposes managed requests only to an authorized current-stage role', () => {
@@ -29,7 +52,10 @@ test('committee dashboard exposes managed requests only to an authorized current
   const prStatusView = shapeCommitteeWorkflowRequest(record('english', 'pending_english'), account, 'pr');
   assert.equal(prStatusView.status, 'pending_english');
   assert.deepEqual(prStatusView.workflowActions, []);
-  assert.equal(shapeCommitteeWorkflowRequest(record('pr'), { email: 'english@example.edu', role: 'english' }, 'english', { activeOnly: true }), null);
+  assert.equal(
+    shapeCommitteeWorkflowRequest(record('pr'), { email: 'english@example.edu', role: 'english' }, 'english', { activeOnly: true }),
+    null
+  );
 });
 
 test('committee workflow actions respect assignment emails regardless of email casing', () => {

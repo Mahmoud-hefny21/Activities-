@@ -1,13 +1,22 @@
 const { headCan } = require('../clubs/head-permissions');
 function speakerManagerIdentity(account) {
-  if (!account || !['president', 'vice_president', 'head'].includes(account.role)
-    || !Number.isSafeInteger(Number(account.clubId)) || Number(account.clubId) <= 0
-    || !account.email || account.role === 'head' && !String(account.committee || '').trim()) return null;
+  if (
+    !account ||
+    !['president', 'vice_president', 'head'].includes(account.role) ||
+    !Number.isSafeInteger(Number(account.clubId)) ||
+    Number(account.clubId) <= 0 ||
+    !account.email ||
+    (account.role === 'head' && !String(account.committee || '').trim())
+  )
+    return null;
   return {
-    type: 'club', id: `club:${Number(account.clubId)}:${String(account.email).toLowerCase()}`,
-    email: account.email, name: account.name || (account.role === 'head' ? `${account.committee} head` : 'Club representative'),
+    type: 'club',
+    id: `club:${Number(account.clubId)}:${String(account.email).toLowerCase()}`,
+    email: account.email,
+    name: account.name || (account.role === 'head' ? `${account.committee} head` : 'Club representative'),
     // A vice president and a head given Speakers work on every speaker request of the club, like the president.
-    role: account.role === 'vice_president' || headCan(account, 'speakers') ? 'president' : account.role, clubId: Number(account.clubId)
+    role: account.role === 'vice_president' || headCan(account, 'speakers') ? 'president' : account.role,
+    clubId: Number(account.clubId)
   };
 }
 function createSpeakerManagerGuard({ getClubAccountFromRequest, getStudentAccountFromRequest, Club, requireLiveDatabase, deny }) {
@@ -18,14 +27,22 @@ function createSpeakerManagerGuard({ getClubAccountFromRequest, getStudentAccoun
       const account = await getClubAccountFromRequest(req);
       const identity = speakerManagerIdentity(account);
       if (!identity) {
-        const authenticated = account || await getStudentAccountFromRequest(req, res);
-        return reject(req, res, authenticated ? 403 : 401, 'Speaker requests are available only to authorized club presidents and committee heads in the Club Dashboard.');
+        const authenticated = account || (await getStudentAccountFromRequest(req, res));
+        return reject(
+          req,
+          res,
+          authenticated ? 403 : 401,
+          'Speaker requests are available only to authorized club presidents and committee heads in the Club Dashboard.'
+        );
       }
-      const body = req.body || {}, query = req.query || {};
-      if (query.as !== undefined && query.as !== 'club'
-        || body.requesterType !== undefined && body.requesterType !== 'club'
-        || body.hostingType !== undefined && body.hostingType !== 'club'
-        || [body.clubId, query.clubId].some(id => id !== undefined && Number(id) !== identity.clubId)) {
+      const body = req.body || {},
+        query = req.query || {};
+      if (
+        (query.as !== undefined && query.as !== 'club') ||
+        (body.requesterType !== undefined && body.requesterType !== 'club') ||
+        (body.hostingType !== undefined && body.hostingType !== 'club') ||
+        [body.clubId, query.clubId].some(id => id !== undefined && Number(id) !== identity.clubId)
+      ) {
         return reject(req, res, 403, 'You can submit speaker requests only for your assigned club.');
       }
       if (!requireLiveDatabase(res)) return;

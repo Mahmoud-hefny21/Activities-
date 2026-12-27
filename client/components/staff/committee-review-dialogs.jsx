@@ -2,7 +2,13 @@
 import ROLE_NAMES from '../../../services/staff/role-names.json';
 
 // The frames this file fills, rendered on the server by the dashboards that share them.
-export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club request image', approve = 'Accept', restart = 'Restart review', children }) {
+export function RequestDialog({
+  label = 'REQUEST DETAILS',
+  imageAlt = 'Club request image',
+  approve = 'Accept',
+  restart = 'Restart review',
+  children
+}) {
   return (
     <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">
       <div className="request-dialog-inner">
@@ -24,12 +30,18 @@ export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club requ
         </div>
         <div id="requestDetails" className="detail-grid"></div>
         <div className="dialog-actions">
-          <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">{approve}</button>
-          <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
+          <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">
+            {approve}
+          </button>
+          <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">
+            Reject
+          </button>
           <button id="requestChangesBtn" className="changes" data-dialog-action="request_edit" hidden>
             Request edits
           </button>
-          <button id="reopenRequestBtn" className="reopen-review" type="button" hidden>{restart}</button>
+          <button id="reopenRequestBtn" className="reopen-review" type="button" hidden>
+            {restart}
+          </button>
           {children}
         </div>
       </div>

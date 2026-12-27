@@ -5,7 +5,12 @@ const vm = require('node:vm');
 
 const clientSource = fs.readFileSync(require.resolve('../public/assets/js/onesignal-notifications.js'), 'utf8');
 
-function createClientHarness({ session, externalId = 'student-1', permissionResult = 'granted', configuredOrigin = 'http://localhost:1111' }) {
+function createClientHarness({
+  session,
+  externalId = 'student-1',
+  permissionResult = 'granted',
+  configuredOrigin = 'http://localhost:1111'
+}) {
   const calls = { logins: [], logouts: 0, optIns: 0, optOuts: 0, initOptions: null };
   const windowListeners = new Map();
   const deferred = [];
@@ -13,19 +18,32 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
   const notificationListeners = new Map();
   const toggleListeners = new Map();
   const status = { hidden: true, textContent: '' };
-  const toggle = { hidden: true, disabled: false, textContent: '', addEventListener: (name, callback) => toggleListeners.set(name, callback) };
+  const toggle = {
+    hidden: true,
+    disabled: false,
+    textContent: '',
+    addEventListener: (name, callback) => toggleListeners.set(name, callback)
+  };
   let optedIn = false;
   let currentSession = session;
   let currentExternalId = externalId;
   let identityStatus = 200;
   let nextPermissionResult = permissionResult;
   const oneSignal = {
-    init: async (options) => { calls.initOptions = options; },
-    login: async (id) => { calls.logins.push(id); },
-    logout: async () => { calls.logouts += 1; },
+    init: async options => {
+      calls.initOptions = options;
+    },
+    login: async id => {
+      calls.logins.push(id);
+    },
+    logout: async () => {
+      calls.logouts += 1;
+    },
     User: {
       PushSubscription: {
-        get optedIn() { return optedIn; },
+        get optedIn() {
+          return optedIn;
+        },
         optIn: async () => {
           calls.optIns += 1;
           optedIn = nextPermissionResult === 'granted';
@@ -56,8 +74,9 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
     }
   };
   const sandbox = {
-    setTimeout, clearTimeout,
-    localStorage: { getItem: () => "seen" },
+    setTimeout,
+    clearTimeout,
+    localStorage: { getItem: () => 'seen' },
     console: { warn: () => {} },
     Notification: { permission: 'default' },
     location: { hostname: 'localhost', origin: 'http://localhost:1111' },
@@ -65,19 +84,25 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
       // The page-wide click listener (first-tap permission prompt) only needs to register here.
       addEventListener: () => {},
       querySelector: () => null,
-      getElementById: (id) => ({ headerNotificationToggle: toggle, headerNotificationStatus: status })[id] || null,
+      getElementById: id => ({ headerNotificationToggle: toggle, headerNotificationStatus: status })[id] || null,
       createElement: () => ({ dataset: {}, async: false, onerror: null }),
-      head: { appendChild: () => {
-        for (const callback of deferred.splice(0)) callback(oneSignal);
-      } }
+      head: {
+        appendChild: () => {
+          for (const callback of deferred.splice(0)) callback(oneSignal);
+        }
+      }
     },
-    fetch: async (url) => {
-      if (url === '/api/notifications/config') return { ok: true, json: async () => ({ enabled: true, appId: '123e4567-e89b-42d3-a456-426614174000', origin: configuredOrigin }) };
-      if (url === '/api/notifications/identity') return { ok: identityStatus === 200, status: identityStatus,
-        json: async () => ({ externalId: currentExternalId }) };
+    fetch: async url => {
+      if (url === '/api/notifications/config')
+        return { ok: true, json: async () => ({ enabled: true, appId: '123e4567-e89b-42d3-a456-426614174000', origin: configuredOrigin }) };
+      if (url === '/api/notifications/identity')
+        return { ok: identityStatus === 200, status: identityStatus, json: async () => ({ externalId: currentExternalId }) };
       throw new Error(`Unexpected request ${url}`);
     },
-    CustomEvent: function CustomEvent(name, options) { this.type = name; this.detail = options?.detail; }
+    CustomEvent: function CustomEvent(name, options) {
+      this.type = name;
+      this.detail = options?.detail;
+    }
   };
   sandbox.window = sandbox;
   sandbox.__miuAccountSession = currentSession;
@@ -90,18 +115,32 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
   vm.runInNewContext(clientSource, sandbox, { filename: 'onesignal-notifications.js' });
 
   return {
-    calls, toggle, status, sandbox, currentSession: (value) => { currentSession = value; },
-    externalId: (value) => { currentExternalId = value; },
-    identityStatus: (value) => { identityStatus = value; },
-    permissionResult: (value) => { nextPermissionResult = value; },
+    calls,
+    toggle,
+    status,
+    sandbox,
+    currentSession: value => {
+      currentSession = value;
+    },
+    externalId: value => {
+      currentExternalId = value;
+    },
+    identityStatus: value => {
+      identityStatus = value;
+    },
+    permissionResult: value => {
+      nextPermissionResult = value;
+    },
     async sessionChanged(value) {
       const callback = windowListeners.get('miu:push-account-session-changed')[0];
       await callback({ detail: value });
     },
     async flush() {
-      for (let index = 0; index < 8; index += 1) await new Promise((resolve) => setImmediate(resolve));
+      for (let index = 0; index < 8; index += 1) await new Promise(resolve => setImmediate(resolve));
     },
-    async click() { await toggleListeners.get('click')(); },
+    async click() {
+      await toggleListeners.get('click')();
+    },
     changePermission() {
       for (const callback of notificationListeners.get('permissionChange') || []) callback(false);
     },
@@ -112,7 +151,10 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
 }
 
 test('push setup skips the production SDK on localhost', async () => {
-  const harness = createClientHarness({ session: { authenticated: true, type: 'student' }, configuredOrigin: 'https://miu-activities.vercel.app' });
+  const harness = createClientHarness({
+    session: { authenticated: true, type: 'student' },
+    configuredOrigin: 'https://miu-activities.vercel.app'
+  });
   await harness.flush();
   assert.equal(harness.calls.initOptions, null);
   assert.deepEqual(harness.calls.logins, []);

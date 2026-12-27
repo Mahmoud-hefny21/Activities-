@@ -7,10 +7,12 @@ const client = path.resolve(__dirname, '../client');
 
 // Browsers compile pattern="" with the v flag and ignore the whole rule when it is invalid there.
 test('every pattern attribute is a valid rule in the browser', () => {
-  const patterns = fs.readdirSync(client, { recursive: true })
-    .filter((file) => file.endsWith('.jsx'))
-    .flatMap((file) => [...fs.readFileSync(path.join(client, file), 'utf8').matchAll(/\spattern="([^"]+)"/g)]
-      .map((match) => ({ file, pattern: match[1] })));
+  const patterns = fs
+    .readdirSync(client, { recursive: true })
+    .filter(file => file.endsWith('.jsx'))
+    .flatMap(file =>
+      [...fs.readFileSync(path.join(client, file), 'utf8').matchAll(/\spattern="([^"]+)"/g)].map(match => ({ file, pattern: match[1] }))
+    );
   assert.ok(patterns.length >= 3);
   for (const { file, pattern } of patterns) {
     assert.doesNotThrow(() => new RegExp(pattern, 'v'), `${file}: ${pattern}`);

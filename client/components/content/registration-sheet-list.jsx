@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { text } from '../../lib/helpers.js';
 
-
 function formatRegistrationTime(value) {
   if (!value) return '';
   const date = new Date(value);
@@ -20,7 +19,7 @@ function formatRegistrationTime(value) {
 }
 
 function formatEventMeta(event) {
-  const timeText = event.time ? (window.formatSiteTime?.(event.time) || event.time) : '';
+  const timeText = event.time ? window.formatSiteTime?.(event.time) || event.time : '';
   return [event.date, timeText, event.location, event.clubName].filter(Boolean).join(' \u00b7 ') || 'Date and location not set';
 }
 
@@ -45,8 +44,7 @@ async function triggerSheetDownload(event, sheet, setStatus) {
       throw new Error(data.message || `Could not download ${label}.`);
     }
     const emptyHeader = response.headers.get('X-Export-Empty');
-    const filename = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '')?.[1]
-      || `${sheet}-sheet.xlsx`;
+    const filename = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '')?.[1] || `${sheet}-sheet.xlsx`;
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = Object.assign(document.createElement('a'), { href: url, download: filename });
@@ -86,7 +84,7 @@ function RegistrationPopup({ event, onClose }) {
   if (!event) return null;
 
   const registrations = Array.isArray(event.registrations) ? event.registrations : [];
-  const timeText = event.time ? (window.formatSiteTime?.(event.time) || event.time) : '';
+  const timeText = event.time ? window.formatSiteTime?.(event.time) || event.time : '';
   const canDownload = Boolean(event.canDownloadSheets && event.eventKey);
 
   return (
@@ -94,17 +92,17 @@ function RegistrationPopup({ event, onClose }) {
       ref={dialogRef}
       className="event-modal registration-detail-modal"
       aria-labelledby="registrationPopupTitle"
-      onCancel={e => { e.preventDefault(); onClose(); }}
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      onCancel={e => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <article className="event-modal-panel booth-sheet registration-detail-sheet">
         <div className="modal-close-rail">
-          <button
-            type="button"
-            className="booth-sheet-close"
-            aria-label="Close registration details"
-            onClick={onClose}
-          >
+          <button type="button" className="booth-sheet-close" aria-label="Close registration details" onClick={onClose}>
             &times;
           </button>
         </div>
@@ -126,30 +124,69 @@ function RegistrationPopup({ event, onClose }) {
           </div>
         </header>
         <div className="booth-sheet-body">
-          {(event.date || timeText || event.location) ? (
+          {event.date || timeText || event.location ? (
             <dl className="booth-sheet-facts">
               {event.date ? (
                 <div>
                   <span className="booth-sheet-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
                   </span>
-                  <span><dt>Date</dt><dd>{text(event.date)}</dd></span>
+                  <span>
+                    <dt>Date</dt>
+                    <dd>{text(event.date)}</dd>
+                  </span>
                 </div>
               ) : null}
               {timeText ? (
                 <div>
                   <span className="booth-sheet-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 6v6l4 2" />
+                    </svg>
                   </span>
-                  <span><dt>Time</dt><dd>{text(timeText)}</dd></span>
+                  <span>
+                    <dt>Time</dt>
+                    <dd>{text(timeText)}</dd>
+                  </span>
                 </div>
               ) : null}
               {event.location ? (
                 <div>
                   <span className="booth-sheet-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
                   </span>
-                  <span><dt>Location</dt><dd>{text(event.location)}</dd></span>
+                  <span>
+                    <dt>Location</dt>
+                    <dd>{text(event.location)}</dd>
+                  </span>
                 </div>
               ) : null}
             </dl>
@@ -249,7 +286,9 @@ export function RegistrationCards({
                 <strong className={`registration-count-pill${count ? ' has-signups' : ''}`}>
                   {count} {count === 1 ? 'signup' : 'signups'}
                 </strong>
-                <span className="registration-card-cta" aria-hidden="true">Details &rarr;</span>
+                <span className="registration-card-cta" aria-hidden="true">
+                  Details &rarr;
+                </span>
               </div>
             </header>
             {list.length ? (

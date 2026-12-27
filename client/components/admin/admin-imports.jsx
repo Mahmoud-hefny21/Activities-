@@ -18,7 +18,14 @@ function Import({ start }) {
   const host = useRef(null);
   useEffect(() => {
     if (host.current.hasChildNodes()) return;
-    window[start]({ host: host.current, request, read: request, escape: window.MiuUI.escapeHtml, invalidate: () => window.adminDashboardData.invalidate(), refresh: () => {} });
+    window[start]({
+      host: host.current,
+      request,
+      read: request,
+      escape: window.MiuUI.escapeHtml,
+      invalidate: () => window.adminDashboardData.invalidate(),
+      refresh: () => {}
+    });
   }, [start]);
   return <div ref={host} />;
 }

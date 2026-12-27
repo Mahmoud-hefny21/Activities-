@@ -26,8 +26,13 @@ function Club({ club }) {
   const total = Number(club.totalCount) || 0;
   return (
     <section className="member-directory-club">
-      <header><h3>{club.name}</h3><span>{`${members.length} named · ${total} total`}</span></header>
-      {!members.length ? <Empty text="No members yet." /> : (
+      <header>
+        <h3>{club.name}</h3>
+        <span>{`${members.length} named · ${total} total`}</span>
+      </header>
+      {!members.length ? (
+        <Empty text="No members yet." />
+      ) : (
         <div className="member-directory-people">
           {members.map((member, index) => (
             <article className="member-directory-person" key={index}>
@@ -40,7 +45,9 @@ function Club({ club }) {
           ))}
         </div>
       )}
-      {members.length < total && <p className="member-directory-note">{`${Number(club.totalCount) - members.length} members are included in the club total but do not have named profiles yet.`}</p>}
+      {members.length < total && (
+        <p className="member-directory-note">{`${Number(club.totalCount) - members.length} members are included in the club total but do not have named profiles yet.`}</p>
+      )}
     </section>
   );
 }
@@ -66,7 +73,11 @@ export function MemberDirectory() {
       const rosterById = new Map(rosterClubs.map(club => [Number(club.id), club]));
       const clubs = (Array.isArray(publicClubs) ? publicClubs : []).map(club => {
         const roster = rosterById.get(Number(club.id));
-        return { ...club, totalCount: Number.isFinite(Number(roster?.totalCount)) ? Number(roster.totalCount) : Number(club.members) || 0, members: Array.isArray(roster?.members) ? roster.members : [] };
+        return {
+          ...club,
+          totalCount: Number.isFinite(Number(roster?.totalCount)) ? Number(roster.totalCount) : Number(club.members) || 0,
+          members: Array.isArray(roster?.members) ? roster.members : []
+        };
       });
       s.cache = { clubs, loadedAt: Date.now() };
       updateUnread(clubs);
@@ -74,18 +85,29 @@ export function MemberDirectory() {
       return clubs;
     })();
     s.request = request;
-    try { return await request; } finally { if (s.request === request) s.request = null; }
+    try {
+      return await request;
+    } finally {
+      if (s.request === request) s.request = null;
+    }
   }
 
   const draw = () => setView({ clubs: s.clubs, selected: el('memberDirectoryClubSelect').value, draw: ++s.draws });
 
   async function open() {
-    const dialog = el('memberDirectoryDialog'), select = el('memberDirectoryClubSelect');
+    const dialog = el('memberDirectoryDialog'),
+      select = el('memberDirectoryClubSelect');
     el('memberDirectoryDescription').textContent = '';
     const filter = select.closest('.member-directory-filter');
-    if (filter) { filter.hidden = false; filter.classList.remove('hidden'); }
+    if (filter) {
+      filter.hidden = false;
+      filter.classList.remove('hidden');
+    }
     if (dialog.classList.contains('committee-inline-panel') && window.dashboardPanels) window.dashboardPanels.show('memberDirectoryDialog');
-    else { dialog.hidden = false; if (!dialog.open) dialog.showModal(); }
+    else {
+      dialog.hidden = false;
+      if (!dialog.open) dialog.showModal();
+    }
     if (!(s.cache && Date.now() - s.cache.loadedAt < FRESH)) setView({ message: 'Loading club members…' });
     try {
       s.clubs = await loadData();
@@ -93,7 +115,9 @@ export function MemberDirectory() {
       select.replaceChildren(new Option('Choose a club', ''), ...s.clubs.map(club => new Option(club.name, String(club.id))));
       select.value = '';
       draw();
-    } catch (error) { setView({ message: error.message, error: true }); }
+    } catch (error) {
+      setView({ message: error.message, error: true });
+    }
   }
 
   async function refreshUnread() {
@@ -105,7 +129,9 @@ export function MemberDirectory() {
       if (!Array.isArray(clubs)) throw new Error('Unexpected club members response.');
       updateUnread(clubs);
       window.dashboardSync?.report('clubMembers', 'success');
-    } catch (error) { window.dashboardSync?.report('clubMembers', 'error', error.message); }
+    } catch (error) {
+      window.dashboardSync?.report('clubMembers', 'error', error.message);
+    }
   }
 
   useEffect(() => {
@@ -117,15 +143,19 @@ export function MemberDirectory() {
       if (dialog.classList.contains('committee-inline-panel') && window.dashboardPanels) window.dashboardPanels.showOverview();
       else dialog.close();
     };
-    const onVisible = () => { if (document.visibilityState === 'visible') void refreshUnread(); };
-    let timer = 0, live = true;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refreshUnread();
+    };
+    let timer = 0,
+      live = true;
     whenReady(() => {
       if (!live) return;
       openers.forEach(button => button.addEventListener('click', open));
       closers.forEach(button => button.addEventListener('click', onClose));
       select.addEventListener('change', draw);
       const preload = () => loadData().catch(error => window.dashboardSync?.report('clubMembers', 'error', error.message));
-      if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(preload); else preload();
+      if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(preload);
+      else preload();
       window.addEventListener('dashboard:refresh', refreshUnread);
       timer = window.setInterval(onVisible, 30000);
       document.addEventListener('visibilitychange', onVisible);
@@ -148,7 +178,11 @@ export function MemberDirectory() {
   else if (!view.selected) content = <Empty text="Choose a club to see its members." />;
   else {
     const clubs = view.selected === 'all' ? view.clubs : view.clubs.filter(club => String(club.id) === view.selected);
-    content = clubs.length ? clubs.map(club => <Club key={`${view.draw}:${club.id}`} club={club} />) : <Empty text="No clubs are available." />;
+    content = clubs.length ? (
+      clubs.map(club => <Club key={`${view.draw}:${club.id}`} club={club} />)
+    ) : (
+      <Empty text="No clubs are available." />
+    );
   }
   return createPortal(content, el('memberDirectoryList'));
 }

@@ -15,8 +15,18 @@ export function crc16(bytes) {
 export function scheduleRingCode(code, { day, start }) {
   const days = (Date.parse(day + 'T00:00:00Z') - epoch) / 86400000;
   const [hour, minute] = start?.split(':').map(Number) ?? [];
-  if (!Number.isInteger(days) || days < 0 || days >= 2 ** 17 ||
-    !Number.isInteger(hour) || hour < 0 || hour >= 24 || !Number.isInteger(minute) || minute < 0 || minute >= 60) return null;
+  if (
+    !Number.isInteger(days) ||
+    days < 0 ||
+    days >= 2 ** 17 ||
+    !Number.isInteger(hour) ||
+    hour < 0 ||
+    hour >= 24 ||
+    !Number.isInteger(minute) ||
+    minute < 0 ||
+    minute >= 60
+  )
+    return null;
   const packed = (days * 2048 + hour * 60 + minute).toString(16).padStart(7, '0');
   const bytes = (code + '0' + packed).match(/../g).map(byte => Number.parseInt(byte, 16));
   const checksum = (crc16(bytes) & 0xfff).toString(16).padStart(3, '0');

@@ -1,6 +1,6 @@
 // The page at /offline.html, served by Express (services/platform/react-pages.js) from this file.
 import { asset, AppIcons } from '../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en", "data-theme": "light" };
+export const htmlProps = { lang: 'en', 'data-theme': 'light' };
 
 export function Head() {
   return (
@@ -24,16 +24,15 @@ export function Body() {
     <>
       <main>
         <div className="offline-logo">
-          <img src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" alt="Misr International University" />
-        </div>
-        {' '}
-        <h1>{"You're offline"}</h1>
-        {' '}
-        <p>
-          Reconnect and try again. Nothing is saved while offline.
-        </p>
-        {' '}
-        <button type="button" data-action="reload">Try again</button>
+          <img
+            src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
+            alt="Misr International University"
+          />
+        </div>{' '}
+        <h1>{"You're offline"}</h1> <p>Reconnect and try again. Nothing is saved while offline.</p>{' '}
+        <button type="button" data-action="reload">
+          Try again
+        </button>
       </main>
     </>
   );

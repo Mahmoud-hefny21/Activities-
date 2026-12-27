@@ -5,14 +5,17 @@
   window.__miuAccountSessionRequest = () => {
     if (window.__miuAccountSessionRequestPromise) return window.__miuAccountSessionRequestPromise;
     const request = fetch('/api/site/account-session', { cache: 'no-store', siteStartupNonBlocking: true })
-      .then(async response => response.ok ? response.json() : null)
+      .then(async response => (response.ok ? response.json() : null))
       .then(session => {
         if (session) window.__miuAccountSession = session;
         // Signed out, or another account: the pictures of the last account's pages kept for the swipe back go.
         try {
-          const kept = JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]'), mine = kept.filter(page => !page.who || page.who === session?.email);
+          const kept = JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]'),
+            mine = kept.filter(page => !page.who || page.who === session?.email);
           if (mine.length < kept.length) sessionStorage.setItem('miu:swipe-pages', JSON.stringify(mine));
-        } catch { /* Storage is optional. */ }
+        } catch {
+          /* Storage is optional. */
+        }
         return session;
       })
       .finally(() => {
@@ -30,10 +33,18 @@
   };
   let spreadsheets;
   window.downloadFormattedExcel = async (rows, filename, title) => {
-    spreadsheets ||= window.MiuSheets ? Promise.resolve() : new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.src = '/assets/js/spreadsheet-export.js?v=20261226noselect1'; script.onload = resolve;
-      script.onerror = () => { spreadsheets = null; reject(new Error('Could not load Excel export. Please retry.')); }; document.head.append(script);
-    });
+    spreadsheets ||= window.MiuSheets
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/assets/js/spreadsheet-export.js?v=20261226noselect1';
+          script.onload = resolve;
+          script.onerror = () => {
+            spreadsheets = null;
+            reject(new Error('Could not load Excel export. Please retry.'));
+          };
+          document.head.append(script);
+        });
     await spreadsheets;
     const workbook = await window.MiuSheets.newWorkbook();
     window.MiuSheets.formatSheet(workbook, rows, title);
@@ -47,12 +58,10 @@
       const script = document.createElement('script');
       script.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
       script.async = true;
-      script.onload = () => typeof window.QRCode === 'function'
-        ? resolve()
-        : reject(new Error('QR generator did not load.'));
+      script.onload = () => (typeof window.QRCode === 'function' ? resolve() : reject(new Error('QR generator did not load.')));
       script.onerror = () => reject(new Error('QR generator could not be reached. Check your connection and try again.'));
       document.head.append(script);
-    }).catch((error) => {
+    }).catch(error => {
       qrCodeLibraryPromise = null;
       throw error;
     });
@@ -67,7 +76,9 @@
       url.searchParams.delete('apply');
       if (url.origin !== location.origin || url.href === location.href || /(?:login|sign-in)/i.test(url.pathname)) return '';
       return url.pathname + url.search + url.hash;
-    } catch { return ''; }
+    } catch {
+      return '';
+    }
   };
   let previous = document.referrer ? safePrevious(document.referrer) : '';
   let navStack = [];
@@ -88,7 +99,9 @@
     if (previous && navStack[navStack.length - 1] !== previous) navStack.push(previous);
     navStack = navStack.slice(-30);
     sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
-  } catch { /* Private browsing can disable storage. */ }
+  } catch {
+    /* Private browsing can disable storage. */
+  }
   // In the React app (pages/... that share one page load), a page change is a router navigation:
   // the page left becomes "previous", and Back goes there without reloading.
   let previousIsHistoryEntry = Boolean(document.referrer && safePrevious(document.referrer) === previous);
@@ -110,25 +123,45 @@
     returning = '';
     try {
       sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
-    } catch { /* Private browsing can disable storage. */ }
+    } catch {
+      /* Private browsing can disable storage. */
+    }
   };
   const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
   // True only when Back leads to a real earlier page (or dashboard section), never to a fallback page.
   // miuInnerView: something opened inside the page or section (one report of the list). Back closes it first.
   // { url: the name its swipe picture is kept under, back() }
   window.miuCanGoBack = () => Boolean(window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
-  window.miuPreviousPage = () => (window.miuInnerView ? window.miuInnerView.url : window.miuDashboardCanGoBack?.() ? window.miuDashboardPrevious?.() || ''
-    : window.miuViewCanGoBack?.() ? location.pathname + location.search + location.hash : previous);
+  window.miuPreviousPage = () =>
+    window.miuInnerView
+      ? window.miuInnerView.url
+      : window.miuDashboardCanGoBack?.()
+        ? window.miuDashboardPrevious?.() || ''
+        : window.miuViewCanGoBack?.()
+          ? location.pathname + location.search + location.hash
+          : previous;
   window.miuGoBack = (fallback = '/') => {
-    if (window.miuInnerView) { window.miuInnerView.back(); return; }
+    if (window.miuInnerView) {
+      window.miuInnerView.back();
+      return;
+    }
     if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
     if (previous) {
       // A report closed from the sidebar leaves one entry of its own (client/lib/report-dashboard-panels.mjs).
-      if (previousIsHistoryEntry && history.length > 1) { if (history.state?.miuDashboardInline) history.go(-2); else history.back(); }
-      else {
+      if (previousIsHistoryEntry && history.length > 1) {
+        if (history.state?.miuDashboardInline) history.go(-2);
+        else history.back();
+      } else {
         // Opened as a new page, but it is still a step back: without this the two pages would lead to each other for ever.
         returning = previous;
-        try { sessionStorage.setItem('miu:page-navigation', JSON.stringify({ returning, stack: navStack.filter((url, index) => index < navStack.length - 1 || url !== previous) })); } catch { /* Storage is optional. */ }
+        try {
+          sessionStorage.setItem(
+            'miu:page-navigation',
+            JSON.stringify({ returning, stack: navStack.filter((url, index) => index < navStack.length - 1 || url !== previous) })
+          );
+        } catch {
+          /* Storage is optional. */
+        }
         go(previous);
       }
     } else go(fallback);
@@ -140,17 +173,26 @@
       }
     });
   }
-  document.addEventListener('click', event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const control = event.target.closest('[data-history-back], a, button');
-    if (!control || control.hasAttribute('data-fq-back') || (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))) return;
-    event.preventDefault(); event.stopImmediatePropagation();
-    if (control.closest('.report-panel-back')) window.miuInnerView = null; // It says "Back to dashboard".
-    window.miuGoBack(control.getAttribute('href') || '/');
-  }, true);
+  document.addEventListener(
+    'click',
+    event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const control = event.target.closest('[data-history-back], a, button');
+      if (
+        !control ||
+        control.hasAttribute('data-fq-back') ||
+        (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))
+      )
+        return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (control.closest('.report-panel-back')) window.miuInnerView = null; // It says "Back to dashboard".
+      window.miuGoBack(control.getAttribute('href') || '/');
+    },
+    true
+  );
 })();
-
-window.formatSiteTime = (value) => {
+window.formatSiteTime = value => {
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? '' : value.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
   }
@@ -167,11 +209,11 @@ window.formatSiteTime = (value) => {
   hours = hours % 12 || 12;
   return `${hours}:${minutes} ${suffix}`;
 };
-
 // Keep the page's Back control reachable: once it scrolls under the header, a floating copy appears.
 const initFloatingBack = () => {
-  const backSelector = '[data-history-back], .club-profile-back, .event-back-link, #backHomeBtn, #myFormsBackHomeBtn, a.secondary-btn, button.secondary-btn';
-  const isBackLabel = (el) => el.hasAttribute('data-history-back') || /^(?:←\s*)?Back(?:\b|$)/i.test(el.textContent.trim());
+  const backSelector =
+    '[data-history-back], .club-profile-back, .event-back-link, #backHomeBtn, #myFormsBackHomeBtn, a.secondary-btn, button.secondary-btn';
+  const isBackLabel = el => el.hasAttribute('data-history-back') || /^(?:←\s*)?Back(?:\b|$)/i.test(el.textContent.trim());
   const floating = document.createElement('button');
   floating.type = 'button';
   floating.className = 'floating-back-control';
@@ -184,17 +226,29 @@ const initFloatingBack = () => {
   const isHome = () => location.pathname === '/' && Boolean(document.querySelector('#homeView.active'));
 
   const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-site-header-height')) || 72;
-  const findBack = (except) => [...document.querySelectorAll(backSelector)].find((el) =>
-    el !== floating && el !== except && el.getClientRects().length && isBackLabel(el)
-    && !el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot'));
+  const findBack = except =>
+    [...document.querySelectorAll(backSelector)].find(
+      el =>
+        el !== floating &&
+        el !== except &&
+        el.getClientRects().length &&
+        isBackLabel(el) &&
+        !el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot')
+    );
 
   // Give every Back control on the page the same look: pill style with a leading arrow.
-  const matchBackStyle = () => document.querySelectorAll(backSelector).forEach((el) => {
-    if (el === floating || el.classList.contains('page-back-control') || !isBackLabel(el)
-      || el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot')) return;
-    el.classList.add('page-back-control');
-    if (!el.textContent.includes('←') && !el.querySelector('svg')) el.prepend('← ');
-  });
+  const matchBackStyle = () =>
+    document.querySelectorAll(backSelector).forEach(el => {
+      if (
+        el === floating ||
+        el.classList.contains('page-back-control') ||
+        !isBackLabel(el) ||
+        el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot')
+      )
+        return;
+      el.classList.add('page-back-control');
+      if (!el.textContent.includes('←') && !el.querySelector('svg')) el.prepend('← ');
+    });
   let queued = false;
   const update = () => {
     queued = false;
@@ -204,7 +258,12 @@ const initFloatingBack = () => {
     if (floating.hidden !== hidden) floating.hidden = hidden;
     if (target) floating.setAttribute('aria-label', target.getAttribute('aria-label') || target.textContent.trim().replace(/^←\s*/, ''));
   };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  };
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   document.addEventListener('click', () => setTimeout(queue, 50));
@@ -213,8 +272,11 @@ const initFloatingBack = () => {
   const addInlineBack = () => {
     if (findBack() || isHome() || location.pathname === '/' || /^\/admin\/?$/.test(location.pathname)) return;
     // Sign-in, password and error pages have no Back button.
-    if (/(?:applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
-      || document.querySelector('.home-action, .retry-action, .error-reference')) return;
+    if (
+      /(?:applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname) ||
+      document.querySelector('.home-action, .retry-action, .error-reference')
+    )
+      return;
     const main = document.querySelector('main') || document.querySelector('.page-shell, .container');
     if (!main) return;
     // These pages all get the bottom bar on small screens; saying so now keeps this button hidden there from the start.
@@ -232,14 +294,23 @@ const initFloatingBack = () => {
   const settleInlineBack = () => {
     const added = document.querySelector('.page-back-inline');
     if (!added) addInlineBack();
-    else if (findBack(added)) { added.remove(); queue(); }
+    else if (findBack(added)) {
+      added.remove();
+      queue();
+    }
   };
-  const drawing = new MutationObserver(() => { settleInlineBack(); queue(); });
+  const drawing = new MutationObserver(() => {
+    settleInlineBack();
+    queue();
+  });
   const placeInlineBack = () => {
     settleInlineBack();
     drawing.observe(document.body, { childList: true, subtree: true });
     clearTimeout(inlineBackTimer);
-    inlineBackTimer = setTimeout(() => { drawing.disconnect(); settleInlineBack(); }, 600);
+    inlineBackTimer = setTimeout(() => {
+      drawing.disconnect();
+      settleInlineBack();
+    }, 600);
   };
   placeInlineBack();
   update();
@@ -251,12 +322,14 @@ const initFloatingBack = () => {
     queue();
   };
 };
-
 document.addEventListener('DOMContentLoaded', () => {
   // Only one menu open at a time: an opening menu announces itself and every other menu closes.
   // The bottom bar and dashboard drawer listen for the same 'miu:menu-open' event.
-  const announceMenuOpen = (name) => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: name }));
-  const onOtherMenuOpen = (name, close) => window.addEventListener('miu:menu-open', (event) => { if (event.detail !== name) close(); });
+  const announceMenuOpen = name => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: name }));
+  const onOtherMenuOpen = (name, close) =>
+    window.addEventListener('miu:menu-open', event => {
+      if (event.detail !== name) close();
+    });
   // A page that is left closes its menus at once, so Back and the swipe never return to an open one.
   window.addEventListener('pagehide', () => announceMenuOpen('leaving'));
   window.MiuUI.initModalControls();
@@ -265,18 +338,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const spa = document.documentElement.hasAttribute('data-spa');
   const floatingBackRouteChanged = initFloatingBack();
 
-  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back5'; document.head.append(navigationScript);
-  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225members1';
-  const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
+  const navigationScript = document.createElement('script');
+  navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back5';
+  document.head.append(navigationScript);
+  const drawerStyles = document.createElement('link');
+  drawerStyles.rel = 'stylesheet';
+  drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225members1';
+  const drawerScript = document.createElement('script');
+  drawerScript.type = 'module';
+  drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   let barStarted = false;
-  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261225bar5';
+  const bottomBarScript = document.createElement('script');
+  bottomBarScript.type = 'module';
+  bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261225bar5';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back7';
-  const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
+  const swipeBackScript = document.createElement('script');
+  swipeBackScript.type = 'module';
+  swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back7';
+  const startBottomBar = () => {
+    if (barStarted) return;
+    barStarted = true;
+    document.head.append(bottomBarScript);
+    document.head.append(swipeBackScript);
+  };
   drawerScript.addEventListener('load', startBottomBar, { once: true });
   drawerScript.addEventListener('error', startBottomBar, { once: true });
-  const loadMobileDrawers = () => { if (drawerStarted) return; drawerStarted = true; document.head.append(drawerScript); };
+  const loadMobileDrawers = () => {
+    if (drawerStarted) return;
+    drawerStarted = true;
+    document.head.append(drawerScript);
+  };
   drawerStyles.addEventListener('load', loadMobileDrawers, { once: true });
   drawerStyles.addEventListener('error', loadMobileDrawers, { once: true });
   document.head.append(drawerStyles);
@@ -287,7 +379,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const pingSiteVisitor = () => {
     if (document.visibilityState !== 'visible') return;
     const who = document.cookie.length + (localStorage.getItem('miu:header-session') || '');
-    try { const last = JSON.parse(localStorage.getItem('miu:last-ping') || '[]'); if (last[0] === who && Date.now() - last[1] < PING_EVERY - 5000 && Date.now() >= last[1]) return; localStorage.setItem('miu:last-ping', JSON.stringify([who, Date.now()])); } catch { /* storage is optional */ }
+    try {
+      const last = JSON.parse(localStorage.getItem('miu:last-ping') || '[]');
+      if (last[0] === who && Date.now() - last[1] < PING_EVERY - 5000 && Date.now() >= last[1]) return;
+      localStorage.setItem('miu:last-ping', JSON.stringify([who, Date.now()]));
+    } catch {
+      /* storage is optional */
+    }
     fetch('/api/site/visitor-ping', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => {});
   };
   pingSiteVisitor();
@@ -303,7 +401,12 @@ document.addEventListener('DOMContentLoaded', () => {
       // A busy server can fail once: retry the header/footer a few times instead of leaving the page without them.
       let res;
       for (let attempt = 0; attempt < 4; attempt++) {
-        try { res = await fetch(url, { siteStartupNonBlocking: true }); if (res.ok) break; } catch { res = null; }
+        try {
+          res = await fetch(url, { siteStartupNonBlocking: true });
+          if (res.ok) break;
+        } catch {
+          res = null;
+        }
         await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
       }
       if (res?.ok) {
@@ -329,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. Highlight active navigation link
   const markActiveNav = () => {
     const path = window.location.pathname;
-    document.querySelectorAll('#navLinks .nav-link').forEach((link) => {
+    document.querySelectorAll('#navLinks .nav-link').forEach(link => {
       const href = link.getAttribute('href');
       if (href === '/' && (path === '/' || path === '/index.html')) {
         link.classList.add('active');
@@ -372,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         navBackdrop.setAttribute('aria-hidden', 'true');
         document.body.appendChild(navBackdrop);
       }
-      const setNavOpen = (isOpen) => {
+      const setNavOpen = isOpen => {
         navMenu.classList.toggle('open', isOpen);
         navBackdrop.classList.toggle('open', isOpen);
         mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -382,7 +485,10 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       navBackdrop.addEventListener('click', () => setNavOpen(false));
       mobileToggle.addEventListener('click', () => setNavOpen(!navMenu.classList.contains('open')));
-      const closeMobileNav = () => { setNavOpen(false); mobileToggle.focus({ preventScroll: true }); };
+      const closeMobileNav = () => {
+        setNavOpen(false);
+        mobileToggle.focus({ preventScroll: true });
+      };
       window.matchMedia('(max-width: 1024px)').addEventListener('change', event => {
         if (!event.matches) setNavOpen(false);
       });
@@ -392,11 +498,14 @@ document.addEventListener('DOMContentLoaded', () => {
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && navMenu.classList.contains('open')) closeMobileNav();
       });
-      navMenu.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => setNavOpen(false)));
-      onOtherMenuOpen('nav', () => { if (navMenu.classList.contains('open')) setNavOpen(false); });
+      navMenu.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => setNavOpen(false)));
+      onOtherMenuOpen('nav', () => {
+        if (navMenu.classList.contains('open')) setNavOpen(false);
+      });
       // Tapping anywhere outside the open menu closes it.
-      document.addEventListener('click', (event) => {
-        if (navMenu.classList.contains('open') && !navMenu.contains(event.target) && !mobileToggle.contains(event.target)) setNavOpen(false);
+      document.addEventListener('click', event => {
+        if (navMenu.classList.contains('open') && !navMenu.contains(event.target) && !mobileToggle.contains(event.target))
+          setNavOpen(false);
       });
     }
 
@@ -415,8 +524,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountPhotoInput = document.getElementById('headerAccountPhotoInput');
     const accountPhotoStatus = document.getElementById('headerAccountPhotoStatus');
     // Without a photo: the first letter of the email.
-    const accountInitial = (account = currentHeaderSession) => Array.from(String(account?.email || '').trim() || String(account?.name || '').trim())[0]?.toUpperCase() || 'A';
-    const renderAccountPhoto = (photo) => {
+    const accountInitial = (account = currentHeaderSession) =>
+      Array.from(String(account?.email || '').trim() || String(account?.name || '').trim())[0]?.toUpperCase() || 'A';
+    const renderAccountPhoto = photo => {
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.hidden = !photo?.url;
       if (accountPhotoButton) accountPhotoButton.textContent = photo?.url ? 'Change photo' : 'Add photo';
       // The header circle shows the photo too (falls back to the letter / person icon).
@@ -431,7 +541,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const image = document.createElement('img');
       image.src = photo.url;
       image.alt = '';
-      image.addEventListener('error', () => { studentProfileAvatar.textContent = accountInitial(); }, { once: true });
+      image.addEventListener(
+        'error',
+        () => {
+          studentProfileAvatar.textContent = accountInitial();
+        },
+        { once: true }
+      );
       studentProfileAvatar.replaceChildren(image);
     };
     accountPhotoButton?.addEventListener('click', () => accountPhotoInput?.click());
@@ -455,20 +571,23 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
     // Also used by the "Complete your profile" popup (client/components/student/details-prompt.jsx).
-    window.saveAccountPhoto = async (file) => {
+    window.saveAccountPhoto = async file => {
       if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
         throw new Error('Choose a PNG, JPG, or WebP photo up to 10 MB.');
       }
-      if (!window.uploadImageToCloudinary) await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = '/assets/js/cloudinary-upload.js?v=20261123formats1';
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('Could not load photo upload. Please retry.'));
-        document.head.append(script);
-      });
+      if (!window.uploadImageToCloudinary)
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/assets/js/cloudinary-upload.js?v=20261123formats1';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Could not load photo upload. Please retry.'));
+          document.head.append(script);
+        });
       const uploaded = await window.uploadImageToCloudinary(file, 'applicant');
       const response = await fetch('/api/site/account-photo', {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(uploaded)
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(uploaded)
       });
       const photo = await response.json();
       if (!response.ok) throw new Error(photo?.message || 'Could not save your photo.');
@@ -507,13 +626,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (dashboardSwitchStatus) dashboardSwitchStatus.textContent = `Opening ${label}...`;
       try {
         const response = await fetch('/api/club-auth/switch-dashboard', {
-          method: 'POST', credentials: 'same-origin', cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, ...scope })
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role, ...scope })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.message || 'Could not switch dashboards.');
         const target = new URL(result.redirect, window.location.origin);
-        if (target.origin !== window.location.origin || !target.pathname.startsWith('/')) throw new Error('This dashboard link is not valid.');
+        if (target.origin !== window.location.origin || !target.pathname.startsWith('/'))
+          throw new Error('This dashboard link is not valid.');
         closeStudentProfileMenu();
         window.location.assign(`${target.pathname}${target.search}${target.hash}`);
       } catch (error) {
@@ -521,7 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (button) button.disabled = false;
       }
     };
-    const openStudentDashboard = (event) => {
+    const openStudentDashboard = event => {
       if (!currentHeaderSession?.hasStudentDashboard || currentHeaderSession.type === 'student') return;
       event.preventDefault();
       void switchDashboard('student', 'Student dashboard');
@@ -536,14 +659,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.append(profileBackdrop);
     // "Current" only inside a dashboard or one of its own pages, not on Home and the other public pages.
     const markCurrentDashboard = () => {
-      const inside = new URLSearchParams(location.search).has('myForms')
-        || /^\/(?:admin|dashboards|club-dashboard|pages\/(?:club-content|year-plan|[a-z-]+-form|[a-z-]*report[a-z-]*|workflow|attendance-(?:qr|scanner)|miu-attendance|my-attendance-task))(?:[/.]|$)/.test(location.pathname);
+      const inside =
+        new URLSearchParams(location.search).has('myForms') ||
+        /^\/(?:admin|dashboards|club-dashboard|pages\/(?:club-content|year-plan|[a-z-]+-form|[a-z-]*report[a-z-]*|workflow|attendance-(?:qr|scanner)|miu-attendance|my-attendance-task))(?:[/.]|$)/.test(
+          location.pathname
+        );
       document.querySelectorAll('#headerDashboardChoiceList [data-in-use]').forEach(button => {
-        if (inside) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+        if (inside) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
       });
     };
-    const profileMenuItems = () => [...(studentProfileDropdown?.querySelectorAll('a[href], button:not(:disabled), summary') || [])]
-      .filter((item) => !item.hidden && item.getClientRects().length);
+    const profileMenuItems = () =>
+      [...(studentProfileDropdown?.querySelectorAll('a[href], button:not(:disabled), summary') || [])].filter(
+        item => !item.hidden && item.getClientRects().length
+      );
     let profileOpener = studentProfileTrigger;
     const closeStudentProfileMenu = ({ restoreFocus = false } = {}) => {
       if (!studentProfileDropdown || !studentProfileTrigger) return;
@@ -554,10 +683,13 @@ document.addEventListener('DOMContentLoaded', () => {
       studentProfileTrigger.setAttribute('aria-expanded', 'false');
       if (wasOpen && (restoreFocus || focusInside)) profileOpener?.focus();
     };
-    const toggleStudentProfileMenu = (event) => {
+    const toggleStudentProfileMenu = event => {
       const open = studentProfileDropdown?.hidden;
       if (!studentProfileDropdown) return;
-      if (!open) { closeStudentProfileMenu({ restoreFocus: true }); return; }
+      if (!open) {
+        closeStudentProfileMenu({ restoreFocus: true });
+        return;
+      }
       profileOpener = event.currentTarget;
       studentProfileDropdown.hidden = false;
       markCurrentDashboard();
@@ -570,22 +702,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     studentProfileTrigger?.addEventListener('click', toggleStudentProfileMenu);
     onOtherMenuOpen('account', closeStudentProfileMenu);
-    profileBackdrop.addEventListener('click', (event) => {
-      event.preventDefault(); event.stopPropagation();
+    profileBackdrop.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
       closeStudentProfileMenu({ restoreFocus: true });
     });
-    document.addEventListener('click', (event) => {
+    document.addEventListener('click', event => {
       if (studentProfileMenu && !studentProfileMenu.contains(event.target)) closeStudentProfileMenu();
     });
-    studentProfileDropdown?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeStudentProfileMenu()));
-    document.addEventListener('keydown', (event) => {
+    studentProfileDropdown?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeStudentProfileMenu()));
+    document.addEventListener('keydown', event => {
       if (!studentProfileDropdown || studentProfileDropdown.hidden) return;
-      if (event.key === 'Escape') { closeStudentProfileMenu({ restoreFocus: true }); return; }
+      if (event.key === 'Escape') {
+        closeStudentProfileMenu({ restoreFocus: true });
+        return;
+      }
       if (event.key !== 'Tab') return;
       const items = profileMenuItems();
       if (!items.length) return;
-      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1).focus(); }
-      else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
+      if (event.shiftKey && document.activeElement === items[0]) {
+        event.preventDefault();
+        items.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement === items.at(-1)) {
+        event.preventDefault();
+        items[0].focus();
+      }
     });
     if (authBtn) {
       const headerSessionCacheKey = 'miu:header-session';
@@ -599,26 +740,38 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!response.ok) return;
           window.miuShowSaved?.((await response.json()).keys?.length > 0);
           sessionStorage.setItem('miu:saved-asked', who);
-        } catch (_) { /* The next page asks again. */ }
+        } catch (_) {
+          /* The next page asks again. */
+        }
       };
       const renderHeaderAccountState = async (cachedSession = null) => {
         const requestId = ++headerAccountRequestId;
         const fromCache = Boolean(cachedSession);
         if (attendanceUsherTaskLink && !fromCache) attendanceUsherTaskLink.hidden = true;
         try {
-          const session = cachedSession || await window.__miuAccountSessionRequest();
+          const session = cachedSession || (await window.__miuAccountSessionRequest());
           if (!session) return;
           if (!fromCache) {
             try {
               // Only a non-identifying hint is kept: no name, email, club or dashboard list at rest.
-              if (session.authenticated) localStorage.setItem(headerSessionCacheKey, JSON.stringify({
-                authenticated: true, type: session.type, role: session.role, hasStudentDashboard: Boolean(session.hasStudentDashboard)
-              }));
+              if (session.authenticated)
+                localStorage.setItem(
+                  headerSessionCacheKey,
+                  JSON.stringify({
+                    authenticated: true,
+                    type: session.type,
+                    role: session.role,
+                    hasStudentDashboard: Boolean(session.hasStudentDashboard)
+                  })
+                );
               else localStorage.removeItem(headerSessionCacheKey);
             } catch (_) {}
           }
           currentHeaderSession = session;
-          if (!fromCache) { void window.loadInbox?.(); void showSaved(session); }
+          if (!fromCache) {
+            void window.loadInbox?.();
+            void showSaved(session);
+          }
           if (!fromCache) {
             window.__miuAccountSession = session;
             window.dispatchEvent(new CustomEvent('miu:push-account-session-changed', { detail: session }));
@@ -640,16 +793,24 @@ document.addEventListener('DOMContentLoaded', () => {
           };
           for (const choice of session.dashboards || []) {
             if (!/^custom_[a-z_]{1,30}$/.test(choice.role)) continue;
-            destinations[choice.role] = { label: choice.label, href: '/dashboards/custom-role.html?role=' + encodeURIComponent(choice.role) };
+            destinations[choice.role] = {
+              label: choice.label,
+              href: '/dashboards/custom-role.html?role=' + encodeURIComponent(choice.role)
+            };
           }
           const accountKey = session.type === 'club' ? session.role : session.type;
           const account = session?.authenticated
-            ? (Object.hasOwn(destinations, accountKey) ? destinations[accountKey]
-              : fromCache ? { label: 'My account', href: '/' } : null)
+            ? Object.hasOwn(destinations, accountKey)
+              ? destinations[accountKey]
+              : fromCache
+                ? { label: 'My account', href: '/' }
+                : null
             : null;
 
           if (account) {
-            try { localStorage.setItem('miu:signed-in-before', '1'); } catch (_) {}
+            try {
+              localStorage.setItem('miu:signed-in-before', '1');
+            } catch (_) {}
             authBtn.href = account.href;
             authBtn.title = session.name ? `Signed in as ${session.name}` : account.label;
             authBtn.setAttribute('aria-label', account.label);
@@ -660,7 +821,9 @@ document.addEventListener('DOMContentLoaded', () => {
             authBtn.removeAttribute('title');
             // First visit says "Sign In"; once this device has signed in before, it says "Login".
             let label = 'Sign in';
-            try { if (localStorage.getItem('miu:signed-in-before') === '1') label = 'Log in'; } catch (_) {}
+            try {
+              if (localStorage.getItem('miu:signed-in-before') === '1') label = 'Log in';
+            } catch (_) {}
             authBtn.setAttribute('aria-label', label);
             const span = authBtn.querySelector('span');
             if (span) span.textContent = label;
@@ -670,7 +833,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const studentWelcome = document.getElementById('studentDashboardWelcome');
           if (studentWelcome) {
             // First name only; a name taken from the email (mahmoud2406700) loses its digits.
-            const word = isStudent ? String(session.name || '').trim().split(/[\s._@-]+/)[0].replace(/\d+/g, '') : '';
+            const word = isStudent
+              ? String(session.name || '')
+                  .trim()
+                  .split(/[\s._@-]+/)[0]
+                  .replace(/\d+/g, '')
+              : '';
             const firstName = word && word.charAt(0).toUpperCase() + word.slice(1);
             studentWelcome.textContent = firstName ? `Welcome, ${firstName}` : 'Welcome back';
           }
@@ -681,7 +849,10 @@ document.addEventListener('DOMContentLoaded', () => {
           // The server says whether the role in use takes attendance; a student sees the scanner only after accepting a task.
           if (scannerLink) scannerLink.hidden = !session?.canScan;
           const studentDashboardHref = '/?myForms=1';
-          if (studentProfileLink) studentProfileLink.href = hasStudentDashboard ? studentDashboardHref + '&section=profile' : account?.href || '/pages/applicant-login.html';
+          if (studentProfileLink)
+            studentProfileLink.href = hasStudentDashboard
+              ? studentDashboardHref + '&section=profile'
+              : account?.href || '/pages/applicant-login.html';
           if (studentProfileMenu) studentProfileMenu.hidden = !isAuthenticated;
           if (authBtn) authBtn.hidden = isAuthenticated;
           if (studentSignoutBtn) studentSignoutBtn.hidden = !isAuthenticated;
@@ -695,8 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (dashboardChoiceList) {
             const focusedChoice = Array.from(dashboardChoiceList.children).indexOf(document.activeElement);
             dashboardChoiceList.replaceChildren();
-            const choices = Array.isArray(session.dashboards)
-              ? session.dashboards.filter(item => destinations[item.role]) : [];
+            const choices = Array.isArray(session.dashboards) ? session.dashboards.filter(item => destinations[item.role]) : [];
             if (hasStudentDashboard && choices.length && !choices.some(item => item.role === 'student')) {
               choices.unshift({ role: 'student', label: destinations.student.label });
             }
@@ -714,21 +884,51 @@ document.addEventListener('DOMContentLoaded', () => {
               button.className = 'nav-profile-item nav-profile-dashboard-option';
               button.setAttribute('role', 'menuitem');
               button.dataset.role = choice.role;
-              const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Software Development', miu_events: 'University Events', pr: 'Public Relations', sso: 'Student Support Office', dean: 'Dean of Student Life', english: 'English Department', security: 'Security Office', supervisor: 'Faculty Advisor' };
+              const shortLabels = {
+                president: 'President',
+                vice_president: 'Vice President',
+                head: 'Committee Head',
+                software_development: 'Software Development',
+                miu_events: 'University Events',
+                pr: 'Public Relations',
+                sso: 'Student Support Office',
+                dean: 'Dean of Student Life',
+                english: 'English Department',
+                security: 'Security Office',
+                supervisor: 'Faculty Advisor'
+              };
               const scopeLabels = [choice.clubName, choice.committee].filter(Boolean);
               const inGroup = grouped && choice.clubName && clubRoles.includes(choice.role);
-              button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), ...(inGroup ? [choice.committee] : scopeLabels)].filter(Boolean).join(' · ');
+              button.textContent = [
+                shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label),
+                ...(inGroup ? [choice.committee] : scopeLabels)
+              ]
+                .filter(Boolean)
+                .join(' · ');
               button.title = [destinations[choice.role].label, ...scopeLabels].join(' · ');
-              const advisorClub = session.role === 'supervisor' && window.location.pathname === destinations.supervisor.href
-                ? new URLSearchParams(window.location.search).get('club') : null;
+              const advisorClub =
+                session.role === 'supervisor' && window.location.pathname === destinations.supervisor.href
+                  ? new URLSearchParams(window.location.search).get('club')
+                  : null;
               const activeClub = advisorClub ? Number(advisorClub) : session.clubId;
-              const currentStaffDashboard = !isStudent && choice.role === session.role
-                && (activeClub === undefined || choice.clubId === activeClub)
-                && (choice.committee || '') === (session.committee || '');
-              if (currentStaffDashboard || choice.role === 'student' && isStudent) button.dataset.inUse = '';
-              button.addEventListener('click', () => switchDashboard(choice.role, choice.label, button,
-                choice.role === 'student' ? {} : { clubId: choice.clubId, committee: choice.committee }));
-              if (!inGroup) { dashboardChoiceList.append(button); return; }
+              const currentStaffDashboard =
+                !isStudent &&
+                choice.role === session.role &&
+                (activeClub === undefined || choice.clubId === activeClub) &&
+                (choice.committee || '') === (session.committee || '');
+              if (currentStaffDashboard || (choice.role === 'student' && isStudent)) button.dataset.inUse = '';
+              button.addEventListener('click', () =>
+                switchDashboard(
+                  choice.role,
+                  choice.label,
+                  button,
+                  choice.role === 'student' ? {} : { clubId: choice.clubId, committee: choice.committee }
+                )
+              );
+              if (!inGroup) {
+                dashboardChoiceList.append(button);
+                return;
+              }
               let group = clubGroups.get(choice.clubName);
               if (!group) {
                 group = document.createElement('details');
@@ -753,7 +953,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // Students work their attendance tasks in the student dashboard; only staff accounts get this header link.
           if (attendanceUsherTaskLink && isAuthenticated && !isStudent && !fromCache) {
             fetch('/api/miu-attendance-task', { credentials: 'same-origin', cache: 'no-store', siteStartupNonBlocking: true })
-              .then(response => response.ok ? response.json() : null)
+              .then(response => (response.ok ? response.json() : null))
               .then(result => {
                 if (requestId === headerAccountRequestId) attendanceUsherTaskLink.hidden = !Boolean(result?.task);
                 if (requestId === headerAccountRequestId && result?.task?.accepted && scannerLink) scannerLink.hidden = false;
@@ -766,7 +966,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const notificationStatus = document.getElementById('headerNotificationStatus');
           // Push only works on the address OneSignal is set up for: onesignal-notifications.js asks the server and says so here.
           const pushHost = window.miuPushAvailable === true;
-          if (notificationToggle) notificationToggle.hidden = !(pushHost && isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
+          if (notificationToggle)
+            notificationToggle.hidden = !(pushHost && isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
           if (!pushHost && notificationStatus) notificationStatus.hidden = true;
           if (!isStudent && notificationStatus) notificationStatus.hidden = true;
           if (isAuthenticated) {
@@ -774,14 +975,23 @@ document.addEventListener('DOMContentLoaded', () => {
             const accountIdentity = String(session.email || accountName);
             if (studentProfileName) {
               const at = accountIdentity.indexOf('@');
-              if (at > 0) studentProfileName.replaceChildren(accountIdentity.slice(0, at + 1), document.createElement('wbr'), accountIdentity.slice(at + 1));
+              if (at > 0)
+                studentProfileName.replaceChildren(
+                  accountIdentity.slice(0, at + 1),
+                  document.createElement('wbr'),
+                  accountIdentity.slice(at + 1)
+                );
               else studentProfileName.textContent = accountIdentity;
             }
             if (studentProfileEmail) studentProfileEmail.textContent = '';
             renderAccountPhoto(null);
-            if (!fromCache) window.loadAccountPhoto().then(photo => {
-              if (requestId === headerAccountRequestId) renderAccountPhoto(photo);
-            }).catch(() => {});
+            if (!fromCache)
+              window
+                .loadAccountPhoto()
+                .then(photo => {
+                  if (requestId === headerAccountRequestId) renderAccountPhoto(photo);
+                })
+                .catch(() => {});
             if (studentProfileTrigger) {
               studentProfileTrigger.setAttribute('aria-label', `Account menu for ${accountName}`);
               const initial = studentProfileTrigger.querySelector('.nav-profile-initial');
@@ -800,7 +1010,8 @@ document.addEventListener('DOMContentLoaded', () => {
       window.addEventListener('miu:account-session-changed', refreshHeaderAccountState);
       // New messages: the numbers that client/components/shared/chats.jsx shows.
       const loadInbox = async () => {
-        if (!currentHeaderSession?.authenticated || document.hidden || !document.querySelector('[data-open-chats], [data-open-support]')) return;
+        if (!currentHeaderSession?.authenticated || document.hidden || !document.querySelector('[data-open-chats], [data-open-support]'))
+          return;
         const response = await fetch('/api/chats/inbox', { cache: 'no-store', siteStartupNonBlocking: true }).catch(() => null);
         if (!response?.ok) return;
         window.miuInbox = await response.json();
@@ -811,11 +1022,18 @@ document.addEventListener('DOMContentLoaded', () => {
       document.addEventListener('visibilitychange', loadInbox);
       try {
         const cached = JSON.parse(localStorage.getItem(headerSessionCacheKey) || 'null');
-        const validHint = cached?.authenticated === true
-          && ['student', 'club', 'admin'].includes(cached.type)
-          && /^[a-z_]{1,40}$/.test(String(cached.role || ''));
+        const validHint =
+          cached?.authenticated === true &&
+          ['student', 'club', 'admin'].includes(cached.type) &&
+          /^[a-z_]{1,40}$/.test(String(cached.role || ''));
         if (validHint) {
-          renderHeaderAccountState({ authenticated: true, type: cached.type, role: cached.role, hasStudentDashboard: cached.hasStudentDashboard === true, dashboards: [] });
+          renderHeaderAccountState({
+            authenticated: true,
+            type: cached.type,
+            role: cached.role,
+            hasStudentDashboard: cached.hasStudentDashboard === true,
+            dashboards: []
+          });
         } else if (cached) localStorage.removeItem(headerSessionCacheKey);
       } catch (_) {}
       refreshHeaderAccountState();
@@ -823,21 +1041,30 @@ document.addEventListener('DOMContentLoaded', () => {
     studentSignoutBtn?.addEventListener('click', async () => {
       studentSignoutBtn.disabled = true;
       try {
-        const logoutPath = currentHeaderSession?.type === 'student'
-          ? '/api/student-auth/logout'
-          : currentHeaderSession?.type === 'admin' ? '/api/admin/logout' : '/api/club-auth/logout';
-        try { localStorage.removeItem('miu:header-session'); } catch (_) {}
+        const logoutPath =
+          currentHeaderSession?.type === 'student'
+            ? '/api/student-auth/logout'
+            : currentHeaderSession?.type === 'admin'
+              ? '/api/admin/logout'
+              : '/api/club-auth/logout';
+        try {
+          localStorage.removeItem('miu:header-session');
+        } catch (_) {}
         if (['student', 'club', 'admin'].includes(currentHeaderSession?.type)) await window.miuPushNotifications?.logout();
         const response = await fetch(logoutPath, { method: 'POST', cache: 'no-store' });
         if (!response.ok) {
           const result = await response.json().catch(() => ({}));
           throw new Error(result.message || 'Could not sign out right now. Please try again.');
         }
-        sessionStorage.removeItem('miu-last-app-view'); sessionStorage.removeItem('miu:swipe-pages'); sessionStorage.removeItem('miu:saved-asked');
+        sessionStorage.removeItem('miu-last-app-view');
+        sessionStorage.removeItem('miu:swipe-pages');
+        sessionStorage.removeItem('miu:saved-asked');
         closeStudentProfileMenu();
         await window.refreshHeaderAccountState?.();
         // Back never leads into the account that was left.
-        try { sessionStorage.setItem('miu:page-navigation', '{"signedOut":true}'); } catch (_) {}
+        try {
+          sessionStorage.setItem('miu:page-navigation', '{"signedOut":true}');
+        } catch (_) {}
         window.location.replace('/');
       } catch (error) {
         window.alert(error.message || 'Could not sign out right now. Please try again.');
@@ -847,7 +1074,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Close open modals on Escape key press
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       const activeModal = document.querySelector('.modal:not(.hidden), .calendar-modal:not(.hidden), dialog[open]');
       if (activeModal) {
@@ -873,35 +1100,63 @@ document.addEventListener('DOMContentLoaded', () => {
   // (questions, matching, dialog) loads in the background and only runs when opened.
   const greetedKey = 'miu:quiz:greeted';
   // Signing in counts as a new visit: the message comes out once more on the home page.
-  if (/(?:applicant-login|admin-login|club-login|\/login)(?:\.html)?$/.test(location.pathname)) try { sessionStorage.removeItem(greetedKey); } catch (_) {}
+  if (/(?:applicant-login|admin-login|club-login|\/login)(?:\.html)?$/.test(location.pathname))
+    try {
+      sessionStorage.removeItem(greetedKey);
+    } catch (_) {}
   const quizSrc = '/assets/react/quiz.js?v=20261224clubs4';
   // Only on pages students and visitors use (home + student dashboard, hub, feed, events, ...),
   // never on staff dashboards, studios, scanners or sign-in/error screens.
-  const studentQuizPages = new Set(['/', '/index.html', '/clubs', '/pages/saved.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
-    '/pages/event.html', '/pages/sponsors.html', '/pages/booths.html', '/pages/help.html', '/pages/privacy-policy.html',
-    '/pages/ask-ai.html']);
-  const singlePurposePage = () => !studentQuizPages.has(location.pathname)
-    || document.querySelector('.home-action, .retry-action, .error-reference');
+  const studentQuizPages = new Set([
+    '/',
+    '/index.html',
+    '/clubs',
+    '/pages/saved.html',
+    '/pages/miu-hub.html',
+    '/pages/feed.html',
+    '/pages/events.html',
+    '/pages/event.html',
+    '/pages/sponsors.html',
+    '/pages/booths.html',
+    '/pages/help.html',
+    '/pages/privacy-policy.html',
+    '/pages/ask-ai.html'
+  ]);
+  const singlePurposePage = () =>
+    !studentQuizPages.has(location.pathname) || document.querySelector('.home-action, .retry-action, .error-reference');
   let quizPromise = null;
-  const loadQuiz = () => quizPromise ||= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = quizSrc;
-    script.onload = () => window.MiuQuiz ? resolve(window.MiuQuiz) : reject(new Error('Quiz unavailable'));
-    script.onerror = () => { quizPromise = null; reject(new Error('Quiz script failed to load: ' + quizSrc)); };
-    document.head.appendChild(script);
-  });
-  const openQuiz = () => loadQuiz().then(quiz => quiz.open()).catch(error => console.error(error.message));
+  const loadQuiz = () =>
+    (quizPromise ||= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = quizSrc;
+      script.onload = () => (window.MiuQuiz ? resolve(window.MiuQuiz) : reject(new Error('Quiz unavailable')));
+      script.onerror = () => {
+        quizPromise = null;
+        reject(new Error('Quiz script failed to load: ' + quizSrc));
+      };
+      document.head.appendChild(script);
+    }));
+  const openQuiz = () =>
+    loadQuiz()
+      .then(quiz => quiz.open())
+      .catch(error => console.error(error.message));
   const syncQuizLauncher = () => {
-    if (singlePurposePage()) { document.querySelector('.quiz-launcher')?.remove(); return; }
+    if (singlePurposePage()) {
+      document.querySelector('.quiz-launcher')?.remove();
+      return;
+    }
     if (!document.querySelector('.quiz-launcher')) {
       // Match the bottom bar's final layout now so the icon never slides when the bar arrives.
       document.body.classList.toggle('has-bottom-bar', window.matchMedia('(max-width: 1024px)').matches);
-      const wrap = document.createElement('div'); wrap.className = 'quiz-launcher';
+      const wrap = document.createElement('div');
+      wrap.className = 'quiz-launcher';
       const isHome = ['/', '/index.html'].includes(location.pathname) && !/[?&](?:club|view|explore)=/.test(location.search);
       // The message comes out once: when the site is opened, not at every home visit or refresh.
       let greeted = false;
-      try { greeted = sessionStorage.getItem(greetedKey) === '1'; } catch (_) {}
+      try {
+        greeted = sessionStorage.getItem(greetedKey) === '1';
+      } catch (_) {}
       if (!isHome || greeted) wrap.classList.add('quiz-launcher-quiet');
       else {
         wrap.classList.add('quiz-launcher-waiting');
@@ -909,24 +1164,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const startIntro = () => {
           if (introStarted) return;
           introStarted = true;
-          try { sessionStorage.setItem(greetedKey, '1'); } catch (_) {}
+          try {
+            sessionStorage.setItem(greetedKey, '1');
+          } catch (_) {}
           requestAnimationFrame(() => wrap.classList.remove('quiz-launcher-waiting'));
         };
-        if (document.readyState === 'complete') startIntro(); else addEventListener('load', startIntro, { once: true });
+        if (document.readyState === 'complete') startIntro();
+        else addEventListener('load', startIntro, { once: true });
         setTimeout(startIntro, 4000);
       }
-      const petals = ['#BE000B', '#AC010A', '#9C0108', '#060505', '#000000', '#7F1D1D', '#BE000B'].map((fill, i) =>
-        `<g transform="rotate(${(i * 51.43).toFixed(2)} 12 12)"><ellipse cx="12" cy="4.8" rx="2.2" ry="3.4" fill="${fill}" transform="rotate(-20 12 4.8)"/></g>`).join('');
-      wrap.innerHTML = `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0.14 -0.3 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>`
-        + `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span></div>`;
+      const petals = ['#BE000B', '#AC010A', '#9C0108', '#060505', '#000000', '#7F1D1D', '#BE000B']
+        .map(
+          (fill, i) =>
+            `<g transform="rotate(${(i * 51.43).toFixed(2)} 12 12)"><ellipse cx="12" cy="4.8" rx="2.2" ry="3.4" fill="${fill}" transform="rotate(-20 12 4.8)"/></g>`
+        )
+        .join('');
+      wrap.innerHTML =
+        `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0.14 -0.3 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>` +
+        `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span></div>`;
       wrap.querySelector('.quiz-launcher-circle').addEventListener('click', openQuiz);
       wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', openQuiz);
       // Sits in the page right before the footer; CSS sticky keeps it above the footer without scroll handlers.
       const footerSlot = document.querySelector('body > #site-footer');
-      if (footerSlot) footerSlot.before(wrap); else document.body.append(wrap);
+      if (footerSlot) footerSlot.before(wrap);
+      else document.body.append(wrap);
       // Warm the quiz up once the page is idle so the first tap opens instantly.
-      const warmQuiz = () => (window.requestIdleCallback ? requestIdleCallback(() => loadQuiz().catch(() => {}), { timeout: 4000 }) : setTimeout(() => loadQuiz().catch(() => {}), 1500));
-      if (document.readyState === 'complete') warmQuiz(); else addEventListener('load', warmQuiz, { once: true });
+      const warmQuiz = () =>
+        window.requestIdleCallback
+          ? requestIdleCallback(() => loadQuiz().catch(() => {}), { timeout: 4000 })
+          : setTimeout(() => loadQuiz().catch(() => {}), 1500);
+      if (document.readyState === 'complete') warmQuiz();
+      else addEventListener('load', warmQuiz, { once: true });
     }
   };
   syncQuizLauncher();
@@ -943,19 +1211,38 @@ document.addEventListener('DOMContentLoaded', () => {
 (() => {
   const onHome = () => location.pathname === '/' || location.pathname === '/index.html';
   let loader = null;
-  const loadCalendar = () => loader || (loader = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = '/assets/react/calendar-popup.js?v=20261207popup1';
-    script.onload = resolve;
-    script.onerror = () => { loader = null; reject(new Error('Calendar could not load.')); };
-    document.body.append(script);
-  }));
+  const loadCalendar = () =>
+    loader ||
+    (loader = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = '/assets/react/calendar-popup.js?v=20261207popup1';
+      script.onload = resolve;
+      script.onerror = () => {
+        loader = null;
+        reject(new Error('Calendar could not load.'));
+      };
+      document.body.append(script);
+    }));
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href="/#calendar"]');
-    if (!link || onHome() || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      !link ||
+      onHome() ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     event.preventDefault();
-    loadCalendar().then(() => window.openSiteCalendar()).catch(() => { location.href = '/#calendar'; });
+    loadCalendar()
+      .then(() => window.openSiteCalendar())
+      .catch(() => {
+        location.href = '/#calendar';
+      });
   });
 })();
 
@@ -969,7 +1256,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const visible = footer ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top) : 0;
     document.documentElement.style.setProperty('--quiz-footer-offset', `${Math.round(visible)}px`);
   };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   window.addEventListener('load', schedule);

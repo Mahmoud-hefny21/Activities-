@@ -31,7 +31,9 @@ test.each([
   expect(card.getAttribute('href')).toBe('/pages/post-event-reports.html');
   expect(card.className).toBe('overview-stat-card');
   expect([...card.children].map(node => [node.tagName, node.textContent])).toEqual([
-    ['SPAN', 'Post-event reports'], ['STRONG', String(count)], ['SMALL', hint]
+    ['SPAN', 'Post-event reports'],
+    ['STRONG', String(count)],
+    ['SMALL', hint]
   ]);
 });
 

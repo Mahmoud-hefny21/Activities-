@@ -7,22 +7,46 @@ import { Body } from '../../client/templates/admin-dashboard.jsx';
 
 // jsdom draws nothing, so it has no scrolling.
 Element.prototype.scrollIntoView ??= () => {};
-export const settle = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
+export const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 6; i++) await Promise.resolve();
+  });
 
 // answers: { '/api/clubs': data, 'PATCH /api/admin/clubs/3': body => data }. An Error answers with status 400.
 export async function openAdmin(tool, answers, element) {
   const calls = [];
-  vi.stubGlobal('fetch', vi.fn(async (address, options = {}) => {
-    const url = String(address), method = options.method || 'GET', body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
-    calls.push({ method, url, body });
-    const name = method === 'GET' ? url : `${method} ${url}`;
-    const key = Object.keys(answers).filter(item => name.startsWith(item)).sort((a, b) => b.length - a.length)[0];
-    let data; try { data = typeof answers[key] === 'function' ? await answers[key](body, url) : answers[key]; } catch (error) { data = error; }
-    const failed = key === undefined || data instanceof Error;
-    return { ok: !failed, status: key === undefined ? 404 : failed ? 400 : 200, headers: new Headers(), blob: async () => new Blob(['x']), json: async () => failed ? { message: data?.message || `No answer for ${name}` } : data };
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (address, options = {}) => {
+      const url = String(address),
+        method = options.method || 'GET',
+        body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
+      calls.push({ method, url, body });
+      const name = method === 'GET' ? url : `${method} ${url}`;
+      const key = Object.keys(answers)
+        .filter(item => name.startsWith(item))
+        .sort((a, b) => b.length - a.length)[0];
+      let data;
+      try {
+        data = typeof answers[key] === 'function' ? await answers[key](body, url) : answers[key];
+      } catch (error) {
+        data = error;
+      }
+      const failed = key === undefined || data instanceof Error;
+      return {
+        ok: !failed,
+        status: key === undefined ? 404 : failed ? 400 : 200,
+        headers: new Headers(),
+        blob: async () => new Blob(['x']),
+        json: async () => (failed ? { message: data?.message || `No answer for ${name}` } : data)
+      };
+    })
+  );
   vi.stubGlobal('adminDashboardData', { ready: Promise.resolve({ cacheKey: 'fixture' }), watch: () => () => {}, invalidate: vi.fn() });
-  vi.stubGlobal('miuConfirmAction', vi.fn(async () => true));
+  vi.stubGlobal(
+    'miuConfirmAction',
+    vi.fn(async () => true)
+  );
   vi.stubGlobal('showSavedToast', vi.fn());
   document.body.dataset.tool = tool;
   history.replaceState(null, '', location.pathname.startsWith('/admin') ? location.href : '/admin/' + tool);
@@ -39,7 +63,8 @@ export async function openAdmin(tool, answers, element) {
 export function closeAdmin() {
   cleanup();
   vi.unstubAllGlobals();
-  localStorage.clear(); sessionStorage.clear();
+  localStorage.clear();
+  sessionStorage.clear();
   delete document.body.dataset.tool;
   history.replaceState(null, '', '/');
 }

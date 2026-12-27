@@ -38,8 +38,8 @@ import { AttendanceQrDialog } from '../components/home-page/attendance-qr-dialog
 import { EntryPermitFormDialog } from '../components/home-page/entry-permit-form-dialog.jsx';
 import { ApplicantReviewDialog } from '../components/home-page/applicant-review-dialog.jsx';
 
-export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "home-page" };
+export const htmlProps = { lang: 'en' };
+export const bodyProps = { className: 'home-page' };
 
 export function Head() {
   return (
@@ -54,7 +54,7 @@ export function Head() {
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <script src={asset('/assets/js/auth-route-pending.js')}></script>
       <script src={asset('/assets/js/clubs-page.js')}></script>
-      <title>{"MIU Activities"}</title>
+      <title>{'MIU Activities'}</title>
       <link rel="preconnect" href="https://res.cloudinary.com" />
       <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
@@ -89,7 +89,9 @@ export function Body() {
             <p>Checking your session…</p>
           </section>
           <HomeView />
-          <section id="clubView" className="view"><div id="clubDetail" className="club-detail-card"></div></section>
+          <section id="clubView" className="view">
+            <div id="clubDetail" className="club-detail-card"></div>
+          </section>
           <MyFormsView />
           <ApplicationView />
           <ClubDashboardView />
@@ -105,19 +107,34 @@ export function Body() {
               </button>
             </div>
             <div className="calendar-head">
-              <div className="calendar-head-title"><h2 id="calendarTitle">Events calendar</h2></div>
+              <div className="calendar-head-title">
+                <h2 id="calendarTitle">Events calendar</h2>
+              </div>
             </div>
             <div id="calendarGrid" className="calendar-grid"></div>
           </div>
         </div>
-        <div className="event-modal hidden" id="calendarDayEventsModal" role="dialog" aria-modal="true" aria-labelledby="calendarDayEventsTitle">
+        <div
+          className="event-modal hidden"
+          id="calendarDayEventsModal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="calendarDayEventsTitle"
+        >
           <section className="event-modal-panel calendar-day-events-panel">
             <div className="modal-close-rail">
-              <button id="calendarDayEventsClose" className="calendar-close-btn event-modal-close" type="button" aria-label="Close day events">
+              <button
+                id="calendarDayEventsClose"
+                className="calendar-close-btn event-modal-close"
+                type="button"
+                aria-label="Close day events"
+              >
                 ×
               </button>
             </div>
-            <h2 id="calendarDayEventsTitle" className="calendar-day-events-title">Events</h2>
+            <h2 id="calendarDayEventsTitle" className="calendar-day-events-title">
+              Events
+            </h2>
             <div id="calendarDayEventsList" className="calendar-day-events-list"></div>
           </section>
         </div>
@@ -139,14 +156,20 @@ export function Body() {
       <dialog id="clubQrDialog" className="club-qr-dialog" aria-labelledby="clubQrTitle">
         <div className="club-qr-head">
           <h2 id="clubQrTitle">Club application QR</h2>
-          <button className="modal-close-btn" type="button" data-club-qr-close="" aria-label="Close">×</button>
+          <button className="modal-close-btn" type="button" data-club-qr-close="" aria-label="Close">
+            ×
+          </button>
         </div>
         <p className="club-qr-help">Opens your club page.</p>
         <div className="club-qr-preview" data-club-qr-preview=""></div>
         <p className="club-qr-note" data-club-qr-note="" role="status" aria-live="polite"></p>
         <div className="club-qr-actions">
-          <button className="primary-btn" type="button" data-club-qr-download="" disabled>Download PNG</button>
-          <button className="secondary-btn" type="button" data-club-qr-close="">Close</button>
+          <button className="primary-btn" type="button" data-club-qr-download="" disabled>
+            Download PNG
+          </button>
+          <button className="secondary-btn" type="button" data-club-qr-close="">
+            Close
+          </button>
         </div>
       </dialog>
       <dialog id="collabInvitationsDialog" className="collab-invitations-dialog" aria-labelledby="collabInvitationsTitle">
@@ -157,7 +180,9 @@ export function Body() {
               <h2 id="collabInvitationsTitle">Collaboration invitations</h2>
             </div>
             <div className="modal-close-rail">
-              <button type="button" className="modal-close-button" data-collab-dialog-close="" aria-label="Close collaboration invitations">×</button>
+              <button type="button" className="modal-close-button" data-collab-dialog-close="" aria-label="Close collaboration invitations">
+                ×
+              </button>
             </div>
           </div>
           <div id="collabInvitationsDialogBody" className="collab-dialog-body"></div>
@@ -168,5 +193,36 @@ export function Body() {
 }
 
 export function App() {
-  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><CollaborationsDialog /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /><SupportChat /><DetailsPrompt /></>;
+  return (
+    <>
+      <HomepageCopy />
+      <HomepageClubStats />
+      <FeaturedClubs />
+      <ClubFilters />
+      <ClubGrid />
+      <TodayEvents />
+      <EventsSlideshow />
+      <HomeCalendar />
+      <MyForms />
+      <ApplicantPhoto />
+      <ApplicationEditor />
+      <ApplicationSubmission />
+      <StudentCheckinAuto />
+      <StudentNextEvent />
+      <StudentClubs />
+      <MyAttendance />
+      <PresidentOverview />
+      <EntryPermitDialog />
+      <InterviewSlots />
+      <ClubQr />
+      <CollaborationsDialog />
+      <EventModal />
+      <EventInfoPopup />
+      <MemberAssignments />
+      <AttendanceManager />
+      <StudentProfile />
+      <SupportChat />
+      <DetailsPrompt />
+    </>
+  );
 }

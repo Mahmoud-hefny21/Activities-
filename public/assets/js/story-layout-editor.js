@@ -54,7 +54,14 @@
   const cancel = editor.querySelector('[data-layout-cancel]');
   const feedback = editor.querySelector('[role="status"]');
   const pointers = new Map();
-  let publishLayout, placement, drag, guideTimer, pixels, picking = false, samplePointer, previousColor;
+  let publishLayout,
+    placement,
+    drag,
+    guideTimer,
+    pixels,
+    picking = false,
+    samplePointer,
+    previousColor;
 
   function clearGuides() {
     clearTimeout(guideTimer);
@@ -62,7 +69,7 @@
   }
 
   function move(x, y) {
-    const snap = value => Math.abs(value - 50) <= 2.5 ? 50 : Math.min(85, Math.max(15, value));
+    const snap = value => (Math.abs(value - 50) <= 2.5 ? 50 : Math.min(85, Math.max(15, value)));
     placement.x = snap(x);
     placement.y = snap(y);
     clearGuides();
@@ -112,7 +119,9 @@
         const context = raster.getContext('2d', { willReadFrequently: true });
         context.drawImage(source, 0, 0, raster.width, raster.height);
         pixels = context.getImageData(0, 0, raster.width, raster.height);
-      } catch { /* Custom colors remain available when the image cannot be sampled. */ }
+      } catch {
+        /* Custom colors remain available when the image cannot be sampled. */
+      }
     };
     source.src = photo.src;
   }
@@ -124,10 +133,11 @@
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dy = event.clientY - (rect.top + rect.height / 2);
     // Undo the card's slight tilt and zoom, then account for the cover crop.
-    const tilt = 1.5 * Math.PI / 180;
+    const tilt = (1.5 * Math.PI) / 180;
     const x = (dx * Math.cos(tilt) - dy * Math.sin(tilt)) / placement.scale;
     const y = (dx * Math.sin(tilt) + dy * Math.cos(tilt)) / placement.scale;
-    const width = photo.offsetWidth, height = photo.offsetHeight;
+    const width = photo.offsetWidth,
+      height = photo.offsetHeight;
     if (Math.abs(x) >= width / 2 || Math.abs(y) >= height / 2) return;
     const coverScale = Math.max(width / pixels.width, height / pixels.height);
     const column = Math.min(pixels.width - 1, Math.max(0, Math.floor(x / coverScale + pixels.width / 2)));
@@ -176,7 +186,11 @@
     setBackground(colorInput.value);
   });
   eyedropper.addEventListener('click', () => {
-    if (picking) { stopPicking(); feedback.textContent = ''; return; }
+    if (picking) {
+      stopPicking();
+      feedback.textContent = '';
+      return;
+    }
     if (!pixels) {
       feedback.textContent = 'This image is not ready for sampling. Try again or choose a custom color.';
       return;
@@ -202,20 +216,26 @@
     startDrag();
   });
   preview.addEventListener('pointermove', event => {
-    if (samplePointer === event.pointerId) { sampleAt(event); return; }
+    if (samplePointer === event.pointerId) {
+      sampleAt(event);
+      return;
+    }
     if (!pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const point = gesture();
     if (drag.start.distance > 0) {
-      placement.scale = Math.min(1.5, Math.max(0.5, drag.scale * point.distance / drag.start.distance));
+      placement.scale = Math.min(1.5, Math.max(0.5, (drag.scale * point.distance) / drag.start.distance));
       size.value = String(Math.round(placement.scale * 100));
     }
-    move(drag.x + (point.x - drag.start.x) * 100 / drag.bounds.width,
-      drag.y + (point.y - drag.start.y) * 100 / drag.bounds.height);
+    move(drag.x + ((point.x - drag.start.x) * 100) / drag.bounds.width, drag.y + ((point.y - drag.start.y) * 100) / drag.bounds.height);
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     preview.addEventListener(name, event => {
-      if (samplePointer === event.pointerId) { stopPicking(); feedback.textContent = ''; return; }
+      if (samplePointer === event.pointerId) {
+        stopPicking();
+        feedback.textContent = '';
+        return;
+      }
       if (!pointers.delete(event.pointerId)) return;
       if (pointers.size) startDrag();
       else drag = null;
@@ -239,8 +259,15 @@
     guideTimer = setTimeout(clearGuides, 500);
   });
   cancel.addEventListener('click', () => editor.close());
-  editor.addEventListener('cancel', event => { if (publish.disabled) event.preventDefault(); });
-  editor.addEventListener('close', () => { pointers.clear(); drag = null; clearGuides(); showPalette(false); });
+  editor.addEventListener('cancel', event => {
+    if (publish.disabled) event.preventDefault();
+  });
+  editor.addEventListener('close', () => {
+    pointers.clear();
+    drag = null;
+    clearGuides();
+    showPalette(false);
+  });
   publish.addEventListener('click', async () => {
     publish.disabled = cancel.disabled = true;
     feedback.textContent = 'Sharing…';

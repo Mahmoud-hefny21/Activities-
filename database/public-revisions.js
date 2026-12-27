@@ -1,6 +1,8 @@
 const trackedModels = {
-  Club: ['clubs'], Application: ['clubs'],
-  UniversityContent: ['universityContent'], StudentFeedback: ['clubs', 'universityContent']
+  Club: ['clubs'],
+  Application: ['clubs'],
+  UniversityContent: ['universityContent'],
+  StudentFeedback: ['clubs', 'universityContent']
 };
 
 function notificationSchemaSql() {
@@ -35,9 +37,14 @@ ELSE
 }
 
 async function readPublicRevision(runtime) {
-  const result = await runtime.request().query('SELECT CONVERT(VARCHAR(36), [epoch]) AS epoch, CONVERT(VARCHAR(20), [clubs]) AS clubs, CONVERT(VARCHAR(20), [universityContent]) AS universityContent FROM [dbo].[PlatformPublicRevision] WHERE [id] = 1;');
+  const result = await runtime
+    .request()
+    .query(
+      'SELECT CONVERT(VARCHAR(36), [epoch]) AS epoch, CONVERT(VARCHAR(20), [clubs]) AS clubs, CONVERT(VARCHAR(20), [universityContent]) AS universityContent FROM [dbo].[PlatformPublicRevision] WHERE [id] = 1;'
+    );
   const revision = result.recordset[0];
-  if (!revision || !/^[a-f0-9-]{36}$/i.test(revision.epoch) || !/^\d+$/.test(revision.clubs) || !/^\d+$/.test(revision.universityContent)) throw new Error('SQL public revision state is unavailable.');
+  if (!revision || !/^[a-f0-9-]{36}$/i.test(revision.epoch) || !/^\d+$/.test(revision.clubs) || !/^\d+$/.test(revision.universityContent))
+    throw new Error('SQL public revision state is unavailable.');
   return revision;
 }
 

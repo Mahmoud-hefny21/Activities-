@@ -20,9 +20,16 @@ test('only real JPG, PNG and WebP bytes are accepted', () => {
 });
 
 test('a private Drive file (HTML sign-in page) gives a clear sharing message', async () => {
-  const fakeFetch = async () => new Response('<!DOCTYPE html><html>Sign in</html>', { status: 200, headers: { 'content-type': 'text/html' } });
-  await assert.rejects(downloadDriveImage('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view', fakeFetch), /Anyone with the link/);
+  const fakeFetch = async () =>
+    new Response('<!DOCTYPE html><html>Sign in</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+  await assert.rejects(
+    downloadDriveImage('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view', fakeFetch),
+    /Anyone with the link/
+  );
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
-  const ok = await downloadDriveImage('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view', async () => new Response(png, { status: 200 }));
+  const ok = await downloadDriveImage(
+    'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view',
+    async () => new Response(png, { status: 200 })
+  );
   assert.equal(ok.mime, 'image/png');
 });

@@ -6,6 +6,8 @@ function getCloudinaryCredentials(env = process.env) {
     const url = new URL(env.CLOUDINARY_URL || '');
     if (url.protocol !== 'cloudinary:' || !url.hostname || !url.username || !url.password) return null;
     return { cloud_name: url.hostname, api_key: decodeURIComponent(url.username), api_secret: decodeURIComponent(url.password) };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 module.exports = { getCloudinaryCredentials };

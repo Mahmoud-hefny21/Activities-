@@ -2,8 +2,9 @@ const crypto = require('crypto');
 
 async function hashAccountPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
-  const passwordHash = await new Promise((resolve, reject) => crypto.scrypt(password, salt, 64,
-    (error, hash) => error ? reject(error) : resolve(hash.toString('hex'))));
+  const passwordHash = await new Promise((resolve, reject) =>
+    crypto.scrypt(password, salt, 64, (error, hash) => (error ? reject(error) : resolve(hash.toString('hex'))))
+  );
   return { salt, passwordHash, passwordChangedAt: new Date() };
 }
 function matchesAccountPassword(password, account) {

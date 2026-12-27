@@ -1,5 +1,24 @@
 // Images that used to live in the code are now on Cloudinary; old records may still hold the local path.
-window.MIU_LEGACY_IMAGES = {"/assets/img/brand/miu-campus-wide.webp":"/assets/img/brand/miu-campus-evening.webp","/assets/img/brand/miu-campus.webp":"/assets/img/brand/miu-campus-evening.webp","/assets/img/brand/miu-logo.webp":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp","/assets/img/pics/acpc.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/acpc.jpg","/assets/img/pics/cdc.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/cdc.jpg","/assets/img/pics/dimas.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119900/miu-activities/static/pics/dimas.jpg","/assets/img/pics/gamerslegacy.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119901/miu-activities/static/pics/gamerslegacy.jpg","/assets/img/pics/ieee.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119902/miu-activities/static/pics/ieee.jpg","/assets/img/pics/ihepc.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119903/miu-activities/static/pics/ihepc.jpg","/assets/img/pics/logo.svg.png":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png","/assets/img/pics/msp.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119906/miu-activities/static/pics/msp.jpg","/assets/img/pics/mun.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119909/miu-activities/static/pics/mun.jpg","/assets/img/pics/tedx.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119913/miu-activities/static/pics/tedx.jpg","/assets/img/pics/theater.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119915/miu-activities/static/pics/theater.jpg","/assets/img/pics/tuners.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119917/miu-activities/static/pics/tuners.jpg","/assets/img/pics/utopia.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119918/miu-activities/static/pics/Utopia.jpg"};
+window.MIU_LEGACY_IMAGES = {
+  '/assets/img/brand/miu-campus-wide.webp': '/assets/img/brand/miu-campus-evening.webp',
+  '/assets/img/brand/miu-campus.webp': '/assets/img/brand/miu-campus-evening.webp',
+  '/assets/img/brand/miu-logo.webp':
+    'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp',
+  '/assets/img/pics/acpc.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/acpc.jpg',
+  '/assets/img/pics/cdc.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/cdc.jpg',
+  '/assets/img/pics/dimas.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119900/miu-activities/static/pics/dimas.jpg',
+  '/assets/img/pics/gamerslegacy.jpg':
+    'https://res.cloudinary.com/dksecydgj/image/upload/v1796119901/miu-activities/static/pics/gamerslegacy.jpg',
+  '/assets/img/pics/ieee.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119902/miu-activities/static/pics/ieee.jpg',
+  '/assets/img/pics/ihepc.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119903/miu-activities/static/pics/ihepc.jpg',
+  '/assets/img/pics/logo.svg.png': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png',
+  '/assets/img/pics/msp.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119906/miu-activities/static/pics/msp.jpg',
+  '/assets/img/pics/mun.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119909/miu-activities/static/pics/mun.jpg',
+  '/assets/img/pics/tedx.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119913/miu-activities/static/pics/tedx.jpg',
+  '/assets/img/pics/theater.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119915/miu-activities/static/pics/theater.jpg',
+  '/assets/img/pics/tuners.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119917/miu-activities/static/pics/tuners.jpg',
+  '/assets/img/pics/utopia.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119918/miu-activities/static/pics/Utopia.jpg'
+};
 // Smaller images for lists and cards: Cloudinary pictures are resized and compressed on the fly
 // (f_auto,q_auto,w_N). Full-size views keep the original.
 window.miuImage = function miuImage(value, width = 480) {
@@ -14,7 +33,9 @@ window.miuImage = function miuImage(value, width = 480) {
       return url.href;
     }
     if (legacy) return legacy;
-  } catch { /* keep the original */ }
+  } catch {
+    /* keep the original */
+  }
   return value;
 };
 
@@ -23,7 +44,9 @@ window.isMiuEventLogo = function isMiuEventLogo(value) {
   try {
     const path = new URL(value, location.origin).pathname;
     return /\/(?:logo[.-]svg\.png|miu-logo(?:-dark)?\.(?:webp|png|svg))$/i.test(path);
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 };
 
 // Club events use their upload or their own logo. Official events may use the red MIU logo.
@@ -43,7 +66,9 @@ window.miuEventPictures = function miuEventPictures(event, width = 480) {
     try {
       const url = new URL(raw, location.origin);
       if (!['http:', 'https:'].includes(url.protocol) && !/^data:image\//i.test(raw)) return [];
-    } catch { return []; }
+    } catch {
+      return [];
+    }
     const source = event.university && /\/logo[.-]svg\.png(?:[?#]|$)/i.test(raw) ? miuLogo : raw;
     const src = window.miuImage(source, width);
     if (seen.has(src)) return [];
@@ -60,8 +85,11 @@ window.openMiuEventPhoto = (() => {
       viewer = document.createElement('dialog');
       viewer.className = 'event-photo-dialog';
       viewer.setAttribute('aria-label', 'Event image');
-      viewer.innerHTML = '<form method="dialog"><button type="submit" aria-label="Close image" autofocus>&times;</button></form><img alt="">';
-      viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+      viewer.innerHTML =
+        '<form method="dialog"><button type="submit" aria-label="Close image" autofocus>&times;</button></form><img alt="">';
+      viewer.addEventListener('click', event => {
+        if (event.target === viewer) viewer.close();
+      });
       document.body.append(viewer);
     }
     const image = viewer.querySelector('img');
@@ -87,8 +115,9 @@ window.showMiuEventPicture = function showMiuEventPicture(image, event, width, f
 
 // Any popup picture (booth, sponsor, club logo) opens bigger in the same fixed-size viewer as event pictures.
 document.addEventListener('click', event => {
-  const image = event.target.closest?.('#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-logo img, #clubDetail .detail-logo-frame img');
+  const image = event.target.closest?.(
+    '#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-logo img, #clubDetail .detail-logo-frame img'
+  );
   if (!image?.getAttribute('src') || !window.openMiuEventPhoto) return;
   window.openMiuEventPhoto({ src: image.currentSrc || image.src, isLogo: true }, image.alt || 'Image');
 });
-

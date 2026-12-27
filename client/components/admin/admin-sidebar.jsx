@@ -4,24 +4,72 @@
 import tools from '../../lib/admin-dashboard-tools.mjs';
 import { Icon } from './admin-ui.jsx';
 
-const pages = tools.pages.filter(page => page.section !== null), titles = new Map(tools.map(tool => [tool.id, tool.title]));
+const pages = tools.pages.filter(page => page.section !== null),
+  titles = new Map(tools.map(tool => [tool.id, tool.title]));
 // Pages with work waiting show how much.
 const COUNTS = { applications: 'applications', approvals: 'blocked-requests', support: 'support' };
-const links = section => pages.filter(page => page.section === section).map(({ key, title, symbol, toolIds }) => <a key={key} href={`/admin/${toolIds[0]}`} data-nav-page={key}>
-  <Icon name={symbol} /><span>{title}</span>{COUNTS[key] && <b data-unread-badge="" data-nav-count={COUNTS[key]} hidden></b>}
-</a>);
+const links = section =>
+  pages
+    .filter(page => page.section === section)
+    .map(({ key, title, symbol, toolIds }) => (
+      <a key={key} href={`/admin/${toolIds[0]}`} data-nav-page={key}>
+        <Icon name={symbol} />
+        <span>{title}</span>
+        {COUNTS[key] && <b data-unread-badge="" data-nav-count={COUNTS[key]} hidden></b>}
+      </a>
+    ));
 
-export const Sidebar = () => <aside className="ad-sidebar" aria-label="Dashboard navigation">
-  <div id="dashboardNavigation">
-    <nav aria-label="Daily work"><a href="/admin" data-nav-page=""><Icon name="grid" /><span>Overview</span></a>{links('')}</nav>
-    {['Manage', 'Insights'].map(section => <nav key={section} aria-label={section}><h3>{section}</h3>{links(section)}</nav>)}
-  </div>
-</aside>;
+export const Sidebar = () => (
+  <aside className="ad-sidebar" aria-label="Dashboard navigation">
+    <div id="dashboardNavigation">
+      <nav aria-label="Daily work">
+        <a href="/admin" data-nav-page="">
+          <Icon name="grid" />
+          <span>Overview</span>
+        </a>
+        {links('')}
+      </nav>
+      {['Manage', 'Insights'].map(section => (
+        <nav key={section} aria-label={section}>
+          <h3>{section}</h3>
+          {links(section)}
+        </nav>
+      ))}
+    </div>
+  </aside>
+);
 
 // Pages with one tool open it directly; the others list their tools.
-export const Directory = () => <>
-  <div className="ad-quick">{pages.filter(page => page.toolIds.length === 1).map(({ key, title, symbol, toolIds }) => <a key={key} href={`/admin/${toolIds[0]}`}><Icon name={symbol} /><strong>{title}</strong></a>)}</div>
-  <ul className="ad-panel ad-directory">{pages.filter(page => page.toolIds.length > 1).map(({ key, title, symbol, toolIds }) => <li key={key}>
-    <h3><Icon name={symbol} />{title}</h3>
-    <div>{toolIds.map(id => <a key={id} href={`/admin/${id}`}>{titles.get(id)}</a>)}</div></li>)}</ul>
-</>;
+export const Directory = () => (
+  <>
+    <div className="ad-quick">
+      {pages
+        .filter(page => page.toolIds.length === 1)
+        .map(({ key, title, symbol, toolIds }) => (
+          <a key={key} href={`/admin/${toolIds[0]}`}>
+            <Icon name={symbol} />
+            <strong>{title}</strong>
+          </a>
+        ))}
+    </div>
+    <ul className="ad-panel ad-directory">
+      {pages
+        .filter(page => page.toolIds.length > 1)
+        .map(({ key, title, symbol, toolIds }) => (
+          <li key={key}>
+            <h3>
+              <Icon name={symbol} />
+              {title}
+            </h3>
+            <div>
+              {toolIds.map(id => (
+                <a key={id} href={`/admin/${id}`}>
+                  {titles.get(id)}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+    </ul>
+  </>
+);

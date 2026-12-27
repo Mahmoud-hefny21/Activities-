@@ -18,7 +18,8 @@ test('the home data module renders the public directory and refreshes university
   const records = [{ id: 9, name: 'Robotics Club', status: 'open', image: '/robots.png', events: [] }];
   const events = [{ id: 11, type: 'event', title: 'University Open Day', date: '2035-06-03' }];
   const ok = data => ({ ok: true, json: async () => data });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce(ok(events))
     .mockResolvedValueOnce(ok(records))
     .mockResolvedValueOnce(ok(records))
@@ -39,5 +40,10 @@ test('the home data module renders the public directory and refreshes university
   await act(() => watch.mock.calls[0][0]());
   expect(window.getAllEvents()).toEqual([]);
   expect(update).toHaveBeenCalled();
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/university-content', '/api/clubs?media=links', '/api/clubs?media=links', '/api/university-content']);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/api/university-content',
+    '/api/clubs?media=links',
+    '/api/clubs?media=links',
+    '/api/university-content'
+  ]);
 });

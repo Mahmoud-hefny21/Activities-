@@ -7,7 +7,9 @@ import { COUNT, quizQuestions } from '../../client/lib/quiz-engine.mjs';
 
 beforeEach(() => {
   vi.useFakeTimers();
-  HTMLDialogElement.prototype.showModal = function show() { this.open = true; };
+  HTMLDialogElement.prototype.showModal = function show() {
+    this.open = true;
+  };
   HTMLDialogElement.prototype.close = function close() {
     this.open = false;
     this.dispatchEvent(new Event('close'));
@@ -34,12 +36,15 @@ async function select(dialog, index = 0) {
   const option = dialog.querySelectorAll('[data-fq-option]')[index];
   fireEvent.click(option);
   expect(option.classList.contains('is-picked')).toBe(true);
-  await act(async () => { await vi.advanceTimersByTimeAsync(180); });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(180);
+  });
 }
 
 test('preserves questions, progress, Back, recommendations and the submission payload', async () => {
   const club = { id: 4, name: 'Coding & Robotics', status: 'open' };
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: true, json: async () => [club] })
     .mockResolvedValueOnce({ ok: true });
   const dialog = mountQuiz(fetch);
@@ -61,14 +66,19 @@ test('preserves questions, progress, Back, recommendations and the submission pa
   const [endpoint, options] = fetch.mock.calls[1];
   expect(endpoint).toBe('/api/quiz/submissions');
   expect(options).toMatchObject({ method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
-  expect(JSON.parse(options.body).answers).toEqual({ ...Object.fromEntries(quizQuestions([club]).map(question => [question.id, question.options[0].id])), q10: 'q10-4' });
+  expect(JSON.parse(options.body).answers).toEqual({
+    ...Object.fromEntries(quizQuestions([club]).map(question => [question.id, question.options[0].id])),
+    q10: 'q10-4'
+  });
 
   fireEvent.click(dialog.querySelector('[data-fq-retake]'));
   expect(dialog.querySelector('.fq-step').textContent).toBe('Question 1 of 10');
   expect(dialog.querySelector('.fq-option.is-picked')).toBeNull();
   // A club added in the meantime is there at the next opening.
   fetch.mockResolvedValueOnce({ ok: true, json: async () => [club, { id: 5, name: 'Bees', category: 'Beekeeping', status: 'open' }] });
-  await act(async () => { window.MiuQuiz.open(); });
+  await act(async () => {
+    window.MiuQuiz.open();
+  });
   expect([...dialog.querySelectorAll('.fq-label')].map(label => label.textContent)).toContain('Beekeeping');
   fireEvent.click(dialog.querySelector('[data-fq-close]'));
   expect(dialog.open).toBe(false);

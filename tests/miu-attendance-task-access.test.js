@@ -9,15 +9,11 @@ async function fixture(t, assignedEmail) {
   const app = express();
   const context = {
     app,
-    getStudentAccountFromRequest: async req => req.headers['x-test-email']
-      ? { email: req.headers['x-test-email'] }
-      : null,
-    getClubAccountFromRequest: async req => req.headers['x-test-staff'] ? { email: req.headers['x-test-staff'] } : null,
+    getStudentAccountFromRequest: async req => (req.headers['x-test-email'] ? { email: req.headers['x-test-email'] } : null),
+    getClubAccountFromRequest: async req => (req.headers['x-test-staff'] ? { email: req.headers['x-test-staff'] } : null),
     requireLiveDatabase: () => true,
     AttendanceSession: {
-      exists: async filter => filter.assignedMemberEmail === assignedEmail
-        ? { _id: 'active-assignment' }
-        : null
+      exists: async filter => (filter.assignedMemberEmail === assignedEmail ? { _id: 'active-assignment' } : null)
     },
     sendHttpErrorPage: (res, status, title) => res.status(status).type('html').send(title),
     sendPage: require('../services/platform/react-pages').sendPage,
@@ -33,10 +29,18 @@ async function fixture(t, assignedEmail) {
   const server = await new Promise(resolve => {
     const instance = app.listen(0, '127.0.0.1', () => resolve(instance));
   });
-  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
-  return (email, staff = false) => fetch(`http://127.0.0.1:${server.address().port}/pages/my-attendance-task.html`, {
-    headers: email ? { [staff ? 'x-test-staff' : 'x-test-email']: email } : {}, redirect: 'manual'
-  });
+  t.after(
+    () =>
+      new Promise(resolve => {
+        server.close(resolve);
+        server.closeAllConnections();
+      })
+  );
+  return (email, staff = false) =>
+    fetch(`http://127.0.0.1:${server.address().port}/pages/my-attendance-task.html`, {
+      headers: email ? { [staff ? 'x-test-staff' : 'x-test-email']: email } : {},
+      redirect: 'manual'
+    });
 }
 
 test('only the assigned account can open its active MIU attendance task page', async t => {

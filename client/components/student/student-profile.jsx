@@ -7,7 +7,12 @@ import { whenReady } from '../../lib/when-ready.js';
 let loader = null;
 const waiting = [];
 if (typeof window !== 'undefined') {
-  window.loadStudentProfileView = () => (loader ? loader() : new Promise(resolve => { waiting.push(resolve); }));
+  window.loadStudentProfileView = () =>
+    loader
+      ? loader()
+      : new Promise(resolve => {
+          waiting.push(resolve);
+        });
 }
 
 export function StudentProfile() {
@@ -15,10 +20,19 @@ export function StudentProfile() {
     const byId = id => document.getElementById(id);
     const details = byId('studentProfileDetails');
     if (!details) return undefined;
-    const status = byId('studentProfileStatus'), signIn = byId('studentProfileSignIn'), photo = byId('studentProfilePhoto');
-    const initial = byId('studentProfileInitial'), photoStatus = byId('studentProfilePhotoStatus'), editor = byId('studentProfileEditor');
-    const form = byId('studentProfileForm'), editStatus = byId('studentProfileEditStatus'), saveButton = form.querySelector('[type="submit"]');
-    let profile, loading, photoRevision = 0, photoStatusObserver;
+    const status = byId('studentProfileStatus'),
+      signIn = byId('studentProfileSignIn'),
+      photo = byId('studentProfilePhoto');
+    const initial = byId('studentProfileInitial'),
+      photoStatus = byId('studentProfilePhotoStatus'),
+      editor = byId('studentProfileEditor');
+    const form = byId('studentProfileForm'),
+      editStatus = byId('studentProfileEditStatus'),
+      saveButton = form.querySelector('[type="submit"]');
+    let profile,
+      loading,
+      photoRevision = 0,
+      photoStatusObserver;
 
     function renderProfile(account) {
       profile = account;
@@ -41,7 +55,9 @@ export function StudentProfile() {
         try {
           const response = await fetch('/api/student-auth/profile?optional=1', { cache: 'no-store' });
           if (response.status === 204 || response.status === 401) {
-            profile = null; details.hidden = true; signIn.hidden = false;
+            profile = null;
+            details.hidden = true;
+            signIn.hidden = false;
             status.textContent = 'Sign in to view your profile.';
             return;
           }
@@ -54,28 +70,42 @@ export function StudentProfile() {
         } catch {
           status.classList.add('is-error');
           status.textContent = 'Your profile could not be loaded. Try again shortly.';
-        } finally { loading = null; }
+        } finally {
+          loading = null;
+        }
       })();
       return loading;
     }
 
     const onPhotoError = () => renderPhoto(null);
-    const onPhotoChanged = event => { photoRevision++; renderPhoto(event.detail); };
+    const onPhotoChanged = event => {
+      photoRevision++;
+      renderPhoto(event.detail);
+    };
     const onPhotoButton = () => {
-      const upload = byId('headerAccountPhotoButton'), uploadStatus = byId('headerAccountPhotoStatus');
-      if (!upload || !uploadStatus) { photoStatus.textContent = 'The photo picker is still loading. Try again shortly.'; return; }
+      const upload = byId('headerAccountPhotoButton'),
+        uploadStatus = byId('headerAccountPhotoStatus');
+      if (!upload || !uploadStatus) {
+        photoStatus.textContent = 'The photo picker is still loading. Try again shortly.';
+        return;
+      }
       photoStatus.textContent = '';
       photoStatusObserver?.disconnect();
-      photoStatusObserver = new MutationObserver(() => { photoStatus.textContent = uploadStatus.hidden ? '' : uploadStatus.textContent; });
+      photoStatusObserver = new MutationObserver(() => {
+        photoStatus.textContent = uploadStatus.hidden ? '' : uploadStatus.textContent;
+      });
       photoStatusObserver.observe(uploadStatus, { childList: true, characterData: true, subtree: true, attributeFilter: ['hidden'] });
       upload.click();
     };
     const onEdit = () => {
       if (!profile) return;
       for (const input of form.querySelectorAll('input[name], select[name]')) {
-        input.value = input.name === 'universityId' && window.MiuStudentFields
-          ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email)
-          : input.name === 'major' && window.MiuStudentFields ? window.MiuStudentFields.facultyName(profile.major) : (profile[input.name] || '');
+        input.value =
+          input.name === 'universityId' && window.MiuStudentFields
+            ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email)
+            : input.name === 'major' && window.MiuStudentFields
+              ? window.MiuStudentFields.facultyName(profile.major)
+              : profile[input.name] || '';
       }
       editStatus.textContent = '';
       editor.showModal();
@@ -95,14 +125,26 @@ export function StudentProfile() {
       } catch (error) {
         editStatus.classList.add('is-error');
         editStatus.textContent = error.message;
-      } finally { saveButton.disabled = false; }
+      } finally {
+        saveButton.disabled = false;
+      }
     };
-    const listeners = [[photo, 'error', onPhotoError], [window, 'miu:account-photo-changed', onPhotoChanged], [byId('studentProfilePhotoButton'), 'click', onPhotoButton],
-      [byId('studentProfileEditButton'), 'click', onEdit], [byId('studentProfileCancelButton'), 'click', onCancel], [form, 'submit', onSubmit]];
+    const listeners = [
+      [photo, 'error', onPhotoError],
+      [window, 'miu:account-photo-changed', onPhotoChanged],
+      [byId('studentProfilePhotoButton'), 'click', onPhotoButton],
+      [byId('studentProfileEditButton'), 'click', onEdit],
+      [byId('studentProfileCancelButton'), 'click', onCancel],
+      [form, 'submit', onSubmit]
+    ];
     listeners.forEach(([target, type, listener]) => target.addEventListener(type, listener));
     loader = load;
     whenReady(() => waiting.splice(0).forEach(resolve => resolve(load())));
-    return () => { loader = null; photoStatusObserver?.disconnect(); listeners.forEach(([target, type, listener]) => target.removeEventListener(type, listener)); };
+    return () => {
+      loader = null;
+      photoStatusObserver?.disconnect();
+      listeners.forEach(([target, type, listener]) => target.removeEventListener(type, listener));
+    };
   }, []);
   return null;
 }

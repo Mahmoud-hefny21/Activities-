@@ -1,8 +1,14 @@
 const net = require('node:net');
 const production = env => env.NODE_ENV === 'production' || Boolean(env.VERCEL);
-function secureCookie(req, env = process.env) { return req.secure || production(env) ? ' Secure;' : ''; }
+function secureCookie(req, env = process.env) {
+  return req.secure || production(env) ? ' Secure;' : '';
+}
 function trustedClientIp(req, env = process.env) {
-  const forwarded = env.VERCEL ? String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
+  const forwarded = env.VERCEL
+    ? String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || '')
+        .split(',')[0]
+        .trim()
+    : '';
   const address = forwarded || req.ip || req.socket?.remoteAddress || '';
   const normalized = address.startsWith('::ffff:') ? address.slice(7) : address;
   return net.isIP(normalized) ? normalized : '';
@@ -14,8 +20,14 @@ function trustProxySetting(env = process.env) {
   const value = String(env.TRUST_PROXY || '').trim();
   if (!value || value === 'false' || value === '0') return false;
   if (/^\d+$/.test(value)) return Number(value);
-  const subnets = value.split(',').map(item => item.trim()).filter(Boolean);
-  if (!subnets.length || subnets.some(item => !/^[0-9a-f.:]+(\/\d{1,3})?$/i.test(item) && !['loopback', 'linklocal', 'uniquelocal'].includes(item))) {
+  const subnets = value
+    .split(',')
+    .map(item => item.trim())
+    .filter(Boolean);
+  if (
+    !subnets.length ||
+    subnets.some(item => !/^[0-9a-f.:]+(\/\d{1,3})?$/i.test(item) && !['loopback', 'linklocal', 'uniquelocal'].includes(item))
+  ) {
     throw new Error('TRUST_PROXY must be a number of proxies or a comma-separated list of subnets.');
   }
   return subnets;
@@ -28,7 +40,9 @@ function sameOrigin(req, env = process.env) {
     if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password) return false;
     const expectedProtocol = req.secure || production(env) ? 'https:' : 'http:';
     return origin.host.toLowerCase() === String(req.get('host') || '').toLowerCase() && origin.protocol === expectedProtocol;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 // Everything the site loads: Google Identity Services (sign-in), OneSignal (push), Cloudinary (media),
 // Google Fonts and the QR code library from jsDelivr. Inline styles stay allowed (style attributes).
@@ -40,7 +54,7 @@ const CONTENT_SECURITY_POLICY = [
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self' https://fonts.gstatic.com",
   "connect-src 'self' https://accounts.google.com/gsi/ https://oauth2.googleapis.com https://api.cloudinary.com https://res.cloudinary.com https://onesignal.com https://*.onesignal.com",
-  "frame-src https://accounts.google.com/gsi/ https://*.onesignal.com",
+  'frame-src https://accounts.google.com/gsi/ https://*.onesignal.com',
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -77,10 +91,27 @@ const CROSS_SITE_POSTS = new Set(['/student-auth/google/redirect', '/integration
 function protectMutations(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (req.method === 'POST' && CROSS_SITE_POSTS.has(req.path)) return next();
-  if (!sameOrigin(req) || req.get('sec-fetch-site') === 'cross-site') return res.status(403).json({ message: 'This request could not be verified. Reload the website and try again.' });
+  if (!sameOrigin(req) || req.get('sec-fetch-site') === 'cross-site')
+    return res.status(403).json({ message: 'This request could not be verified. Reload the website and try again.' });
   next();
 }
 function sameOriginCors(req, callback) {
-  callback(null, { origin: req.get('origin') && sameOrigin(req) ? req.get('origin') : false, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type'], maxAge: 600 });
+  callback(null, {
+    origin: req.get('origin') && sameOrigin(req) ? req.get('origin') : false,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type'],
+    maxAge: 600
+  });
 }
-module.exports = { CONTENT_SECURITY_POLICY, production, secureCookie, trustedClientIp, trustProxySetting, sameOrigin, securityHeaders, stageIndexing, protectMutations, sameOriginCors };
+module.exports = {
+  CONTENT_SECURITY_POLICY,
+  production,
+  secureCookie,
+  trustedClientIp,
+  trustProxySetting,
+  sameOrigin,
+  securityHeaders,
+  stageIndexing,
+  protectMutations,
+  sameOriginCors
+};

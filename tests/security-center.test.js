@@ -6,14 +6,28 @@ const { registerSecurityCenter } = require('../services/security/security-center
 test('activity log returns the newest 400 by default, without the sign-ins', async t => {
   let filter;
   let appliedLimit = null;
-  const rows = Array.from({ length: 135 }, (_, index) => ({ actorRole: index % 2 ? 'software_development' : 'president', action: `PATCH /api/admin/clubs/${index}` }));
+  const rows = Array.from({ length: 135 }, (_, index) => ({
+    actorRole: index % 2 ? 'software_development' : 'president',
+    action: `PATCH /api/admin/clubs/${index}`
+  }));
   rows.push({ actorRole: 'admin', action: 'club_import_undo_state', details: 'encrypted undo snapshot' });
   const AuditLog = {
     find(value) {
       filter = value;
-      const selectedRows = rows.filter(row => !value?.action?.$nin?.includes(row.action) && (!value?.actorRole || row.actorRole === value.actorRole));
+      const selectedRows = rows.filter(
+        row => !value?.action?.$nin?.includes(row.action) && (!value?.actorRole || row.actorRole === value.actorRole)
+      );
       const query = {
-        select() { return this; }, sort() { return this; }, limit(value) { appliedLimit = value; return this; },
+        select() {
+          return this;
+        },
+        sort() {
+          return this;
+        },
+        limit(value) {
+          appliedLimit = value;
+          return this;
+        },
         lean: async () => selectedRows
       };
       return query;
@@ -28,7 +42,12 @@ test('activity log returns the newest 400 by default, without the sign-ins', asy
 
   const allResponse = await fetch(`${base}/api/admin/security/audit`);
   assert.equal(allResponse.status, 200);
-  assert.ok(['club_import_undo_state', 'POST /api/auth/login', 'POST /api/club-auth/switch-dashboard'].every(action => filter.action.$nin.includes(action)), 'signing in and opening a dashboard are not edits');
+  assert.ok(
+    ['club_import_undo_state', 'POST /api/auth/login', 'POST /api/club-auth/switch-dashboard'].every(action =>
+      filter.action.$nin.includes(action)
+    ),
+    'signing in and opening a dashboard are not edits'
+  );
   assert.equal((await allResponse.json()).logs.length, 135, 'the all-activity endpoint must include every role');
   assert.equal(appliedLimit, 400, 'the default view is the newest 400 entries');
   const recentResponse = await fetch(`${base}/api/admin/security/audit?limit=50`);

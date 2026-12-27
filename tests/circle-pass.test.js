@@ -29,7 +29,10 @@ test('circular QR renderer and decoder round-trip 5-ring and 6-ring passes and i
       const idx = (320 * y + x) << 2;
       const dark = x >= 40 && x < 280 && y >= 40 && y < 280 && (((x >> 4) + (y >> 4)) & 1) === 0;
       const v = dark ? 0 : 255;
-      square.data[idx] = v; square.data[idx + 1] = v; square.data[idx + 2] = v; square.data[idx + 3] = 255;
+      square.data[idx] = v;
+      square.data[idx + 1] = v;
+      square.data[idx + 2] = v;
+      square.data[idx + 3] = 255;
     }
   }
   const { decodeMiuCircleCode } = await import('../circle-code/circle-decoder.js');
@@ -38,7 +41,10 @@ test('circular QR renderer and decoder round-trip 5-ring and 6-ring passes and i
   // Custom club logo (data:image/png;base64) renders inside the center circle without affecting decoding.
   const clubLogo = new PNG({ width: 64, height: 64 });
   for (let i = 0; i < clubLogo.data.length; i += 4) {
-    clubLogo.data[i] = 20; clubLogo.data[i + 1] = 90; clubLogo.data[i + 2] = 220; clubLogo.data[i + 3] = 255;
+    clubLogo.data[i] = 20;
+    clubLogo.data[i + 1] = 90;
+    clubLogo.data[i + 2] = 220;
+    clubLogo.data[i + 3] = 255;
   }
   const clubDataUrl = 'data:image/png;base64,' + PNG.sync.write(clubLogo).toString('base64');
   const clubPass = await renderCirclePassPng('abcdef123456', '2026-12-07', clubDataUrl);
@@ -54,7 +60,10 @@ test('circle pass store enforces unique 12-hex codes and single payload per pass
   const code = await circleStore.getOrCreateCirclePass('pass:v1', 'https://example.test/p?a=1&b=2', { expiresAt: 5000 });
   assert.match(code, /^[0-9a-f]{12}$/);
   assert.equal(await circleStore.getOrCreateCirclePass('pass:v1', 'https://example.test/p?a=1&b=2', { expiresAt: 5000 }), code);
-  await assert.rejects(() => circleStore.getOrCreateCirclePass('pass:v1', 'different-payload', { expiresAt: 5000 }), /single payload version/);
+  await assert.rejects(
+    () => circleStore.getOrCreateCirclePass('pass:v1', 'different-payload', { expiresAt: 5000 }),
+    /single payload version/
+  );
 
   const found = await circleStore.findByCode(code);
   assert.equal(found.originalPayload, 'https://example.test/p?a=1&b=2');
@@ -64,8 +73,20 @@ test('circle pass store enforces unique 12-hex codes and single payload per pass
 });
 
 test('full circular pass flow: issue -> authorized PNG -> decode -> resolve -> existing scan handler', async t => {
-  const students = ['a', 'b'].map((name, i) => ({ _id: String(i + 1).repeat(24), name, email: name + '@example.test', universityId: '000' + i }));
-  const event = { requestId: 99, title: 'Circular QR Event', date: '2099-10-19', time: '12:00', attendanceEnabled: true, registrationEnabled: false };
+  const students = ['a', 'b'].map((name, i) => ({
+    _id: String(i + 1).repeat(24),
+    name,
+    email: name + '@example.test',
+    universityId: '000' + i
+  }));
+  const event = {
+    requestId: 99,
+    title: 'Circular QR Event',
+    date: '2099-10-19',
+    time: '12:00',
+    attendanceEnabled: true,
+    registrationEnabled: false
+  };
   const store = attendanceStore({
     StudentAccount: students,
     Club: [{ id: 1, name: 'Test Club', image: '/club.png', archivedAt: null, events: [event], memberRoster: [] }]
@@ -80,16 +101,26 @@ test('full circular pass flow: issue -> authorized PNG -> decode -> resolve -> e
     next();
   };
   const service = createReverseAttendance({
-    ...store.models, database: store.database,
+    ...store.models,
+    database: store.database,
     secret: 'circle-pass-test-secret-with-more-than-thirty-two-chars',
     clock: () => now,
     deviceHash: req => req.headers['x-device'] || req.headers['x-account']
   });
   registerReverseAttendance(app, {
-    ...store.models, service, requireStudentAuth, ready: () => true, sameOrigin: () => true,
-    actorFor: async req => req.headers['x-admin'] === 'true' ? { admin: true, email: 'admin@example.test' } : students.find(item => item.name === req.headers['x-account'])
+    ...store.models,
+    service,
+    requireStudentAuth,
+    ready: () => true,
+    sameOrigin: () => true,
+    actorFor: async req =>
+      req.headers['x-admin'] === 'true'
+        ? { admin: true, email: 'admin@example.test' }
+        : students.find(item => item.name === req.headers['x-account'])
   });
-  const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  const server = await new Promise(resolve => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = 'http://127.0.0.1:' + server.address().port;
 
@@ -114,21 +145,40 @@ test('full circular pass flow: issue -> authorized PNG -> decode -> resolve -> e
   assert.ok(decoded && decoded.startsWith(qr.circleCode));
 
   // 4. Resolve circle code via POST /api/qr/resolve-circle
-  assert.equal((await fetch(base + '/api/qr/resolve-circle', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
-    body: JSON.stringify({ code: 'not-a-circle-code' })
-  })).status, 400);
-  assert.equal((await fetch(base + '/api/qr/resolve-circle', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-account': 'b' },
-    body: JSON.stringify({ code: decoded })
-  })).status, 404);
-  assert.equal((await fetch(base + '/api/qr/resolve-circle', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
-    body: JSON.stringify({ code: '000000000000' })
-  })).status, 404);
+  assert.equal(
+    (
+      await fetch(base + '/api/qr/resolve-circle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
+        body: JSON.stringify({ code: 'not-a-circle-code' })
+      })
+    ).status,
+    400
+  );
+  assert.equal(
+    (
+      await fetch(base + '/api/qr/resolve-circle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-account': 'b' },
+        body: JSON.stringify({ code: decoded })
+      })
+    ).status,
+    404
+  );
+  assert.equal(
+    (
+      await fetch(base + '/api/qr/resolve-circle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
+        body: JSON.stringify({ code: '000000000000' })
+      })
+    ).status,
+    404
+  );
 
   const resolveRes = await fetch(base + '/api/qr/resolve-circle', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
     body: JSON.stringify({ code: decoded })
   });
   assert.equal(resolveRes.status, 200);
@@ -138,7 +188,8 @@ test('full circular pass flow: issue -> authorized PNG -> decode -> resolve -> e
 
   // 5. Existing scan handler receives exact original payload and records attendance
   const scanRes = await fetch(base + '/api/reverse-attendance/club/1/0/scan', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
     body: JSON.stringify({ token: payload })
   });
   assert.equal(scanRes.status, 200);
@@ -148,8 +199,14 @@ test('full circular pass flow: issue -> authorized PNG -> decode -> resolve -> e
 
   // 6. Expired circular pass is rejected by resolver
   now += 20000;
-  assert.equal((await fetch(base + '/api/qr/resolve-circle', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
-    body: JSON.stringify({ code: decoded })
-  })).status, 404);
+  assert.equal(
+    (
+      await fetch(base + '/api/qr/resolve-circle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin': 'true' },
+        body: JSON.stringify({ code: decoded })
+      })
+    ).status,
+    404
+  );
 });

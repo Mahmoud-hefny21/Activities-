@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { asset, AppIcons, PageMeta, SiteFont } from '../components/shared/page-head.jsx';
 import { MIU_SEAL_SMALL } from '../lib/brand.js';
 import { api } from '../lib/helpers.js';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export function Head() {
   return (
     <>
       <PageMeta />
       <meta name="robots" content="noindex, nofollow" />
-      <title>{"Speaker proposal · MIU Activities"}</title>
+      <title>{'Speaker proposal · MIU Activities'}</title>
       <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
@@ -46,19 +46,18 @@ export function Body() {
             <span className="speaker-public-footer-logo">
               <img src={MIU_SEAL_SMALL} alt="" />
             </span>
-            <span className="speaker-public-footer-brand-copy"><strong>Misr International University</strong></span>
+            <span className="speaker-public-footer-brand-copy">
+              <strong>Misr International University</strong>
+            </span>
           </div>
           <div className="speaker-public-footer-bottom">
             <p className="speaker-public-copyright">© 2026 Misr International University. All rights reserved.</p>
             <p className="speaker-public-credit">
-              {"Designed & developed by"}
-              {' '}
+              {'Designed & developed by'}{' '}
               <a href="https://www.linkedin.com/in/mahmoud-hefny-1264763b0" target="_blank" rel="noopener noreferrer">
                 Mahmoud Hefny
-              </a>
-              {' '}
-              <span aria-hidden="true">{"&"}</span>
-              {' '}
+              </a>{' '}
+              <span aria-hidden="true">{'&'}</span>{' '}
               <a href="https://www.linkedin.com/in/rozan-tarek/" target="_blank" rel="noopener noreferrer">
                 Rozan Tarek
               </a>
@@ -70,8 +69,13 @@ export function Body() {
   );
 }
 
-
-const MIME = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
+const MIME = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+};
 const ALLOWED_TYPES = new Set([...Object.values(MIME), 'application/octet-stream']);
 
 const requestJson = (url, options) => api(url, options, 'Request failed. Please try again.');
@@ -92,7 +96,9 @@ export function readAttachment(file) {
 
 const messageClass = ({ text, error }) => 'speaker-message' + (error ? ' is-error' : text ? ' is-success' : '');
 const Optional = ({ children, note = '(optional)' }) => (
-  <span className="speaker-label-text">{children} <span className="speaker-optional">{note}</span></span>
+  <span className="speaker-label-text">
+    {children} <span className="speaker-optional">{note}</span>
+  </span>
 );
 
 // React logic: renders into <main data-react-root>.
@@ -130,7 +136,9 @@ export function App() {
         payload.materialName = file.name;
       }
       const result = await requestJson(`/api/public/speaker-invites/${encodeURIComponent(token)}/submit`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
       if (result.saved !== true) throw new Error('Could not confirm your response was submitted.');
       form.reset();
@@ -144,7 +152,11 @@ export function App() {
   }
 
   const hostLabel = invite
-    ? (String(invite.clubName || '').trim().toUpperCase() === 'MIU' ? 'Host: Misr International University' : `Hosted by ${invite.clubName}`)
+    ? String(invite.clubName || '')
+        .trim()
+        .toUpperCase() === 'MIU'
+      ? 'Host: Misr International University'
+      : `Hosted by ${invite.clubName}`
     : '';
   return (
     <>
@@ -153,20 +165,43 @@ export function App() {
           <div className="miu-ref-hero-copy">
             <span className="admin-eyebrow">MIU ACTIVITIES · SPEAKER INVITATION</span>
             <h1 className="miu-ref-hero-title">Speaker proposal</h1>
-            <p id="speakerInviteClubName" className="speaker-request-meta">{hostLabel}</p>
+            <p id="speakerInviteClubName" className="speaker-request-meta">
+              {hostLabel}
+            </p>
           </div>
         </header>
-        <p id="speakerInvitePageMessage" className={messageClass(pageMessage)} role="status" aria-live="polite" hidden={!!invite}>{pageMessage.text}</p>
+        <p id="speakerInvitePageMessage" className={messageClass(pageMessage)} role="status" aria-live="polite" hidden={!!invite}>
+          {pageMessage.text}
+        </p>
         <section id="speakerInviteFormPanel" className="speaker-panel" hidden={!invite}>
           <form id="publicSpeakerForm" ref={formRef} onSubmit={submit} aria-busy={busy || undefined}>
             <p className="speaker-form-guidance">All fields are required unless marked optional.</p>
-            <label>Full name<input name="fullName" minLength="2" maxLength="160" autoComplete="name" required /></label>
-            <label>{'Job title & company'}<input name="jobTitleCompany" minLength="2" maxLength="300" autoComplete="organization-title" required /></label>
-            <label>Email address<input name="email" type="email" maxLength="254" autoComplete="email" required /></label>
-            <label><Optional>LinkedIn profile</Optional><input name="linkedinProfile" type="url" maxLength="500" autoComplete="url" placeholder="https://www.linkedin.com/in/..." /></label>
-            <label>Proposed talk topic<input name="proposedTopic" minLength="3" maxLength="300" required /></label>
-            <label><Optional>Short bio</Optional><textarea name="shortBio" maxLength="2000" rows="3" /></label>
-            <label>Preferred session format
+            <label>
+              Full name
+              <input name="fullName" minLength="2" maxLength="160" autoComplete="name" required />
+            </label>
+            <label>
+              {'Job title & company'}
+              <input name="jobTitleCompany" minLength="2" maxLength="300" autoComplete="organization-title" required />
+            </label>
+            <label>
+              Email address
+              <input name="email" type="email" maxLength="254" autoComplete="email" required />
+            </label>
+            <label>
+              <Optional>LinkedIn profile</Optional>
+              <input name="linkedinProfile" type="url" maxLength="500" autoComplete="url" placeholder="https://www.linkedin.com/in/..." />
+            </label>
+            <label>
+              Proposed talk topic
+              <input name="proposedTopic" minLength="3" maxLength="300" required />
+            </label>
+            <label>
+              <Optional>Short bio</Optional>
+              <textarea name="shortBio" maxLength="2000" rows="3" />
+            </label>
+            <label>
+              Preferred session format
               <select name="sessionFormat" required defaultValue="">
                 <option value="">Choose a format</option>
                 <option>On-campus</option>
@@ -174,14 +209,41 @@ export function App() {
                 <option>Either</option>
               </select>
             </label>
-            <label>Availability<input name="availability" minLength="3" maxLength="500" required placeholder="Dates, days, or time ranges that work for you" /></label>
-            <label className="speaker-field-wide"><Optional>Special requirements</Optional><textarea name="specialRequirements" maxLength="1500" rows="3" placeholder="Accessibility, equipment, or other requirements" /></label>
+            <label>
+              Availability
+              <input
+                name="availability"
+                minLength="3"
+                maxLength="500"
+                required
+                placeholder="Dates, days, or time ranges that work for you"
+              />
+            </label>
+            <label className="speaker-field-wide">
+              <Optional>Special requirements</Optional>
+              <textarea
+                name="specialRequirements"
+                maxLength="1500"
+                rows="3"
+                placeholder="Accessibility, equipment, or other requirements"
+              />
+            </label>
             <label className="speaker-field-wide speaker-attachment-field">
               <Optional note="(optional; PDF, Word or PowerPoint, 5 MB)">CV or other material to share</Optional>
-              <input id="publicSpeakerCv" ref={fileRef} type="file" disabled={sent} accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+              <input
+                id="publicSpeakerCv"
+                ref={fileRef}
+                type="file"
+                disabled={sent}
+                accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              />
             </label>
-            <p id="publicSpeakerFormMessage" className={messageClass(formMessage)} role="status" aria-live="polite">{formMessage.text}</p>
-            <button id="publicSpeakerSubmit" className="primary-btn" type="submit" disabled={busy} hidden={sent}>{busy ? 'Submitting…' : 'Send proposal'}</button>
+            <p id="publicSpeakerFormMessage" className={messageClass(formMessage)} role="status" aria-live="polite">
+              {formMessage.text}
+            </p>
+            <button id="publicSpeakerSubmit" className="primary-btn" type="submit" disabled={busy} hidden={sent}>
+              {busy ? 'Submitting…' : 'Send proposal'}
+            </button>
           </form>
         </section>
       </section>

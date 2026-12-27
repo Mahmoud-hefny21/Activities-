@@ -15,7 +15,10 @@ test('SQL and Azure notification DDL tracks bulk writes and deletions inside the
   assert.match(sql, /SET NOCOUNT ON/);
   assert.match(sql, /NOT EXISTS \(SELECT 1 FROM inserted\) AND NOT EXISTS \(SELECT 1 FROM deleted\)/);
   assert.doesNotMatch(sql, /\bDROP\b|\bTRUNCATE\b|DELETE FROM|ServiceBroker|CHANGE_TRACKING/i);
-  assert.equal(fs.readFileSync('database/migrations/002-public-live.sql', 'utf8').replace(/\r\n/g, '\n'), require('../scripts/sqlserver-live-schema.cjs').sql.replace(/\r\n/g, '\n'));
+  assert.equal(
+    fs.readFileSync('database/migrations/002-public-live.sql', 'utf8').replace(/\r\n/g, '\n'),
+    require('../scripts/sqlserver-live-schema.cjs').sql.replace(/\r\n/g, '\n')
+  );
 });
 
 test('revision comparisons retain full BIGINT precision and detect SQL target changes', async () => {
@@ -23,23 +26,47 @@ test('revision comparisons retain full BIGINT precision and detect SQL target ch
   assert.equal(loaded.clubs, '9007199254740993');
   assert.deepEqual(changedPublicKeys(revision, { ...revision, clubs: '9007199254740994' }), ['clubs']);
   assert.deepEqual(changedPublicKeys(revision, revision), []);
-  assert.deepEqual(changedPublicKeys(revision, { ...revision, epoch: '87654321-1234-1234-1234-123456789012' }), ['clubs', 'universityContent']);
+  assert.deepEqual(changedPublicKeys(revision, { ...revision, epoch: '87654321-1234-1234-1234-123456789012' }), [
+    'clubs',
+    'universityContent'
+  ]);
   await assert.rejects(readPublicRevision({ request: () => ({ query: async () => ({ recordset: [] }) }) }), /unavailable/);
 });
 
 async function session({ token, rows = [revision], fail = false, once = false } = {}) {
-  let reads = 0, end;
-  const finished = new Promise(resolve => { end = resolve; });
+  let reads = 0,
+    end;
+  const finished = new Promise(resolve => {
+    end = resolve;
+  });
   const output = [];
-  const runtime = { request: () => ({ query: async text => {
-    assert.match(text, /PlatformPublicRevision/);
-    assert.doesNotMatch(text, /_payload|FROM \[dbo\]\.\[Club\]/);
-    if (fail) throw new Error('missing schema');
-    return { recordset: [rows[Math.min(reads++, rows.length - 1)]] };
-  } }) };
+  const runtime = {
+    request: () => ({
+      query: async text => {
+        assert.match(text, /PlatformPublicRevision/);
+        assert.doesNotMatch(text, /_payload|FROM \[dbo\]\.\[Club\]/);
+        if (fail) throw new Error('missing schema');
+        return { recordset: [rows[Math.min(reads++, rows.length - 1)]] };
+      }
+    })
+  };
   const res = {
-    code: 200, status(code) { this.code = code; return this; }, json(data) { this.body = data; end(); },
-    on() {}, setHeader() {}, flushHeaders() {}, write(text) { output.push(text); }, end
+    code: 200,
+    status(code) {
+      this.code = code;
+      return this;
+    },
+    json(data) {
+      this.body = data;
+      end();
+    },
+    on() {},
+    setHeader() {},
+    flushHeaders() {},
+    write(text) {
+      output.push(text);
+    },
+    end
   };
   await serveSqlPublicDataStream({ get: () => token, query: once ? { once: '1' } : {} }, res, { runtime, duration: 25, checkInterval: 2 });
   await finished;

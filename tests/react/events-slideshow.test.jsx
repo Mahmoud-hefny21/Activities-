@@ -12,7 +12,7 @@ afterEach(() => {
 test('Upcoming Events renders slides, navigates by button and swipe, and opens the existing event modal', async () => {
   vi.useFakeTimers();
   const wide = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', query => query === '(min-width: 741px)' ? wide : Object.assign(new EventTarget(), { matches: false }));
+  vi.stubGlobal('matchMedia', query => (query === '(min-width: 741px)' ? wide : Object.assign(new EventTarget(), { matches: false })));
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
   vi.stubGlobal('miuEventPictures', () => [{ src: '/event.png', isLogo: true }]);
   vi.stubGlobal('isMiuEventLogo', () => false);
@@ -25,15 +25,38 @@ test('Upcoming Events renders slides, navigates by button and swipe, and opens t
   const next = container.querySelector('#slideNext');
   const stat = container.querySelector('#upcomingEventsStat');
   const firstTitle = () => track.querySelector('.event-slide.active h3')?.textContent;
-  const event = { clubId: 1, index: 0, clubName: 'Art Club', contentType: 'event', title: 'Arts & Crafts',
-    date: '2035-06-03', parsedDate: new Date(2035, 5, 3), time: '09:00', attendanceEnabled: true };
+  const event = {
+    clubId: 1,
+    index: 0,
+    clubName: 'Art Club',
+    contentType: 'event',
+    title: 'Arts & Crafts',
+    date: '2035-06-03',
+    parsedDate: new Date(2035, 5, 3),
+    time: '09:00',
+    attendanceEnabled: true
+  };
   const other = { ...event, index: 1, title: 'Second Event' };
-  const feed = { clubId: 0, index: 10, id: 10, university: true, contentType: 'feed', type: 'feed', title: 'MIU Poll', interaction: 'poll' };
+  const feed = {
+    clubId: 0,
+    index: 10,
+    id: 10,
+    university: true,
+    contentType: 'feed',
+    type: 'feed',
+    title: 'MIU Poll',
+    interaction: 'poll'
+  };
   let items = [];
   const redraw = () => updateEventsSlideshow(items, redraw);
   act(redraw);
   expect(track.querySelector('.events-empty p').textContent).toBe('Nothing new right now.');
-  expect([...container.querySelectorAll('#eventsSlideshow header a, .events-empty a')].map(link => link.getAttribute('href'))).toEqual(['/pages/miu-hub.html', '/pages/events.html', '/pages/miu-hub.html', '/pages/events.html']);
+  expect([...container.querySelectorAll('#eventsSlideshow header a, .events-empty a')].map(link => link.getAttribute('href'))).toEqual([
+    '/pages/miu-hub.html',
+    '/pages/events.html',
+    '/pages/miu-hub.html',
+    '/pages/events.html'
+  ]);
   expect(stat.textContent).toBe('0');
   expect(next.hidden).toBe(true);
 

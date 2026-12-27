@@ -56,25 +56,56 @@ export function StaffAttention() {
 
   if (!overview) return null;
   const { section, loaded, waiting } = overview;
-  return createPortal(<AttentionList loaded={loaded} waiting={waiting.map(({ card, ...item }) => ({ ...item, open: () => card.click() }))} />, section);
+  return createPortal(
+    <AttentionList loaded={loaded} waiting={waiting.map(({ card, ...item }) => ({ ...item, open: () => card.click() }))} />,
+    section
+  );
 }
 
 // waiting: [{ label, value, note, open }]
 export function AttentionList({ waiting: tools, loaded }) {
-  const { fresh, open } = useInbox('club'), waiting = fresh + open ? [{ label: fresh ? 'New messages' : 'Messages without an answer', value: String(fresh || open), note: '', open: () => document.querySelector('.committee-sidebar [data-open-chats]').click() }, ...tools] : tools;
-  return <>
-    <h3 id="staffTodoTitle" className="president-quick-title">Needs your attention</h3>
-    <ul className="president-todo-list" aria-live="polite">
-      {waiting.length ? waiting.map(({ label, value, note, open }, index) => (
-        <li key={index} className="president-todo-item is-warning">
-          <div><strong>{label}</strong><span>{value} waiting{note ? ' \u00b7 ' + note : ''}</span></div>
-          <button type="button" className="secondary-btn president-todo-action" onClick={open}>Open</button>
-        </li>
-      )) : loaded && (
-        <li className="president-todo-item is-done">
-          <div><strong>All caught up</strong><span>Nothing waiting.</span></div>
-        </li>
-      )}
-    </ul>
-  </>;
+  const { fresh, open } = useInbox('club'),
+    waiting =
+      fresh + open
+        ? [
+            {
+              label: fresh ? 'New messages' : 'Messages without an answer',
+              value: String(fresh || open),
+              note: '',
+              open: () => document.querySelector('.committee-sidebar [data-open-chats]').click()
+            },
+            ...tools
+          ]
+        : tools;
+  return (
+    <>
+      <h3 id="staffTodoTitle" className="president-quick-title">
+        Needs your attention
+      </h3>
+      <ul className="president-todo-list" aria-live="polite">
+        {waiting.length
+          ? waiting.map(({ label, value, note, open }, index) => (
+              <li key={index} className="president-todo-item is-warning">
+                <div>
+                  <strong>{label}</strong>
+                  <span>
+                    {value} waiting{note ? ' \u00b7 ' + note : ''}
+                  </span>
+                </div>
+                <button type="button" className="secondary-btn president-todo-action" onClick={open}>
+                  Open
+                </button>
+              </li>
+            ))
+          : loaded && (
+              <li className="president-todo-item is-done">
+                <div>
+                  <strong>All caught up</strong>
+                  <span>Nothing waiting.</span>
+                </div>
+              </li>
+            )}
+      </ul>
+    </>
+  );
 }

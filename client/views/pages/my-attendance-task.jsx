@@ -1,12 +1,15 @@
 // The page at /pages/my-attendance-task.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { ToolHead } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => (
-  <ToolHead title="Attendance usher task · MIU Activities"
-    styles={['pages/event-reports']} first={['student-fields']}
-    scripts={['pwa-register', 'layout']} />
+  <ToolHead
+    title="Attendance usher task · MIU Activities"
+    styles={['pages/event-reports']}
+    first={['student-fields']}
+    scripts={['pwa-register', 'layout']}
+  />
 );
 
 export function Body() {
@@ -22,15 +25,24 @@ export function Body() {
 // React logic: renders into <main data-react-root>.
 const PROFILE_FIELDS = [
   ['usherName', 'name', 'Full name', { autoComplete: 'name', maxLength: 160 }],
-  ['usherUniversityId', 'universityId', 'MIU ID', { maxLength: 12, placeholder: 'e.g. 2024/06700', title: 'MIU ID like 2024/06700 (entry year / 5-digit number)' }],
+  [
+    'usherUniversityId',
+    'universityId',
+    'MIU ID',
+    { maxLength: 12, placeholder: 'e.g. 2024/06700', title: 'MIU ID like 2024/06700 (entry year / 5-digit number)' }
+  ],
   ['usherMajor', 'major', 'Major', { maxLength: 120 }]
 ];
 
 export function App() {
-  const api = useRef(window.MiuUI.createJsonClient({
-    defaults: { credentials: 'same-origin', cache: 'no-store' },
-    fallbackMessage: 'Could not load your task.', tolerateInvalidJson: true, includeStatus: false
-  })).current;
+  const api = useRef(
+    window.MiuUI.createJsonClient({
+      defaults: { credentials: 'same-origin', cache: 'no-store' },
+      fallbackMessage: 'Could not load your task.',
+      tolerateInvalidJson: true,
+      includeStatus: false
+    })
+  ).current;
   const [task, setTask] = useState(null);
   const [message, setMessage] = useState('Loading your task…');
   const [profile, setProfile] = useState({ name: '', universityId: '', major: '' });
@@ -42,23 +54,37 @@ export function App() {
     try {
       const { task: next } = await api('/api/miu-attendance-task');
       setTask(next || null);
-      if (!next) { setMessage('No task assigned.'); return; }
+      if (!next) {
+        setMessage('No task assigned.');
+        return;
+      }
       // Keep anything already typed; fill the rest from the profile.
       setProfile(current => Object.fromEntries(PROFILE_FIELDS.map(([, key]) => [key, current[key] || next.profile?.[key] || ''])));
       setMessage(next.accepted ? 'Accepted. Take your attendance, then scan.' : 'You have a new task.');
-    } catch (error) { setMessage(error.message); }
+    } catch (error) {
+      setMessage(error.message);
+    }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function accept() {
     setAccepting(true);
     try {
-      const result = await api('/api/miu-attendance-task/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const result = await api('/api/miu-attendance-task/accept', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
       setMessage(result.message);
       await load();
-    } catch (error) { setMessage(error.message); }
-    finally { setAccepting(false); }
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setAccepting(false);
+    }
   }
 
   async function checkIn(e) {
@@ -68,12 +94,22 @@ export function App() {
     setRecording(true);
     setFeedback(checkout ? 'Recording your check-out…' : 'Recording your attendance…');
     try {
-      const result = await api('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(checkout ? { ...profile, action: 'checkout' } : profile) });
-      if (result.savedToDatabase !== true) throw new Error(checkout ? 'Your check-out was not confirmed. Please try again.' : 'Your attendance was not confirmed. Please try again.');
+      const result = await api('/api/miu-attendance-task/check-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(checkout ? { ...profile, action: 'checkout' } : profile)
+      });
+      if (result.savedToDatabase !== true)
+        throw new Error(
+          checkout ? 'Your check-out was not confirmed. Please try again.' : 'Your attendance was not confirmed. Please try again.'
+        );
       setFeedback(result.message);
       await load();
-    } catch (error) { setFeedback(error.message); }
-    finally { setRecording(false); }
+    } catch (error) {
+      setFeedback(error.message);
+    } finally {
+      setRecording(false);
+    }
   }
 
   // Assigned staff record only their own attendance. The name, MIU ID and major fields appear only
@@ -84,28 +120,74 @@ export function App() {
   return (
     <section className="committee-card">
       <h1>Attendance usher task</h1>
-      <p id="usherTaskMessage" role="status" aria-live="polite">{message}</p>
+      <p id="usherTaskMessage" role="status" aria-live="polite">
+        {message}
+      </p>
       <section id="usherTask" hidden={!task}>
         <h2 id="usherTaskTitle">{task?.eventTitle}</h2>
         <p id="usherTaskDate">{task?.eventDate}</p>
         <p id="usherAttendanceStatus" role="status">
-          {recorded ? 'Your attendance is recorded as an Usher.'
-            : task?.accepted ? 'Take your own attendance first.' : ''}
+          {recorded ? 'Your attendance is recorded as an Usher.' : task?.accepted ? 'Take your own attendance first.' : ''}
         </p>
         <form id="usherSelfCheckinForm" hidden={!task?.accepted} data-needs-details={String(!profileComplete)} onSubmit={checkIn}>
           {PROFILE_FIELDS.map(([id, key, label, attributes]) => [
-            <label key={id + '-label'} htmlFor={id} hidden={profileComplete}>{label}</label>,
-            <input key={id} id={id} name={key} required hidden={profileComplete} {...attributes} value={profile[key]} onChange={e => setProfile(current => ({ ...current, [key]: e.target.value }))} />
+            <label key={id + '-label'} htmlFor={id} hidden={profileComplete}>
+              {label}
+            </label>,
+            <input
+              key={id}
+              id={id}
+              name={key}
+              required
+              hidden={profileComplete}
+              {...attributes}
+              value={profile[key]}
+              onChange={e => setProfile(current => ({ ...current, [key]: e.target.value }))}
+            />
           ])}
-          <button id="recordUsherAttendance" className="primary-btn" type="submit" disabled={recorded || recording}>{recorded ? 'Attendance recorded ✓' : 'Take my attendance'}</button>
-          {recorded && <button id="checkoutUsherAttendance" className="secondary-btn" type="submit" value="checkout" formNoValidate disabled={recording || task?.checkedOut}>{task?.checkedOut ? 'Checked out ✓' : 'Check out'}</button>}
+          <button id="recordUsherAttendance" className="primary-btn" type="submit" disabled={recorded || recording}>
+            {recorded ? 'Attendance recorded ✓' : 'Take my attendance'}
+          </button>
+          {recorded && (
+            <button
+              id="checkoutUsherAttendance"
+              className="secondary-btn"
+              type="submit"
+              value="checkout"
+              formNoValidate
+              disabled={recording || task?.checkedOut}
+            >
+              {task?.checkedOut ? 'Checked out ✓' : 'Check out'}
+            </button>
+          )}
         </form>
         <div id="usherTaskActions">
-          <button id="acceptUsherTask" className="primary-btn" type="button" hidden={Boolean(task?.accepted)} disabled={accepting} onClick={accept}>Accept task</button>
+          <button
+            id="acceptUsherTask"
+            className="primary-btn"
+            type="button"
+            hidden={Boolean(task?.accepted)}
+            disabled={accepting}
+            onClick={accept}
+          >
+            Accept task
+          </button>
           {/* Step 1 is your own attendance; the scanner becomes the main button once it is recorded. */}
-          <button id="openUsherQr" className={recorded ? 'primary-btn' : 'secondary-btn'} type="button" hidden={!task?.accepted} onClick={() => { location.href = '/pages/attendance-scanner.html'; }}>Open attendance scanner</button>
+          <button
+            id="openUsherQr"
+            className={recorded ? 'primary-btn' : 'secondary-btn'}
+            type="button"
+            hidden={!task?.accepted}
+            onClick={() => {
+              location.href = '/pages/attendance-scanner.html';
+            }}
+          >
+            Open attendance scanner
+          </button>
         </div>
-        <p id="usherSelfCheckinFeedback" role="status" aria-live="polite">{feedback}</p>
+        <p id="usherSelfCheckinFeedback" role="status" aria-live="polite">
+          {feedback}
+        </p>
         <div id="usherTaskQr" className="attendance-qr-canvas"></div>
         <p id="usherTaskCountdown" role="status"></p>
       </section>

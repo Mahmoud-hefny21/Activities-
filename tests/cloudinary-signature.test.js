@@ -8,23 +8,44 @@ const handlerSource = serverPart("app.post('/api/uploads/cloudinary-signature'")
 function handler({ admin = false, role, configured = true } = {}) {
   let route;
   vm.runInNewContext(handlerSource, {
-    app: { post(url, callback) { route = callback; } },
-    cloudinaryConfigured: configured, cloudinaryFolders: { club: 'miu-clubs' },
-    getClubAccountFromRequest: async () => role ? { role } : null,
+    app: {
+      post(url, callback) {
+        route = callback;
+      }
+    },
+    cloudinaryConfigured: configured,
+    cloudinaryFolders: { club: 'miu-clubs' },
+    getClubAccountFromRequest: async () => (role ? { role } : null),
     isAdminSessionValid: async () => admin,
     signCloudinaryUpload: folder => ({ folder, signature: 'fixture-signature' }),
-    MAX_IMAGE_UPLOAD_BYTES: 10 * 1024 * 1024, console
+    MAX_IMAGE_UPLOAD_BYTES: 10 * 1024 * 1024,
+    console
   });
   return async body => {
-    const res = { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
+    const res = {
+      code: 200,
+      status(code) {
+        this.code = code;
+        return this;
+      },
+      json(body) {
+        this.body = body;
+        return this;
+      }
+    };
     await route({ body: body || { purpose: 'club' } }, res);
     return res;
   };
 }
 test('club images accept verified primary and delegated admins while preserving existing role permissions', async () => {
-  for (const identity of [{ admin: true }, { admin: true, role: 'software_development' }, ...['president', 'pr', 'english', 'security', 'sso', 'dean'].map(role => ({ role }))]) {
+  for (const identity of [
+    { admin: true },
+    { admin: true, role: 'software_development' },
+    ...['president', 'pr', 'english', 'security', 'sso', 'dean'].map(role => ({ role }))
+  ]) {
     const res = await handler(identity)();
-    assert.equal(res.code, 200); assert.equal(res.body.folder, 'miu-clubs');
+    assert.equal(res.code, 200);
+    assert.equal(res.body.folder, 'miu-clubs');
   }
   for (const role of [undefined, 'student', 'head', 'supervisor', 'software_development']) {
     const res = await handler({ role })({ purpose: 'club', role: 'admin' });

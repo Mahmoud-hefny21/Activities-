@@ -1,0 +1,12 @@
+# Built files, copies of other projects' files, and styles (kept as they are served).
+node_modules
+build
+public/assets/react
+public/assets/vendor
+public/assets/js/shared.js
+public/assets/js/layout.js
+*.css
+*.md
+*.json
+graphify-out
+database-backup

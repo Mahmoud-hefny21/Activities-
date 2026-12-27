@@ -1,19 +1,38 @@
 // The page at /pages/booth-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { ContentStudio, StudioHead, PickerInput, readFields, writeFields } from '../../components/content/content-studio.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => <StudioHead title="Booth Studio" />;
 
 export const Body = () => pageFrame('app-container', false);
 
 // React logic: renders into <main data-react-root>.
-const FIELDS = { boothName: 'boothNameInput', boothPurpose: 'boothPurposeInput', boothDescription: 'boothDescInput', boothLocation: 'boothLocationInput', boothSize: 'boothSizeInput', boothEquipment: 'boothEquipmentInput', boothSetupDate: 'boothSetupDateInput', boothOpenDate: 'boothOpenDateInput', boothCloseDate: 'boothCloseDateInput', boothContact: 'boothContactInput', boothNotes: 'boothNotesInput' };
+const FIELDS = {
+  boothName: 'boothNameInput',
+  boothPurpose: 'boothPurposeInput',
+  boothDescription: 'boothDescInput',
+  boothLocation: 'boothLocationInput',
+  boothSize: 'boothSizeInput',
+  boothEquipment: 'boothEquipmentInput',
+  boothSetupDate: 'boothSetupDateInput',
+  boothOpenDate: 'boothOpenDateInput',
+  boothCloseDate: 'boothCloseDateInput',
+  boothContact: 'boothContactInput',
+  boothNotes: 'boothNotesInput'
+};
 
 export function App() {
   return (
-    <ContentStudio type="booth" pageTitle="Booth Studio" label="BOOTH MODULE" formTitle="New booth request" listTitle="Your booths"
-      collect={form => readFields(form, FIELDS)} fill={(form, item) => writeFields(form, FIELDS, item)}>
+    <ContentStudio
+      type="booth"
+      pageTitle="Booth Studio"
+      label="BOOTH MODULE"
+      formTitle="New booth request"
+      listTitle="Your booths"
+      collect={form => readFields(form, FIELDS)}
+      fill={(form, item) => writeFields(form, FIELDS, item)}
+    >
       <label htmlFor="boothNameInput">Booth name</label>
       <input id="boothNameInput" required />
       <label htmlFor="boothPurposeInput">Booth purpose</label>

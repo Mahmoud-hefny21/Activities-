@@ -15,45 +15,81 @@ export function updateEventsSlideshow(items, redraw) {
 function UpcomingSlide({ item, active, onClick }) {
   const isEvent = item.contentType === 'event';
   const attendance = isEvent && item.attendanceEnabled === true;
-  const badge = { poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction]
-    || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
+  const badge =
+    { poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction] ||
+    (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
   const meta = [item.location, item.time && eventTime(item.time)].filter(Boolean).join(' \u00b7 ');
   const date = item.parsedDate;
   const picture = isEvent ? window.miuEventPictures(item, 480)[0] : null;
-  const image = isEvent ? picture?.src : (item.image || item.clubImage);
+  const image = isEvent ? picture?.src : item.image || item.clubImage;
   const logo = picture?.isLogo || window.isMiuEventLogo(image);
-  return <div className={'event-slide' + (active ? ' active' : '')}
-    data-club={String(item.clubId)} data-idx={String(item.index)} data-type={String(item.contentType)} onClick={onClick}>
-    {image ? <img className={'miu-slide-image' + (logo ? ' university-brand-image' : '')} src={String(image)}
-      alt="" loading={active ? 'eager' : 'lazy'} decoding="async" /> : null}
-    {isEvent && date ? <time className="miu-slide-date" dateTime={String(item.date ?? '')} aria-label={date.toLocaleDateString('en-US', { dateStyle: 'long' })}>
-      <span>{date.toLocaleDateString('en-US', { month: 'short' })}</span>
-      <strong>{String(date.getDate()).padStart(2, '0')}</strong>
-      <span>{date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
-    </time> : null}
-    <div className={'event-slide-copy' + (attendance ? ' has-attendance' : '')}>
-      {attendance ? <p className="event-attendance-status">Attendance taken</p> : null}
-      {!isEvent ? <span className="content-type-badge feed">{badge}</span> : null}
-      <h3>{String(item.title || 'Event')}</h3>
-      <span className="event-slide-club">{String(item.clubName || '')}</span>
+  return (
+    <div
+      className={'event-slide' + (active ? ' active' : '')}
+      data-club={String(item.clubId)}
+      data-idx={String(item.index)}
+      data-type={String(item.contentType)}
+      onClick={onClick}
+    >
+      {image ? (
+        <img
+          className={'miu-slide-image' + (logo ? ' university-brand-image' : '')}
+          src={String(image)}
+          alt=""
+          loading={active ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : null}
+      {isEvent && date ? (
+        <time
+          className="miu-slide-date"
+          dateTime={String(item.date ?? '')}
+          aria-label={date.toLocaleDateString('en-US', { dateStyle: 'long' })}
+        >
+          <span>{date.toLocaleDateString('en-US', { month: 'short' })}</span>
+          <strong>{String(date.getDate()).padStart(2, '0')}</strong>
+          <span>{date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+        </time>
+      ) : null}
+      <div className={'event-slide-copy' + (attendance ? ' has-attendance' : '')}>
+        {attendance ? <p className="event-attendance-status">Attendance taken</p> : null}
+        {!isEvent ? <span className="content-type-badge feed">{badge}</span> : null}
+        <h3>{String(item.title || 'Event')}</h3>
+        <span className="event-slide-club">{String(item.clubName || '')}</span>
+      </div>
+      <div className="miu-slide-footer">
+        {meta ? <p className="event-slide-meta">{meta}</p> : <span className="event-slide-meta" aria-hidden="true"></span>}
+        <button
+          className="event-slide-cta"
+          type="button"
+          aria-label={(isEvent ? 'View event' : 'Read update') + ': ' + (item.title || (isEvent ? 'Event' : 'Announcement'))}
+        >
+          <span className="miu-slide-action-label">{isEvent ? 'View event' : 'Read update'}</span>{' '}
+          <span aria-hidden="true">{'\u2192'}</span>
+        </button>
+      </div>
     </div>
-    <div className="miu-slide-footer">
-      {meta ? <p className="event-slide-meta">{meta}</p> : <span className="event-slide-meta" aria-hidden="true"></span>}
-      <button className="event-slide-cta" type="button"
-        aria-label={(isEvent ? 'View event' : 'Read update') + ': ' + (item.title || (isEvent ? 'Event' : 'Announcement'))}>
-        <span className="miu-slide-action-label">{isEvent ? 'View event' : 'Read update'}</span> <span aria-hidden="true">{'\u2192'}</span>
-      </button>
-    </div>
-  </div>;
+  );
 }
 
 function EmptyUpcoming() {
-  return <div className="events-empty miu-home-event-empty">
-    <span className="miu-home-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v5m8-5v5M3 10h18m-12 5h6" /></svg></span>
-    <p>Nothing new right now.</p>
-    <a href="/pages/miu-hub.html">MIU Hub <span aria-hidden="true">{'\u2192'}</span></a>
-    <a href="/pages/events.html">Events <span aria-hidden="true">{'\u2192'}</span></a>
-  </div>;
+  return (
+    <div className="events-empty miu-home-event-empty">
+      <span className="miu-home-empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M8 3v5m8-5v5M3 10h18m-12 5h6" />
+        </svg>
+      </span>
+      <p>Nothing new right now.</p>
+      <a href="/pages/miu-hub.html">
+        MIU Hub <span aria-hidden="true">{'\u2192'}</span>
+      </a>
+      <a href="/pages/events.html">
+        Events <span aria-hidden="true">{'\u2192'}</span>
+      </a>
+    </div>
+  );
 }
 
 export function EventsSlideshow() {
@@ -73,7 +109,9 @@ export function EventsSlideshow() {
     const start = event => {
       if (event.pointerType === 'touch' || event.pointerType === 'pen') swipe.current = { x: event.clientX, y: event.clientY };
     };
-    const cancel = () => { swipe.current = null; };
+    const cancel = () => {
+      swipe.current = null;
+    };
     const end = event => {
       if (!swipe.current) return;
       const deltaX = event.clientX - swipe.current.x;
@@ -125,7 +163,12 @@ export function EventsSlideshow() {
     let timer;
     const syncTimer = () => {
       clearInterval(timer);
-      if (!wide.matches && count > 1 && document.visibilityState === 'visible' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (
+        !wide.matches &&
+        count > 1 &&
+        document.visibilityState === 'visible' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
         timer = setInterval(() => {
           if (!document.activeElement?.closest('#eventsSlideshow')) forward();
         }, 2500);
@@ -161,20 +204,51 @@ export function EventsSlideshow() {
     }
     const item = items.find(item => item.contentType === type && Number(item.clubId) === Number(club) && item.index === Number(idx));
     if (!item) return;
-    if (['sponsor', 'booth'].includes(type)) window.openClubContentInfoPopup(item, type, { name: item.clubName, image: item.clubImage }, slide);
+    if (['sponsor', 'booth'].includes(type))
+      window.openClubContentInfoPopup(item, type, { name: item.clubName, image: item.clubImage }, slide);
     else if (type === 'event' && typeof window.openEventModal === 'function') window.openEventModal({ ...item, eventIndex: item.index });
   }
 
-  return <>
-    {countPortal('upcomingEventsStat', items.filter(item => item.contentType === 'event').length)}
-    {createPortal(total ? items.map((_, position) => items[(view.index + position) % total]).map((item, position) =>
-      <UpcomingSlide key={`${item.contentType}-${item.clubId}-${item.index}`} item={item} active={position === 0} onClick={openSlide} />) : <EmptyUpcoming />, track)}
-    {createPortal(total > 1 ? items.map((_, dot) => <button key={dot} type="button"
-      className={dot === view.index ? 'active' : ''} aria-current={dot === view.index}
-      data-slide={dot} aria-label={`Go to slide ${dot + 1} of ${total}`} onClick={event => {
-        index = Number(event.currentTarget.dataset.slide);
-        restoreFocus.current = document.activeElement === event.currentTarget;
-        view.redraw();
-      }} />) : null, dots)}
-  </>;
+  return (
+    <>
+      {countPortal('upcomingEventsStat', items.filter(item => item.contentType === 'event').length)}
+      {createPortal(
+        total ? (
+          items
+            .map((_, position) => items[(view.index + position) % total])
+            .map((item, position) => (
+              <UpcomingSlide
+                key={`${item.contentType}-${item.clubId}-${item.index}`}
+                item={item}
+                active={position === 0}
+                onClick={openSlide}
+              />
+            ))
+        ) : (
+          <EmptyUpcoming />
+        ),
+        track
+      )}
+      {createPortal(
+        total > 1
+          ? items.map((_, dot) => (
+              <button
+                key={dot}
+                type="button"
+                className={dot === view.index ? 'active' : ''}
+                aria-current={dot === view.index}
+                data-slide={dot}
+                aria-label={`Go to slide ${dot + 1} of ${total}`}
+                onClick={event => {
+                  index = Number(event.currentTarget.dataset.slide);
+                  restoreFocus.current = document.activeElement === event.currentTarget;
+                  view.redraw();
+                }}
+              />
+            ))
+          : null,
+        dots
+      )}
+    </>
+  );
 }

@@ -11,7 +11,14 @@ const staff = { ...student, _id: 'staff-one', role, clubId: 0, roleAssignments: 
 
 test('a verified student only discovers their own enabled staff assignments', async () => {
   let queried = 0;
-  const model = { findOne: () => ({ lean: async () => { queried++; return staff; } }) };
+  const model = {
+    findOne: () => ({
+      lean: async () => {
+        queried++;
+        return staff;
+      }
+    })
+  };
   assert.equal(await auth.findStaffForVerifiedStudent(model, { email: student.email }), null);
   assert.equal(queried, 0);
   assert.equal(await auth.findStaffForVerifiedStudent(model, { ...student, googleSub: 'other' }), null);
@@ -22,11 +29,14 @@ test('a verified student only discovers their own enabled staff assignments', as
 test('opening an assigned custom dashboard establishes staff access for the already signed-in student', async () => {
   const cookies = [];
   const context = vm.createContext({
-    require: () => ({ ...auth, findStaffForVerifiedStudent: (model, account) => auth.findStaffForVerifiedStudent(model, account, async value => value) }),
+    require: () => ({
+      ...auth,
+      findStaffForVerifiedStudent: (model, account) => auth.findStaffForVerifiedStudent(model, account, async value => value)
+    }),
     getClubAccountFromRequest: async () => null,
     getStudentCookieAccount: async req => req.student,
     setClubSessionCookie: (_req, _res, account, selected) => cookies.push([account.email, selected.role]),
-    ClubAccount: { findOne: filter => ({ lean: async () => filter.email === staff.email ? staff : null }) }
+    ClubAccount: { findOne: filter => ({ lean: async () => (filter.email === staff.email ? staff : null) }) }
   });
   vm.runInContext(serverPart('async function selectCustomDashboardForRequest(', 'async function customDashboardActor('), context);
   const denied = { student };
@@ -42,16 +52,47 @@ test('opening an assigned custom dashboard establishes staff access for the alre
 test('an admin session does not block a custom dashboard the same person selected', async () => {
   const { registerCustomStaffRoleRoutes } = require('../services/staff/custom-staff-role-routes');
   const routes = {};
-  const app = { get: (path, ...handlers) => { routes[path] = handlers.at(-1); }, post() {}, put() {}, delete() {} };
-  const custom = { email: 'student@miuegypt.edu.eg', role, assignments: [assignment], customRoles: [{ key: role, enabled: true, name: 'Team', modules: [] }], admin: false };
+  const app = {
+    get: (path, ...handlers) => {
+      routes[path] = handlers.at(-1);
+    },
+    post() {},
+    put() {},
+    delete() {}
+  };
+  const custom = {
+    email: 'student@miuegypt.edu.eg',
+    role,
+    assignments: [assignment],
+    customRoles: [{ key: role, enabled: true, name: 'Team', modules: [] }],
+    admin: false
+  };
   registerCustomStaffRoleRoutes(app, {
-    sendHttpErrorPage: (res, status) => { res.statusCode = status; },
-    service: { stagesOf: async () => [] }, engine: {}, ready: async () => true, sameOrigin: () => true, requireAdmin: () => {},
+    sendHttpErrorPage: (res, status) => {
+      res.statusCode = status;
+    },
+    service: { stagesOf: async () => [] },
+    engine: {},
+    ready: async () => true,
+    sameOrigin: () => true,
+    requireAdmin: () => {},
     actorFor: async () => ({ admin: true, email: custom.email, assignments: [{ role: 'admin' }] }),
     dashboardActorFor: async () => custom
   });
-  const res = { set() {}, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; } };
-  await routes['/api/custom-dashboard/:key']({ path: '/api/custom-dashboard/' + role, params: { key: role }, query: {}, method: 'GET' }, res);
+  const res = {
+    set() {},
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+    }
+  };
+  await routes['/api/custom-dashboard/:key'](
+    { path: '/api/custom-dashboard/' + role, params: { key: role }, query: {}, method: 'GET' },
+    res
+  );
   assert.equal(res.statusCode, undefined);
   assert.equal(res.body.key, role);
 });

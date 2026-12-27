@@ -36,10 +36,12 @@ test('the home calendar keeps month navigation, club year-plan dates, event acti
   vi.stubGlobal('miuEventPictures', () => [{ src: '/event.png', isLogo: true }]);
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
   vi.stubGlobal('openEventModal', open);
-  vi.stubGlobal('MiuUI', { modals: {
-    open: target => target.classList.remove('hidden'),
-    close: target => target.classList.add('hidden')
-  } });
+  vi.stubGlobal('MiuUI', {
+    modals: {
+      open: target => target.classList.remove('hidden'),
+      close: target => target.classList.add('hidden')
+    }
+  });
   const existingScroll = HTMLElement.prototype.scrollIntoView;
   HTMLElement.prototype.scrollIntoView = scroll;
   try {

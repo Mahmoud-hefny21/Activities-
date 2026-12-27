@@ -8,7 +8,10 @@ function createViewDeduper({ secret, windowMs = 30 * 60 * 1000, maxEntries = 200
   const seen = new Map();
   return function isFirstView(target, clientIp, userAgent) {
     const now = clock();
-    const visitor = crypto.createHmac('sha256', secret).update(`${clientIp || 'unknown'}|${String(userAgent || '').slice(0, 300)}`).digest('hex');
+    const visitor = crypto
+      .createHmac('sha256', secret)
+      .update(`${clientIp || 'unknown'}|${String(userAgent || '').slice(0, 300)}`)
+      .digest('hex');
     const key = `${visitor}:${target}`;
     const last = seen.get(key);
     if (last !== undefined && now - last < windowMs) return false;

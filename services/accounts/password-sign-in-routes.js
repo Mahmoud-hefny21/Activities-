@@ -25,7 +25,7 @@ function registerPasswordSignIn(app) {
       }
     }
     if (adminPasswordValid) {
-      if (!await clearLoginSourceFailures(req, res)) return;
+      if (!(await clearLoginSourceFailures(req, res))) return;
       await recordSuccessfulSignIn('admin', email);
       setAdminSessionCookie(req, res);
       return res.json({ authenticated: true, role: 'admin', redirect: '/admin' });
@@ -41,11 +41,14 @@ function registerPasswordSignIn(app) {
     }
     if (account && typeof password === 'string' && clubPasswordMatches(password, account)) {
       if (account.role?.startsWith('custom_')) {
-        try { account = await require('../staff/custom-staff-access').decorateCustomStaff(account); }
-        catch { return res.status(503).json({ message: 'Role access is temporarily unavailable.' }); }
+        try {
+          account = await require('../staff/custom-staff-access').decorateCustomStaff(account);
+        } catch {
+          return res.status(503).json({ message: 'Role access is temporarily unavailable.' });
+        }
         if (!account) return res.status(403).json({ message: 'Your dashboard assignment is no longer active.' });
       }
-      if (!await clearLoginSourceFailures(req, res)) return;
+      if (!(await clearLoginSourceFailures(req, res))) return;
       await recordSuccessfulSignIn('club', account.email);
       await syncPersonToClubs(account.email, { staff: account });
       setClubSessionCookie(req, res, account);
@@ -62,21 +65,29 @@ function registerPasswordSignIn(app) {
         english: '/dashboards/english-dashboard.html',
         security: '/dashboards/security-dashboard.html',
         sso: '/dashboards/sso-dashboard.html',
-        dean: '/dashboards/dean-dashboard.html',
+        dean: '/dashboards/dean-dashboard.html'
       };
-      return res.json({ authenticated: true, role: account.role, redirect: roleRedirects[account.role] || require('../staff/staff-google-auth').staffRoute(account.role) || '/club-login' });
+      return res.json({
+        authenticated: true,
+        role: account.role,
+        redirect: roleRedirects[account.role] || require('../staff/staff-google-auth').staffRoute(account.role) || '/club-login'
+      });
     }
 
     if (account) {
       if (await countLoginSourceFailure(req, res)) return;
       return res.status(401).json({ message: 'Incorrect email or password.' });
     }
-    const studentAccount = site.dbReady ? await StudentAccount.findOne({ email }).lean().catch((error) => {
-      console.error('Student login failed:', error.name);
-      return null;
-    }) : null;
+    const studentAccount = site.dbReady
+      ? await StudentAccount.findOne({ email })
+          .lean()
+          .catch(error => {
+            console.error('Student login failed:', error.name);
+            return null;
+          })
+      : null;
     if (studentAccount && typeof password === 'string' && clubPasswordMatches(password, studentAccount)) {
-      if (!await clearLoginSourceFailures(req, res)) return;
+      if (!(await clearLoginSourceFailures(req, res))) return;
       req.securityActor = { email: studentAccount.email, role: 'student' };
       await recordSuccessfulSignIn('student', studentAccount.email);
       await syncPersonToClubs(studentAccount.email);

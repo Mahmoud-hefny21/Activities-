@@ -19,10 +19,31 @@ test('time at the event in plain words: left early or full attendance', () => {
 });
 
 test('badges list from the top of the club down, Member last', () => {
-  expect(sortBadges(['Member', 'MUNDP Director', 'Assistant Secretary General for Academic Affairs', 'Head of PR', 'Director General',
-    'Secretary General', 'Vice President', 'President', 'Writer', 'MUNDP Associate Director'])).toEqual([
-    'President', 'Vice President', 'Secretary General', 'Assistant Secretary General for Academic Affairs', 'Director General',
-    'MUNDP Director', 'MUNDP Associate Director', 'Head of PR', 'Writer', 'Member']);
+  expect(
+    sortBadges([
+      'Member',
+      'MUNDP Director',
+      'Assistant Secretary General for Academic Affairs',
+      'Head of PR',
+      'Director General',
+      'Secretary General',
+      'Vice President',
+      'President',
+      'Writer',
+      'MUNDP Associate Director'
+    ])
+  ).toEqual([
+    'President',
+    'Vice President',
+    'Secretary General',
+    'Assistant Secretary General for Academic Affairs',
+    'Director General',
+    'MUNDP Director',
+    'MUNDP Associate Director',
+    'Head of PR',
+    'Writer',
+    'Member'
+  ]);
 });
 
 test('search and committee chips can hide member cards: no layout rule shows a [hidden] card again', async () => {
@@ -32,13 +53,18 @@ test('search and committee chips can hide member cards: no layout rule shows a [
 });
 
 test('the student reads whether the pass was scanned: waiting, saved, or refused with the reason', () => {
-  const at = Date.parse('2026-10-19T12:00:00Z'), saved = new Date(at).toISOString();
+  const at = Date.parse('2026-10-19T12:00:00Z'),
+    saved = new Date(at).toISOString();
   expect(passNote({})).toBeNull(); // the QR is not open yet
   expect(passNote({ showing: true })[2]).toBe('Not scanned yet');
   expect(passNote({ showing: true, lastScan: { result: 'device_used', at } }).slice(0, 3)).toEqual(['red', '\u2715', 'Not saved']);
-  expect(passNote({ showing: true, lastScan: { result: 'rejected', message: 'You are not registered.', at } })[3]).toBe('You are not registered.');
+  expect(passNote({ showing: true, lastScan: { result: 'rejected', message: 'You are not registered.', at } })[3]).toBe(
+    'You are not registered.'
+  );
   expect(passNote({ showing: true, attendedAt: saved, lastScan: { result: 'recorded', at } })[2]).toBe('Check-in saved');
   expect(passNote({ showing: true, attendedAt: saved, lastScan: { result: 'device_used', at: at - 1000 } })[2]).toBe('Check-in saved');
-  expect(passNote({ showing: true, attendedAt: saved, lastScan: { result: 'checkout_qr', at: at + 1000 } })[2]).toBe('You are already checked in');
+  expect(passNote({ showing: true, attendedAt: saved, lastScan: { result: 'checkout_qr', at: at + 1000 } })[2]).toBe(
+    'You are already checked in'
+  );
   expect(passNote({ attendedAt: saved, checkedOutAt: saved })[2]).toBe('Check-out saved');
 });

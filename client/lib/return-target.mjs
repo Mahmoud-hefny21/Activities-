@@ -8,17 +8,23 @@ export function studentReturnTarget(search, origin) {
     return target.startsWith('/') && parsed.origin === origin && !parsed.pathname.startsWith('//')
       ? `${parsed.pathname}${parsed.search}${parsed.hash}`
       : '/';
-  } catch { return '/'; }
+  } catch {
+    return '/';
+  }
 }
 
 // After Google sign-in: staff accounts go to the dashboard the server names (same site only);
 // students, and anything unexpected, use the ?redirect= rule above.
 export function googleReturnTarget(result, search, origin) {
-  if (!result?.authenticated || result.role === 'student' || typeof result.redirect !== 'string') return studentReturnTarget(search, origin);
+  if (!result?.authenticated || result.role === 'student' || typeof result.redirect !== 'string')
+    return studentReturnTarget(search, origin);
   try {
     const target = new URL(result.redirect, origin);
-    if (result.redirect.startsWith('/') && target.origin === origin && !target.pathname.startsWith('//')) return target.pathname + target.search + target.hash;
-  } catch { /* Fall back to the same-site return link. */ }
+    if (result.redirect.startsWith('/') && target.origin === origin && !target.pathname.startsWith('//'))
+      return target.pathname + target.search + target.hash;
+  } catch {
+    /* Fall back to the same-site return link. */
+  }
   return studentReturnTarget(search, origin);
 }
 

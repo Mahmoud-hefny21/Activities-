@@ -33,11 +33,16 @@ export const CLUB_CONTENT_SECTIONS = [
 export function formatClubCardDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
   if (!match) return String(value || '').trim();
-  return new Date(+match[1], +match[2] - 1, +match[3]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(+match[1], +match[2] - 1, +match[3]).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
 }
 
 export function clubBoothLiveStatus(item) {
-  const parseDay = (val) => {
+  const parseDay = val => {
     if (!val) return null;
     const d = /^\d{4}-\d{2}-\d{2}$/.test(val) ? new Date(`${val}T00:00:00`) : new Date(val);
     if (Number.isNaN(d.getTime())) return null;

@@ -12,11 +12,20 @@ export function showApplicantPhoto(src, objectUrl) {
 
 export function ApplicantPhotoPreview({ image } = {}) {
   const visible = Boolean(image?.src);
-  return <>
-    <img id="applicantPhotoPreview" className={'applicant-photo-preview' + (visible ? '' : ' hidden')}
-      alt="Applicant photo preview" src={image?.src} data-object-url={image?.objectUrl} />
-    <span id="applicantPhotoPlaceholder" className={visible ? 'hidden' : undefined}>Photo preview</span>
-  </>;
+  return (
+    <>
+      <img
+        id="applicantPhotoPreview"
+        className={'applicant-photo-preview' + (visible ? '' : ' hidden')}
+        alt="Applicant photo preview"
+        src={image?.src}
+        data-object-url={image?.objectUrl}
+      />
+      <span id="applicantPhotoPlaceholder" className={visible ? 'hidden' : undefined}>
+        Photo preview
+      </span>
+    </>
+  );
 }
 
 const claimedFrames = new WeakSet();

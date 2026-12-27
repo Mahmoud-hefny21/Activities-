@@ -10,7 +10,7 @@ const { site } = require('../platform/site-state');
 
 function registerClubStatus(app) {
   app.get('/api/club/dashboard', requireClubAuth, (req, res) => {
-    const club = site.clubs.find((item) => item.id === req.clubAccount.clubId);
+    const club = site.clubs.find(item => item.id === req.clubAccount.clubId);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     res.json({
       id: club.id,
@@ -34,8 +34,7 @@ function registerClubStatus(app) {
     }
     try {
       if (!requireLiveDatabase(res)) return;
-      const currentClub = await Club.findOne({ id: clubId, archivedAt: null })
-        .select('id name status applicationCycleStartedAt').lean();
+      const currentClub = await Club.findOne({ id: clubId, archivedAt: null }).select('id name status applicationCycleStartedAt').lean();
       if (!currentClub) return res.status(404).json({ message: 'Your club could not be found.' });
       const statusUpdate = { status };
       if (status === 'open' && currentClub.status !== 'open') {
@@ -46,18 +45,21 @@ function registerClubStatus(app) {
         { id: clubId, archivedAt: null, status: currentClub.status },
         { $set: statusUpdate },
         { new: true, runValidators: true }
-      ).select('id name status applicationCycleStartedAt').lean();
+      )
+        .select('id name status applicationCycleStartedAt')
+        .lean();
       if (!saved) return res.status(409).json({ message: 'The club status changed. Refresh and try again.' });
       const applicationQuery = { clubId };
       if (saved.applicationCycleStartedAt) applicationQuery.createdAt = { $gte: saved.applicationCycleStartedAt };
       const applicantCount = await Application.countDocuments(applicationQuery);
-      const clubIndex = site.clubs.findIndex((item) => Number(item.id) === clubId);
-      if (clubIndex >= 0) site.clubs[clubIndex] = {
-        ...site.clubs[clubIndex],
-        status: saved.status,
-        ...(statusUpdate.sortOrder ? { sortOrder: statusUpdate.sortOrder } : {}),
-        applicationCycleStartedAt: saved.applicationCycleStartedAt
-      };
+      const clubIndex = site.clubs.findIndex(item => Number(item.id) === clubId);
+      if (clubIndex >= 0)
+        site.clubs[clubIndex] = {
+          ...site.clubs[clubIndex],
+          status: saved.status,
+          ...(statusUpdate.sortOrder ? { sortOrder: statusUpdate.sortOrder } : {}),
+          applicationCycleStartedAt: saved.applicationCycleStartedAt
+        };
       res.setHeader('Cache-Control', 'no-store');
       await notifyClubOpening(currentClub.status, saved);
       res.json({ savedToDatabase: true, clubId, status: saved.status, applicants: applicantCount });

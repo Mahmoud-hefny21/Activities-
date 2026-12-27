@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppIcons, asset, CoreScripts, SiteFont } from '../components/shared/page-head.jsx';
 import { MIU_LOGO } from '../lib/brand.js';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export function Head() {
   return (
@@ -12,7 +12,7 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <CoreScripts />
       <meta name="referrer" content="no-referrer" />
-      <title>{"Event attendance · MIU Activities"}</title>
+      <title>{'Event attendance · MIU Activities'}</title>
       <SiteFont />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
@@ -47,12 +47,20 @@ export function App() {
     return { token: params.get('token') || '', qrCode: params.get('code') || '' };
   }, []);
   const validToken = /^[A-Za-z0-9_-]{40,60}$/.test(token);
-  const api = useMemo(() => window.MiuUI.createJsonClient({
-    defaults: { cache: 'no-store' },
-    fallbackMessage: 'Could not confirm attendance.', tolerateInvalidJson: true, includeStatus: true
-  }), []);
+  const api = useMemo(
+    () =>
+      window.MiuUI.createJsonClient({
+        defaults: { cache: 'no-store' },
+        fallbackMessage: 'Could not confirm attendance.',
+        tolerateInvalidJson: true,
+        includeStatus: true
+      }),
+    []
+  );
   const [title, setTitle] = useState(validToken ? 'Confirm your attendance' : 'QR code unavailable');
-  const [details, setDetails] = useState(validToken ? 'Loading attendance details…' : 'This attendance link is invalid. Ask the club for a current QR code.');
+  const [details, setDetails] = useState(
+    validToken ? 'Loading attendance details…' : 'This attendance link is invalid. Ask the club for a current QR code.'
+  );
   const [account, setAccount] = useState('');
   const [signInHref, setSignInHref] = useState('');
   const [formOpen, setFormOpen] = useState(false);
@@ -67,29 +75,47 @@ export function App() {
     let active = true;
     const scanUrl = new URL(`/api/attendance/${encodeURIComponent(token)}`, window.location.origin);
     if (qrCode) scanUrl.searchParams.set('code', qrCode);
-    api(scanUrl.toString()).then(async event => {
-      if (!active) return;
-      setDetails([event.itemType === 'booth' ? 'Booth' : 'Event', event.eventTitle, event.clubName, event.eventDate, window.formatSiteTime(event.eventTime)].filter(Boolean).join(' · '));
-      if (event.attendanceEnded === true) { setEnded(true); setTitle('Check-in has ended. You can still check out'); }
-      const session = await api('/api/student-auth/session');
-      if (!active) return;
-      setAccount(`Signed in as ${session.name} (${session.email})`);
-      setFormOpen(true);
-    }).catch(error => {
-      if (!active) return;
-      if (error.status === 401) {
-        setTitle('Sign in required');
-        const href = `/pages/applicant-login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
-        setSignInHref(href);
-        // Attendance uses the signed-in account's name, MIU ID and email, so go straight to sign-in and come back here.
-        setDetails('Taking you to sign in with your MIU account…');
-        timer = setTimeout(() => window.location.assign(href), 900);
-        return;
-      }
-      setTitle('Attendance unavailable');
-      setDetails(error.message);
-    });
-    return () => { active = false; clearTimeout(timer); };
+    api(scanUrl.toString())
+      .then(async event => {
+        if (!active) return;
+        setDetails(
+          [
+            event.itemType === 'booth' ? 'Booth' : 'Event',
+            event.eventTitle,
+            event.clubName,
+            event.eventDate,
+            window.formatSiteTime(event.eventTime)
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        );
+        if (event.attendanceEnded === true) {
+          setEnded(true);
+          setTitle('Check-in has ended. You can still check out');
+        }
+        const session = await api('/api/student-auth/session');
+        if (!active) return;
+        setAccount(`Signed in as ${session.name} (${session.email})`);
+        setFormOpen(true);
+      })
+      .catch(error => {
+        if (!active) return;
+        if (error.status === 401) {
+          setTitle('Sign in required');
+          const href = `/pages/applicant-login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+          setSignInHref(href);
+          // Attendance uses the signed-in account's name, MIU ID and email, so go straight to sign-in and come back here.
+          setDetails('Taking you to sign in with your MIU account…');
+          timer = setTimeout(() => window.location.assign(href), 900);
+          return;
+        }
+        setTitle('Attendance unavailable');
+        setDetails(error.message);
+      });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [api, token, qrCode, validToken]);
 
   async function submit(event) {
@@ -104,7 +130,8 @@ export function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(checkout ? { action: 'checkout' } : { note: new FormData(formRef.current).get('note') })
       });
-      if (result?.savedToDatabase !== true) throw new Error(checkout ? 'Could not confirm your check-out was recorded.' : 'Could not confirm your attendance was recorded.');
+      if (result?.savedToDatabase !== true)
+        throw new Error(checkout ? 'Could not confirm your check-out was recorded.' : 'Could not confirm your attendance was recorded.');
       setFeedback({ text: result.message, error: false });
       setFormOpen(false);
     } catch (error) {
@@ -116,20 +143,33 @@ export function App() {
   return (
     <>
       <img className="club-login-miu-logo" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />{' '}
-      <span className="admin-eyebrow">EVENT CHECK-IN</span>{' '}
-      <h1 id="attendanceTitle">{title}</h1>{' '}
+      <span className="admin-eyebrow">EVENT CHECK-IN</span> <h1 id="attendanceTitle">{title}</h1>{' '}
       <p id="attendanceEventDetails">{details}</p>{' '}
-      <p id="attendanceAccountDetails" className={account ? '' : 'hidden'}>{account}</p>{' '}
-      <a id="attendanceSignInLink" className={'primary-btn' + (signInHref ? '' : ' hidden')} href={signInHref || '/pages/applicant-login.html'}>Sign in to check in</a>{' '}
+      <p id="attendanceAccountDetails" className={account ? '' : 'hidden'}>
+        {account}
+      </p>{' '}
+      <a
+        id="attendanceSignInLink"
+        className={'primary-btn' + (signInHref ? '' : ' hidden')}
+        href={signInHref || '/pages/applicant-login.html'}
+      >
+        Sign in to check in
+      </a>{' '}
       <form id="attendanceCheckinForm" className={formOpen ? '' : 'hidden'} ref={formRef} onSubmit={submit}>
         <label hidden={ended}>
           Note (optional)
           <textarea name="note" maxLength="500" placeholder="Add a note if needed" />
         </label>{' '}
-        <button id="attendanceSubmitButton" className="primary-btn" type="submit" disabled={busy} hidden={ended}>Attend</button>{' '}
-        <button id="attendanceCheckoutButton" className="secondary-btn" type="submit" value="checkout" formNoValidate disabled={busy}>Check out</button>
+        <button id="attendanceSubmitButton" className="primary-btn" type="submit" disabled={busy} hidden={ended}>
+          Attend
+        </button>{' '}
+        <button id="attendanceCheckoutButton" className="secondary-btn" type="submit" value="checkout" formNoValidate disabled={busy}>
+          Check out
+        </button>
       </form>{' '}
-      <p id="attendanceCheckinFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} role="status" aria-live="polite">{feedback.text}</p>
+      <p id="attendanceCheckinFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} role="status" aria-live="polite">
+        {feedback.text}
+      </p>
     </>
   );
 }

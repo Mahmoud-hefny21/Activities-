@@ -5,15 +5,32 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path').posix;
 const source = serverSource();
-const fragment = serverPart('const dataDirectory =', 'const clubsFile =', 'const homepageFile =', 'const adminCredentialsFile =', 'const clubAccountsFile =', 'const picsDirectory =', 'fs.mkdirSync(dataDirectory, { recursive: true });');
+const fragment = serverPart(
+  'const dataDirectory =',
+  'const clubsFile =',
+  'const homepageFile =',
+  'const adminCredentialsFile =',
+  'const clubAccountsFile =',
+  'const picsDirectory =',
+  'fs.mkdirSync(dataDirectory, { recursive: true });'
+);
 function initialize(env) {
   const created = [];
-  vm.runInNewContext(fragment, { process: { env }, path, root: '/var/task', require: name => {
-    assert.equal(name, 'node:os'); return { tmpdir: () => '/tmp' };
-  }, fs: { mkdirSync(directory) {
-    if (env.VERCEL && !directory.startsWith('/tmp/')) throw new Error('Read-only deployment filesystem');
-    created.push(directory);
-  } } });
+  vm.runInNewContext(fragment, {
+    process: { env },
+    path,
+    root: '/var/task',
+    require: name => {
+      assert.equal(name, 'node:os');
+      return { tmpdir: () => '/tmp' };
+    },
+    fs: {
+      mkdirSync(directory) {
+        if (env.VERCEL && !directory.startsWith('/tmp/')) throw new Error('Read-only deployment filesystem');
+        created.push(directory);
+      }
+    }
+  });
   return created;
 }
 test('Vercel initializes local caches only in writable temporary storage and never creates public asset directories', () => {

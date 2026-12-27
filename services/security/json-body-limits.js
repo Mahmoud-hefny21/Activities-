@@ -6,7 +6,8 @@ const express = require('express');
 
 const LARGE_JSON_LIMIT = '15mb';
 const DEFAULT_JSON_LIMIT = '1mb';
-const LARGE_JSON_ROUTES = /^\/api\/(?:admin|clubs?|events|workflow|post-event-reports|event-reports|speaker-requests|public\/speaker-invites|miu-events|committee|dean|supervisor|applications|chats|my-forms|custom-dashboard)(?:\/|$)/;
+const LARGE_JSON_ROUTES =
+  /^\/api\/(?:admin|clubs?|events|workflow|post-event-reports|event-reports|speaker-requests|public\/speaker-invites|miu-events|committee|dean|supervisor|applications|chats|my-forms|custom-dashboard)(?:\/|$)/;
 
 const acceptsLargeJson = path => LARGE_JSON_ROUTES.test(String(path || ''));
 

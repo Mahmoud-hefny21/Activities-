@@ -16,16 +16,20 @@ function normalizeApplicationFields(fields) {
     const scope = committee.toLowerCase();
     if ((scopeCounts.get(scope) || 0) >= 12) return [];
     const label = cleanText(field.label, 100);
-    let key = String(field.key || `question_${index + 1}`).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+    let key = String(field.key || `question_${index + 1}`)
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '')
+      .slice(0, 40);
     if (!label) return [];
     if (!key || usedKeys.has(key)) key = `question_${index + 1}`;
     while (usedKeys.has(key)) key = `${key}_${index + 1}`;
     usedKeys.add(key);
 
     const type = ['text', 'textarea', 'select'].includes(field.type) ? field.type : 'text';
-    const options = type === 'select' && Array.isArray(field.options)
-      ? [...new Set(field.options.map((option) => cleanText(option, 100)).filter(Boolean))].slice(0, 20)
-      : [];
+    const options =
+      type === 'select' && Array.isArray(field.options)
+        ? [...new Set(field.options.map(option => cleanText(option, 100)).filter(Boolean))].slice(0, 20)
+        : [];
     if (type === 'select' && options.length < 2) return [];
 
     scopeCounts.set(scope, (scopeCounts.get(scope) || 0) + 1);
@@ -38,12 +42,13 @@ async function makeClub(payload, existing, id, verifiedImage = null) {
   const status = ['open', 'opening-soon', 'full', 'closed'].includes(payload.status) ? payload.status : 'open';
   const category = cleanText(payload.category, 80);
   const committee = cleanText(payload.committee, 100) || category;
-  const socialLinks = payload.socialLinks === undefined
-    ? (existing?.socialLinks || [])
-    : (Array.isArray(payload.socialLinks) ? payload.socialLinks : String(payload.socialLinks || '').split(/\r?\n/))
-      .map(link => cleanText(link, 240))
-      .filter(link => /^https:\/\/[^\s]+$/i.test(link))
-      .slice(0, 8);
+  const socialLinks =
+    payload.socialLinks === undefined
+      ? existing?.socialLinks || []
+      : (Array.isArray(payload.socialLinks) ? payload.socialLinks : String(payload.socialLinks || '').split(/\r?\n/))
+          .map(link => cleanText(link, 240))
+          .filter(link => /^https:\/\/[^\s]+$/i.test(link))
+          .slice(0, 8);
   const club = {
     id,
     sortOrder: existing?.sortOrder ?? id,
@@ -67,7 +72,8 @@ async function makeClub(payload, existing, id, verifiedImage = null) {
     requirements: cleanText(payload.requirements, 600) || existing?.requirements || DEFAULT_REQUIREMENTS,
     applicationIntro: cleanText(payload.applicationIntro, 240),
     socialLinks,
-    applicationFields: payload.applicationFields === undefined ? (existing?.applicationFields || []) : normalizeApplicationFields(payload.applicationFields)
+    applicationFields:
+      payload.applicationFields === undefined ? existing?.applicationFields || [] : normalizeApplicationFields(payload.applicationFields)
   };
 
   if (!club.name || !club.category || !club.tagline || !club.description) {
@@ -90,7 +96,9 @@ async function makeClub(payload, existing, id, verifiedImage = null) {
 
 // The club list is read at startup. A club created since then by another server instance is added when it is first needed.
 async function loadMissingClubs(ids) {
-  const missing = [...new Set(ids.map(Number))].filter(id => Number.isSafeInteger(id) && id > 0 && !site.clubs.some(club => Number(club.id) === id));
+  const missing = [...new Set(ids.map(Number))].filter(
+    id => Number.isSafeInteger(id) && id > 0 && !site.clubs.some(club => Number(club.id) === id)
+  );
   if (!missing.length || !site.dbReady) return;
   for (const record of await Club.find({ id: { $in: missing } }).lean()) {
     if (!site.clubs.some(club => Number(club.id) === Number(record.id))) site.clubs.push(toApiRecord(record));
@@ -106,7 +114,11 @@ function toPublicClubRecord(record) {
   const club = sanitizePublicClub(toApiRecord(record));
   // Old records may still hold /assets/img/... paths; those images now live on Cloudinary.
   if (club?.image && typeof club.image === 'string' && club.image.includes('/assets/img/')) {
-    try { club.image = require('../platform/legacy-images').resolveLegacyImage(club.image); } catch { /* keep the stored value */ }
+    try {
+      club.image = require('../platform/legacy-images').resolveLegacyImage(club.image);
+    } catch {
+      /* keep the stored value */
+    }
   }
   return club;
 }

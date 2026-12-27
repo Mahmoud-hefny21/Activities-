@@ -6,7 +6,7 @@ import { loadApplicationSlots } from './application-slots.jsx';
 export const submission = { pending: false, version: 0, autoCloseTimer: null };
 
 export async function openApplicationForm(clubId, allowClosedClub = false) {
-  const club = state.clubs.find((item) => item.id === clubId);
+  const club = state.clubs.find(item => item.id === clubId);
   if (!club || (!allowClosedClub && club.status !== 'open')) return;
   // Applying needs a student account; send guests to sign in, then straight back to this form.
   const session = await studentSessionState();
@@ -25,7 +25,7 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
   submission.version++;
   clearTimeout(submission.autoCloseTimer);
 
-  const activeView = Object.keys(views).find((name) => views[name]?.classList.contains('active'));
+  const activeView = Object.keys(views).find(name => views[name]?.classList.contains('active'));
   if (activeView && activeView !== 'application') state.applicationReturnView = activeView;
 
   state.selectedClub = club;
@@ -49,7 +49,9 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
   renderApplicationFields({ applicationFields: [] });
   showView('application');
   const [profile, , accountPhoto] = await Promise.all([
-    loadStudentProfile(), loadApplicationCommittees(clubId).then(() => loadPublicApplicationQuestions(clubId)), loadApplicationSlots(clubId),
+    loadStudentProfile(),
+    loadApplicationCommittees(clubId).then(() => loadPublicApplicationQuestions(clubId)),
+    loadApplicationSlots(clubId),
     window.loadAccountPhoto?.().catch(() => null)
   ]);
   if (state.selectedClub?.id !== clubId || state.editingMyForm) return;
@@ -62,14 +64,20 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
   state.studentProfile = profile;
   if (profile) {
     const emailLocalPart = String(profile.email || '').split('@')[0];
-    const miuEmailMatch = /@miuegypt\.edu\.eg$/i.test(String(profile.email || ''))
-      ? emailLocalPart.match(/^([a-z]+)(\d{5,})$/i)
-      : null;
-    const nameParts = String(profile.name || '').trim().split(/\s+/).filter(Boolean);
+    const miuEmailMatch = /@miuegypt\.edu\.eg$/i.test(String(profile.email || '')) ? emailLocalPart.match(/^([a-z]+)(\d{5,})$/i) : null;
+    const nameParts = String(profile.name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
     const defaults = {
-      firstName: nameParts.shift() || miuEmailMatch?.[1] || '', lastName: nameParts.join(' '),
-      universityId: window.MiuStudentFields ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email) : profile.universityId || '',
-      major: window.MiuStudentFields?.facultyName(profile.major) || profile.major, email: profile.email, phone: profile.phone
+      firstName: nameParts.shift() || miuEmailMatch?.[1] || '',
+      lastName: nameParts.join(' '),
+      universityId: window.MiuStudentFields
+        ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email)
+        : profile.universityId || '',
+      major: window.MiuStudentFields?.facultyName(profile.major) || profile.major,
+      email: profile.email,
+      phone: profile.phone
     };
     for (const [field, value] of Object.entries(defaults)) {
       const input = applicationForm.elements.namedItem(field);
@@ -100,13 +108,17 @@ async function loadStudentProfile() {
 }
 
 let studentProfileSaveTimer = null;
-export function cancelStudentProfileSave() { clearTimeout(studentProfileSaveTimer); }
+export function cancelStudentProfileSave() {
+  clearTimeout(studentProfileSaveTimer);
+}
 let studentProfileSaveQueue = Promise.resolve();
 function getStudentProfileFormData() {
-  const value = (name) => String(applicationForm.elements.namedItem(name)?.value || '').trim();
+  const value = name => String(applicationForm.elements.namedItem(name)?.value || '').trim();
   return {
     name: `${value('firstName')} ${value('lastName')}`.trim(),
-    universityId: value('universityId'), major: value('major'), phone: value('phone')
+    universityId: value('universityId'),
+    major: value('major'),
+    phone: value('phone')
   };
 }
 
@@ -146,7 +158,8 @@ export function clearApplicantPhotoPreview() {
 
 let publicQuestionRequest = 0;
 export async function loadPublicApplicationQuestions(clubId) {
-  const request = ++publicQuestionRequest, version = submission.version;
+  const request = ++publicQuestionRequest,
+    version = submission.version;
   const values = new Map([...applicationCustomFields.querySelectorAll('input, textarea, select')].map(input => [input.name, input.value]));
   const button = applicationForm.querySelector('[type="submit"]');
   button.disabled = true;
@@ -165,7 +178,10 @@ export async function loadPublicApplicationQuestions(clubId) {
       if (input) input.value = value;
     }
     state.applicationQuestionsReady = true;
-    button.disabled = submission.pending || applicationCommitteeInput.disabled || ![...applicationCommitteeInput.options].some(option => option.value && !option.disabled);
+    button.disabled =
+      submission.pending ||
+      applicationCommitteeInput.disabled ||
+      ![...applicationCommitteeInput.options].some(option => option.value && !option.disabled);
     applicationFeedback.textContent = '';
     applicationFeedback.classList.remove('is-error');
   } catch (error) {
@@ -173,13 +189,17 @@ export async function loadPublicApplicationQuestions(clubId) {
     applicationFeedback.textContent = error.message + ' ';
     applicationFeedback.classList.add('is-error');
     const retry = document.createElement('button');
-    retry.type = 'button'; retry.className = 'secondary-btn'; retry.textContent = 'Retry loading questions';
+    retry.type = 'button';
+    retry.className = 'secondary-btn';
+    retry.textContent = 'Retry loading questions';
     retry.addEventListener('click', () => loadPublicApplicationQuestions(clubId));
     applicationFeedback.append(retry);
   }
 }
 export function renderApplicationFields(club) {
-  const fields = (club.applicationFields || []).filter(field => !field.committee || field.committee.toLowerCase() === String(applicationCommitteeInput.value || '').toLowerCase());
+  const fields = (club.applicationFields || []).filter(
+    field => !field.committee || field.committee.toLowerCase() === String(applicationCommitteeInput.value || '').toLowerCase()
+  );
   state.activeApplicationFields = fields;
   applicationCustomFields.classList.toggle('hidden', fields.length === 0);
   window.mountApplicationFields(applicationCustomFields, fields);
@@ -193,14 +213,15 @@ export async function startEditingMyForm(item) {
   state.applicationReturnView = 'myForms';
   state.editingMyForm = item;
   persistCurrentViewState();
-  const currentCommitteeOption = [...applicationCommitteeInput.options]
-    .find((option) => option.value === app.committee);
+  const currentCommitteeOption = [...applicationCommitteeInput.options].find(option => option.value === app.committee);
   if (currentCommitteeOption) {
     currentCommitteeOption.disabled = false;
     applicationCommitteeInput.disabled = false;
     applicationForm.querySelector('[type="submit"]').disabled = state.applicationQuestionsReady === false;
   }
-  const nameParts = String(app.studentName || '').trim().split(/\s+/);
+  const nameParts = String(app.studentName || '')
+    .trim()
+    .split(/\s+/);
   applicationForm.elements.namedItem('firstName').value = nameParts.shift() || '';
   applicationForm.elements.namedItem('lastName').value = nameParts.join(' ');
   const savedFaculty = window.MiuStudentFields?.facultyName(app.major) || app.major;
@@ -211,9 +232,13 @@ export async function startEditingMyForm(item) {
     select.add(legacy);
   }
   for (const [field, value] of Object.entries({
-    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId, major: savedFaculty,
-    email: (item.studentOwned && state.studentProfile?.email) || app.email, phone: app.phone,
-    committee: app.committee, motivation: app.motivation, notes: app.notes
+    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId,
+    major: savedFaculty,
+    email: (item.studentOwned && state.studentProfile?.email) || app.email,
+    phone: app.phone,
+    committee: app.committee,
+    motivation: app.motivation,
+    notes: app.notes
   })) {
     const input = applicationForm.elements.namedItem(field);
     if (input) input.value = value || '';
@@ -221,7 +246,7 @@ export async function startEditingMyForm(item) {
   applicationForm.elements.namedItem('email').readOnly = item.studentOwned === true && Boolean(state.studentProfile?.email);
   void loadApplicationSlots(state.selectedClub?.id, app.interviewSlotId || '', app.slot || '');
   renderApplicationFields(state.selectedClub);
-  const answers = new Map((Array.isArray(app.answers) ? app.answers : []).map((answer) => [answer.key, answer.value]));
+  const answers = new Map((Array.isArray(app.answers) ? app.answers : []).map(answer => [answer.key, answer.value]));
   for (const field of state.selectedClub?.applicationFields || []) {
     const input = applicationForm.elements.namedItem(`club-answer-${field.key}`);
     if (input) input.value = answers.get(field.key) || '';
@@ -250,7 +275,7 @@ export function ApplicationEditor() {
         if (!state.studentProfile || state.editingMyForm) return;
         clearTimeout(studentProfileSaveTimer);
         studentProfileSaveTimer = setTimeout(() => {
-          saveStudentProfileFromForm().catch((error) => {
+          saveStudentProfileFromForm().catch(error => {
             applicationFeedback.textContent = error.message;
             applicationFeedback.classList.add('is-error');
           });
@@ -259,14 +284,17 @@ export function ApplicationEditor() {
       const onChange = () => {
         if (!state.studentProfile || state.editingMyForm) return;
         clearTimeout(studentProfileSaveTimer);
-        saveStudentProfileFromForm().catch((error) => {
+        saveStudentProfileFromForm().catch(error => {
           applicationFeedback.textContent = error.message;
           applicationFeedback.classList.add('is-error');
         });
       };
       input?.addEventListener('input', onInput);
       input?.addEventListener('change', onChange);
-      cleanup.push(() => input?.removeEventListener('input', onInput), () => input?.removeEventListener('change', onChange));
+      cleanup.push(
+        () => input?.removeEventListener('input', onInput),
+        () => input?.removeEventListener('change', onChange)
+      );
     }
     return () => {
       for (const remove of cleanup) remove();

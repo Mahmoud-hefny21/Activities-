@@ -7,7 +7,15 @@ import { scrollToPageStart } from '../lib/page-scroll.mjs';
 import { StrictMode, memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLoaderData, useLocation, useNavigationType } from 'react-router';
+import {
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+  useLoaderData,
+  useLocation,
+  useNavigationType
+} from 'react-router';
 import { Body as HeaderMarkup } from '../views/components/site-header.jsx';
 import { Body as FooterMarkup } from '../views/components/site-footer.jsx';
 import { ToastViewport } from '../components/shared/saved-toast.jsx';
@@ -41,7 +49,9 @@ function Page({ page }) {
 // short while the page is still loading.
 const places = new Map();
 let shownKey = 'default';
-window.addEventListener('popstate', () => { document.documentElement.style.scrollBehavior = 'auto'; });
+window.addEventListener('popstate', () => {
+  document.documentElement.style.scrollBehavior = 'auto';
+});
 
 // Runs after each in-app page change (not the first load): layout.js updates the active
 // header link, the Back target, the added Back button and the club quiz launcher.
@@ -68,7 +78,13 @@ function Root() {
     }
     previous.current = url;
   }, [location, type]);
-  return <><Outlet /><ScrollRestoration /><ToastViewport /></>;
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+      <ToastViewport />
+    </>
+  );
 }
 
 const loadedPages = new Map();
@@ -84,7 +100,9 @@ function LoadedPage() {
 }
 
 function LeaveApp() {
-  useEffect(() => { window.location.reload(); }, []);
+  useEffect(() => {
+    window.location.reload();
+  }, []);
   return null;
 }
 
@@ -93,39 +111,51 @@ function LeaveApp() {
 // 401, 403, an error) becomes a normal page load so the server's answer is what the user sees.
 let firstLoad = true;
 async function allowedByServer({ request }) {
-  if (firstLoad) { firstLoad = false; return; }
+  if (firstLoad) {
+    firstLoad = false;
+    return;
+  }
   const url = new URL(request.url);
   let allowed = false;
   try {
-    const response = await fetch(url.pathname + url.search, { method: 'HEAD', redirect: 'manual', credentials: 'same-origin', cache: 'no-store' });
+    const response = await fetch(url.pathname + url.search, {
+      method: 'HEAD',
+      redirect: 'manual',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
     allowed = response.status === 200;
-  } catch { /* Offline or unreachable: let the browser load it (the service worker may answer). */ }
+  } catch {
+    /* Offline or unreachable: let the browser load it (the service worker may answer). */
+  }
   if (allowed) return;
   window.location.assign(url.pathname + url.search + url.hash);
   return new Promise(() => {});
 }
 
-const router = createBrowserRouter([{
-  Component: Root,
-  HydrateFallback: () => null,
-  children: [
-    ...[...paths].map(([path, load]) => ({
-      path,
-      // Runs before every change to this page: the old page stays on screen until the
-      // server allows it and the new one's code, stylesheets and scripts are ready.
-      loader: async args => {
-        window.miuKeepPage?.();
-        places.set(shownKey, { y: window.scrollY, height: document.documentElement.scrollHeight });
-        await allowedByServer(args);
-        const page = await pageFor(path, load);
-        await prepareHead(page.head);
-        return page;
-      },
-      Component: LoadedPage
-    })),
-    { path: '*', Component: LeaveApp }
-  ]
-}]);
+const router = createBrowserRouter([
+  {
+    Component: Root,
+    HydrateFallback: () => null,
+    children: [
+      ...[...paths].map(([path, load]) => ({
+        path,
+        // Runs before every change to this page: the old page stays on screen until the
+        // server allows it and the new one's code, stylesheets and scripts are ready.
+        loader: async args => {
+          window.miuKeepPage?.();
+          places.set(shownKey, { y: window.scrollY, height: document.documentElement.scrollHeight });
+          await allowedByServer(args);
+          const page = await pageFor(path, load);
+          await prepareHead(page.head);
+          return page;
+        },
+        Component: LoadedPage
+      })),
+      { path: '*', Component: LeaveApp }
+    ]
+  }
+]);
 
 window.miuNavigate = url => {
   const target = new URL(url, location.href);
@@ -151,10 +181,12 @@ container.hidden = true;
 container.id = 'miu-app';
 document.body.append(container);
 // Synchronous first render: the header exists before layout.js starts (on DOMContentLoaded).
-flushSync(() => createRoot(container).render(
-  <StrictMode>
-    <Header />
-    <Footer />
-    <RouterProvider router={router} />
-  </StrictMode>
-));
+flushSync(() =>
+  createRoot(container).render(
+    <StrictMode>
+      <Header />
+      <Footer />
+      <RouterProvider router={router} />
+    </StrictMode>
+  )
+);

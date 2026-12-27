@@ -8,23 +8,41 @@ const { createContentRequestNotifier } = require('../workflow/content-request-no
 const { getConfiguredAdminEmail } = require('../accounts/admin-session');
 const { getMailTransport, getSiteBaseUrl } = require('./mail');
 
-const pushNotice = require('../workflow/content-request-notifications').createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail });
+const pushNotice = require('../workflow/content-request-notifications').createWorkflowPusher({
+  ClubAccount,
+  NotificationDispatch,
+  getAdminEmail: getConfiguredAdminEmail
+});
 const notifyContentRequest = createContentRequestNotifier({ ClubAccount, NotificationDispatch });
 const notifyClubOpening = require('../clubs/club-opening-notifications').createClubOpeningNotifier({
-  StudentAccount, ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail
+  StudentAccount,
+  ClubAccount,
+  NotificationDispatch,
+  getAdminEmail: getConfiguredAdminEmail
 });
 
 // Being accepted is one of the few things that are also emailed, to every student.
 async function emailAcceptedApplication(application) {
-  const transporter = getMailTransport(), baseUrl = getSiteBaseUrl();
+  const transporter = getMailTransport(),
+    baseUrl = getSiteBaseUrl();
   if (!transporter || !baseUrl || !application?.email) return;
   const eventKey = `application-accepted:${application.id}:email`;
   try {
-    if (!await claimOneSignalDispatch(eventKey, key => NotificationDispatch.create({ eventKey: key, status: 'sending' }))) return;
+    if (!(await claimOneSignalDispatch(eventKey, key => NotificationDispatch.create({ eventKey: key, status: 'sending' })))) return;
     const club = await Club.findOne({ id: application.clubId }).select('name').lean();
-    const title = 'Application Accepted', name = String(application.studentName || '').trim();
-    const sent = await transporter.sendMail({ from: process.env.EMAIL_FROM, to: application.email, subject: `MIU Activities: ${title}`, ...emailContent({
-      title, greeting: `Dear ${name || 'Student'},`, message: `Congratulations. We are pleased to inform you that your application to join ${club?.name || 'the club'} has been accepted.`, button: { label: 'View my application', url: new URL('/?myForms=1', baseUrl).toString() } }) });
+    const title = 'Application Accepted',
+      name = String(application.studentName || '').trim();
+    const sent = await transporter.sendMail({
+      from: process.env.EMAIL_FROM,
+      to: application.email,
+      subject: `MIU Activities: ${title}`,
+      ...emailContent({
+        title,
+        greeting: `Dear ${name || 'Student'},`,
+        message: `Congratulations. We are pleased to inform you that your application to join ${club?.name || 'the club'} has been accepted.`,
+        button: { label: 'View my application', url: new URL('/?myForms=1', baseUrl).toString() }
+      })
+    });
     await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'sent', providerMessageId: sent.messageId || '' } });
   } catch (error) {
     await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode: 'EMAIL_FAILED' } }).catch(() => {});
@@ -52,17 +70,24 @@ function pushTarget(page) {
 // Sends one push once (eventKey) and keeps how it went.
 async function sendPushOnce(eventKey, push) {
   try {
-    const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
+    const claimed = await claimOneSignalDispatch(eventKey, key => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
     if (!claimed) return;
     const result = await sendOneSignalPush(push);
-    await NotificationDispatch.updateOne({ eventKey }, {
-      $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
-    }).catch((error) => console.error('Push status update failed:', error.name));
+    await NotificationDispatch.updateOne(
+      { eventKey },
+      {
+        $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
+      }
+    ).catch(error => console.error('Push status update failed:', error.name));
   } catch (error) {
-    const errorCode = error instanceof OneSignalApiError
-      ? `HTTP_${error.status}`
-      : error.message === 'ONESIGNAL_INVALID_RECIPIENTS' ? 'RECIPIENT_LIMIT'
-        : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
+    const errorCode =
+      error instanceof OneSignalApiError
+        ? `HTTP_${error.status}`
+        : error.message === 'ONESIGNAL_INVALID_RECIPIENTS'
+          ? 'RECIPIENT_LIMIT'
+          : error.name === 'TimeoutError' || error.name === 'AbortError'
+            ? 'TIMEOUT'
+            : 'NETWORK_ERROR';
     await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode } }).catch(() => {});
     console.error('OneSignal push failed:', errorCode);
   }
@@ -72,33 +97,47 @@ async function dispatchAcceptedApplicationPush(application) {
   void emailAcceptedApplication(application);
   const externalId = application?.studentAccountId ? String(application.studentAccountId) : '';
   const target = externalId && pushTarget('/?myForms=1');
-  if (target) await sendPushOnce(`application-accepted:${application.id}`, { ...target, externalId, title: 'MIU Activities',
-    message: 'Your club application status has been updated. Sign in to view it.' });
+  if (target)
+    await sendPushOnce(`application-accepted:${application.id}`, {
+      ...target,
+      externalId,
+      title: 'MIU Activities',
+      message: 'Your club application status has been updated. Sign in to view it.'
+    });
 }
 
 async function notifySpeakerWorkflow(record) {
   await dispatchSpeakerRequestStatusPush(record);
-  await notifyContentRequest({ ...record, type: 'speaker', id: String(record._id),
-    workflowHistory: (record.decisionHistory || []).map(event => ({ ...event, actorEmail: event.email })) });
+  await notifyContentRequest({
+    ...record,
+    type: 'speaker',
+    id: String(record._id),
+    workflowHistory: (record.decisionHistory || []).map(event => ({ ...event, actorEmail: event.email }))
+  });
 }
 async function notifyAttendanceWorkflow(key, status, action, revision = new Date()) {
-  await notifyContentRequest({ ...key, _id: 'attendance:' + key.clubId + ':' + key.itemType + ':' + key.eventRequestId,
-    id: key.eventRequestId, type: 'attendance', status,
-    workflowHistory: [{ _id: new Date(revision).getTime(), action, role: 'club' }] });
+  await notifyContentRequest({
+    ...key,
+    _id: 'attendance:' + key.clubId + ':' + key.itemType + ':' + key.eventRequestId,
+    id: key.eventRequestId,
+    type: 'attendance',
+    status,
+    workflowHistory: [{ _id: new Date(revision).getTime(), action, role: 'club' }]
+  });
 }
 
 async function dispatchSpeakerRequestStatusPush(request) {
   const statusMessages = {
     pending_supervisor: 'Your speaker request is waiting for the hosting Faculty Advisor.',
-    pending_dean: request => request.hostingType === 'miu'
-      ? 'Your MIU official university speaker request is waiting for Dean of Student Life review.'
-      : 'The Faculty Advisor approved your speaker request and sent it to the Dean of Student Life for review.',
+    pending_dean: request =>
+      request.hostingType === 'miu'
+        ? 'Your MIU official university speaker request is waiting for Dean of Student Life review.'
+        : 'The Faculty Advisor approved your speaker request and sent it to the Dean of Student Life for review.',
     approved: 'Your speaker request was approved. Sign in to view the review details.',
     rejected: 'Your speaker request was declined. Sign in to view the review details.',
     changes_requested: 'Changes were requested to your speaker request. Sign in to review the feedback.'
   };
-  if (request?.requesterType !== 'student' || !statusMessages[request.status]
-    || !persistence.isValidObjectId(request.requesterId)) return;
+  if (request?.requesterType !== 'student' || !statusMessages[request.status] || !persistence.isValidObjectId(request.requesterId)) return;
 
   const target = pushTarget('/');
   if (!target) return;
@@ -107,7 +146,9 @@ async function dispatchSpeakerRequestStatusPush(request) {
     if (!student) return;
     const message = statusMessages[request.status];
     await sendPushOnce(`speaker-request:${request._id}:status:${request.status}:${new Date(request.updatedAt || Date.now()).getTime()}`, {
-      ...target, externalId: String(student._id), title: 'MIU Activities · Speaker request',
+      ...target,
+      externalId: String(student._id),
+      title: 'MIU Activities · Speaker request',
       message: typeof message === 'function' ? message(request) : message
     });
   } catch (error) {
@@ -122,14 +163,29 @@ async function dispatchPublishedContentNotifications({ source, contentId, revisi
   if (!target) return;
 
   const safeTitle = cleanText(title, 140).replace(/[\r\n\t]+/g, ' ');
-  const kindLabels = { event: 'event', announcement: 'announcement', feed: 'club update', sponsor: 'sponsor update', booth: 'booth update' };
+  const kindLabels = {
+    event: 'event',
+    announcement: 'announcement',
+    feed: 'club update',
+    sponsor: 'sponsor update',
+    booth: 'booth update'
+  };
   if (!safeTitle || !kindLabels[type]) return;
   const kind = kindLabels[type];
-  await sendPushOnce(`published-content:${source}:${contentId}:${revision}:push`, { ...target, allSubscribers: true, title: 'MIU Activities',
-    message: `New ${kind} published: ${safeTitle}. Open the club feed for details.` });
+  await sendPushOnce(`published-content:${source}:${contentId}:${revision}:push`, {
+    ...target,
+    allSubscribers: true,
+    title: 'MIU Activities',
+    message: `New ${kind} published: ${safeTitle}. Open the club feed for details.`
+  });
 }
 
 module.exports = {
-  dispatchPublishedContentNotifications, pushNotice, notifySpeakerWorkflow, notifyClubOpening, notifyAttendanceWorkflow, notifyContentRequest,
+  dispatchPublishedContentNotifications,
+  pushNotice,
+  notifySpeakerWorkflow,
+  notifyClubOpening,
+  notifyAttendanceWorkflow,
+  notifyContentRequest,
   dispatchAcceptedApplicationPush
 };

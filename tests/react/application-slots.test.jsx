@@ -14,7 +14,8 @@ test('application time choices keep full, current and unavailable slots consiste
   const hint = container.querySelector('#applicationSlotHint');
   const slots = [{ id: 'full', label: '9 AM', location: 'Room A', seatsLeft: 0 }];
   const response = () => ({ ok: true, json: async () => ({ slots }) });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce(response())
     .mockResolvedValueOnce(response())

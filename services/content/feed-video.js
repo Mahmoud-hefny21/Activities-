@@ -9,14 +9,27 @@ async function validateFeedMedia(type, body, previous, { cloudinary, cloudName }
   if (type !== 'feed') throw Object.assign(new Error('Videos are supported in feed posts only.'), { status: 400 });
   if (source === previous) return source;
   try {
-    const url = new URL(source), publicId = body.videoPublicId;
-    if (!cloudName || url.protocol !== 'https:' || url.hostname !== 'res.cloudinary.com'
-      || !url.pathname.startsWith(`/${cloudName}/video/upload/`)
-      || typeof publicId !== 'string' || !publicId.startsWith(`${FEED_MEDIA_FOLDER}/${FEED_MEDIA_FOLDER}-`)) throw new Error();
+    const url = new URL(source),
+      publicId = body.videoPublicId;
+    if (
+      !cloudName ||
+      url.protocol !== 'https:' ||
+      url.hostname !== 'res.cloudinary.com' ||
+      !url.pathname.startsWith(`/${cloudName}/video/upload/`) ||
+      typeof publicId !== 'string' ||
+      !publicId.startsWith(`${FEED_MEDIA_FOLDER}/${FEED_MEDIA_FOLDER}-`)
+    )
+      throw new Error();
     const asset = await cloudinary.api.resource(publicId, { resource_type: 'video', type: 'upload' });
-    if (asset.resource_type !== 'video' || !['mp4', 'webm'].includes(asset.format)
-      || !Number.isFinite(asset.bytes) || asset.bytes <= 0 || asset.bytes > MAX_FEED_VIDEO_BYTES
-      || asset.secure_url !== url.href) throw new Error();
+    if (
+      asset.resource_type !== 'video' ||
+      !['mp4', 'webm'].includes(asset.format) ||
+      !Number.isFinite(asset.bytes) ||
+      asset.bytes <= 0 ||
+      asset.bytes > MAX_FEED_VIDEO_BYTES ||
+      asset.secure_url !== url.href
+    )
+      throw new Error();
     return url.href;
   } catch {
     throw Object.assign(new Error('Choose a valid MP4 or WebM video up to 50 MB and upload it again.'), { status: 400 });
@@ -35,15 +48,28 @@ async function validateFeedMediaList(type, list, previous, options) {
   const result = [];
   for (const entry of list) {
     const url = typeof entry === 'string' ? entry : entry?.url;
-    if (typeof url !== 'string' || !url) throw Object.assign(new Error('One of the post photos is missing. Upload it again.'), { status: 400 });
-    if (kept.has(url)) { result.push(url); continue; }
-    if (looksLikeVideo(url)) { result.push(await validateFeedMedia(type, { image: url, videoPublicId: entry?.publicId }, '', options)); continue; }
+    if (typeof url !== 'string' || !url)
+      throw Object.assign(new Error('One of the post photos is missing. Upload it again.'), { status: 400 });
+    if (kept.has(url)) {
+      result.push(url);
+      continue;
+    }
+    if (looksLikeVideo(url)) {
+      result.push(await validateFeedMedia(type, { image: url, videoPublicId: entry?.publicId }, '', options));
+      continue;
+    }
     let valid = false;
     try {
       const parsed = new URL(url);
-      valid = Boolean(options.cloudName) && parsed.protocol === 'https:' && parsed.hostname === 'res.cloudinary.com'
-        && parsed.pathname.startsWith(`/${options.cloudName}/image/upload/`) && url.length <= 2000;
-    } catch { valid = false; }
+      valid =
+        Boolean(options.cloudName) &&
+        parsed.protocol === 'https:' &&
+        parsed.hostname === 'res.cloudinary.com' &&
+        parsed.pathname.startsWith(`/${options.cloudName}/image/upload/`) &&
+        url.length <= 2000;
+    } catch {
+      valid = false;
+    }
     if (!valid) throw Object.assign(new Error('Choose PNG, JPG or WebP photos up to 10 MB and upload them again.'), { status: 400 });
     result.push(url);
   }

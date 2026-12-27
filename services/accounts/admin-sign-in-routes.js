@@ -3,7 +3,14 @@ const httpSecurity = require('../security/http-security');
 const persistence = require('../../database');
 const crypto = require('crypto');
 const { AdminAuthState } = require('../../database/app-models');
-const { hasAdminPassword, isLoopbackRequest, matchesScryptPassword, setAdminSessionCookie, emailMatches, passwordMatches } = require('./admin-session');
+const {
+  hasAdminPassword,
+  isLoopbackRequest,
+  matchesScryptPassword,
+  setAdminSessionCookie,
+  emailMatches,
+  passwordMatches
+} = require('./admin-session');
 const { revokeSessionsOnLogout } = require('./club-session-routes');
 const { checkLoginSourceLock, countLoginSourceFailure, clearLoginSourceFailures, recordSuccessfulSignIn } = require('./sign-in-records');
 const { secureCookieSuffix } = require('../platform/request');
@@ -13,7 +20,9 @@ function registerAdminSignIn(app) {
   app.post('/api/admin/setup', async (req, res) => {
     const replacingConfiguredAccount = hasAdminPassword();
     if (httpSecurity.production(process.env) || replacingConfiguredAccount || process.env.ALLOW_LOCAL_ADMIN_SETUP !== 'true') {
-      return res.status(403).json({ message: 'Administrator setup is disabled. Use authenticated account settings for an existing administrator.' });
+      return res
+        .status(403)
+        .json({ message: 'Administrator setup is disabled. Use authenticated account settings for an existing administrator.' });
     }
     if (!isLoopbackRequest(req)) {
       return res.status(403).json({ message: 'Admin account setup is only allowed from this computer.' });
@@ -22,7 +31,9 @@ function registerAdminSignIn(app) {
       return res.status(409).json({ message: 'The admin account is managed by environment settings and cannot be changed here.' });
     }
     if (!site.dbReady) {
-      return res.status(503).json({ message: 'The admin account was not changed because the database is unavailable. Try again after it reconnects.' });
+      return res
+        .status(503)
+        .json({ message: 'The admin account was not changed because the database is unavailable. Try again after it reconnects.' });
     }
 
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -48,14 +59,19 @@ function registerAdminSignIn(app) {
       try {
         await databaseSession.withTransaction(async () => {
           await AdminAuthState.deleteMany({}).session(databaseSession);
-          await AdminAuthState.create([{
-            email,
-            salt,
-            passwordHash: nextCredentials.passwordHash,
-            sessionVersion: nextSessionVersion,
-            passwordChangedAt: new Date(),
-            lastLoginAt: null
-          }], { session: databaseSession });
+          await AdminAuthState.create(
+            [
+              {
+                email,
+                salt,
+                passwordHash: nextCredentials.passwordHash,
+                sessionVersion: nextSessionVersion,
+                passwordChangedAt: new Date(),
+                lastLoginAt: null
+              }
+            ],
+            { session: databaseSession }
+          );
         });
         savedAccount = await AdminAuthState.findOne({ email }).lean();
         if (!savedAccount || !matchesScryptPassword(password, savedAccount.salt, savedAccount.passwordHash)) {
@@ -63,7 +79,12 @@ function registerAdminSignIn(app) {
         }
       } catch (error) {
         console.error('Admin account setup could not be confirmed in the database:', error.name);
-        return res.status(503).json({ message: 'The database could not confirm the final account state. Refresh the admin page and check the new login before trying again.' });
+        return res
+          .status(503)
+          .json({
+            message:
+              'The database could not confirm the final account state. Refresh the admin page and check the new login before trying again.'
+          });
       } finally {
         await databaseSession.endSession();
       }
@@ -100,7 +121,7 @@ function registerAdminSignIn(app) {
       return res.status(401).json({ message: 'Incorrect email or password.' });
     }
 
-    if (!await clearLoginSourceFailures(req, res)) return;
+    if (!(await clearLoginSourceFailures(req, res))) return;
     await recordSuccessfulSignIn('admin', email);
     setAdminSessionCookie(req, res);
     res.json({ authenticated: true });
@@ -109,7 +130,10 @@ function registerAdminSignIn(app) {
   app.post('/api/admin/logout', async (req, res) => {
     if (site.dbReady) await revokeSessionsOnLogout(req);
     const secure = secureCookieSuffix(req);
-    res.setHeader('Set-Cookie', ['miu_admin', 'miu_club', 'miu_student', 'miu_act'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`));
+    res.setHeader(
+      'Set-Cookie',
+      ['miu_admin', 'miu_club', 'miu_student', 'miu_act'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`)
+    );
     res.status(204).end();
   });
 }

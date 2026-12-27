@@ -5,10 +5,13 @@ export const text = value => String(value ?? '');
 export const plainWords = value => (window.MiuUI?.plainWords || (words => String(words || '').replaceAll('_', ' ')))(value);
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 // Every date and time on the site: "26 Dec 2026", "4:14 AM" (12 hours, no seconds).
-const parsed = value => { const date = value ? new Date(value) : null; return date && !Number.isNaN(date.getTime()) ? date : null; };
+const parsed = value => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+};
 export const shortDate = value => parsed(value)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) || '';
 export const clockTime = value => parsed(value)?.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) || '';
-export const dateTime = value => parsed(value) ? `${shortDate(value)}, ${clockTime(value)}` : '';
+export const dateTime = value => (parsed(value) ? `${shortDate(value)}, ${clockTime(value)}` : '');
 // The semester so far, to start a report from: autumn from 1 September, spring from 1 February.
 export const semesterSoFar = (end = cairoToday()) => {
   const [year, month] = end.split('-').map(Number);
@@ -27,14 +30,19 @@ export function eventTime(value) {
 // "Just now", "26 min ago", "1 hour ago", "3 days ago", then the date.
 export function timeAgo(value) {
   if (!parsed(value)) return '';
-  const minutes = Math.floor((Date.now() - parsed(value)) / 60000), days = Math.floor(minutes / 1440);
+  const minutes = Math.floor((Date.now() - parsed(value)) / 60000),
+    days = Math.floor(minutes / 1440);
   if (minutes < 1) return 'Just now';
   if (minutes < 60) return `${minutes} min ago`;
   if (!days) return `${plural(Math.floor(minutes / 60), 'hour')} ago`;
   return days < 7 ? `${plural(days, 'day')} ago` : shortDate(value);
 }
 // A club's categories are saved in one text: "Software , AI," -> ['Software', 'AI'].
-export const splitCategories = value => String(value || '').split(',').map(part => part.trim()).filter(Boolean);
+export const splitCategories = value =>
+  String(value || '')
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean);
 // Cloudinary pictures in the width asked for (shared.js).
 export const image = (value, width) => (window.miuImage || String)(value, width);
 
@@ -51,14 +59,19 @@ export function activeComment(item) {
   if (item.status !== 'changes_requested') return null;
   const all = Array.isArray(item.commentHistory) ? item.commentHistory : [];
   // An old request may not say who returned it: then it is whoever wrote last, or the one who left a comment.
-  const role = item.editRequestedBy || all.at(-1)?.role
-    || (item.type === 'entry_permit' ? ['security', 'pr', 'english'] : ['english', 'pr']).find(name => item.comments?.[name]);
+  const role =
+    item.editRequestedBy ||
+    all.at(-1)?.role ||
+    (item.type === 'entry_permit' ? ['security', 'pr', 'english'] : ['english', 'pr']).find(name => item.comments?.[name]);
   const history = all.filter(entry => entry.role === role);
   if (history.length) {
     const latest = [...history].reverse().find(entry => !entry.deletedAt);
     return latest?.text ? { role, text: latest.text } : null;
   }
   if (item.hiddenCommentRoles?.includes(role)) return null;
-  const text = String(item.comments?.[role] || '').split('\n').filter(Boolean).at(-1);
+  const text = String(item.comments?.[role] || '')
+    .split('\n')
+    .filter(Boolean)
+    .at(-1);
   return text ? { role, text } : null;
 }

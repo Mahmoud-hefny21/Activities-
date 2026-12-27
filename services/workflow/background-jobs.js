@@ -13,12 +13,19 @@ async function publishDueScheduledContent() {
   try {
     await dynamicWorkflowEngine.publishDue();
     await scheduledUniversityPublisher().publishDue();
-  } finally { // a post that cannot be published must not hold back attendance
-    await require('../attendance/event-attendance-context').autoCheckOut({ AttendanceRecord, Club, UniversityContent, AttendanceActivityClosure });
+  } finally {
+    // a post that cannot be published must not hold back attendance
+    await require('../attendance/event-attendance-context').autoCheckOut({
+      AttendanceRecord,
+      Club,
+      UniversityContent,
+      AttendanceActivityClosure
+    });
   }
 }
 let universityPublisherForSchedule;
-const scheduledUniversityPublisher = () => (universityPublisherForSchedule ||= require('../content/university-content-admin').createUniversityPublisher(universityPublishingDeps));
+const scheduledUniversityPublisher = () =>
+  (universityPublisherForSchedule ||= require('../content/university-content-admin').createUniversityPublisher(universityPublishingDeps));
 let workflowMaintenanceRetryAt = 0;
 let workflowMaintenanceRetryDelay = 30000;
 let workflowConnectivityFailureLogged = false;
@@ -31,7 +38,7 @@ const workflowDeliveryTimer = setInterval(async () => {
   if (!site.dbReady || persistence.connection.readyState !== 1) {
     workflowMaintenanceRunning = true;
     try {
-      if (!await recoverSqlConnection()) throw Object.assign(new Error('SQL Server is unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
+      if (!(await recoverSqlConnection())) throw Object.assign(new Error('SQL Server is unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
       workflowMaintenanceRetryAt = 0;
       workflowMaintenanceRetryDelay = 30000;
       workflowConnectivityFailureLogged = false;
@@ -58,7 +65,8 @@ const workflowDeliveryTimer = setInterval(async () => {
       return;
     }
     const error = failure.reason;
-    const label = outcomes[0].status === 'rejected' ? 'Workflow notification delivery failed:' : 'Workflow reviewer availability check failed:';
+    const label =
+      outcomes[0].status === 'rejected' ? 'Workflow notification delivery failed:' : 'Workflow reviewer availability check failed:';
     if (isTransientDatabaseConnectivityError(error)) {
       workflowMaintenanceRetryAt = Date.now() + workflowMaintenanceRetryDelay;
       workflowMaintenanceRetryDelay = Math.min(workflowMaintenanceRetryDelay * 2, 5 * 60 * 1000);
@@ -76,9 +84,12 @@ workflowDeliveryTimer.unref();
 
 function registerScheduledPosts(app) {
   app.use((req, res, next) => {
-    if (req.method !== 'GET' || req.path.startsWith('/assets/') || !site.dbReady || Date.now() - scheduledPublishCheckAt < 30000) return next();
+    if (req.method !== 'GET' || req.path.startsWith('/assets/') || !site.dbReady || Date.now() - scheduledPublishCheckAt < 30000)
+      return next();
     scheduledPublishCheckAt = Date.now();
-    publishDueScheduledContent().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error))).finally(() => next());
+    publishDueScheduledContent()
+      .catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error)))
+      .finally(() => next());
   });
 }
 

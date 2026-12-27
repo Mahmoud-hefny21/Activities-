@@ -9,72 +9,124 @@ import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
 import { GraduatesPanel, StaffGraduates } from '../../components/graduates/staff-ui.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
 import { createPortal } from 'react-dom';
-import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, RequestsPanel, ReviewCard, StudentFeedbackPanel } from '../../components/shared/staff-dashboard.jsx';
-export const htmlProps = { "lang": "en" };
+import {
+  ApprovalHead,
+  approvalBodyProps,
+  ApprovalPage,
+  MenuItem,
+  MenuStart,
+  NumberCard,
+  OverviewPanel,
+  RequestsPanel,
+  ReviewCard,
+  StudentFeedbackPanel
+} from '../../components/shared/staff-dashboard.jsx';
+export const htmlProps = { lang: 'en' };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="Dean of Student Life Dashboard" styles={['pages/speaker-requests']} scripts={['cloudinary-upload']} />;
+export const Head = () => (
+  <ApprovalHead title="Dean of Student Life Dashboard" styles={['pages/speaker-requests']} scripts={['cloudinary-upload']} />
+);
 
 export function Body() {
   return (
-    <ApprovalPage heading="Dean of Student Life dashboard" scope="dean" label="Dean of Student Life dashboard" brand="Dean of Student Life" brandNote="Final approval"
-      menu={<>
-        <MenuStart requests="Pending requests" />
-        <h3>CLUB OPERATIONS</h3>
-        <MenuItem panel="addClubPanel">Add a club</MenuItem>
-        <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
-        <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
-        <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance lists</MenuItem>
-        <MenuItem id="graduateStudentsNav" panel="graduateStudentsPanel">Graduate Students</MenuItem>
-        <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">Student feedback</MenuItem>
-        <h3>REQUESTS</h3>
-        <MenuItem id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="" panel="statusOverviewDialog">Entry permits</MenuItem>
-        <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">All requests</MenuItem>
-        <h3>SPEAKERS</h3>
-        <MenuItem panel="speakerReviewPanel">External speaker requests</MenuItem>
-        <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
-      </>}
-      dialogs={<>
-        <RequestDialog>
-          <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to Public Relations</button>
-          <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
-            Send back to English
-          </button>
-          <button id="returnToSecurityBtn" className="return-review" type="button" hidden>
-            Send back to Security Office
-          </button>
-          <button id="deleteRequestBtn" className="delete-request" type="button" hidden>Delete</button>
-        </RequestDialog>
-        <AttachmentPreviewDialog />
-        <StatusOverviewDialog />
-        <dialog id="reviewHistoryDialog" className="review-history-dialog" aria-labelledby="reviewHistoryTitle">
-          <div className="review-history-inner">
-            <div className="request-dialog-head review-history-head">
-              <div>
-                <div className="committee-label">FULL REVIEW AUDIT</div>
-                <h2 id="reviewHistoryTitle">Review all edits</h2>
+    <ApprovalPage
+      heading="Dean of Student Life dashboard"
+      scope="dean"
+      label="Dean of Student Life dashboard"
+      brand="Dean of Student Life"
+      brandNote="Final approval"
+      menu={
+        <>
+          <MenuStart requests="Pending requests" />
+          <h3>CLUB OPERATIONS</h3>
+          <MenuItem panel="addClubPanel">Add a club</MenuItem>
+          <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
+          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">
+            Event attendance
+          </MenuItem>
+          <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">
+            Attendance lists
+          </MenuItem>
+          <MenuItem id="graduateStudentsNav" panel="graduateStudentsPanel">
+            Graduate Students
+          </MenuItem>
+          <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">
+            Student feedback
+          </MenuItem>
+          <h3>REQUESTS</h3>
+          <MenuItem
+            id="openEntryPermitStatusBtn"
+            data-status-mode="entry_permits"
+            data-entry-permit-overview=""
+            panel="statusOverviewDialog"
+          >
+            Entry permits
+          </MenuItem>
+          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">
+            All requests
+          </MenuItem>
+          <h3>SPEAKERS</h3>
+          <MenuItem panel="speakerReviewPanel">External speaker requests</MenuItem>
+          <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
+        </>
+      }
+      dialogs={
+        <>
+          <RequestDialog>
+            <button id="returnToPrBtn" className="return-review" type="button" hidden>
+              Send back to Public Relations
+            </button>
+            <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
+              Send back to English
+            </button>
+            <button id="returnToSecurityBtn" className="return-review" type="button" hidden>
+              Send back to Security Office
+            </button>
+            <button id="deleteRequestBtn" className="delete-request" type="button" hidden>
+              Delete
+            </button>
+          </RequestDialog>
+          <AttachmentPreviewDialog />
+          <StatusOverviewDialog />
+          <dialog id="reviewHistoryDialog" className="review-history-dialog" aria-labelledby="reviewHistoryTitle">
+            <div className="review-history-inner">
+              <div className="request-dialog-head review-history-head">
+                <div>
+                  <div className="committee-label">FULL REVIEW AUDIT</div>
+                  <h2 id="reviewHistoryTitle">Review all edits</h2>
+                </div>
+                <button
+                  type="button"
+                  id="closeReviewHistoryXBtn"
+                  className="request-dialog-close"
+                  aria-label="Close review history"
+                  data-close-dialog="reviewHistoryDialog"
+                >
+                  ×
+                </button>
               </div>
-              <button type="button" id="closeReviewHistoryXBtn" className="request-dialog-close" aria-label="Close review history" data-close-dialog="reviewHistoryDialog">
-                ×
-              </button>
+              <div id="reviewHistoryList" className="review-history-list" aria-live="polite"></div>
+              <section id="historyReturnPanel" className="history-return-panel" hidden>
+                <h3 id="historyReturnTitle">Return event to committee</h3>
+                <p id="historyReturnHelp">Why is it returned? The club is notified.</p>
+                <textarea id="historyReturnComment" maxLength="2000" placeholder="Explain what needs to be reviewed" />
+                <div className="dialog-actions">
+                  <button type="button" id="cancelHistoryReturnBtn">
+                    Cancel
+                  </button>
+                  <button type="button" id="submitHistoryReturnBtn" className="return-review">
+                    Send back
+                  </button>
+                </div>
+              </section>
             </div>
-            <div id="reviewHistoryList" className="review-history-list" aria-live="polite"></div>
-            <section id="historyReturnPanel" className="history-return-panel" hidden>
-              <h3 id="historyReturnTitle">Return event to committee</h3>
-              <p id="historyReturnHelp">
-                Why is it returned? The club is notified.
-              </p>
-              <textarea id="historyReturnComment" maxLength="2000" placeholder="Explain what needs to be reviewed" />
-              <div className="dialog-actions">
-                <button type="button" id="cancelHistoryReturnBtn">Cancel</button>
-                <button type="button" id="submitHistoryReturnBtn" className="return-review">Send back</button>
-              </div>
-            </section>
-          </div>
-        </dialog>
-        <AttendanceReviewDialog title="Attendance lists" note="Approval flow: Public Relations → Student Support Office (final)." />
-        <CommitteeAttendancePanel />
-      </>}>
+          </dialog>
+          <AttendanceReviewDialog title="Attendance lists" note="Approval flow: Public Relations → Student Support Office (final)." />
+          <CommitteeAttendancePanel />
+        </>
+      }
+    >
       <ReviewCard title="Dean of Student Life" note="Final decision on club requests.">
         <OverviewPanel columns="4">
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
@@ -86,7 +138,12 @@ export function Body() {
         <StudentFeedbackPanel />
         <GraduatesPanel />
         <AddClubPanel />
-        <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
+        <section
+          id="speakerReviewPanel"
+          className="committee-inline-panel speaker-dashboard-panel"
+          hidden
+          aria-labelledby="speakerReviewTitle"
+        >
           <SpeakerLinkPanel id="deanSpeakerInviteSection">
             <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
           </SpeakerLinkPanel>
@@ -112,7 +169,9 @@ export function Body() {
                   <option value="changes_requested">Changes requested</option>
                 </select>
               </label>
-              <button id="speakerReviewExport" className="secondary-btn" type="button" disabled>Export Excel</button>
+              <button id="speakerReviewExport" className="secondary-btn" type="button" disabled>
+                Export Excel
+              </button>
             </div>
             <div id="speakerReviewList" className="speaker-request-list" aria-live="polite"></div>
           </div>
@@ -127,8 +186,21 @@ export function Body() {
 export function App() {
   return (
     <>
-      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview /><StaffGraduates /><AddClub />
-      {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="speakerReviewPanel" />, document.getElementById('deanSpeakerInvitePanel'))}
+      <CommitteeReview />
+      <AttendanceApprovals />
+      <CommitteeAttendance />
+      <SpeakerReview />
+      <FeedbackReview />
+      <StaffGraduates />
+      <AddClub />
+      {createPortal(
+        <SpeakerInvitations
+          base="/api/dean/speaker-invites"
+          setupClassName="speaker-form-actions speaker-invite-setup-actions"
+          lazyPanel="speakerReviewPanel"
+        />,
+        document.getElementById('deanSpeakerInvitePanel')
+      )}
     </>
   );
 }

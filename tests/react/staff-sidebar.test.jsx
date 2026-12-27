@@ -27,7 +27,9 @@ test('staff sidebar groups existing controls and preserves their clicks and badg
   reports.href = '/pages/report-downloads.html?type=reports';
   reports.className = 'committee-sidebar-link';
   reports.textContent = 'Event reports';
-  await act(async () => { sidebar.append(reports); });
+  await act(async () => {
+    sidebar.append(reports);
+  });
   await waitFor(() => expect(reports.querySelector('.sidebar-label')?.textContent).toBe('Event reports'));
 });
 
@@ -43,16 +45,30 @@ test('approval dashboards merge related tools into one entry with tabs and a sum
   expect(container.querySelector('.staff-tabs')).toBeNull();
 
   // "All requests" repeats what Pending requests counts, so only the pending number is shown.
-  const setBadge = (item, count) => { const badge = item.querySelector('[data-unread-badge]'); badge.hidden = false; badge.textContent = count; };
-  await act(async () => { setBadge(pending, '2'); setBadge(all, '9'); });
+  const setBadge = (item, count) => {
+    const badge = item.querySelector('[data-unread-badge]');
+    badge.hidden = false;
+    badge.textContent = count;
+  };
+  await act(async () => {
+    setBadge(pending, '2');
+    setBadge(all, '9');
+  });
   await waitFor(() => expect(section.querySelector('[data-unread-badge]').textContent).toBe('2'));
 
   // The section opens its first tool through that tool's own click, and never reaches the sidebar itself.
-  const click = vi.fn(event => { event.preventDefault(); pending.classList.add('is-active'); });
+  const click = vi.fn(event => {
+    event.preventDefault();
+    pending.classList.add('is-active');
+  });
   const onSidebar = vi.fn();
   pending.addEventListener('click', click);
-  sidebar.addEventListener('click', event => { if (event.target.closest('.staff-section-link')) onSidebar(); });
-  await act(async () => { fireEvent.click(section); });
+  sidebar.addEventListener('click', event => {
+    if (event.target.closest('.staff-section-link')) onSidebar();
+  });
+  await act(async () => {
+    fireEvent.click(section);
+  });
   expect(click).toHaveBeenCalledOnce();
   expect(onSidebar).not.toHaveBeenCalled();
   await waitFor(() => expect(container.querySelector('.staff-tabs [aria-current]')?.textContent).toBe('Pending requests2'));
@@ -69,5 +85,8 @@ test('the MIU Events sidebar uses the same merged sections as the approval dashb
   render(<StaffSidebar />);
   const events = [...container.querySelectorAll('.staff-section-link')].find(item => item.textContent.startsWith('Events'));
   expect(events.hidden).toBe(false);
-  expect([...container.querySelectorAll('.is-in-section')].map(item => item.textContent.trim())).toEqual(['MIU events & posts', 'Registrations']);
+  expect([...container.querySelectorAll('.is-in-section')].map(item => item.textContent.trim())).toEqual([
+    'MIU events & posts',
+    'Registrations'
+  ]);
 });

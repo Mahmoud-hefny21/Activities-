@@ -12,13 +12,19 @@ afterEach(closeAdmin);
 
 it('draws the club import once and offers to undo the latest one after a question', async () => {
   const entry = { importId: 'i1', available: true, imported: 2, created: 1, updated: 1, source: { fileName: 'clubs.xlsx' } };
-  const { host, writes, view } = await openAdmin('excel-review', { [LATEST]: entry, 'POST /api/admin/clubs/import/undo': { message: 'The import was undone.' } }, <ClubImport />);
+  const { host, writes, view } = await openAdmin(
+    'excel-review',
+    { [LATEST]: entry, 'POST /api/admin/clubs/import/undo': { message: 'The import was undone.' } },
+    <ClubImport />
+  );
   expect(host.querySelectorAll('#excelReviewFile')).toHaveLength(1);
   const undo = [...host.querySelectorAll('button')].find(button => text(button) === 'Undo latest import');
   window.miuConfirmAction.mockResolvedValueOnce(false);
-  await act(async () => undo.click()); await settle();
+  await act(async () => undo.click());
+  await settle();
   expect(writes()).toHaveLength(0);
-  await act(async () => undo.click()); await settle();
+  await act(async () => undo.click());
+  await settle();
   expect(window.miuConfirmAction.mock.calls.at(-1)[0]).toMatchObject({ title: 'Undo this import?', danger: true });
   expect(writes()[0].body).toEqual({ importId: 'i1' });
   expect(text(host.querySelector('#excelReviewStatus'))).toBe('The import was undone.');
@@ -34,14 +40,20 @@ it('says when the latest import belongs to another server', async () => {
 it('asks before new data replaces a chosen members file', async () => {
   const { host, container } = await openAdmin('member-import', { '/api/': {} }, <MemberImport />);
   Object.defineProperty(host.querySelector('#memberImportFile'), 'files', { value: [{ name: 'members.xlsx' }] });
-  await act(async () => { render(<AdminShell tool="member-import" native={false} />, { container: container.querySelector('#adminShell') }); });
-  await act(async () => container.querySelector('#adminNavRefresh').click()); await settle();
+  await act(async () => {
+    render(<AdminShell tool="member-import" native={false} />, { container: container.querySelector('#adminShell') });
+  });
+  await act(async () => container.querySelector('#adminNavRefresh').click());
+  await settle();
   expect(text(document.querySelector('.ad-confirm h2'))).toBe('Load the latest data?');
 });
 
 it('draws a shared tool again when its data changed', async () => {
   let drawn = 0;
-  const Tool = () => { drawn += 1; return <p>{drawn}</p>; };
+  const Tool = () => {
+    drawn += 1;
+    return <p>{drawn}</p>;
+  };
   await openAdmin('workflows', {}, <Redrawn Tool={Tool} />);
   const before = drawn;
   await act(async () => window.dispatchEvent(new Event('admin:embedded-reload')));

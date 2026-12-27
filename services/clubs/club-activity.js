@@ -6,7 +6,7 @@ function activityId(item, itemType, index) {
 }
 function findActivity(club, itemType, eventRequestId) {
   const items = (itemType === 'event' ? club?.events : club?.booths) || [];
-  if (eventRequestId > 0) return items.find((item) => Number(item.requestId) === eventRequestId);
+  if (eventRequestId > 0) return items.find(item => Number(item.requestId) === eventRequestId);
   const legacy = items[-eventRequestId - (itemType === 'booth' ? 1_000_000 : 0) - 1];
   return legacy?.requestId ? null : legacy;
 }

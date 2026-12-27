@@ -4,8 +4,14 @@
 const { headPermissions } = require('../clubs/head-permissions');
 const { isItCommittee, isMediaHead } = require('../clubs/committee-match');
 const isItHead = role => role.role === 'head' && isItCommittee(role.committee);
-const given = (...keys) => role => role.role === 'head' && keys.some(key => role.permissions?.includes(key));
-const anyOf = (...names) => role => names.includes(role.role);
+const given =
+  (...keys) =>
+  role =>
+    role.role === 'head' && keys.some(key => role.permissions?.includes(key));
+const anyOf =
+  (...names) =>
+  role =>
+    names.includes(role.role);
 
 const ROLE_DASHBOARDS = {
   '/dashboards/dean-dashboard.html': anyOf('dean'),
@@ -16,10 +22,17 @@ const ROLE_DASHBOARDS = {
   '/dashboards/supervisor-dashboard.html': anyOf('supervisor'),
   '/dashboards/miu-events-dashboard.html': anyOf('miu_events'),
   '/pages/event-reports.html': role => anyOf('president', 'vice_president', 'supervisor')(role) || given('events')(role),
-  '/pages/post-event-reports.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role) || given('events')(role),
-  '/pages/report-downloads.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('events', 'attendance')(role),
+  '/pages/post-event-reports.html': role =>
+    anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role) || given('events')(role),
+  '/pages/report-downloads.html': role =>
+    anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) ||
+    isItHead(role) ||
+    given('events', 'attendance')(role),
   // Everyone else who scans was given one event: the server looks up that task (mayScanAnEvent in page-guards.js).
-  '/pages/attendance-scanner.html': role => anyOf('software_development', 'president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('attendance')(role),
+  '/pages/attendance-scanner.html': role =>
+    anyOf('software_development', 'president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) ||
+    isItHead(role) ||
+    given('attendance')(role),
   // Club content forms: the club's president, vice president and committee heads (each API narrows it further).
   '/pages/club-content.html': anyOf('president', 'vice_president', 'head'),
   '/pages/year-plan.html': role => anyOf('president', 'vice_president')(role) || given('events')(role),
@@ -44,9 +57,10 @@ function pageRule(path, query = {}) {
 // several roles can open any of their own dashboards.
 function heldRoles(account, assignments = []) {
   if (!account) return [];
-  return [{ role: account.role, committee: account.committee || '', permissions: headPermissions(account) },
-    ...assignments.map(item => ({ role: item.role, committee: item.committee || '', permissions: item.permissions || [] }))]
-    .filter(item => item.role);
+  return [
+    { role: account.role, committee: account.committee || '', permissions: headPermissions(account) },
+    ...assignments.map(item => ({ role: item.role, committee: item.committee || '', permissions: item.permissions || [] }))
+  ].filter(item => item.role);
 }
 
 // true: open it; false: deny; null: not a staff page.

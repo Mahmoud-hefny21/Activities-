@@ -29,18 +29,20 @@ export function rememberMyForm(id, token) {
 }
 
 export async function loadMyForms(state) {
-  const storedResults = await Promise.all(getStoredMyForms().map(async entry => {
-    try {
-      const response = await fetch('/api/my-forms/' + encodeURIComponent(entry.id), {
-        headers: { Authorization: 'Bearer ' + entry.token },
-        cache: 'no-store'
-      });
-      if (!response.ok) return null;
-      return { ...entry, ...await response.json() };
-    } catch {
-      return null;
-    }
-  }));
+  const storedResults = await Promise.all(
+    getStoredMyForms().map(async entry => {
+      try {
+        const response = await fetch('/api/my-forms/' + encodeURIComponent(entry.id), {
+          headers: { Authorization: 'Bearer ' + entry.token },
+          cache: 'no-store'
+        });
+        if (!response.ok) return null;
+        return { ...entry, ...(await response.json()) };
+      } catch {
+        return null;
+      }
+    })
+  );
   const formsById = new Map(storedResults.filter(Boolean).map(item => [Number(item.id), item]));
   try {
     const response = await fetch('/api/student/my-forms', { cache: 'no-store' });
@@ -70,7 +72,7 @@ export async function loadMyForms(state) {
 
 async function removeMyForm(item, state) {
   const club = state.clubs.find(entry => entry.id === item.application.clubId);
-  if (!await confirmAction('Remove your application to ' + (club?.name || 'this club') + '?')) return;
+  if (!(await confirmAction('Remove your application to ' + (club?.name || 'this club') + '?'))) return;
   const response = await fetch('/api/my-forms/' + encodeURIComponent(item.id), {
     method: 'DELETE',
     headers: item.token ? { Authorization: 'Bearer ' + item.token } : {}
@@ -89,20 +91,33 @@ async function removeMyForm(item, state) {
 function MyFormCard({ record, state }) {
   const { item, club, logo } = record;
   const app = item.application;
-  const status = app.status === 'pending' && app.interviewed ? 'processing' : (app.status || 'pending');
-  return <article className="my-form-card">
-    <div className="my-form-summary">
-      <img className="my-form-logo" alt="" loading="lazy" src={String(logo)} />
-      <div className="my-form-copy"><h3>{String(club?.name || 'Club')}</h3><p>{String(app.committee || 'Committee')}</p></div>
-      <span className={'my-form-status is-' + status}>{statusLabels[status] || 'Pending'}</span>
-    </div>
-    <div className="my-form-actions">
-      {item.canEdit ? <>
-        <button type="button" className="secondary-btn" onClick={() => startEditingMyForm(item)}>Edit form</button>
-        <button type="button" className="delete-btn" onClick={() => removeMyForm(item, state)}>Remove form</button>
-      </> : <span className="my-form-locked">Editing is closed</span>}
-    </div>
-  </article>;
+  const status = app.status === 'pending' && app.interviewed ? 'processing' : app.status || 'pending';
+  return (
+    <article className="my-form-card">
+      <div className="my-form-summary">
+        <img className="my-form-logo" alt="" loading="lazy" src={String(logo)} />
+        <div className="my-form-copy">
+          <h3>{String(club?.name || 'Club')}</h3>
+          <p>{String(app.committee || 'Committee')}</p>
+        </div>
+        <span className={'my-form-status is-' + status}>{statusLabels[status] || 'Pending'}</span>
+      </div>
+      <div className="my-form-actions">
+        {item.canEdit ? (
+          <>
+            <button type="button" className="secondary-btn" onClick={() => startEditingMyForm(item)}>
+              Edit form
+            </button>
+            <button type="button" className="delete-btn" onClick={() => removeMyForm(item, state)}>
+              Remove form
+            </button>
+          </>
+        ) : (
+          <span className="my-form-locked">Editing is closed</span>
+        )}
+      </div>
+    </article>
+  );
 }
 
 const countIds = ['studentDashboardApplicationCount', 'studentSidebarApplicationCount'];
@@ -135,11 +150,20 @@ export function MyForms() {
     };
   }, [state]);
 
-  return <>
-    {forms && countIds.map(id => countPortal(id, forms.length))}
-    {forms && list && createPortal(forms.length
-      ? forms.map(record => <MyFormCard key={record.item.id} record={record} state={state} />)
-      : <div className="empty my-forms-empty">No applications yet.</div>, list)}
-    {feedback && message && createPortal(String(feedback.message), message)}
-  </>;
+  return (
+    <>
+      {forms && countIds.map(id => countPortal(id, forms.length))}
+      {forms &&
+        list &&
+        createPortal(
+          forms.length ? (
+            forms.map(record => <MyFormCard key={record.item.id} record={record} state={state} />)
+          ) : (
+            <div className="empty my-forms-empty">No applications yet.</div>
+          ),
+          list
+        )}
+      {feedback && message && createPortal(String(feedback.message), message)}
+    </>
+  );
 }

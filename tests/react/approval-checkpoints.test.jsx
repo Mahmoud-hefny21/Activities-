@@ -4,7 +4,11 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { holdCheckpointSpace, loadClubReviewNotifications } from '../../client/components/club-dashboard/approval-checkpoints.jsx';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
 
 test('club workflow checkpoints preserve permit routes, attendance, history and sync errors', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
@@ -14,17 +18,29 @@ test('club workflow checkpoints preserve permit routes, attendance, history and 
   const history = get('approvalCheckpointMoreList');
   const historyDialog = get('approvalCheckpointMoreDialog');
   const permit = {
-    id: 7, type: 'entry_permit', title: 'Club entry', status: 'pending_pr', updatedAt: '2035-07-15',
-    workflowHistory: [{ role: 'security', action: 'approve', createdAt: '2035-07-14' },
-      { id: 13, role: 'pr', action: 'comment', comment: 'Confirmed', createdAt: '2035-07-15' }]
+    id: 7,
+    type: 'entry_permit',
+    title: 'Club entry',
+    status: 'pending_pr',
+    updatedAt: '2035-07-15',
+    workflowHistory: [
+      { role: 'security', action: 'approve', createdAt: '2035-07-14' },
+      { id: 13, role: 'pr', action: 'comment', comment: 'Confirmed', createdAt: '2035-07-15' }
+    ]
   };
   const completed = { id: 8, type: 'event', title: 'Old event', status: 'published', date: '2020-01-01' };
-  const records = [{ itemType: 'event', eventRequestId: 9, eventTitle: 'Workshop', eventDate: '2035-07-01', approvalStatus: 'pending_sso' }];
+  const records = [
+    { itemType: 'event', eventRequestId: 9, eventTitle: 'Workshop', eventDate: '2035-07-01', approvalStatus: 'pending_sso' }
+  ];
   const ok = response => ({ ok: true, json: async () => response });
-  const fetch = vi.fn()
-    .mockResolvedValueOnce(ok([permit, completed])).mockResolvedValueOnce(ok(records))
-    .mockResolvedValueOnce(ok([])).mockResolvedValueOnce(ok([]))
-    .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Offline' }) }).mockResolvedValueOnce(ok([]));
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(ok([permit, completed]))
+    .mockResolvedValueOnce(ok(records))
+    .mockResolvedValueOnce(ok([]))
+    .mockResolvedValueOnce(ok([]))
+    .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Offline' }) })
+    .mockResolvedValueOnce(ok([]));
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('state', { clubAccount: { id: 1, role: 'president' } });
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
@@ -48,7 +64,9 @@ test('club workflow checkpoints preserve permit routes, attendance, history and 
   expect(panel.classList.contains('hidden')).toBe(false);
   expect(history.textContent).toContain('Could not sync request history');
   expect(get('approvalCheckpointStatus').title).toBe('Offline');
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(Array.from({ length: 3 }, () => ['/api/club/content', '/api/club/attendance-records']).flat());
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(
+    Array.from({ length: 3 }, () => ['/api/club/content', '/api/club/attendance-records']).flat()
+  );
 });
 
 test('an empty dashboard shows the panel again for attendance or request history, only for club owners', async () => {
@@ -81,7 +99,7 @@ test('an empty dashboard shows the panel again for attendance or request history
   expect(panel.classList.contains('hidden')).toBe(true);
 });
 
-test('a refresh holds the strip\'s last height until the requests arrive, and nothing for a club without requests', async () => {
+test("a refresh holds the strip's last height until the requests arrive, and nothing for a club without requests", async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const panel = container.querySelector('#approvalCheckpointPanel');
   Object.defineProperty(panel, 'offsetHeight', { value: 204 });

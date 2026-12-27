@@ -11,41 +11,108 @@ const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const sameDay = (date, year, month, day) => date.getFullYear() === year && date.getMonth() === month && date.getDate() === day;
 
 export function CalendarMonth({ month, popup = false }) {
-  if (month.prompt) return <p className="calendar-month-prompt" role={month.error || popup ? 'status' : undefined}>{month.prompt}</p>;
+  if (month.prompt)
+    return (
+      <p className="calendar-month-prompt" role={month.error || popup ? 'status' : undefined}>
+        {month.prompt}
+      </p>
+    );
 
   const { year, monthIndex, monthDate, days, selected, shift, select, showDay } = month;
-  return <>
-    <div className="calendar-month-filter">
-      <button type="button" {...{ [popup ? 'data-shift' : 'data-calendar-shift']: '-1' }} aria-label="Previous month" onClick={() => shift(-1)}>{'\u2039'}</button>
-      <strong aria-live="polite">{monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong>
-      <button type="button" {...{ [popup ? 'data-shift' : 'data-calendar-shift']: '1' }} aria-label="Next month" onClick={() => shift(1)}>{'\u203a'}</button>
-    </div>
-    <div className="calendar-week">{weekdays.map(day => <span key={day}>{day}</span>)}</div>
-    <div className="calendar-days">
-      {Array.from({ length: monthDate.getDay() }, (_, index) => <span key={'blank-' + index} />)}
-      {days.map(({ day, events }) => <div className={'calendar-day' + (selected === day ? ' is-selected' : '')} key={day} data-day={day}>
-        <strong>{String(day)}</strong>
-        {events.map(({ event, index, picture, title }, position) => <button type="button" key={index}
-          className={'calendar-event' + (position >= 1 ? ' extra' : '')} data-idx={index} data-day={day} title={title}
-          onClick={() => select(event, events.map(row => row.event), day)}>
-          {picture?.src ? <img className={picture.isLogo ? 'university-brand-image' : ''} src={String(picture.src)} alt="" loading="lazy" decoding="async" /> : null}
-          {title}
-        </button>)}
-        {events.length > 1 ? <button type="button" className="calendar-more" data-day={popup ? day : undefined} data-more={events.length - 1} aria-expanded="false"
-          onClick={() => showDay(events.map(row => row.event), year, monthIndex, day)}>See {events.length - 1} more</button> : null}
-      </div>)}
-    </div>
-  </>;
+  return (
+    <>
+      <div className="calendar-month-filter">
+        <button
+          type="button"
+          {...{ [popup ? 'data-shift' : 'data-calendar-shift']: '-1' }}
+          aria-label="Previous month"
+          onClick={() => shift(-1)}
+        >
+          {'\u2039'}
+        </button>
+        <strong aria-live="polite">{monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong>
+        <button type="button" {...{ [popup ? 'data-shift' : 'data-calendar-shift']: '1' }} aria-label="Next month" onClick={() => shift(1)}>
+          {'\u203a'}
+        </button>
+      </div>
+      <div className="calendar-week">
+        {weekdays.map(day => (
+          <span key={day}>{day}</span>
+        ))}
+      </div>
+      <div className="calendar-days">
+        {Array.from({ length: monthDate.getDay() }, (_, index) => (
+          <span key={'blank-' + index} />
+        ))}
+        {days.map(({ day, events }) => (
+          <div className={'calendar-day' + (selected === day ? ' is-selected' : '')} key={day} data-day={day}>
+            <strong>{String(day)}</strong>
+            {events.map(({ event, index, picture, title }, position) => (
+              <button
+                type="button"
+                key={index}
+                className={'calendar-event' + (position >= 1 ? ' extra' : '')}
+                data-idx={index}
+                data-day={day}
+                title={title}
+                onClick={() =>
+                  select(
+                    event,
+                    events.map(row => row.event),
+                    day
+                  )
+                }
+              >
+                {picture?.src ? (
+                  <img
+                    className={picture.isLogo ? 'university-brand-image' : ''}
+                    src={String(picture.src)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
+                {title}
+              </button>
+            ))}
+            {events.length > 1 ? (
+              <button
+                type="button"
+                className="calendar-more"
+                data-day={popup ? day : undefined}
+                data-more={events.length - 1}
+                aria-expanded="false"
+                onClick={() =>
+                  showDay(
+                    events.map(row => row.event),
+                    year,
+                    monthIndex,
+                    day
+                  )
+                }
+              >
+                See {events.length - 1} more
+              </button>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function DayEvent({ row, onOpen }) {
   const [failed, setFailed] = useState(false);
   const { event, image, meta } = row;
-  return <button type="button" className={'calendar-day-event-option' + (event.yearPlan ? ' is-year-plan' : '')}
-    onClick={() => onOpen(event)}>
-    {image && !failed ? <img src={String(image)} alt="" onError={() => setFailed(true)} /> : null}
-    <span className="calendar-day-event-copy"><strong>{String(event.title || 'Event')}</strong><span>{meta}</span></span>
-  </button>;
+  return (
+    <button type="button" className={'calendar-day-event-option' + (event.yearPlan ? ' is-year-plan' : '')} onClick={() => onOpen(event)}>
+      {image && !failed ? <img src={String(image)} alt="" onError={() => setFailed(true)} /> : null}
+      <span className="calendar-day-event-copy">
+        <strong>{String(event.title || 'Event')}</strong>
+        <span>{meta}</span>
+      </span>
+    </button>
+  );
 }
 
 export function HomeCalendar() {
@@ -57,10 +124,18 @@ export function HomeCalendar() {
     if (month?.scrollToDay) grid?.querySelector(`[data-day="${month.selected}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [grid, month]);
 
-  return <>
-    {grid && month && createPortal(<CalendarMonth month={month} />, grid, 'month-' + month.revision)}
-    {list && day && createPortal(day.rows.map((row, index) => <DayEvent key={index} row={row} onOpen={day.onOpen} />), list, 'day-' + day.revision)}
-  </>;
+  return (
+    <>
+      {grid && month && createPortal(<CalendarMonth month={month} />, grid, 'month-' + month.revision)}
+      {list &&
+        day &&
+        createPortal(
+          day.rows.map((row, index) => <DayEvent key={index} row={row} onOpen={day.onOpen} />),
+          list,
+          'day-' + day.revision
+        )}
+    </>
+  );
 }
 
 export function initializeHomeCalendar() {
@@ -72,10 +147,13 @@ export function initializeHomeCalendar() {
   const dayEventsTitle = document.getElementById('calendarDayEventsTitle');
   const dayEventsList = document.getElementById('calendarDayEventsList');
   const dayEventsClose = document.getElementById('calendarDayEventsClose');
-  let selectedCalendarDay = null, calendarYear = new Date().getFullYear(), calendarMonth = new Date().getMonth();
+  let selectedCalendarDay = null,
+    calendarYear = new Date().getFullYear(),
+    calendarMonth = new Date().getMonth();
   // When set, the calendar shows one club: its events plus its approved year plan.
   let calendarClub = null;
-  let monthRevision = 0, dayRevision = 0;
+  let monthRevision = 0,
+    dayRevision = 0;
   const openCalendar = async (options = {}) => {
     calendarClub = options?.club ? { club: options.club, plan: Array.isArray(options.plan) ? options.plan : [] } : null;
     window.MiuUI.modals.open(calendarModal);
@@ -88,18 +166,22 @@ export function initializeHomeCalendar() {
       if (calendarClub) {
         // Open on this month if the club has something in it, otherwise on its next activity.
         const startOfMonth = start.getTime();
-        const dates = getCalendarEvents().map((event) => event.parsed).sort((a, b) => a - b);
-        const thisMonth = dates.some((date) => date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth());
-        const upcoming = dates.find((date) => date.getTime() >= startOfMonth) || dates[dates.length - 1];
+        const dates = getCalendarEvents()
+          .map(event => event.parsed)
+          .sort((a, b) => a - b);
+        const thisMonth = dates.some(date => date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth());
+        const upcoming = dates.find(date => date.getTime() >= startOfMonth) || dates[dates.length - 1];
         if (!thisMonth && upcoming) start = upcoming;
       }
       renderCalendar(start.getFullYear(), start.getMonth());
     } catch {
-      publish({ month: { prompt: 'Events could not be loaded. Close the calendar and try again.', error: true, revision: ++monthRevision } });
+      publish({
+        month: { prompt: 'Events could not be loaded. Close the calendar and try again.', error: true, revision: ++monthRevision }
+      });
     }
   };
 
-  const parseDate = (value) => {
+  const parseDate = value => {
     // Plain YYYY-MM-DD dates are calendar days, not UTC instants.
     const plain = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const d = plain ? new Date(+plain[1], +plain[2] - 1, +plain[3]) : new Date(value);
@@ -107,10 +189,12 @@ export function initializeHomeCalendar() {
   };
 
   function getCalendarEvents() {
-    const all = getAllEvents().map((event) => ({ ...event, parsed: parseDate(event.date) })).filter((event) => event.parsed);
+    const all = getAllEvents()
+      .map(event => ({ ...event, parsed: parseDate(event.date) }))
+      .filter(event => event.parsed);
     if (!calendarClub) return all;
     const { club, plan } = calendarClub;
-    const planDays = plan.flatMap((entry) => {
+    const planDays = plan.flatMap(entry => {
       const first = parseDate(entry.date);
       if (!first) return [];
       const last = parseDate(entry.endDate) || first;
@@ -120,7 +204,7 @@ export function initializeHomeCalendar() {
       }
       return days;
     });
-    return [...all.filter((event) => Number(event.clubId) === Number(club.id)), ...planDays];
+    return [...all.filter(event => Number(event.clubId) === Number(club.id)), ...planDays];
   }
 
   function yearPlanDetail(event) {
@@ -136,19 +220,29 @@ export function initializeHomeCalendar() {
     if (!dayEventsModal || !dayEventsTitle || !dayEventsList) return;
     const date = new Date(year, month, day);
     dayEventsTitle.textContent = date.toLocaleDateString('en-US', {
-      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
     });
     const rows = dayEvents.map(event => ({
       event,
       image: event.yearPlan ? event.image || event.clubImage : window.miuEventPictures(event, 160)[0]?.src,
-      meta: event.yearPlan ? yearPlanDetail(event)
+      meta: event.yearPlan
+        ? yearPlanDetail(event)
         : [event.clubName, window.formatSiteTime(event.time), event.location].filter(Boolean).join(' \u00b7 ')
     }));
-    publish({ day: { rows, revision: ++dayRevision, onOpen: event => {
-      if (event.yearPlan) return;
-      closeDayEventsModal();
-      if (typeof window.openEventModal === 'function') window.openEventModal(event);
-    } } });
+    publish({
+      day: {
+        rows,
+        revision: ++dayRevision,
+        onOpen: event => {
+          if (event.yearPlan) return;
+          closeDayEventsModal();
+          if (typeof window.openEventModal === 'function') window.openEventModal(event);
+        }
+      }
+    });
     dayEventsModal.classList.remove('hidden');
     document.body.classList.add('modal-open');
     dayEventsClose?.focus();
@@ -181,12 +275,24 @@ export function initializeHomeCalendar() {
       if (event.yearPlan) openDayEventsModal(dayEvents, year, month, day);
       else if (typeof window.openEventModal === 'function') window.openEventModal(event);
     };
-    publish({ month: { year, monthIndex: month, monthDate, days, selected: selectedCalendarDay,
-      shift, select, showDay: openDayEventsModal, scrollToDay: scrollToDay && selectedCalendarDay, revision: ++monthRevision } });
+    publish({
+      month: {
+        year,
+        monthIndex: month,
+        monthDate,
+        days,
+        selected: selectedCalendarDay,
+        shift,
+        select,
+        showDay: openDayEventsModal,
+        scrollToDay: scrollToDay && selectedCalendarDay,
+        revision: ++monthRevision
+      }
+    });
   }
 
   if (calendarButton) calendarButton.addEventListener('click', openCalendar);
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', event => {
     if (event.target.closest('a[href="/#calendar"]') && (location.pathname === '/' || location.pathname === '/index.html')) {
       event.preventDefault();
       openCalendar();
@@ -197,13 +303,16 @@ export function initializeHomeCalendar() {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
   if (calendarClose) calendarClose.addEventListener('click', () => window.MiuUI.modals.close(calendarModal));
-  if (calendarModal) calendarModal.addEventListener('click', (event) => { if (event.target === calendarModal) window.MiuUI.modals.close(calendarModal); });
+  if (calendarModal)
+    calendarModal.addEventListener('click', event => {
+      if (event.target === calendarModal) window.MiuUI.modals.close(calendarModal);
+    });
   if (dayEventsClose) dayEventsClose.addEventListener('click', closeDayEventsModal);
   if (dayEventsModal) {
-    dayEventsModal.addEventListener('click', (event) => {
+    dayEventsModal.addEventListener('click', event => {
       if (event.target === dayEventsModal) closeDayEventsModal();
     });
-    document.addEventListener('keydown', (event) => {
+    document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !dayEventsModal.classList.contains('hidden')) closeDayEventsModal();
     });
   }

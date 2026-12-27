@@ -1,4 +1,3 @@
-
 function contentResumeStage(record) {
   const allowed = ['pending_pr', 'pending_english', 'pending_security', 'pending_dean'];
   return allowed.includes(record.supervisorNextStage) ? record.supervisorNextStage : 'pending_pr';
@@ -9,16 +8,33 @@ const undecided = records => records.filter(record => record.reverseAttendance?.
 const UNDECIDED = 'Accept or decline the people added without a check-in first.';
 
 function registerSupervisorDecisions(router, deps) {
-  const { ContentRequest, SpeakerRequest, AttendanceRecord, sameOrigin, notifyContent, workflowEngine,
-    notifySpeaker, notifyAttendance, attendanceClosureMapFor, attendanceActivityKey, isAttendanceActivityEnded } = deps;
+  const {
+    ContentRequest,
+    SpeakerRequest,
+    AttendanceRecord,
+    sameOrigin,
+    notifyContent,
+    workflowEngine,
+    notifySpeaker,
+    notifyAttendance,
+    attendanceClosureMapFor,
+    attendanceActivityKey,
+    isAttendanceActivityEnded
+  } = deps;
   router.post('/clubs/:clubId/decisions/:targetType/:targetId', async (req, res) => {
     if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     const { targetType, targetId } = req.params;
     const action = req.body.action;
     const comment = typeof req.body.comment === 'string' ? req.body.comment.trim() : '';
-    if (!['content', 'speaker'].includes(targetType) || !['approve', 'reject', 'request_edit'].includes(action)
-      || comment.length > 2000 || action !== 'approve' && !comment) {
-      return res.status(400).json({ message: 'Choose a decision and provide feedback for rejection or requested changes (up to 2000 characters).' });
+    if (
+      !['content', 'speaker'].includes(targetType) ||
+      !['approve', 'reject', 'request_edit'].includes(action) ||
+      comment.length > 2000 ||
+      (action !== 'approve' && !comment)
+    ) {
+      return res
+        .status(400)
+        .json({ message: 'Choose a decision and provide feedback for rejection or requested changes (up to 2000 characters).' });
     }
     if (targetType === 'content' ? !/^\d+$/.test(targetId) : !/^[a-f\d]{24}$/i.test(targetId)) {
       return res.status(404).json({ message: 'Request not found.' });
@@ -36,49 +52,89 @@ function registerSupervisorDecisions(router, deps) {
         if (action === 'request_edit' && (!Array.isArray(req.body.fields) || !req.body.fields.length)) {
           return res.status(400).json({ message: 'Choose at least one field to correct.' });
         }
-        const saved = await workflowEngine.decide(targetType, targetId, {
-          email: req.supervisor.email, role: 'supervisor', assignments: [{ role: 'supervisor', assignedClubIds: req.assignedIds }]
-        }, { action: action === 'request_edit' ? 'request_changes' : action, comment, revision: req.body.revision, fields: req.body.fields });
+        const saved = await workflowEngine.decide(
+          targetType,
+          targetId,
+          {
+            email: req.supervisor.email,
+            role: 'supervisor',
+            assignments: [{ role: 'supervisor', assignedClubIds: req.assignedIds }]
+          },
+          { action: action === 'request_edit' ? 'request_changes' : action, comment, revision: req.body.revision, fields: req.body.fields }
+        );
         return res.json({ status: saved.status, message: 'Faculty Advisor decision saved.' });
       }
-      if (record.status !== 'pending_supervisor') return res.status(409).json({ message: 'This request is no longer waiting for Faculty Advisor approval.' });
-      const submittedBy = targetType === 'speaker' ? record.requesterEmail
-        : [...(record.workflowHistory || [])].reverse().find(event => event.role === 'club')?.actorEmail;
+      if (record.status !== 'pending_supervisor')
+        return res.status(409).json({ message: 'This request is no longer waiting for Faculty Advisor approval.' });
+      const submittedBy =
+        targetType === 'speaker'
+          ? record.requesterEmail
+          : [...(record.workflowHistory || [])].reverse().find(event => event.role === 'club')?.actorEmail;
       if (String(submittedBy || '').toLowerCase() === String(req.supervisor.email).toLowerCase()) {
         return res.status(403).json({ message: 'You cannot approve or review your own request.' });
       }
       const now = new Date();
-      const nextStatus = action === 'approve' ? targetType === 'content' ? contentResumeStage(record) : 'pending_dean'
-        : action === 'reject' ? 'rejected' : 'changes_requested';
+      const nextStatus =
+        action === 'approve'
+          ? targetType === 'content'
+            ? contentResumeStage(record)
+            : 'pending_dean'
+          : action === 'reject'
+            ? 'rejected'
+            : 'changes_requested';
       const set = { status: nextStatus, supervisorReviewerEmail: req.supervisor.email, supervisorReviewedAt: now };
       let update;
       if (targetType === 'content') {
         set.clubNotice = `Faculty Advisor ${action === 'approve' ? 'approved the request' : action === 'reject' ? 'rejected the request' : 'requested changes'}.${comment ? ` Feedback: ${comment}` : ''}`;
         set.editRequestedBy = action === 'request_edit' ? 'supervisor' : '';
         set.resubmitTo = action === 'request_edit' ? 'pending_supervisor' : 'pending_pr';
-        update = { $set: set, $push: { workflowHistory: {
-          role: 'supervisor', actorRole: 'supervisor', actorEmail: req.supervisor.email, action,
-          fromStatus: 'pending_supervisor', toStatus: nextStatus, comment, createdAt: now
-        } } };
+        update = {
+          $set: set,
+          $push: {
+            workflowHistory: {
+              role: 'supervisor',
+              actorRole: 'supervisor',
+              actorEmail: req.supervisor.email,
+              action,
+              fromStatus: 'pending_supervisor',
+              toStatus: nextStatus,
+              comment,
+              createdAt: now
+            }
+          }
+        };
         if (comment) {
           set['comments.supervisor'] = [record.comments?.supervisor, comment].filter(Boolean).join('\n').slice(-10000);
           update.$push.commentHistory = { role: 'supervisor', text: comment, createdAt: now };
         }
       } else {
-        set.reviewerEmail = req.supervisor.email; set.reviewerRole = 'supervisor'; set.reviewerComment = comment;
+        set.reviewerEmail = req.supervisor.email;
+        set.reviewerRole = 'supervisor';
+        set.reviewerComment = comment;
         if (action === 'approve') set.clubReviewedAt = record.clubReviewedAt || now;
         if (action === 'reject') set.decidedAt = now;
-        update = { $set: set, $push: { decisionHistory: {
-          action: action === 'approve' ? 'supervisor_approved' : action === 'reject' ? 'rejected' : 'changes_requested',
-          role: 'supervisor', email: req.supervisor.email, comment, createdAt: now
-        } } };
+        update = {
+          $set: set,
+          $push: {
+            decisionHistory: {
+              action: action === 'approve' ? 'supervisor_approved' : action === 'reject' ? 'rejected' : 'changes_requested',
+              role: 'supervisor',
+              email: req.supervisor.email,
+              comment,
+              createdAt: now
+            }
+          }
+        };
         if (action === 'reject') update.$unset = { activeRequesterKey: 1 };
       }
-      const saved = await model.findOneAndUpdate({ ...filter, status: 'pending_supervisor' }, update,
-        { new: true, runValidators: true }).lean();
+      const saved = await model
+        .findOneAndUpdate({ ...filter, status: 'pending_supervisor' }, update, { new: true, runValidators: true })
+        .lean();
       if (!saved) return res.status(409).json({ message: 'Another reviewer already updated this request. Refresh and try again.' });
       // Notifications cannot turn a successfully saved decision into an error response.
-      try { await (targetType === 'content' ? notifyContent?.(saved) : notifySpeaker?.(saved)); } catch {}
+      try {
+        await (targetType === 'content' ? notifyContent?.(saved) : notifySpeaker?.(saved));
+      } catch {}
       res.json({ status: saved.status, message: 'Faculty Advisor decision saved.' });
     } catch (error) {
       if (error.status) return res.status(error.status).json({ message: error.message });
@@ -88,17 +144,33 @@ function registerSupervisorDecisions(router, deps) {
   router.post('/clubs/:clubId/attendance/:itemType/:eventRequestId/decision', async (req, res) => {
     if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload and try again.' });
     const { itemType, eventRequestId } = req.params;
-    const audience = req.query.audience === 'all_students' ? 'all_students' : req.query.audience === 'members' || req.query.audience === undefined ? 'members' : '';
+    const audience =
+      req.query.audience === 'all_students'
+        ? 'all_students'
+        : req.query.audience === 'members' || req.query.audience === undefined
+          ? 'members'
+          : '';
     const action = req.body.action;
     const comment = typeof req.body.comment === 'string' ? req.body.comment.trim() : '';
-    if (!audience || !['event', 'booth'].includes(itemType) || !/^-?\d+$/.test(eventRequestId)
-      || !Number.isSafeInteger(Number(eventRequestId)) || !['approve', 'reject'].includes(action)
-      || comment.length > 500 || action === 'reject' && !comment) {
+    if (
+      !audience ||
+      !['event', 'booth'].includes(itemType) ||
+      !/^-?\d+$/.test(eventRequestId) ||
+      !Number.isSafeInteger(Number(eventRequestId)) ||
+      !['approve', 'reject'].includes(action) ||
+      comment.length > 500 ||
+      (action === 'reject' && !comment)
+    ) {
       return res.status(400).json({ message: 'Choose an attendance decision and provide a reason for rejection (up to 500 characters).' });
     }
     try {
-      const filter = { clubId: req.supervisorClubId, itemType, eventRequestId: Number(eventRequestId), approvalStatus: 'pending_supervisor',
-        ...(audience === 'all_students' ? { attendanceAudience: 'all_students' } : { attendanceAudience: { $in: ['members', null] } }) };
+      const filter = {
+        clubId: req.supervisorClubId,
+        itemType,
+        eventRequestId: Number(eventRequestId),
+        approvalStatus: 'pending_supervisor',
+        ...(audience === 'all_students' ? { attendanceAudience: 'all_students' } : { attendanceAudience: { $in: ['members', null] } })
+      };
       const records = await AttendanceRecord.find(filter).lean();
       if (!records.length) return res.status(409).json({ message: 'This attendance list is not awaiting Faculty Advisor approval.' });
       const closures = await attendanceClosureMapFor(records);
@@ -108,28 +180,61 @@ function registerSupervisorDecisions(router, deps) {
       if (action === 'approve' && undecided(records)) return res.status(409).json({ message: UNDECIDED });
       const status = action === 'approve' ? 'pending_pr' : 'rejected';
       // Only the people this check saw: someone added meanwhile still waits for an answer.
-      const result = await AttendanceRecord.updateMany({ ...filter, _id: { $in: records.map(record => record._id) } }, { $set: { approvalStatus: status }, $push: { approvalHistory: {
-        role: 'supervisor', email: req.supervisor.email, action: action === 'approve' ? 'approved' : 'rejected', note: comment, createdAt: new Date()
-      } } });
+      const result = await AttendanceRecord.updateMany(
+        { ...filter, _id: { $in: records.map(record => record._id) } },
+        {
+          $set: { approvalStatus: status },
+          $push: {
+            approvalHistory: {
+              role: 'supervisor',
+              email: req.supervisor.email,
+              action: action === 'approve' ? 'approved' : 'rejected',
+              note: comment,
+              createdAt: new Date()
+            }
+          }
+        }
+      );
       if (!result.modifiedCount) return res.status(409).json({ message: 'This list was already reviewed. Refresh and try again.' });
-      try { await notifyAttendance?.({ clubId: req.supervisorClubId, itemType, eventRequestId: Number(eventRequestId) }, status, action); } catch {}
+      try {
+        await notifyAttendance?.({ clubId: req.supervisorClubId, itemType, eventRequestId: Number(eventRequestId) }, status, action);
+      } catch {}
       res.json({ status, recordsUpdated: result.modifiedCount });
-    } catch { res.status(503).json({ message: 'The attendance decision could not be saved. Refresh before retrying.' }); }
+    } catch {
+      res.status(503).json({ message: 'The attendance decision could not be saved. Refresh before retrying.' });
+    }
   });
   router.post('/attendance-added/:recordId', async (req, res) => {
     if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload and try again.' });
-    const { recordId } = req.params, action = req.body.action;
-    if (!/^[a-f\d]{24}$/i.test(recordId) || !['accept', 'decline'].includes(action)) return res.status(400).json({ message: 'Choose Accept or Decline.' });
+    const { recordId } = req.params,
+      action = req.body.action;
+    if (!/^[a-f\d]{24}$/i.test(recordId) || !['accept', 'decline'].includes(action))
+      return res.status(400).json({ message: 'Choose Accept or Decline.' });
     try {
-      const filter = { _id: recordId, approvalStatus: 'pending_supervisor' }, record = await AttendanceRecord.findOne(filter).lean();
-      const own = record && (record.clubId ? req.assignedIds.includes(Number(record.clubId)) : record.supervisorEmail === req.supervisor.email);
+      const filter = { _id: recordId, approvalStatus: 'pending_supervisor' },
+        record = await AttendanceRecord.findOne(filter).lean();
+      const own =
+        record && (record.clubId ? req.assignedIds.includes(Number(record.clubId)) : record.supervisorEmail === req.supervisor.email);
       if (!own || !record.reverseAttendance?.addedBy) return res.status(404).json({ message: 'This person is no longer waiting for you.' });
-      const declined = action === 'decline', decision = declined ? 'declined' : 'accepted';
-      const result = await AttendanceRecord.updateOne(filter, { $set: { 'reverseAttendance.decision': decision, ...(declined ? { approvalStatus: 'rejected' } : {}) }, $push: { approvalHistory: {
-        role: 'supervisor', email: req.supervisor.email, action: declined ? 'rejected' : 'approved', note: 'Added without a check-in', createdAt: new Date() } } });
+      const declined = action === 'decline',
+        decision = declined ? 'declined' : 'accepted';
+      const result = await AttendanceRecord.updateOne(filter, {
+        $set: { 'reverseAttendance.decision': decision, ...(declined ? { approvalStatus: 'rejected' } : {}) },
+        $push: {
+          approvalHistory: {
+            role: 'supervisor',
+            email: req.supervisor.email,
+            action: declined ? 'rejected' : 'approved',
+            note: 'Added without a check-in',
+            createdAt: new Date()
+          }
+        }
+      });
       if (!result.modifiedCount) return res.status(409).json({ message: 'Already reviewed. Refresh and try again.' });
       res.json({ saved: true, decision });
-    } catch { res.status(503).json({ message: 'Not saved. Try again.' }); }
+    } catch {
+      res.status(503).json({ message: 'Not saved. Try again.' });
+    }
   });
 }
 

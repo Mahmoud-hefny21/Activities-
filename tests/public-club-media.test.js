@@ -22,9 +22,16 @@ test('SQL media reader preserves bytes and avoids the generic aggregate path', a
   const app = express();
   let reference;
   registerPublicClubMedia(app, {
-    Club: { aggregate() { throw new Error('Full club streaming should not run.'); } },
+    Club: {
+      aggregate() {
+        throw new Error('Full club streaming should not run.');
+      }
+    },
     requireLiveDatabase: () => true,
-    readMedia: async value => { reference = value; return 'data:image/png;base64,' + bytes.toString('base64'); }
+    readMedia: async value => {
+      reference = value;
+      return 'data:image/png;base64,' + bytes.toString('base64');
+    }
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -35,24 +42,30 @@ test('SQL media reader preserves bytes and avoids the generic aggregate path', a
   assert.deepEqual(reference, { clubId: 1, collection: 'events', index: 0, field: 'image', version: 1234 });
 });
 
-test('public media preserves bytes, restricts fields, excludes archived/version-changed records and handles DB failure', async (t) => {
+test('public media preserves bytes, restricts fields, excludes archived/version-changed records and handles DB failure', async t => {
   const app = express();
   const queries = [];
   const bytes = Buffer.from('exact image payload');
   let fail = false;
   t.mock.method(require('../database/runtime'), 'request', () => {
     const parameters = {};
-    return { input(name, type, value) { parameters[name] = value; return this; }, async query(sql) {
-      queries.push({ sql, parameters });
-      if (fail) throw new Error('Unavailable');
-      if (parameters.updatedAt.getTime() !== 1234) return { recordset: [] };
-      return { recordset: [{ value: `data:image/png;base64,${bytes.toString('base64')}` }] };
-    } };
+    return {
+      input(name, type, value) {
+        parameters[name] = value;
+        return this;
+      },
+      async query(sql) {
+        queries.push({ sql, parameters });
+        if (fail) throw new Error('Unavailable');
+        if (parameters.updatedAt.getTime() !== 1234) return { recordset: [] };
+        return { recordset: [{ value: `data:image/png;base64,${bytes.toString('base64')}` }] };
+      }
+    };
   });
   registerPublicClubMedia(app, { requireLiveDatabase: () => true });
   const server = app.listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
-  t.after(() => new Promise((resolve) => server.close(resolve)));
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api/public-club-media/1/`;
   const image = await fetch(base + 'events/0/image?v=1234');
   assert.equal(image.status, 200);

@@ -3,7 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import '../../client/entries/home-page.jsx';
-import { loadPublicApplicationQuestions, renderApplicationFields, submission } from '../../client/components/applications/application-editor.jsx';
+import {
+  loadPublicApplicationQuestions,
+  renderApplicationFields,
+  submission
+} from '../../client/components/applications/application-editor.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,16 +25,22 @@ test('public application questions render for the selected committee and preserv
   const hidden = { key: 'other', label: 'Other committee', type: 'text', committee: 'Media' };
   const state = { selectedClub: club };
   const ok = fields => ({ ok: true, json: async () => ({ applicationFields: fields }) });
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Unavailable' }) })
     .mockResolvedValueOnce(ok([required, common, hidden]))
     .mockResolvedValueOnce(ok([required, common, hidden]))
     .mockResolvedValueOnce(ok([]));
   for (const [key, value] of Object.entries({
-    fetch, state, applicationForm: form, applicationCustomFields: fieldHost,
-    applicationFeedback: feedback, applicationCommitteeInput: committee,
+    fetch,
+    state,
+    applicationForm: form,
+    applicationCustomFields: fieldHost,
+    applicationFeedback: feedback,
+    applicationCommitteeInput: committee,
     applicationFormIntro: container.querySelector('#applicationFormIntro')
-  })) vi.stubGlobal(key, value);
+  }))
+    vi.stubGlobal(key, value);
   submission.version = 1;
 
   act(() => renderApplicationFields(club));
@@ -39,7 +49,9 @@ test('public application questions render for the selected committee and preserv
   expect(submit.disabled).toBe(true);
   expect(feedback.textContent).toBe('Unavailable Retry loading questions');
   expect(feedback.classList.contains('is-error')).toBe(true);
-  await act(() => { feedback.querySelector('button').click(); });
+  await act(() => {
+    feedback.querySelector('button').click();
+  });
   const why = form.elements.namedItem('club-answer-why');
   const team = form.elements.namedItem('club-answer-team');
   expect(why.required).toBe(true);

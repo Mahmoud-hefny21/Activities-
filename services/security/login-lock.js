@@ -9,7 +9,13 @@ function createLoginLock({ LoginAttempt, databaseReady, sessionSecret }) {
 
   function loginAttemptKey(req, scope = 'account') {
     const sourceAddress = httpSecurity.trustedClientIp(req) || 'unknown';
-    const email = scope === 'account' ? String(req.body?.email || '').trim().toLowerCase().slice(0, 254) : '';
+    const email =
+      scope === 'account'
+        ? String(req.body?.email || '')
+            .trim()
+            .toLowerCase()
+            .slice(0, 254)
+        : '';
     const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
     return crypto.createHmac('sha256', hashSecret).update(`${scope}|${sourceAddress}|${email}`).digest('hex');
   }
@@ -21,7 +27,10 @@ function createLoginLock({ LoginAttempt, databaseReady, sessionSecret }) {
   const accountLockDuration = step => LOGIN_LOCK_MS * 2 ** Math.min(Math.max(step, 0), ACCOUNT_LOCK_STEPS);
 
   function loginAccountKey(req) {
-    const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 254);
+    const email = String(req.body?.email || '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 254);
     if (!email) return null;
     const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
     return crypto.createHmac('sha256', hashSecret).update(`email||${email}`).digest('hex');
@@ -31,7 +40,8 @@ function createLoginLock({ LoginAttempt, databaseReady, sessionSecret }) {
     const now = new Date();
     if (databaseReady()) {
       const entry = await LoginAttempt.findOne({ sourceHash: key, lockedUntil: { $gt: now } })
-        .select('lockedUntil').lean();
+        .select('lockedUntil')
+        .lean();
       return entry?.lockedUntil || null;
     }
     if (process.env.VERCEL) throw new Error('Persistent login protection is unavailable.');
@@ -51,11 +61,11 @@ function createLoginLock({ LoginAttempt, databaseReady, sessionSecret }) {
           { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
           escalating
             ? {
-              $or: [
-                { $lte: ['$windowStart', new Date(now - ACCOUNT_LOCK_WINDOW_MS)] },
-                { $and: [{ $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }, { $lt: [{ $ifNull: ['$failures', 0] }, threshold] }] }
-              ]
-            }
+                $or: [
+                  { $lte: ['$windowStart', new Date(now - ACCOUNT_LOCK_WINDOW_MS)] },
+                  { $and: [{ $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }, { $lt: [{ $ifNull: ['$failures', 0] }, threshold] }] }
+                ]
+              }
             : { $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }
         ]
       };

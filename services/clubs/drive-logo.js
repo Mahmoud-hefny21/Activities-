@@ -9,7 +9,11 @@ const MAX_BYTES = 10 * 1024 * 1024;
 function driveFileId(link) {
   const value = String(link || '').trim();
   let url;
-  try { url = new URL(value); } catch { return ''; }
+  try {
+    url = new URL(value);
+  } catch {
+    return '';
+  }
   if (!/^(drive|docs)\.google\.com$/i.test(url.hostname) && !/^drive\.usercontent\.google\.com$/i.test(url.hostname)) return '';
   const fromPath = url.pathname.match(/\/d\/([A-Za-z0-9_-]{10,200})/);
   const id = fromPath ? fromPath[1] : url.searchParams.get('id') || '';
@@ -20,21 +24,30 @@ function driveFileId(link) {
 function sniffImage(bytes) {
   if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
   if (bytes.length > 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
-  if (bytes.length > 12 && bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
+  if (bytes.length > 12 && bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP')
+    return 'image/webp';
   return '';
 }
 
 async function downloadDriveImage(link, fetchImpl = fetch) {
   const id = driveFileId(link);
   if (!id) throw Object.assign(new Error('This is not a Google Drive file link.'), { status: 400 });
-  const response = await fetchImpl(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw Object.assign(new Error('The Drive file could not be downloaded. Share it as "Anyone with the link".'), { status: 400 });
+  const response = await fetchImpl(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok)
+    throw Object.assign(new Error('The Drive file could not be downloaded. Share it as "Anyone with the link".'), { status: 400 });
   const declared = Number(response.headers.get('content-length') || 0);
   if (declared > MAX_BYTES) throw Object.assign(new Error('The Drive logo is larger than 10 MB.'), { status: 400 });
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAX_BYTES) throw Object.assign(new Error('The Drive logo is larger than 10 MB.'), { status: 400 });
   const mime = sniffImage(bytes);
-  if (!mime) throw Object.assign(new Error('The Drive link is not a public JPG, PNG or WebP image. Share it as "Anyone with the link" and use an image file.'), { status: 400 });
+  if (!mime)
+    throw Object.assign(
+      new Error('The Drive link is not a public JPG, PNG or WebP image. Share it as "Anyone with the link" and use an image file.'),
+      { status: 400 }
+    );
   return { bytes, mime };
 }
 
@@ -47,7 +60,12 @@ function registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured, folder
       const { bytes, mime } = await downloadDriveImage(req.body?.url, fetchImpl);
       // Same public-id shape as browser uploads, so the import accepts it as a fresh club logo.
       const result = await cloudinary.uploader.upload(`data:${mime};base64,${bytes.toString('base64')}`, {
-        resource_type: 'image', folder, public_id: `${folder}-${crypto.randomUUID()}`, overwrite: false, unique_filename: false, timeout: 60000
+        resource_type: 'image',
+        folder,
+        public_id: `${folder}-${crypto.randomUUID()}`,
+        overwrite: false,
+        unique_filename: false,
+        timeout: 60000
       });
       res.json({ url: result.secure_url, publicId: result.public_id });
     } catch (error) {

@@ -18,26 +18,48 @@ function FeaturedClubCard({ club }) {
   const [imageFailed, setImageFailed] = useState(false);
   const hasMembers = Number.isFinite(club.members) && club.members > 0;
   const count = hasMembers ? club.members : Number(club.applicants) || 0;
-  const label = count === 1 ? (hasMembers ? 'Member' : 'Applicant') : (hasMembers ? 'Members' : 'Applicants');
+  const label = count === 1 ? (hasMembers ? 'Member' : 'Applicant') : hasMembers ? 'Members' : 'Applicants';
   const id = Number(club.id);
   const recruiting = club.status === 'open';
   const name = String(club.name ?? '');
 
-  return <article className="miu-featured-card">
-    {club.image && !imageFailed ? <img className="miu-featured-image" src={getClubCardImageUrl(club.image)} alt="" decoding="sync" onError={() => setImageFailed(true)} /> : null}
-    <span className={'miu-featured-status status-pill club-state status-' + String(club.status ?? '')}>{getClubStatusLabel(club.status)}</span>
-    <div className="miu-featured-copy">
-      <a className="miu-featured-details" href={'/?club=' + id}><strong>{name}</strong></a>
-      <span>{String(club.tagline || club.category || '')}</span>
-    </div>
-    <div className="miu-featured-footer">
-      <span className="miu-featured-count">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3" /><circle cx="17" cy="8.5" r="2.3" /><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z" /></svg>
-        <strong>{String(count)}</strong> {label}
+  return (
+    <article className="miu-featured-card">
+      {club.image && !imageFailed ? (
+        <img
+          className="miu-featured-image"
+          src={getClubCardImageUrl(club.image)}
+          alt=""
+          decoding="sync"
+          onError={() => setImageFailed(true)}
+        />
+      ) : null}
+      <span className={'miu-featured-status status-pill club-state status-' + String(club.status ?? '')}>
+        {getClubStatusLabel(club.status)}
       </span>
-      {recruiting ? <a className="miu-featured-apply" href={'/?apply=' + id} aria-label={'Apply now to ' + name}>Apply now <span aria-hidden="true">{'\u2192'}</span></a> : null}
-    </div>
-  </article>;
+      <div className="miu-featured-copy">
+        <a className="miu-featured-details" href={'/?club=' + id}>
+          <strong>{name}</strong>
+        </a>
+        <span>{String(club.tagline || club.category || '')}</span>
+      </div>
+      <div className="miu-featured-footer">
+        <span className="miu-featured-count">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="9" cy="7" r="3" />
+            <circle cx="17" cy="8.5" r="2.3" />
+            <path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z" />
+          </svg>
+          <strong>{String(count)}</strong> {label}
+        </span>
+        {recruiting ? (
+          <a className="miu-featured-apply" href={'/?apply=' + id} aria-label={'Apply now to ' + name}>
+            Apply now <span aria-hidden="true">{'\u2192'}</span>
+          </a>
+        ) : null}
+      </div>
+    </article>
+  );
 }
 
 export function FeaturedClubs() {
@@ -56,12 +78,15 @@ export function FeaturedClubs() {
   const index = selection.index < total ? selection.index : 0;
   const shown = Math.min(isWide ? 3 : 1, total);
 
-  const move = useCallback(step => {
-    if (total < 2) return;
-    setSelection(current => ({
-      index: ((current.index < total ? current.index : 0) + step + total) % total
-    }));
-  }, [total]);
+  const move = useCallback(
+    step => {
+      if (total < 2) return;
+      setSelection(current => ({
+        index: ((current.index < total ? current.index : 0) + step + total) % total
+      }));
+    },
+    [total]
+  );
 
   useLayoutEffect(() => {
     const resize = () => setIsWide(wide.matches);
@@ -115,8 +140,12 @@ export function FeaturedClubs() {
   useLayoutEffect(() => {
     if (!list || !track || !dots) return;
     track.dataset.swipeReady = 'true';
-    const start = event => { swipe.current = event.clientX; };
-    const cancel = () => { swipe.current = null; };
+    const start = event => {
+      swipe.current = event.clientX;
+    };
+    const cancel = () => {
+      swipe.current = null;
+    };
     const end = event => {
       if (swipe.current === null) return;
       const delta = event.clientX - swipe.current;
@@ -143,15 +172,33 @@ export function FeaturedClubs() {
 
   if (!list || !track || !dots) return null;
 
-  return <>
-    {createPortal(Array.from({ length: shown }, (_, offset) => list[(index + offset) % total])
-      .map(club => <FeaturedClubCard key={club.id} club={club} />), track)}
-    {createPortal(<>
-      {total > 1 && list.map((club, dot) => <button key={dot} type="button" data-featured={dot}
-        aria-label={'Show ' + String(club.name ?? '')} aria-current={dot === index} onClick={event => {
-          focusDot.current = document.activeElement === event.currentTarget;
-          setSelection({ index: dot });
-        }} />)}
-    </>, dots)}
-  </>;
+  return (
+    <>
+      {createPortal(
+        Array.from({ length: shown }, (_, offset) => list[(index + offset) % total]).map(club => (
+          <FeaturedClubCard key={club.id} club={club} />
+        )),
+        track
+      )}
+      {createPortal(
+        <>
+          {total > 1 &&
+            list.map((club, dot) => (
+              <button
+                key={dot}
+                type="button"
+                data-featured={dot}
+                aria-label={'Show ' + String(club.name ?? '')}
+                aria-current={dot === index}
+                onClick={event => {
+                  focusDot.current = document.activeElement === event.currentTarget;
+                  setSelection({ index: dot });
+                }}
+              />
+            ))}
+        </>,
+        dots
+      )}
+    </>
+  );
 }

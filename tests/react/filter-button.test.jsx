@@ -10,9 +10,15 @@ import { FilterButton } from '../../client/components/shared/filter-button.jsx';
 import { Board } from '../../client/components/staff/requests-board.jsx';
 import { Body } from '../../client/views/index.jsx';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const css = path => readFileSync(path, 'utf8').replace(/\r/g, '');
-const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+const settle = () =>
+  act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  });
 
 test('the button opens and closes, and counts the filters that are set', () => {
   const { container, rerender } = render(<FilterButton />);
@@ -29,7 +35,13 @@ test('the button opens and closes, and counts the filters that are set', () => {
 });
 
 test('approval requests: a filter counts, a status tab does not', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ total: 0, page: 1, items: [], filters: { clubs: [{ id: '1', name: 'Art Club' }], stages: [] }, roleLabels: {} }) })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ total: 0, page: 1, items: [], filters: { clubs: [{ id: '1', name: 'Art Club' }], stages: [] }, roleLabels: {} })
+    }))
+  );
   const { container } = render(<Board context={{ modules: ['requests'], embedNotifications: false }} />);
   await settle();
   const button = container.querySelector('.workflow-toolbar.filter-fold > .filter-fold-btn');
@@ -43,9 +55,22 @@ test('approval requests: a filter counts, a status tab does not', async () => {
 
 test('an admin list folds two filters or more; its tabs and a single filter stay', () => {
   const filter = key => ({ key, label: key, options: [['a', 'A']], test: () => true });
-  const list = filters => render(<DataList id={'folded' + filters.length} rows={[]} columns={[]} rowKey={row => row.id} filters={filters} search={() => ''} noun="rows" />).container;
+  const list = filters =>
+    render(
+      <DataList
+        id={'folded' + filters.length}
+        rows={[]}
+        columns={[]}
+        rowKey={row => row.id}
+        filters={filters}
+        search={() => ''}
+        noun="rows"
+      />
+    ).container;
   expect(list([{ ...filter('tab'), tabs: true }, filter('one')]).querySelector('.filter-fold')).toBeNull();
-  expect(list([{ ...filter('tab'), tabs: true }, filter('one'), filter('two')]).querySelector('.ad-toolbar.filter-fold > .filter-fold-btn')).not.toBeNull();
+  expect(
+    list([{ ...filter('tab'), tabs: true }, filter('one'), filter('two')]).querySelector('.ad-toolbar.filter-fold > .filter-fold-btn')
+  ).not.toBeNull();
 });
 
 test('the applicants of a club and the student attendance have it too', async () => {
@@ -53,20 +78,34 @@ test('the applicants of a club and the student attendance have it too', async ()
   const get = id => container.querySelector('#' + id);
   const applications = [{ id: 1, studentName: 'Ada', committee: 'Design', status: 'pending', slot: '' }];
   for (const [key, value] of Object.entries({
-    state: { applications, clubAccount: { role: 'president', name: 'Art Club' } }, statTotal: get('statTotal'), statAccepted: get('statAccepted'),
-    statRejected: get('statRejected'), applicationsList: get('applicationsList'), clubDashboardName: get('clubDashboardName'), openReviewModal: vi.fn(), deleteApplication: vi.fn(), MiuSearch: { matchesSearch: () => true }
-  })) vi.stubGlobal(key, value);
+    state: { applications, clubAccount: { role: 'president', name: 'Art Club' } },
+    statTotal: get('statTotal'),
+    statAccepted: get('statAccepted'),
+    statRejected: get('statRejected'),
+    applicationsList: get('applicationsList'),
+    clubDashboardName: get('clubDashboardName'),
+    openReviewModal: vi.fn(),
+    deleteApplication: vi.fn(),
+    MiuSearch: { matchesSearch: () => true }
+  }))
+    vi.stubGlobal(key, value);
   initializeDashboardApplicants();
   act(renderHeadDashboard);
   const button = container.querySelector('.applicant-filter-bar.filter-fold #applicantFilterButton .filter-fold-btn');
   expect(button.textContent).toBe('Filters');
   fireEvent.click(button);
-  act(() => { fireEvent.change(get('applicantStatusFilter'), { target: { value: 'accepted' } }); });
+  act(() => {
+    fireEvent.change(get('applicantStatusFilter'), { target: { value: 'accepted' } });
+  });
   const after = get('applicantFilterButton').querySelector('.filter-fold-btn');
   expect(after.querySelector('b').textContent).toBe('1');
   expect(after.getAttribute('aria-expanded')).toBe('true'); // still open for the next filter
 
-  window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ totals: { students: 0, checkIns: 0, events: 0, average: 0 }, levels: {}, students: [] }) });
+  window.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ totals: { students: 0, checkIns: 0, events: 0, average: 0 }, levels: {}, students: [] })
+  });
   const attendance = render(<StudentAttendance />).container;
   await settle();
   expect(attendance.querySelector('.sa-filters.filter-fold > .filter-fold-btn')).not.toBeNull();

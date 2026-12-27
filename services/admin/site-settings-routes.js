@@ -15,17 +15,21 @@ function registerSiteSettings(app) {
   });
 
   app.get('/api/admin/login-settings', (req, res) => {
-    res.json({ email: getConfiguredAdminEmail() || '',
-      environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
+    res.json({
+      email: getConfiguredAdminEmail() || '',
+      environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
+    });
   });
 
   app.get('/api/admin/homepage', async (req, res) => {
     try {
       if (!requireLiveDatabase(res)) return;
       const settings = await SiteSetting.findOne({ key: 'homepage' }).lean();
-      res.json(settings
-        ? { title: settings.title, subtitle: settings.subtitle }
-        : { title: 'University Clubs', subtitle: 'Explore all clubs and apply to the ones that match your interests.' });
+      res.json(
+        settings
+          ? { title: settings.title, subtitle: settings.subtitle }
+          : { title: 'University Clubs', subtitle: 'Explore all clubs and apply to the ones that match your interests.' }
+      );
     } catch (error) {
       console.error('Database operation failed:', error.name);
       res.status(503).json({ message: 'The data store is temporarily unavailable.' });

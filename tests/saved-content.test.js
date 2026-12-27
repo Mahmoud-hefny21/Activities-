@@ -7,32 +7,51 @@ test('Saved uses canonical event keys and persists per account', async t => {
   const posts = [{ requestId: 9, title: 'Campus photo walk' }];
   const events = [{ requestId: 8, title: 'Club workshop', date: '2030-12-05' }];
   const documents = new Map();
-  const query = rows => ({ select() { return this; }, sort() { return this; }, async lean() { return rows; } });
+  const query = rows => ({
+    select() {
+      return this;
+    },
+    sort() {
+      return this;
+    },
+    async lean() {
+      return rows;
+    }
+  });
   const app = express();
   app.use(express.json());
   registerSavedContent(app, {
     Club: { find: () => query([{ id: 3, name: 'Media Club', posts, events }]) },
-    UniversityContent: { find: () => query([{ id: 81, type: 'event', title: 'MIU welcome', publisherType: 'faculty', publisherKey: 'pharmacy' }]) },
+    UniversityContent: {
+      find: () => query([{ id: 81, type: 'event', title: 'MIU welcome', publisherType: 'faculty', publisherKey: 'pharmacy' }])
+    },
     ensureReady: async () => {},
     requireLiveDatabase: () => true,
-    getEmail: req => req.headers['x-owner'] ? req.headers['x-owner'] + '@example.test' : '',
+    getEmail: req => (req.headers['x-owner'] ? req.headers['x-owner'] + '@example.test' : ''),
     sameOrigin: req => !req.headers['x-cross-origin'],
     model: {
       find: filter => query([...documents.values()].filter(row => row.accountKey === filter.accountKey)),
-      async updateOne(filter, { $setOnInsert }) { if (!documents.has(filter._id)) documents.set(filter._id, $setOnInsert); },
-      async deleteOne(filter) { documents.delete(filter._id); }
+      async updateOne(filter, { $setOnInsert }) {
+        if (!documents.has(filter._id)) documents.set(filter._id, $setOnInsert);
+      },
+      async deleteOne(filter) {
+        documents.delete(filter._id);
+      }
     }
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = 'http://127.0.0.1:' + server.address().port + '/api/saved';
-  const request = (suffix = '', owner = 'a', body, headers = {}) => fetch(base + suffix, {
-    method: body ? 'PUT' : 'GET',
-    headers: { ...(owner ? { 'X-Owner': owner } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body && JSON.stringify(body)
-  });
-  const post = 'feed:3.posts.r9', event = 'event:3.events.r8', university = 'event:u81';
+  const request = (suffix = '', owner = 'a', body, headers = {}) =>
+    fetch(base + suffix, {
+      method: body ? 'PUT' : 'GET',
+      headers: { ...(owner ? { 'X-Owner': owner } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
+      body: body && JSON.stringify(body)
+    });
+  const post = 'feed:3.posts.r9',
+    event = 'event:3.events.r8',
+    university = 'event:u81';
   for (const id of [post, event, 'feed:3.events.r8', 'event:3-0', university]) {
     assert.equal((await request('', 'a', { id, saved: true })).status, 200);
   }

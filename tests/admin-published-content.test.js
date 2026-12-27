@@ -4,20 +4,56 @@ const { registerAdminPublishedContent } = require('../services/admin/admin-publi
 
 function setup({ events, record = null, origin = true }) {
   const routes = {};
-  const app = { put: (path, fn) => { routes.put = fn; }, delete: (path, fn) => { routes.delete = fn; } };
-  const club = { id: 7, events, saved: 0, async save() { this.saved++; } };
+  const app = {
+    put: (path, fn) => {
+      routes.put = fn;
+    },
+    delete: (path, fn) => {
+      routes.delete = fn;
+    }
+  };
+  const club = {
+    id: 7,
+    events,
+    saved: 0,
+    async save() {
+      this.saved++;
+    }
+  };
   const history = [];
-  if (record) record.save = async () => { record.saved = true; };
+  if (record)
+    record.save = async () => {
+      record.saved = true;
+    };
   registerAdminPublishedContent(app, {
-    Club: { findOne: async query => query.id === 7 ? club : null },
-    ContentRequest: { findOne: async query => record && query.id === record.id ? record : null },
-    sameOrigin: () => origin, ready: () => true, adminEmail: () => 'admin@miu',
-    removePublishedItem: (target, rec) => { target.events = target.events.filter(item => Number(item.requestId) !== rec.id); },
+    Club: { findOne: async query => (query.id === 7 ? club : null) },
+    ContentRequest: { findOne: async query => (record && query.id === record.id ? record : null) },
+    sameOrigin: () => origin,
+    ready: () => true,
+    adminEmail: () => 'admin@miu',
+    removePublishedItem: (target, rec) => {
+      target.events = target.events.filter(item => Number(item.requestId) !== rec.id);
+    },
     appendWorkflowEvent: (rec, role, action) => history.push([role, action]),
     contentNotice: (who, action) => `${who} ${action}`
   });
   const call = async (method, index, body, query = {}) => {
-    const res = { statusCode: 200, headers: {}, setHeader() {}, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; }, end() { return this; } };
+    const res = {
+      statusCode: 200,
+      headers: {},
+      setHeader() {},
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(value) {
+        this.body = value;
+        return this;
+      },
+      end() {
+        return this;
+      }
+    };
     await routes[method]({ params: { clubId: '7', kind: 'events', index: String(index) }, body, query }, res);
     return res;
   };
@@ -26,10 +62,16 @@ function setup({ events, record = null, origin = true }) {
 
 test('delete removes the exact item and keeps the linked request as deleted', async () => {
   const record = { id: 55, status: 'published', type: 'event' };
-  const { club, history, call } = setup({ events: [{ title: 'Keep' }, { title: '[UI Test] Walk', requestId: 55 }, { title: 'Also keep' }], record });
+  const { club, history, call } = setup({
+    events: [{ title: 'Keep' }, { title: '[UI Test] Walk', requestId: 55 }, { title: 'Also keep' }],
+    record
+  });
   const res = await call('delete', 1, { expectedTitle: '[UI Test] Walk' });
   assert.equal(res.statusCode, 204);
-  assert.deepEqual(club.events.map(item => item.title), ['Keep', 'Also keep']);
+  assert.deepEqual(
+    club.events.map(item => item.title),
+    ['Keep', 'Also keep']
+  );
   assert.equal(record.status, 'deleted');
   assert.equal(record.saved, true);
   assert.deepEqual(history, [['admin', 'deleted']]);

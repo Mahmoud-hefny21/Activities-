@@ -8,7 +8,10 @@ const { ensureReady } = require('../platform/live-database');
 const { site } = require('../platform/site-state');
 
 async function isSoftwareDevelopmentSession(req, res = null) {
-  const staffCookie = String(req.headers.cookie || '').split(';').map(value => value.trim()).find(value => value.startsWith('miu_club='));
+  const staffCookie = String(req.headers.cookie || '')
+    .split(';')
+    .map(value => value.trim())
+    .find(value => value.startsWith('miu_club='));
   if (!staffCookie) return false;
   if (!site.dbReady) {
     await ensureReady();
@@ -18,8 +21,10 @@ async function isSoftwareDevelopmentSession(req, res = null) {
   if (![5, 6].includes(parts[0] === 'c2' ? parts.length - 1 : parts.length)) return false;
   // A Software Development assignment makes the account an administrator whichever dashboard is selected.
   const staff = await readAdminSessionData(() => getClubAccountFromRequest(req, res), persistence);
-  const delegated = staff?.role === 'software_development' || staff?.adminIdentity?.kind === 'staff'
-    || (Array.isArray(staff?.roleAssignments) && staff.roleAssignments.some(item => item?.role === 'software_development'));
+  const delegated =
+    staff?.role === 'software_development' ||
+    staff?.adminIdentity?.kind === 'staff' ||
+    (Array.isArray(staff?.roleAssignments) && staff.roleAssignments.some(item => item?.role === 'software_development'));
   if (delegated && !staff.adminActing) req.securityActor = { email: staff.email, role: 'software_development' };
   return delegated;
 }
@@ -36,7 +41,7 @@ async function requireAdmin(req, res, next) {
     if (!hasAdminPassword()) {
       return res.status(503).json({ message: 'Admin password setup is required.' });
     }
-    if (!await isAdminSessionValid(req, res)) {
+    if (!(await isAdminSessionValid(req, res))) {
       if (req.method === 'GET' && /^\/admin(?:\/|$)/.test(req.path)) {
         return res.set('Cache-Control', 'no-store').redirect('/admin/login?returnTo=' + encodeURIComponent(req.originalUrl));
       }
@@ -46,8 +51,12 @@ async function requireAdmin(req, res, next) {
     console.error('Admin session validation failed:', error.name);
     if (req.method === 'GET' && /^\/admin(?:\/|$)/.test(req.path)) {
       res.set('Cache-Control', 'no-store');
-      return sendHttpErrorPage(res, 503, 'Admin access is temporarily unavailable',
-        'We could not verify your admin session. Please try again shortly.');
+      return sendHttpErrorPage(
+        res,
+        503,
+        'Admin access is temporarily unavailable',
+        'We could not verify your admin session. Please try again shortly.'
+      );
     }
     return res.status(503).json({ message: 'Admin access is temporarily unavailable.' });
   }
@@ -56,15 +65,27 @@ async function requireAdmin(req, res, next) {
 
 async function requireMiuEventsDashboard(req, res, next) {
   const isDashboardPage = req.path === '/dashboards/miu-events-dashboard.html';
-  const deny = (status, title, message) => isDashboardPage
-    ? sendHttpErrorPage(res, status, title, message)
-    : res.status(status).json({ message });
+  const deny = (status, title, message) =>
+    isDashboardPage ? sendHttpErrorPage(res, status, title, message) : res.status(status).json({ message });
   try {
     const account = await getClubAccountFromRequest(req, res);
-    if (account?.role === 'miu_events') { req.clubAccount = account; return next(); }
-    if (account?.role === 'software_development' || await isAdminSessionValid(req, res)) { req.clubAccount = account || null; req.isSiteAdmin = true; return next(); }
-    const message = account ? 'University Events dashboard access is not assigned to this account.' : 'Sign in with an assigned University Events account.';
-    return deny(account ? 403 : 401, account ? 'University Events dashboard access denied' : 'University Events dashboard sign-in required', message);
+    if (account?.role === 'miu_events') {
+      req.clubAccount = account;
+      return next();
+    }
+    if (account?.role === 'software_development' || (await isAdminSessionValid(req, res))) {
+      req.clubAccount = account || null;
+      req.isSiteAdmin = true;
+      return next();
+    }
+    const message = account
+      ? 'University Events dashboard access is not assigned to this account.'
+      : 'Sign in with an assigned University Events account.';
+    return deny(
+      account ? 403 : 401,
+      account ? 'University Events dashboard access denied' : 'University Events dashboard sign-in required',
+      message
+    );
   } catch (error) {
     console.error('MIU Events session validation failed:', error.name);
     return deny(503, 'University Events dashboard unavailable', 'University Events dashboard access is temporarily unavailable.');

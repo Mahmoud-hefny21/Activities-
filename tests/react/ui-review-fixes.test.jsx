@@ -15,7 +15,14 @@ afterEach(() => {
 test('badge combobox shows all database club badges even when pre-filled, and applicant committee filter loads DB committees with 0 applicants', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const get = id => container.querySelector('#' + id);
-  const member = { id: 11, name: 'Test Member', email: 'student@miuegypt.edu.eg', committee: 'Board', position: 'Secretariat', memberType: 'senior' };
+  const member = {
+    id: 11,
+    name: 'Test Member',
+    email: 'student@miuegypt.edu.eg',
+    committee: 'Board',
+    position: 'Secretariat',
+    memberType: 'senior'
+  };
   const fetch = vi.fn().mockResolvedValueOnce({
     ok: true,
     json: async () => ({
@@ -59,17 +66,19 @@ test('badge combobox shows all database club badges even when pre-filled, and ap
 test('registration event card opens unified MIU Hub popup with attendees and sheet download buttons', () => {
   const { container } = render(
     <RegistrationCards
-      events={[{
-        clubId: 0,
-        eventKey: 'request:42',
-        attendanceAudience: 'all_students',
-        canDownloadSheets: true,
-        title: 'AI Summit',
-        date: '2026-12-07',
-        time: '14:00',
-        location: 'Main hall',
-        registrations: [{ name: 'Student One', email: 'student1@miuegypt.edu.eg', registeredAt: '2026-12-06T23:59:29.340Z' }]
-      }]}
+      events={[
+        {
+          clubId: 0,
+          eventKey: 'request:42',
+          attendanceAudience: 'all_students',
+          canDownloadSheets: true,
+          title: 'AI Summit',
+          date: '2026-12-07',
+          time: '14:00',
+          location: 'Main hall',
+          registrations: [{ name: 'Student One', email: 'student1@miuegypt.edu.eg', registeredAt: '2026-12-06T23:59:29.340Z' }]
+        }
+      ]}
     />
   );
 
@@ -91,7 +100,13 @@ test('the roster returns to All if the selected committee loses its last member'
   const committees = ['Board', 'Operations', 'PR'];
   const members = committees.map((committee, index) => ({ id: index + 1, name: committee, committee, position: 'Member' }));
   const result = rows => ({ ok: true, json: async () => ({ committees, members: rows, totalCount: rows.length, canManage: true }) });
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(result(members)).mockResolvedValueOnce(result([members[0], members[2]])));
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValueOnce(result(members))
+      .mockResolvedValueOnce(result([members[0], members[2]]))
+  );
   vi.stubGlobal('state', { clubAccount: { role: 'president', name: 'Test Club' }, applications: [] });
   initializeMemberRoster();
   await act(() => loadClubMembers(true));

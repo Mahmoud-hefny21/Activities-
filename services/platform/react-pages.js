@@ -1,13 +1,14 @@
 // Every page of the site is a React file in client/views; there are no .html files.
-// build/react-pages.mjs (npm run build:react) is those pages compiled for Node: loading it
-// renders each one once, so requests are answered from memory.
+// build/react-pages.mjs (npm run build:react) is their finished HTML,
+// so requests are answered from memory.
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const bundlePath = path.resolve(__dirname, '../../build/react-pages.mjs');
 
 // <Slot name="BUNDLE:event-modal" /> in a page stands for that React bundle's module script, with its ?v= hash.
-const defaultIcon = '<link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">';
+const defaultIcon =
+  '<link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">';
 let pages = {};
 let bundles = {};
 let routes = new Map();
@@ -25,7 +26,11 @@ const withAssets = (html, currentBundles = bundles) => {
 function applyModule(mod, mtimeMs) {
   const nextPages = mod.pages || {};
   const nextBundles = mod.bundles || {};
-  const nextRoutes = new Map(Object.entries(nextPages).filter(([key]) => key.startsWith('/')).map(([key, html]) => [key, withAssets(html, nextBundles)]));
+  const nextRoutes = new Map(
+    Object.entries(nextPages)
+      .filter(([key]) => key.startsWith('/'))
+      .map(([key, html]) => [key, withAssets(html, nextBundles)])
+  );
   nextRoutes.set('/', nextRoutes.get('/index.html'));
   pages = nextPages;
   bundles = nextBundles;
@@ -33,21 +38,38 @@ function applyModule(mod, mtimeMs) {
   loadedMtimeMs = mtimeMs;
 }
 
-applyModule(require(bundlePath), (() => { try { return fs.statSync(bundlePath).mtimeMs; } catch { return 0; } })());
+applyModule(
+  require(bundlePath),
+  (() => {
+    try {
+      return fs.statSync(bundlePath).mtimeMs;
+    } catch {
+      return 0;
+    }
+  })()
+);
 
 const isLocalRuntime = !process.env.VERCEL && !process.env.NODE_TEST_CONTEXT;
-const isLocalRequest = (req) => ['localhost', '127.0.0.1', '::1'].includes(String(req?.hostname || '').toLowerCase());
+const isLocalRequest = req => ['localhost', '127.0.0.1', '::1'].includes(String(req?.hostname || '').toLowerCase());
 function maybeReloadBundle(req = null) {
   if (!isLocalRuntime) return null;
   if (req && !isLocalRequest(req) && process.env.NODE_ENV === 'production') return null;
   let mtimeMs = 0;
-  try { mtimeMs = fs.statSync(bundlePath).mtimeMs; } catch { return null; }
+  try {
+    mtimeMs = fs.statSync(bundlePath).mtimeMs;
+  } catch {
+    return null;
+  }
   if (!mtimeMs || mtimeMs === loadedMtimeMs) return null;
   if (!reloadInFlight) {
     reloadInFlight = import(`${pathToFileURL(bundlePath).href}?t=${mtimeMs}`)
-      .then((mod) => { applyModule(mod, mtimeMs); })
+      .then(mod => {
+        applyModule(mod, mtimeMs);
+      })
       .catch(() => {})
-      .finally(() => { reloadInFlight = null; });
+      .finally(() => {
+        reloadInFlight = null;
+      });
   }
   return reloadInFlight;
 }
@@ -57,7 +79,9 @@ if (isLocalRuntime) {
       if (!filename || filename === path.basename(bundlePath)) void maybeReloadBundle();
     });
     if (typeof watcher.unref === 'function') watcher.unref();
-  } catch { /* ignore watcher limits */ }
+  } catch {
+    /* ignore watcher limits */
+  }
 }
 
 // A public page by URL path (/pages/saved.html), or undefined.

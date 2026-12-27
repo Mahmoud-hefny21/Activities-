@@ -10,10 +10,12 @@ test('login settings expose the current configured identity and where the login 
   assert.ok(order.indexOf("app.use('/api/admin', requireAdmin)") < order.indexOf('registerSiteSettings(app)'));
   for (const environment of [true, false]) {
     let handler, result;
-    vm.runInNewContext(route, { app: { get: (url, callback) => handler = callback },
+    vm.runInNewContext(route, {
+      app: { get: (url, callback) => (handler = callback) },
       getConfiguredAdminEmail: () => 'actual-admin@example.edu',
-      process: { env: environment ? { ADMIN_EMAIL: 'actual-admin@example.edu', ADMIN_PASSWORD: 'test' } : {} } });
-    handler({}, { json: value => result = value });
+      process: { env: environment ? { ADMIN_EMAIL: 'actual-admin@example.edu', ADMIN_PASSWORD: 'test' } : {} }
+    });
+    handler({}, { json: value => (result = value) });
     assert.equal(result.email, 'actual-admin@example.edu');
     assert.equal(result.environmentManaged, environment);
   }

@@ -15,7 +15,20 @@ function databaseErrorReason(error) {
   return require('../../database/diagnostics').sqlConnectionDiagnostic(error);
 }
 function isTransientDatabaseConnectivityError(error) {
-  const codes = new Set(['DATABASE_UNAVAILABLE', 'ETIMEOUT', 'ESOCKET', 'ECONNCLOSED', 'ENOCONN', 'ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'ENOTOPEN', 'EALREADYCONNECTED', 'EINSTLOOKUP']);
+  const codes = new Set([
+    'DATABASE_UNAVAILABLE',
+    'ETIMEOUT',
+    'ESOCKET',
+    'ECONNCLOSED',
+    'ENOCONN',
+    'ECONNRESET',
+    'ECONNREFUSED',
+    'ENOTFOUND',
+    'EHOSTUNREACH',
+    'ENOTOPEN',
+    'EALREADYCONNECTED',
+    'EINSTLOOKUP'
+  ]);
   const pending = [error];
   const seen = new Set();
   while (pending.length) {
@@ -38,9 +51,13 @@ async function inTransaction(work) {
   const session = await persistence.startSession();
   try {
     let result;
-    await session.withTransaction(async () => { result = await work(session); });
+    await session.withTransaction(async () => {
+      result = await work(session);
+    });
     return result;
-  } finally { await session.endSession(); }
+  } finally {
+    await session.endSession();
+  }
 }
 
 const connectDatabase = async () => {
@@ -49,12 +66,17 @@ const connectDatabase = async () => {
     // SQL DDL/import/validation are explicit CLI operations; startup only
     // loads caches from already validated tables.
     const [clubRecords, applicationRecords, accountRecords, homepageRecord, authState] = await Promise.all([
-      Club.find().sort({ sortOrder: 1, id: 1 }).lean(), Application.find().sort({ id: 1 }).lean(),
+      Club.find().sort({ sortOrder: 1, id: 1 }).lean(),
+      Application.find().sort({ id: 1 }).lean(),
       ClubAccount.find().sort({ clubId: 1, role: 1, committee: 1 }).lean(),
-      SiteSetting.findOne({ key: 'homepage' }).lean(), AdminAuthState.findOne().lean()
+      SiteSetting.findOne({ key: 'homepage' }).lean(),
+      AdminAuthState.findOne().lean()
     ]);
-    ({ clubs: site.clubs, applications: site.applications, clubAccounts: site.clubAccounts } = require('../../database/cache-snapshot').cacheSnapshot(
-      { clubRecords, applicationRecords, accountRecords }, toApiRecord));
+    ({
+      clubs: site.clubs,
+      applications: site.applications,
+      clubAccounts: site.clubAccounts
+    } = require('../../database/cache-snapshot').cacheSnapshot({ clubRecords, applicationRecords, accountRecords }, toApiRecord));
     if (homepageRecord) site.homepageSettings = { title: homepageRecord.title, subtitle: homepageRecord.subtitle };
     site.adminAuthState = authState;
     site.dbReady = true;
@@ -78,8 +100,11 @@ function ensureReady() {
   if (Date.now() - lastDatabaseConnectAttemptAt < DATABASE_RETRY_COOLDOWN_MS) return Promise.resolve(false);
 
   lastDatabaseConnectAttemptAt = Date.now();
-  connectPromise = connectDatabase().then(() => site.dbReady && persistence.connection.readyState === 1)
-    .finally(() => { connectPromise = null; });
+  connectPromise = connectDatabase()
+    .then(() => site.dbReady && persistence.connection.readyState === 1)
+    .finally(() => {
+      connectPromise = null;
+    });
   return connectPromise;
 }
 
@@ -92,11 +117,19 @@ function recoverSqlConnection() {
     await persistence.disconnect().catch(() => {});
     lastDatabaseConnectAttemptAt = 0;
     return ensureReady();
-  })().finally(() => { sqlRecoveryPromise = null; });
+  })().finally(() => {
+    sqlRecoveryPromise = null;
+  });
   return sqlRecoveryPromise;
 }
 
 module.exports = {
-  databaseErrorReason, ensureReady, toApiRecord, recoverSqlConnection, isTransientDatabaseConnectivityError, requireLiveDatabase, inTransaction,
+  databaseErrorReason,
+  ensureReady,
+  toApiRecord,
+  recoverSqlConnection,
+  isTransientDatabaseConnectivityError,
+  requireLiveDatabase,
+  inTransaction,
   connectDatabase
 };

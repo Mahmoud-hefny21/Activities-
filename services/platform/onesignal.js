@@ -23,16 +23,28 @@ async function claimOneSignalDispatch(eventKey, insertDispatch) {
 
 function resolveExternalIds(externalId, externalIds) {
   const values = Array.isArray(externalIds) ? externalIds : externalId ? [externalId] : [];
-  const unique = [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))];
+  const unique = [...new Set(values.map(value => String(value || '').trim()).filter(Boolean))];
   if (!unique.length || unique.length > 20000) throw new Error('ONESIGNAL_INVALID_RECIPIENTS');
   return unique;
 }
 
-async function sendOneSignalPush({ appId, apiKey, externalId, externalIds, allSubscribers = false, title, message, url, fetchImpl = fetch }) {
+async function sendOneSignalPush({
+  appId,
+  apiKey,
+  externalId,
+  externalIds,
+  allSubscribers = false,
+  title,
+  message,
+  url,
+  fetchImpl = fetch
+}) {
   if (!appId || !apiKey) throw new Error('ONESIGNAL_NOT_CONFIGURED');
   if (!title || !message || !url) throw new Error('ONESIGNAL_INVALID_MESSAGE');
   // allSubscribers: every device that turned notifications on (students, staff and visitors).
-  const target = allSubscribers ? { included_segments: ['Total Subscriptions'] } : { include_aliases: { external_id: resolveExternalIds(externalId, externalIds) } };
+  const target = allSubscribers
+    ? { included_segments: ['Total Subscriptions'] }
+    : { include_aliases: { external_id: resolveExternalIds(externalId, externalIds) } };
 
   const response = await fetchImpl(ONESIGNAL_API_URL, {
     method: 'POST',
@@ -52,7 +64,11 @@ async function sendOneSignalPush({ appId, apiKey, externalId, externalIds, allSu
   });
 
   let result = {};
-  try { result = await response.json(); } catch { /* Provider may return an empty body. */ }
+  try {
+    result = await response.json();
+  } catch {
+    /* Provider may return an empty body. */
+  }
   if (!response.ok) {
     const providerCode = String(result.errors?.[0]?.code || result.errors?.[0] || '').slice(0, 60);
     throw new OneSignalApiError(response.status, providerCode);

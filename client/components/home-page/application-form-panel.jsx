@@ -10,7 +10,9 @@ export const ApplicationFormPanel = () => (
     </div>
     <div className="field-group">
       <label htmlFor="applicationQuestionScope">Questions for</label>
-      <select id="applicationQuestionScope"><option value="">Whole club</option></select>
+      <select id="applicationQuestionScope">
+        <option value="">Whole club</option>
+      </select>
     </div>
     <form id="presidentFormEditor" className="president-form-editor">
       <div className="field-group">
@@ -51,7 +53,9 @@ export const ApplicationFormPanel = () => (
         <button id="savePresidentApplicationFormBtn" className="primary-btn" type="submit">
           Save form
         </button>
-        <span id="presidentFormUnsaved" className="qb-unsaved" hidden>Unsaved changes</span>
+        <span id="presidentFormUnsaved" className="qb-unsaved" hidden>
+          Unsaved changes
+        </span>
         <p id="presidentFormFeedback" className="admin-feedback" aria-live="polite"></p>
       </div>
     </form>

@@ -21,7 +21,7 @@ export const spaPages = {
   'pages/feed-form': () => import('../views/pages/feed-form.jsx'),
   'pages/sponsor-form': () => import('../views/pages/sponsor-form.jsx'),
   'pages/booth-form': () => import('../views/pages/booth-form.jsx'),
-  'pages/entry-permit-form': () => import('../views/pages/entry-permit-form.jsx'),
+  'pages/entry-permit-form': () => import('../views/pages/entry-permit-form.jsx')
 };
 
 export const pathFor = name => `/${name}.html`;

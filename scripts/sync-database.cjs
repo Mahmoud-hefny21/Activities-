@@ -6,12 +6,22 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const FOLDER = 'changed database script', FIX = 'fix-club-data.cjs';
+const FOLDER = 'changed database script',
+  FIX = 'fix-club-data.cjs';
 // Every script there counts, so a change in any of them is noticed.
-const scripts = root => fs.readdirSync(path.join(root, FOLDER)).filter(file => /\.(cjs|sql)$/.test(file)).sort();
+const scripts = root =>
+  fs
+    .readdirSync(path.join(root, FOLDER))
+    .filter(file => /\.(cjs|sql)$/.test(file))
+    .sort();
 
-function syncDatabase(root, target, fix = () => spawnSync(process.execPath, [path.join(root, FOLDER, FIX), '--auto'], { cwd: root, stdio: 'inherit' }).status === 0) {
-  const stamp = path.join(root, 'node_modules', '.miu-database-hash'), hash = createHash('sha256').update(target);
+function syncDatabase(
+  root,
+  target,
+  fix = () => spawnSync(process.execPath, [path.join(root, FOLDER, FIX), '--auto'], { cwd: root, stdio: 'inherit' }).status === 0
+) {
+  const stamp = path.join(root, 'node_modules', '.miu-database-hash'),
+    hash = createHash('sha256').update(target);
   // Without \r: the same file has other line endings on Windows and Linux.
   for (const file of scripts(root)) hash.update(fs.readFileSync(path.join(root, FOLDER, file), 'utf8').replace(/\r/g, ''));
   const now = hash.digest('hex');
@@ -31,7 +41,10 @@ function target() {
 
 if (require.main === module) {
   // The site starts in any case, and says itself when the database cannot be reached.
-  try { syncDatabase(path.join(__dirname, '..'), target()); }
-  catch (error) { console.error(`The database was not updated: ${error.message}`); }
+  try {
+    syncDatabase(path.join(__dirname, '..'), target());
+  } catch (error) {
+    console.error(`The database was not updated: ${error.message}`);
+  }
 }
 module.exports = { syncDatabase, target };

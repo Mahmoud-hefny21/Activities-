@@ -9,18 +9,52 @@ const answer = (body, status = 200) => ({ ok: status < 400, status, json: async 
 
 beforeEach(() => {
   sent = [];
-  detail = { club: { id: 1, name: 'Debate' }, canEdit: true, canDecide: false, stages: [], evaluation: { count: 0 },
-    event: { key: 'request:10', title: 'Finished event', clubName: 'Debate', date: '2026-12-01', status: 'draft', statusLabel: 'Draft',
-      report: { status: 'draft', revision: 1, totalParticipants: 5, externalBeneficiaries: 0, photos, history: [] } } };
+  detail = {
+    club: { id: 1, name: 'Debate' },
+    canEdit: true,
+    canDecide: false,
+    stages: [],
+    evaluation: { count: 0 },
+    event: {
+      key: 'request:10',
+      title: 'Finished event',
+      clubName: 'Debate',
+      date: '2026-12-01',
+      status: 'draft',
+      statusLabel: 'Draft',
+      report: { status: 'draft', revision: 1, totalParticipants: 5, externalBeneficiaries: 0, photos, history: [] }
+    }
+  };
   history.replaceState({}, '', '/pages/post-event-reports.html?club=1&event=request:10');
   window.scrollTo = () => {};
   window.uploadFeedVideo = vi.fn(async () => video);
-  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
-    if (options.method === 'PUT') { const body = JSON.parse(options.body); sent.push(body); return answer({ message: 'Sent.', report: { revision: 2, status: body.submit ? 'pending_dean' : 'draft' } }); }
-    return answer(url.endsWith('/overview') ? { role: 'president', club: detail.club, events: [], block: { blocked: true, message: 'They go live later.' }, requiredFrom: '2026-11-19' } : detail);
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url, options = {}) => {
+      if (options.method === 'PUT') {
+        const body = JSON.parse(options.body);
+        sent.push(body);
+        return answer({ message: 'Sent.', report: { revision: 2, status: body.submit ? 'pending_dean' : 'draft' } });
+      }
+      return answer(
+        url.endsWith('/overview')
+          ? {
+              role: 'president',
+              club: detail.club,
+              events: [],
+              block: { blocked: true, message: 'They go live later.' },
+              requiredFrom: '2026-11-19'
+            }
+          : detail
+      );
+    })
+  );
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); delete window.uploadFeedVideo; });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  delete window.uploadFeedVideo;
+});
 
 it('asks whether to share the event and sends the chosen text, photos and videos', async () => {
   const { container } = render(<App />);
@@ -70,9 +104,13 @@ it('reviewers see the post before approving it', async () => {
 it('inside a dashboard, one report is a step of its own over the list', async () => {
   const listed = { ...detail.event, clubId: 1 };
   const base = fetch.getMockImplementation();
-  fetch.mockImplementation(async (url, options) => { const response = await base(url, options); return url.endsWith('/overview') ? answer({ ...await response.json(), events: [listed] }) : response; });
+  fetch.mockImplementation(async (url, options) => {
+    const response = await base(url, options);
+    return url.endsWith('/overview') ? answer({ ...(await response.json()), events: [listed] }) : response;
+  });
   history.replaceState({}, '', '/club-dashboard');
-  const keep = vi.fn(); vi.stubGlobal('miuKeepPage', keep);
+  const keep = vi.fn();
+  vi.stubGlobal('miuKeepPage', keep);
   const first = render(<App standalone={false} />);
   const open = async () => fireEvent.click((await screen.findByText('Finished event')).closest('li').querySelector('button, a'));
   await open();
@@ -95,5 +133,6 @@ it('inside a dashboard, one report is a step of its own over the list', async ()
   render(<App standalone={false} />);
   await screen.findByRole('button', { name: 'Submit report' });
   expect(window.miuInnerView.url).toBe('/club-dashboard#event-reports');
-  sessionStorage.clear(); vi.restoreAllMocks();
+  sessionStorage.clear();
+  vi.restoreAllMocks();
 });

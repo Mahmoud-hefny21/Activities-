@@ -22,6 +22,7 @@ const slash = file => file.split(path.sep).join('/');
 export const isTemplate = sourceFile => !path.relative(TEMPLATES_DIR, sourceFile).startsWith('..');
 // "pages/saved" for client/views/pages/saved.jsx (its URL without .html, and its bundle name);
 // "templates/error-page" for client/templates/error-page.jsx.
-export const entryName = sourceFile => isTemplate(sourceFile)
-  ? 'templates/' + slash(path.relative(TEMPLATES_DIR, sourceFile)).replace(/\.jsx$/, '')
-  : slash(path.relative(VIEWS_DIR, sourceFile)).replace(/\.jsx$/, '');
+export const entryName = sourceFile =>
+  isTemplate(sourceFile)
+    ? 'templates/' + slash(path.relative(TEMPLATES_DIR, sourceFile)).replace(/\.jsx$/, '')
+    : slash(path.relative(VIEWS_DIR, sourceFile)).replace(/\.jsx$/, '');

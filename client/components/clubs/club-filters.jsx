@@ -105,12 +105,26 @@ export function ClubFilters() {
     { value: '__recruiting__', label: 'Open' },
     ...filters.categories.map(cat => ({ value: cat, label: cat }))
   ];
-  return createPortal(chips.map(({ value, label }, index) => {
-    const active = category === value;
-    return <button key={index} type="button" className={'category-chip' + (active ? ' active' : '')}
-      data-cat={String(value)} aria-pressed={active} onClick={event => {
-        state.activeCategory = event.currentTarget.dataset.cat;
-        redraw();
-      }}>{String(label)}</button>;
-  }), container, String(filters.revision));
+  return createPortal(
+    chips.map(({ value, label }, index) => {
+      const active = category === value;
+      return (
+        <button
+          key={index}
+          type="button"
+          className={'category-chip' + (active ? ' active' : '')}
+          data-cat={String(value)}
+          aria-pressed={active}
+          onClick={event => {
+            state.activeCategory = event.currentTarget.dataset.cat;
+            redraw();
+          }}
+        >
+          {String(label)}
+        </button>
+      );
+    }),
+    container,
+    String(filters.revision)
+  );
 }

@@ -13,10 +13,12 @@ afterEach(() => {
 function renderCalendar(fetch) {
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('miuEventPictures', () => []);
-  vi.stubGlobal('MiuUI', { modals: {
-    open: modal => modal.classList.remove('hidden'),
-    close: modal => modal.classList.add('hidden')
-  } });
+  vi.stubGlobal('MiuUI', {
+    modals: {
+      open: modal => modal.classList.remove('hidden'),
+      close: modal => modal.classList.add('hidden')
+    }
+  });
   const openEvent = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal('openEventModal', openEvent);
   render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
@@ -24,16 +26,28 @@ function renderCalendar(fetch) {
   return openEvent;
 }
 
-function ok(data) { return { ok: true, json: async () => data }; }
+function ok(data) {
+  return { ok: true, json: async () => data };
+}
 
 test('opens the popup for this month and preserves month controls and the day event list', async () => {
   const today = new Date();
   const day = 12;
   const date = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), day].join('-');
-  const fetch = vi.fn()
-    .mockResolvedValueOnce(ok([{ id: 4, name: 'Test Club', events: [
-      { title: 'Club Fair', date }, { title: 'Meeting', date, time: '14:30', location: 'Hall A' }
-    ] }]))
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      ok([
+        {
+          id: 4,
+          name: 'Test Club',
+          events: [
+            { title: 'Club Fair', date },
+            { title: 'Meeting', date, time: '14:30', location: 'Hall A' }
+          ]
+        }
+      ])
+    )
     .mockResolvedValueOnce(ok([{ id: 9, type: 'event', title: 'University event', date }]));
   const openEvent = renderCalendar(fetch);
   await act(() => window.openSiteCalendar());
@@ -47,7 +61,11 @@ test('opens the popup for this month and preserves month controls and the day ev
   expect(calendar.querySelector('.modal-close-rail > #calendarClose').getAttribute('aria-label')).toBe('Close calendar');
   expect(grid.querySelector('[data-shift="-1"]').textContent).toBe('\u2039');
   const cell = grid.querySelector('.calendar-day[data-day="12"]');
-  expect([...cell.querySelectorAll('.calendar-event')].map(event => event.textContent)).toEqual(['Club Fair', 'Meeting', 'University event']);
+  expect([...cell.querySelectorAll('.calendar-event')].map(event => event.textContent)).toEqual([
+    'Club Fair',
+    'Meeting',
+    'University event'
+  ]);
   expect(cell.querySelector('.calendar-more').dataset.day).toBe('12');
   expect(cell.querySelector('.calendar-more').textContent).toBe('See 2 more');
 
@@ -70,12 +88,17 @@ test('opens the popup for this month and preserves month controls and the day ev
 });
 
 test('shows the original failure feedback and retries both feeds on reopening', async () => {
-  const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: false }).mockRejectedValueOnce(new Error('offline'))
-    .mockResolvedValueOnce(ok([])).mockResolvedValueOnce(ok([]));
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({ ok: false })
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(ok([]))
+    .mockResolvedValueOnce(ok([]));
   renderCalendar(fetch);
   await act(() => window.openSiteCalendar());
-  expect(document.querySelector('#calendarGrid [role="status"]').textContent).toBe('Events could not be loaded. Close the calendar and try again.');
+  expect(document.querySelector('#calendarGrid [role="status"]').textContent).toBe(
+    'Events could not be loaded. Close the calendar and try again.'
+  );
   fireEvent.click(document.getElementById('calendarClose'));
   await act(() => window.openSiteCalendar());
   expect(fetch).toHaveBeenCalledTimes(4);

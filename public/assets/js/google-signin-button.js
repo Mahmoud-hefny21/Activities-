@@ -25,6 +25,9 @@
       });
       observer.observe(host);
     }
-    return () => { width = 0; render(); };
+    return () => {
+      width = 0;
+      render();
+    };
   };
 })();

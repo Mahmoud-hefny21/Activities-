@@ -44,24 +44,39 @@ function removeHook(hooksDirectory) {
 }
 
 async function appliedHash(pool) {
-  const { recordset } = await pool.request().input('name', PROPERTY)
+  const { recordset } = await pool
+    .request()
+    .input('name', PROPERTY)
     .query('SELECT CONVERT(NVARCHAR(64), value) AS hash FROM sys.extended_properties WHERE class = 0 AND name = @name;');
   return recordset[0]?.hash || null;
 }
 
 async function sync(pool, { database, script, apply, now = new Date(), log = console.log }) {
   const hash = hashOf(script);
-  if (await appliedHash(pool) === hash) { log(`${database}: already up to date.`); return 'current'; }
-  if (!apply) { log(`${database}: an update is waiting. Run again with --apply.`); return 'pending'; }
+  if ((await appliedHash(pool)) === hash) {
+    log(`${database}: already up to date.`);
+    return 'current';
+  }
+  if (!apply) {
+    log(`${database}: an update is waiting. Run again with --apply.`);
+    return 'pending';
+  }
 
   // A bare file name goes to SQL Server's own backup folder, which its service can always write to.
   const file = `${database}_before_sync_${now.toISOString().replace(/[:.]/g, '-')}.bak`;
-  await pool.request().input('database', database).input('file', file)
+  await pool
+    .request()
+    .input('database', database)
+    .input('file', file)
     .query('BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, CHECKSUM;');
   // Reading a backup back needs a server permission that an ordinary database owner does not have.
-  const { recordset: [permission] } = await pool.request().query("SELECT HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE') AS canVerify;");
+  const {
+    recordset: [permission]
+  } = await pool.request().query("SELECT HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE') AS canVerify;");
   if (permission?.canVerify === 1) await pool.request().input('file', file).query('RESTORE VERIFYONLY FROM DISK = @file WITH CHECKSUM;');
-  log(`${database}: backup ${file} saved in SQL Server's backup folder (${permission?.canVerify === 1 ? 'verified' : 'checksums checked while writing; this login cannot read it back to verify'}).`);
+  log(
+    `${database}: backup ${file} saved in SQL Server's backup folder (${permission?.canVerify === 1 ? 'verified' : 'checksums checked while writing; this login cannot read it back to verify'}).`
+  );
 
   // The script is one transaction: on any error the database stays as it was.
   const { recordsets } = await pool.request().batch(script);
@@ -76,7 +91,11 @@ async function sync(pool, { database, script, apply, now = new Date(), log = con
 }
 
 function setting() {
-  try { return git('config', '--local', '--get', SETTING); } catch { return ''; }
+  try {
+    return git('config', '--local', '--get', SETTING);
+  } catch {
+    return '';
+  }
 }
 
 async function main(args = process.argv.slice(2)) {
@@ -103,12 +122,15 @@ async function main(args = process.argv.slice(2)) {
       console.log(`Automatic database sync is on for ${database} (${file}).`);
     }
     await sync(pool, { database, script: readScript(), apply: args.includes('--apply') });
-  } finally { await pool.close(); }
+  } finally {
+    await pool.close();
+  }
 }
 
 module.exports = { installHook, removeHook, sync, hashOf, HOOK };
-if (require.main === module) main().catch(error => {
-  // SQL Server reports the real cause first and a generic "terminating abnormally" last.
-  console.error('Database sync stopped:', [...(error.precedingErrors || []), error].map(item => item.message).join(' '));
-  process.exitCode = 1;
-});
+if (require.main === module)
+  main().catch(error => {
+    // SQL Server reports the real cause first and a generic "terminating abnormally" last.
+    console.error('Database sync stopped:', [...(error.precedingErrors || []), error].map(item => item.message).join(' '));
+    process.exitCode = 1;
+  });

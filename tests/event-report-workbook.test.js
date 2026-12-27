@@ -3,20 +3,71 @@ const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
 const { eventReportWorkbook } = require('../services/reports/event-report-workbook');
 test('Excel workbook contains readable sheets, filters, safe text and correct partial totals', async () => {
-  const rows = [[],
-    ['2026-01-01', '2026-12-31', 'MUN', 'request:10', 'Opening', '2026-02-01', 'submitted', '=SUM(1,2)', 'Objective', 'Activity', 'Outcome', 'Lesson', 5, 3, '2026-02-02T10:00:00Z', '', 1, JSON.stringify([{ action: 'submitted', actor: 'staff@example.edu', at: '2026-02-02T10:00:00Z', note: 'Good' }])],
-    ['2026-01-01', '2026-12-31', 'MUN', 'request:11', 'No data', '2026-03-01', 'No report', '', '', '', '', '', 'Unavailable', 'Unavailable', '', '', '', '']];
+  const rows = [
+    [],
+    [
+      '2026-01-01',
+      '2026-12-31',
+      'MUN',
+      'request:10',
+      'Opening',
+      '2026-02-01',
+      'submitted',
+      '=SUM(1,2)',
+      'Objective',
+      'Activity',
+      'Outcome',
+      'Lesson',
+      5,
+      3,
+      '2026-02-02T10:00:00Z',
+      '',
+      1,
+      JSON.stringify([{ action: 'submitted', actor: 'staff@example.edu', at: '2026-02-02T10:00:00Z', note: 'Good' }])
+    ],
+    [
+      '2026-01-01',
+      '2026-12-31',
+      'MUN',
+      'request:11',
+      'No data',
+      '2026-03-01',
+      'No report',
+      '',
+      '',
+      '',
+      '',
+      '',
+      'Unavailable',
+      'Unavailable',
+      '',
+      '',
+      '',
+      ''
+    ]
+  ];
   const bytes = await eventReportWorkbook(rows, { start: '2026-01-01', end: '2026-12-31' }, 2);
-  const workbook = new ExcelJS.Workbook(); await workbook.xlsx.load(bytes);
-  assert.deepEqual(workbook.worksheets.map(w => w.name), ['Summary', 'Events', 'Report details', 'Review history']);
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(bytes);
+  assert.deepEqual(
+    workbook.worksheets.map(w => w.name),
+    ['Summary', 'Events', 'Report details', 'Review history']
+  );
   const events = workbook.getWorksheet('Events');
-  assert.equal(events.getCell('E5').value, 5); assert.equal(events.getCell('F5').value, 3);
-  assert.equal(events.getCell('F6').value, 'Unavailable'); assert.equal(events.getCell('C5').value, '2026-02-01');
-  assert.ok(events.getColumn(3).width >= 18); assert.equal(events.views[0].ySplit, 4); assert.ok(events.autoFilter);
+  assert.equal(events.getCell('E5').value, 5);
+  assert.equal(events.getCell('F5').value, 3);
+  assert.equal(events.getCell('F6').value, 'Unavailable');
+  assert.equal(events.getCell('C5').value, '2026-02-01');
+  assert.ok(events.getColumn(3).width >= 18);
+  assert.equal(events.views[0].ySplit, 4);
+  assert.ok(events.autoFilter);
   const summary = workbook.getWorksheet('Summary');
-  const values = new Map(); summary.eachRow(row => values.set(row.getCell(1).value, row.getCell(2).value));
-  assert.equal(values.get('Events'), 2); assert.equal(values.get('Verified check-ins'), 3);
-  assert.equal(values.get('Events missing attendance data'), 1); assert.equal(values.get('Events with a missing or invalid date'), 2);
+  const values = new Map();
+  summary.eachRow(row => values.set(row.getCell(1).value, row.getCell(2).value));
+  assert.equal(values.get('Events'), 2);
+  assert.equal(values.get('Verified check-ins'), 3);
+  assert.equal(values.get('Events missing attendance data'), 1);
+  assert.equal(values.get('Events with a missing or invalid date'), 2);
   assert.equal(workbook.getWorksheet('Report details').getCell('E5').value, '=SUM(1,2)');
   assert.equal(workbook.getWorksheet('Report details').getCell('E5').type, ExcelJS.ValueType.String);
   assert.equal(workbook.getWorksheet('Review history').getCell('F5').value, 'Good');

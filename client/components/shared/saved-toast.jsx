@@ -35,7 +35,17 @@ export function showSavedToast(options) {
 
 function CheckCircle2Icon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="10" />
       <path d="m9 12 2 2 4-4" />
     </svg>
@@ -44,7 +54,17 @@ function CheckCircle2Icon() {
 
 function AlertTriangleIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
       <path d="M12 9v4" />
       <path d="M12 17h.01" />
@@ -54,7 +74,17 @@ function AlertTriangleIcon() {
 
 function RotateCcwIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
       <path d="M3 3v5h5" />
     </svg>
@@ -63,7 +93,17 @@ function RotateCcwIcon() {
 
 function CloseIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
     </svg>
@@ -113,8 +153,15 @@ export function ToastViewport() {
   }, []);
 
   // Above any open popup (shared.js). It goes back to the page before React takes it away.
-  useLayoutEffect(() => { if (toast) window.miuKeepToastOnTop?.(regionRef.current); }, [toast]);
-  useLayoutEffect(() => { const region = regionRef.current; return () => { if (region && region.parentNode !== document.body) document.body.append(region); }; }, []);
+  useLayoutEffect(() => {
+    if (toast) window.miuKeepToastOnTop?.(regionRef.current);
+  }, [toast]);
+  useLayoutEffect(() => {
+    const region = regionRef.current;
+    return () => {
+      if (region && region.parentNode !== document.body) document.body.append(region);
+    };
+  }, []);
 
   const dismiss = () => {
     clearTimer();
@@ -168,9 +215,7 @@ export function ToastViewport() {
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
-          <span className="saved-toast-icon">
-            {toast.variant === 'error' ? <AlertTriangleIcon /> : <CheckCircle2Icon />}
-          </span>
+          <span className="saved-toast-icon">{toast.variant === 'error' ? <AlertTriangleIcon /> : <CheckCircle2Icon />}</span>
           <span className="saved-toast-title">{toast.title}</span>
           {toast.onUndo ? (
             <button type="button" className="saved-toast-undo" disabled={undoing} onClick={handleUndo}>

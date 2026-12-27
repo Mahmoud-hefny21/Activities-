@@ -3,7 +3,8 @@
   const urls = { '/api/clubs?media=links': 'clubs', '/api/university-content': 'universityContent' };
   const tokenKey = 'miu:public-live-token';
   const dirtyKey = name => 'miu:public-dirty:' + name;
-  const pending = new Map(), watchers = new Set();
+  const pending = new Map(),
+    watchers = new Set();
   // When each list last arrived from the network. Several parts of one page ask for the same
   // list with no-cache moments apart; a copy this recent (and not since invalidated) is fresh.
   const fetchedAt = new Map();
@@ -15,14 +16,34 @@
   let reconnectDelay = 1500;
   let initialConnectionEstablished = false;
   let failed = false; // a refresh did not work: it is tried again when the server next answers
-  const retryFailed = () => { if (failed) notify(); };
+  const retryFailed = () => {
+    if (failed) notify();
+  };
   // The first visit has nothing old to refresh: what the page shows was loaded a moment ago.
   const firstVisit = () => !get(tokenKey) && Object.keys(keys).every(name => fetchedAt.has(name) || !snapshot(name));
-  const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
-  const set = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ } };
+  const get = key => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const set = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* Storage is optional. */
+    }
+  };
   const memoryDirty = new Map();
   const dirty = name => memoryDirty.get(name) || get(dirtyKey(name)) || '';
-  const snapshot = name => { try { return JSON.parse(get(keys[name]) || 'null')?.data; } catch { return null; } };
+  const snapshot = name => {
+    try {
+      return JSON.parse(get(keys[name]) || 'null')?.data;
+    } catch {
+      return null;
+    }
+  };
   const notify = () => {
     clearTimeout(notification);
     failed = false;
@@ -40,7 +61,10 @@
     }
     notify();
   };
-  const stopFallback = () => { clearTimeout(fallbackTimer); fallbackTimer = null; };
+  const stopFallback = () => {
+    clearTimeout(fallbackTimer);
+    fallbackTimer = null;
+  };
   const closeStream = () => {
     source?.close();
     source = null;
@@ -65,7 +89,8 @@
     const saved = snapshot(name);
     const force = ['no-store', 'no-cache', 'reload'].includes(options.cache || (input instanceof Request ? input.cache : ''));
     const recent = Date.now() - (fetchedAt.get(name) || 0) < REUSE_MS;
-    if ((!force || recent) && !dirty(name) && Array.isArray(saved)) return new Response(JSON.stringify(saved), { headers: { 'Content-Type': 'application/json' } });
+    if ((!force || recent) && !dirty(name) && Array.isArray(saved))
+      return new Response(JSON.stringify(saved), { headers: { 'Content-Type': 'application/json' } });
     if (pending.has(name)) return (await pending.get(name)).clone();
     const generation = dirty(name);
     const request = (async () => {
@@ -87,17 +112,32 @@
       return response;
     })();
     pending.set(name, request);
-    try { return (await request).clone(); } finally { pending.delete(name); }
+    try {
+      return (await request).clone();
+    } finally {
+      pending.delete(name);
+    }
   };
   const watch = task => {
-    let busy = false, again = false;
+    let busy = false,
+      again = false;
     const run = async () => {
       if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
-      if (busy) { again = true; return; }
+      if (busy) {
+        again = true;
+        return;
+      }
       busy = true;
-      try { do { again = false; await task(); } while (again); }
-      catch { failed = true; }
-      finally { busy = false; }
+      try {
+        do {
+          again = false;
+          await task();
+        } while (again);
+      } catch {
+        failed = true;
+      } finally {
+        busy = false;
+      }
     };
     watchers.add(run);
     if (Object.keys(keys).some(name => dirty(name))) notify();
@@ -136,15 +176,22 @@
     }
   }
   const connect = (retrying = false) => {
-    if (document.visibilityState !== 'visible' || navigator.onLine === false) { closeStream(); stopFallback(); return; }
+    if (document.visibilityState !== 'visible' || navigator.onLine === false) {
+      closeStream();
+      stopFallback();
+      return;
+    }
     if (source || reconnectTimer) return;
     // The local watch process is replaced during builds. A short revision read
     // leaves no open stream for Windows to reset when that happens.
-    if (local) { void pollRevision(); return; }
+    if (local) {
+      void pollRevision();
+      return;
+    }
     const isReconnect = initialConnectionEstablished;
     initialConnectionEstablished = true;
     if (typeof EventSource !== 'undefined') {
-      const stream = source = new EventSource(revisionUrl());
+      const stream = (source = new EventSource(revisionUrl()));
       const connected = () => {
         reconnectDelay = 1500;
         stopFallback();
@@ -152,7 +199,12 @@
       stream.addEventListener('invalidate', event => {
         connected();
         const shared = event.lastEventId ? 'e' + event.lastEventId : '';
-        if (!firstVisit()) try { invalidate(JSON.parse(event.data).keys, shared); } catch { invalidate(undefined, shared); }
+        if (!firstVisit())
+          try {
+            invalidate(JSON.parse(event.data).keys, shared);
+          } catch {
+            invalidate(undefined, shared);
+          }
         if (event.lastEventId) set(tokenKey, event.lastEventId);
       });
       stream.addEventListener('ready', event => {
@@ -180,7 +232,10 @@
   document.addEventListener('visibilitychange', connect);
   window.addEventListener('online', connect);
   window.addEventListener('offline', connect);
-  window.addEventListener('pagehide', () => { closeStream(); stopFallback(); });
+  window.addEventListener('pagehide', () => {
+    closeStream();
+    stopFallback();
+  });
   window.addEventListener('pageshow', connect);
   window.addEventListener('storage', event => {
     if (Object.values(keys).includes(event.key) || event.key?.startsWith('miu:public-dirty:')) {

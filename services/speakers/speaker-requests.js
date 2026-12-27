@@ -4,18 +4,20 @@ const MAX_CV_BYTES = 5 * 1024 * 1024;
 const CV_UPLOAD_TTL_MS = 30 * 60 * 1000;
 
 function requesterKey(identity, clubId) {
-  const raw = identity.type === 'student'
-    ? `student:${identity.id}:${clubId}`
-    : `club:${identity.email}:${identity.id}:${clubId}`;
+  const raw = identity.type === 'student' ? `student:${identity.id}:${clubId}` : `club:${identity.email}:${identity.id}:${clubId}`;
   return crypto.createHash('sha256').update(raw).digest('hex');
 }
 
 function resolveSpeakerHosting(identity, payload = {}) {
   if (identity?.type !== 'club') return null;
   const clubId = Number(identity.clubId);
-  if (!Number.isSafeInteger(clubId) || clubId <= 0
-    || payload.hostingType !== undefined && payload.hostingType !== 'club'
-    || payload.clubId !== undefined && Number(payload.clubId) !== clubId) return null;
+  if (
+    !Number.isSafeInteger(clubId) ||
+    clubId <= 0 ||
+    (payload.hostingType !== undefined && payload.hostingType !== 'club') ||
+    (payload.clubId !== undefined && Number(payload.clubId) !== clubId)
+  )
+    return null;
   return { hostingType: 'club', clubId };
 }
 
@@ -28,13 +30,22 @@ function validateSpeakerPayload(payload = {}) {
     speakerSelectionReason: String(payload.speakerSelectionReason || '').trim(),
     expectedStudentBenefit: String(payload.expectedStudentBenefit || '').trim()
   };
-  const limits = { speakerName: 160, jobTitleCompany: 300, linkedinProfile: 500, proposedTopic: 300, speakerSelectionReason: 2000, expectedStudentBenefit: 2000 };
+  const limits = {
+    speakerName: 160,
+    jobTitleCompany: 300,
+    linkedinProfile: 500,
+    proposedTopic: 300,
+    speakerSelectionReason: 2000,
+    expectedStudentBenefit: 2000
+  };
   for (const [name, value] of Object.entries(fields)) {
     if (value.length > limits[name]) return { error: `${name} is too long.` };
   }
   for (const [name, label] of Object.entries({
-    speakerName: 'the speaker name', jobTitleCompany: 'the current position and company',
-    proposedTopic: 'the proposed talk topic', speakerSelectionReason: 'why this speaker was chosen',
+    speakerName: 'the speaker name',
+    jobTitleCompany: 'the current position and company',
+    proposedTopic: 'the proposed talk topic',
+    speakerSelectionReason: 'why this speaker was chosen',
     expectedStudentBenefit: 'the expected benefit to students'
   })) {
     if (!fields[name]) return { error: `Please provide ${label}.` };
@@ -45,8 +56,11 @@ function validateSpeakerPayload(payload = {}) {
     try {
       const url = new URL(fields.linkedinProfile);
       const host = url.hostname.toLowerCase();
-      if (!['http:', 'https:'].includes(url.protocol) || (host !== 'linkedin.com' && !host.endsWith('.linkedin.com'))) throw new Error('invalid');
-    } catch (_) { return { error: 'Enter a valid LinkedIn profile URL.' }; }
+      if (!['http:', 'https:'].includes(url.protocol) || (host !== 'linkedin.com' && !host.endsWith('.linkedin.com')))
+        throw new Error('invalid');
+    } catch (_) {
+      return { error: 'Enter a valid LinkedIn profile URL.' };
+    }
   }
   return {
     value: {
@@ -64,7 +78,9 @@ function validatePublicSpeakerInvitePayload(payload = {}) {
   const values = {
     speakerName: String(payload.fullName || '').trim(),
     jobTitleCompany: String(payload.jobTitleCompany || '').trim(),
-    speakerEmail: String(payload.email || '').trim().toLowerCase(),
+    speakerEmail: String(payload.email || '')
+      .trim()
+      .toLowerCase(),
     linkedinProfile: String(payload.linkedinProfile || '').trim(),
     proposedTopic: String(payload.proposedTopic || '').trim(),
     shortBio: String(payload.shortBio || '').trim(),
@@ -72,15 +88,34 @@ function validatePublicSpeakerInvitePayload(payload = {}) {
     availability: String(payload.availability || '').trim(),
     specialRequirements: String(payload.specialRequirements || '').trim()
   };
-  const limits = { speakerName: 160, jobTitleCompany: 300, speakerEmail: 254, linkedinProfile: 500, proposedTopic: 300, shortBio: 2000, availability: 500, specialRequirements: 1500 };
+  const limits = {
+    speakerName: 160,
+    jobTitleCompany: 300,
+    speakerEmail: 254,
+    linkedinProfile: 500,
+    proposedTopic: 300,
+    shortBio: 2000,
+    availability: 500,
+    specialRequirements: 1500
+  };
   for (const [name, value] of Object.entries(values)) {
     if (limits[name] && value.length > limits[name]) return { error: `${name} is too long.` };
   }
-  for (const [name, label] of Object.entries({ speakerName: 'your full name', jobTitleCompany: 'your job title and company', speakerEmail: 'your email address', proposedTopic: 'a proposed talk topic', sessionFormat: 'a preferred session format', availability: 'your availability' })) {
+  for (const [name, label] of Object.entries({
+    speakerName: 'your full name',
+    jobTitleCompany: 'your job title and company',
+    speakerEmail: 'your email address',
+    proposedTopic: 'a proposed talk topic',
+    sessionFormat: 'a preferred session format',
+    availability: 'your availability'
+  })) {
     if (!values[name]) return { error: `Please provide ${label}.` };
   }
   for (const [name, minimum] of Object.entries({ speakerName: 2, jobTitleCompany: 2, proposedTopic: 3, availability: 3 })) {
-    if (values[name].length < minimum) return { error: `Please provide at least ${minimum} characters for ${name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)}.` };
+    if (values[name].length < minimum)
+      return {
+        error: `Please provide at least ${minimum} characters for ${name.replace(/[A-Z]/g, letter => ` ${letter.toLowerCase()}`)}.`
+      };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.speakerEmail)) return { error: 'Enter a valid email address.' };
   if (!['On-campus', 'Online', 'Either'].includes(values.sessionFormat)) return { error: 'Choose a valid session format.' };
@@ -88,39 +123,55 @@ function validatePublicSpeakerInvitePayload(payload = {}) {
     try {
       const url = new URL(values.linkedinProfile);
       if (!['http:', 'https:'].includes(url.protocol) || !/(^|\.)linkedin\.com$/i.test(url.hostname)) throw new Error('invalid');
-    } catch (_) { return { error: 'Enter a valid LinkedIn profile URL.' }; }
+    } catch (_) {
+      return { error: 'Enter a valid LinkedIn profile URL.' };
+    }
   }
   const eventDetails = [`Preferred session format: ${values.sessionFormat}`, `Availability: ${values.availability}`];
   if (values.specialRequirements) eventDetails.push(`Special requirements: ${values.specialRequirements}`);
-  return { value: {
-    ...values,
-    professionalDetails: values.jobTitleCompany,
-    contactDetails: values.linkedinProfile,
-    eventPurpose: eventDetails.join('\n'),
-    proposedDate: null
-  } };
+  return {
+    value: {
+      ...values,
+      professionalDetails: values.jobTitleCompany,
+      contactDetails: values.linkedinProfile,
+      eventPurpose: eventDetails.join('\n'),
+      proposedDate: null
+    }
+  };
 }
 
 function speakerInviteTokenHash(token) {
-  return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+  return crypto
+    .createHash('sha256')
+    .update(String(token || ''))
+    .digest('hex');
 }
 
 function publicSpeakerDuplicateKey(clubId, email) {
-  return crypto.createHash('sha256').update(`speaker:${Number(clubId)}:${String(email || '').trim().toLowerCase()}`).digest('hex');
+  return crypto
+    .createHash('sha256')
+    .update(
+      `speaker:${Number(clubId)}:${String(email || '')
+        .trim()
+        .toLowerCase()}`
+    )
+    .digest('hex');
 }
 
 function canReviewSpeakerRequest(role, requesterEmail, reviewerEmail) {
-  return role === 'dean'
-    && Boolean(reviewerEmail)
-    && String(requesterEmail || '').toLowerCase() !== String(reviewerEmail).toLowerCase();
+  return role === 'dean' && Boolean(reviewerEmail) && String(requesterEmail || '').toLowerCase() !== String(reviewerEmail).toLowerCase();
 }
 
 function canClubReviewSpeakerRequest(account, record) {
   if (!account || !record || !['president', 'vice_president', 'head'].includes(account.role)) return false;
   if (Number(account.clubId) !== Number(record.clubId)) return false;
   if (String(account.email || '').toLowerCase() === String(record.requesterEmail || '').toLowerCase()) return false;
-  if (require('../clubs/head-permissions').ownCommitteeOnly(account, 'speakers') && record.assignedHeadEmail
-    && String(account.email || '').toLowerCase() !== String(record.assignedHeadEmail).toLowerCase()) return false;
+  if (
+    require('../clubs/head-permissions').ownCommitteeOnly(account, 'speakers') &&
+    record.assignedHeadEmail &&
+    String(account.email || '').toLowerCase() !== String(record.assignedHeadEmail).toLowerCase()
+  )
+    return false;
   return true;
 }
 
@@ -133,20 +184,25 @@ function validSpeakerDecision(status, action) {
 }
 
 function speakerResubmissionStatus(record) {
-  return record?.hostingType === 'miu' ? 'pending_dean'
-    : record?.clubReviewedAt || record?.requesterType === 'club' || record?.reviewerRole === 'supervisor' ? 'pending_supervisor' : 'pending_club';
+  return record?.hostingType === 'miu'
+    ? 'pending_dean'
+    : record?.clubReviewedAt || record?.requesterType === 'club' || record?.reviewerRole === 'supervisor'
+      ? 'pending_supervisor'
+      : 'pending_club';
 }
 
 function validateSpeakerCvAsset(asset) {
   const format = String(asset?.format || '').toLowerCase();
   const publicId = String(asset?.public_id || '');
-  return Boolean(asset)
-    && ['pdf', 'doc', 'docx', 'ppt', 'pptx'].includes(format)
-    && Number.isSafeInteger(Number(asset.bytes))
-    && Number(asset.bytes) > 0
-    && Number(asset.bytes) <= MAX_CV_BYTES
-    && publicId.startsWith('miu-speaker-cvs/')
-    && publicId.toLowerCase().endsWith(`.${format}`);
+  return (
+    Boolean(asset) &&
+    ['pdf', 'doc', 'docx', 'ppt', 'pptx'].includes(format) &&
+    Number.isSafeInteger(Number(asset.bytes)) &&
+    Number(asset.bytes) > 0 &&
+    Number(asset.bytes) <= MAX_CV_BYTES &&
+    publicId.startsWith('miu-speaker-cvs/') &&
+    publicId.toLowerCase().endsWith(`.${format}`)
+  );
 }
 
 function decodeSpeakerCvData(dataUrl) {
@@ -157,7 +213,8 @@ function decodeSpeakerCvData(dataUrl) {
   if (!match) return { error: 'Choose a valid PDF, DOC, DOCX, PPT, or PPTX file.' };
   const mime = match[1].toLowerCase();
   const formats = {
-    'application/pdf': 'pdf', 'application/msword': 'doc',
+    'application/pdf': 'pdf',
+    'application/msword': 'doc',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
     'application/vnd.ms-powerpoint': 'ppt',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx'
@@ -169,11 +226,31 @@ function decodeSpeakerCvData(dataUrl) {
   if (!buffer.length || buffer.length > MAX_CV_BYTES || buffer.toString('base64') !== encoded) {
     return { error: 'The attachment must be no larger than 5 MB.' };
   }
-  if (format === 'pdf' && buffer.subarray(0, 5).toString('ascii') !== '%PDF-') return { error: 'The selected file does not contain a valid PDF header.' };
-  if (format === 'doc' && buffer.subarray(0, 8).toString('hex') !== 'd0cf11e0a1b11ae1') return { error: 'The selected file does not contain a valid DOC document.' };
-  if (format === 'ppt' && buffer.subarray(0, 8).toString('hex') !== 'd0cf11e0a1b11ae1') return { error: 'The selected file does not contain a valid PPT document.' };
-  if (['docx', 'pptx'].includes(format) && buffer.subarray(0, 2).toString('ascii') !== 'PK') return { error: 'The selected file does not contain a valid Office document.' };
+  if (format === 'pdf' && buffer.subarray(0, 5).toString('ascii') !== '%PDF-')
+    return { error: 'The selected file does not contain a valid PDF header.' };
+  if (format === 'doc' && buffer.subarray(0, 8).toString('hex') !== 'd0cf11e0a1b11ae1')
+    return { error: 'The selected file does not contain a valid DOC document.' };
+  if (format === 'ppt' && buffer.subarray(0, 8).toString('hex') !== 'd0cf11e0a1b11ae1')
+    return { error: 'The selected file does not contain a valid PPT document.' };
+  if (['docx', 'pptx'].includes(format) && buffer.subarray(0, 2).toString('ascii') !== 'PK')
+    return { error: 'The selected file does not contain a valid Office document.' };
   return { buffer, format };
 }
 
-module.exports = { MAX_CV_BYTES, CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, validateSpeakerPayload, validatePublicSpeakerInvitePayload, speakerInviteTokenHash, publicSpeakerDuplicateKey, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData };
+module.exports = {
+  MAX_CV_BYTES,
+  CV_UPLOAD_TTL_MS,
+  requesterKey,
+  resolveSpeakerHosting,
+  validateSpeakerPayload,
+  validatePublicSpeakerInvitePayload,
+  speakerInviteTokenHash,
+  publicSpeakerDuplicateKey,
+  canReviewSpeakerRequest,
+  canClubReviewSpeakerRequest,
+  validClubSpeakerDecision,
+  validSpeakerDecision,
+  speakerResubmissionStatus,
+  validateSpeakerCvAsset,
+  decodeSpeakerCvData
+};

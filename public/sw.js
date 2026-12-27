@@ -22,61 +22,69 @@ const PRECACHE_URLS = [
   '/assets/img/brand/miu-logo-dark.webp?v=20261202small1'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const queue = [...PRECACHE_URLS];
-    const seen = new Set(queue);
-    const preload = async () => {
-      while (queue.length) {
-        const url = queue.shift();
-        try {
-          const response = await fetch(url, { cache: 'no-cache' });
-          if (!isCacheablePublicResponse(response) || response.redirected) continue;
-          // Warm the exact versioned scripts and styles referenced by each page.
-          if (MAIN_PAGES.includes(url)) {
-            const html = await response.clone().text();
-            for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
-              const asset = new URL(match[1], self.location.origin);
-              if (isRevalidatedCodeAsset(asset) && !seen.has(asset.pathname + asset.search)) {
-                seen.add(asset.pathname + asset.search);
-                queue.push(asset.pathname + asset.search);
+self.addEventListener('install', event => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const queue = [...PRECACHE_URLS];
+      const seen = new Set(queue);
+      const preload = async () => {
+        while (queue.length) {
+          const url = queue.shift();
+          try {
+            const response = await fetch(url, { cache: 'no-cache' });
+            if (!isCacheablePublicResponse(response) || response.redirected) continue;
+            // Warm the exact versioned scripts and styles referenced by each page.
+            if (MAIN_PAGES.includes(url)) {
+              const html = await response.clone().text();
+              for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
+                const asset = new URL(match[1], self.location.origin);
+                if (isRevalidatedCodeAsset(asset) && !seen.has(asset.pathname + asset.search)) {
+                  seen.add(asset.pathname + asset.search);
+                  queue.push(asset.pathname + asset.search);
+                }
               }
             }
+            await cache.put(url === '/' ? '/index.html' : url, response.clone());
+            if (url === '/') await cache.put('/', response);
+          } catch {
+            // A missing optional asset should not prevent installation.
           }
-          await cache.put(url === '/' ? '/index.html' : url, response.clone());
-          if (url === '/') await cache.put('/', response);
-        } catch {
-          // A missing optional asset should not prevent installation.
         }
-      }
-    };
-    await Promise.all([preload(), preload(), preload()]);
-    await self.skipWaiting();
-  })());
+      };
+      await Promise.all([preload(), preload(), preload()]);
+      await self.skipWaiting();
+    })()
+  );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const names = await caches.keys();
-    const previousNames = names.filter((name) => name.startsWith('miu-clubs-static-') && name !== CACHE_NAME);
-    for (const name of previousNames) {
-      await caches.delete(name);
-    }
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      const previousNames = names.filter(name => name.startsWith('miu-clubs-static-') && name !== CACHE_NAME);
+      for (const name of previousNames) {
+        await caches.delete(name);
+      }
+      await self.clients.claim();
+    })()
+  );
 });
 
 function isRevalidatedCodeAsset(url) {
-  return url.origin === self.location.origin
-    && (url.pathname.startsWith('/assets/') || url.pathname === '/manifest.webmanifest')
-    && /\.(?:css|js|mjs|json|webmanifest)$/i.test(url.pathname);
+  return (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/assets/') || url.pathname === '/manifest.webmanifest') &&
+    /\.(?:css|js|mjs|json|webmanifest)$/i.test(url.pathname)
+  );
 }
 
 function isCacheableStaticAsset(url) {
-  return url.origin === self.location.origin
-    && url.pathname.startsWith('/assets/')
-    && /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|avif)$/i.test(url.pathname);
+  return (
+    url.origin === self.location.origin &&
+    url.pathname.startsWith('/assets/') &&
+    /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|avif)$/i.test(url.pathname)
+  );
 }
 
 async function reuseAndRefresh(request, event, page = false) {
@@ -95,8 +103,11 @@ async function reuseAndRefresh(request, event, page = false) {
     event.waitUntil(refresh.catch(() => {}));
     return cached;
   }
-  try { return await refresh; }
-  catch { return cached || (page && await cache.match(OFFLINE_URL)) || Response.error(); }
+  try {
+    return await refresh;
+  } catch {
+    return cached || (page && (await cache.match(OFFLINE_URL))) || Response.error();
+  }
 }
 
 function isCacheablePublicResponse(response) {
@@ -112,19 +123,22 @@ function isCacheablePublicPage(response) {
   return !/(?:^|,)\s*(?:no-store|private)\b/i.test(cacheControl);
 }
 
-self.addEventListener('message', (event) => {
+self.addEventListener('message', event => {
   if (event.data?.type !== 'MIU_CLEAR_CACHED_PAGES') return;
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    for (const request of await cache.keys()) {
-      const url = new URL(request.url);
-      if (MAIN_PAGES.includes(url.pathname) || url.pathname.startsWith('/components/') || isRevalidatedCodeAsset(url)) await cache.delete(request);
-    }
-    event.ports?.[0]?.postMessage({ cleared: true });
-  })());
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      for (const request of await cache.keys()) {
+        const url = new URL(request.url);
+        if (MAIN_PAGES.includes(url.pathname) || url.pathname.startsWith('/components/') || isRevalidatedCodeAsset(url))
+          await cache.delete(request);
+      }
+      event.ports?.[0]?.postMessage({ cleared: true });
+    })()
+  );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -153,5 +167,3 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(reuseAndRefresh(request, event));
   }
 });
-
-

@@ -16,7 +16,9 @@ export function StaffOverviewCard() {
       try {
         const response = await fetch('/api/post-event-reports/overview', { cache: 'no-store', siteStartupNonBlocking: true });
         if (response.ok) waiting = ((await response.json()).reports || []).filter(report => report.awaitingYou).length;
-      } catch { /* The overview still works when the reports queue is unavailable. */ }
+      } catch {
+        /* The overview still works when the reports queue is unavailable. */
+      }
       if (active) setCard(waiting === undefined ? null : { host, waiting });
     }
 

@@ -7,22 +7,64 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').r
 
 // A database that remembers the version it was updated to, like the real one does.
 function database({ fails = '', owner = true } = {}) {
-  const steps = []; let hash = null;
+  const steps = [];
+  let hash = null;
   const run = text => {
-    const step = text.includes('BACKUP DATABASE') ? 'backup' : text.includes("AS [syncResult]") ? 'update' : text.includes('sp_addextendedproperty') ? 'remember' : '';
+    const step = text.includes('BACKUP DATABASE')
+      ? 'backup'
+      : text.includes('AS [syncResult]')
+        ? 'update'
+        : text.includes('sp_addextendedproperty')
+          ? 'remember'
+          : '';
     if (step) steps.push(step);
     if (step && step === fails) throw new Error(step + ' failed');
     return step;
   };
-  const pool = { request() {
-    const values = {};
-    return { input(name, value) { values[name] = value; return this; },
-      async query(text) { if (run(text) === 'remember') hash = values.hash; return { recordset: text.includes('AS alterTables') ? [{ alterTables: owner ? 1 : 0 }] : text.includes('AS hash') && hash ? [{ hash }] : [{}] }; },
-      async batch(text) { run(text); return { recordsets: [[{ databaseName: 'miu', syncResult: 'OK' }]] }; } };
-  } };
-  return { steps, connect: async () => pool, disconnect: async () => { steps.push('closed'); } };
+  const pool = {
+    request() {
+      const values = {};
+      return {
+        input(name, value) {
+          values[name] = value;
+          return this;
+        },
+        async query(text) {
+          if (run(text) === 'remember') hash = values.hash;
+          return {
+            recordset: text.includes('AS alterTables')
+              ? [{ alterTables: owner ? 1 : 0 }]
+              : text.includes('AS hash') && hash
+                ? [{ hash }]
+                : [{}]
+          };
+        },
+        async batch(text) {
+          run(text);
+          return { recordsets: [[{ databaseName: 'miu', syncResult: 'OK' }]] };
+        }
+      };
+    }
+  };
+  return {
+    steps,
+    connect: async () => pool,
+    disconnect: async () => {
+      steps.push('closed');
+    }
+  };
 }
-const start = (db, fixed = true, more = {}) => deploy({ ...db, ...more, database: 'miu', log() {}, fix: () => { db.steps.push('fix'); return fixed; } });
+const start = (db, fixed = true, more = {}) =>
+  deploy({
+    ...db,
+    ...more,
+    database: 'miu',
+    log() {},
+    fix: () => {
+      db.steps.push('fix');
+      return fixed;
+    }
+  });
 
 test('a deployment backs up, updates the tables, then fixes the data; the next one only checks the data', async () => {
   const db = database();
@@ -45,7 +87,10 @@ test('without a backup nothing changes, and a failed update stops the deployment
 
 test('a login that may not change tables goes on only when nothing is missing', async () => {
   const db = database({ owner: false });
-  await assert.rejects(start(db, true, { missing: async () => ['AttendanceRecord: 2 columns missing'] }), /may not change tables.*AttendanceRecord: 2 columns/);
+  await assert.rejects(
+    start(db, true, { missing: async () => ['AttendanceRecord: 2 columns missing'] }),
+    /may not change tables.*AttendanceRecord: 2 columns/
+  );
   assert.deepEqual(db.steps, ['closed']);
   assert.equal(await start(db, true, { missing: async () => ['scheduled publishing is not allowed yet'] }), 'pending');
   assert.deepEqual(db.steps, ['closed', 'closed', 'fix']);
@@ -65,5 +110,8 @@ test('the image can update the database by itself before the site opens', () => 
   // The image must hold everything the step needs.
   const ignored = read('.dockerignore').split('\n');
   for (const folder of ['changed database script/', 'services/', 'database/', 'public/']) assert.ok(!ignored.includes(folder), folder);
-  assert.doesNotMatch(read('changed database script/fix-club-data.cjs') + read('changed database script/deploy-database.cjs'), /require\('\.\.\/scripts\//);
+  assert.doesNotMatch(
+    read('changed database script/fix-club-data.cjs') + read('changed database script/deploy-database.cjs'),
+    /require\('\.\.\/scripts\//
+  );
 });

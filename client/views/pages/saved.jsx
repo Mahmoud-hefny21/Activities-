@@ -2,13 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { icons } from '../../components/content/public-content.jsx';
 import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
-export const htmlProps = { "lang": "en" };
+export const htmlProps = { lang: 'en' };
 
 export const Head = () => (
-  <SiteHead title="Saved · MIU Activities"
-    styles={['pages/public-listings']}
-    scripts={['saved-content']}
-    late={['pages/saved']} />
+  <SiteHead title="Saved · MIU Activities" styles={['pages/public-listings']} scripts={['saved-content']} late={['pages/saved']} />
 );
 
 export const Body = () => pageFrame('app-container catalog-page saved-page');
@@ -25,8 +22,12 @@ function SavedRow({ item, ids, onError }) {
   const [busy, setBusy] = useState(false);
   async function remove() {
     setBusy(true);
-    try { for (const id of ids) await window.MiuSaved.set(id, false); }
-    catch (error) { onError(error.message); setBusy(false); }
+    try {
+      for (const id of ids) await window.MiuSaved.set(id, false);
+    } catch (error) {
+      onError(error.message);
+      setBusy(false);
+    }
   }
   return (
     <li className="saved-item">
@@ -41,7 +42,9 @@ function SavedRow({ item, ids, onError }) {
         disabled={busy}
         aria-label={item.unavailable ? undefined : 'Remove ' + item.title}
         onClick={remove}
-      >Remove</button>
+      >
+        Remove
+      </button>
     </li>
   );
 }
@@ -51,12 +54,18 @@ function SavedGroup({ id, title, rows, emptyText, browseText, browseHref, onErro
     <section className="saved-group" aria-labelledby={id}>
       <header className="miu-ref-section-head">
         <h2 id={id}>{title}</h2>
-        <a className="miu-ref-section-meta" href={browseHref}>{browseText} <span aria-hidden="true">→</span></a>
+        <a className="miu-ref-section-meta" href={browseHref}>
+          {browseText} <span aria-hidden="true">→</span>
+        </a>
       </header>
       <ul>
-        {rows.map(({ key, item, ids }) => <SavedRow key={key} item={item} ids={ids} onError={onError} />)}
+        {rows.map(({ key, item, ids }) => (
+          <SavedRow key={key} item={item} ids={ids} onError={onError} />
+        ))}
       </ul>
-      <p className="events-empty" hidden={rows.length > 0}>{emptyText}</p>
+      <p className="events-empty" hidden={rows.length > 0}>
+        {emptyText}
+      </p>
     </section>
   );
 }
@@ -96,9 +105,13 @@ export function App() {
 
   async function importDevice() {
     setImporting(true);
-    try { await window.MiuSaved.importDeviceItems(); }
-    catch (error) { setFeedback(error.message); }
-    finally { setImporting(false); }
+    try {
+      await window.MiuSaved.importDeviceItems();
+    } catch (error) {
+      setFeedback(error.message);
+    } finally {
+      setImporting(false);
+    }
   }
 
   return (
@@ -109,13 +122,38 @@ export function App() {
           <h1 className="miu-ref-hero-title is-burgundy">Saved</h1>
         </div>
       </header>
-      <p id="savedFeedback" role="status" aria-live="polite">{feedback}</p>
-      <button id="importDeviceBookmarks" className="secondary-btn" type="button" hidden={!canImport} disabled={importing} onClick={importDevice}>
+      <p id="savedFeedback" role="status" aria-live="polite">
+        {feedback}
+      </p>
+      <button
+        id="importDeviceBookmarks"
+        className="secondary-btn"
+        type="button"
+        hidden={!canImport}
+        disabled={importing}
+        onClick={importDevice}
+      >
         Copy device bookmarks to my account
       </button>
       <div className="saved-groups" hidden={!groups}>
-        <SavedGroup id="saved-feed-title" title="Feed posts" rows={groups?.feed || []} emptyText="No saved posts yet." browseText="Browse Feed" browseHref="/pages/feed.html" onError={setFeedback} />
-        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet." browseText="Browse events" browseHref="/pages/events.html" onError={setFeedback} />
+        <SavedGroup
+          id="saved-feed-title"
+          title="Feed posts"
+          rows={groups?.feed || []}
+          emptyText="No saved posts yet."
+          browseText="Browse Feed"
+          browseHref="/pages/feed.html"
+          onError={setFeedback}
+        />
+        <SavedGroup
+          id="saved-events-title"
+          title="Events"
+          rows={groups?.event || []}
+          emptyText="No saved events yet."
+          browseText="Browse events"
+          browseHref="/pages/events.html"
+          onError={setFeedback}
+        />
       </div>
     </section>
   );

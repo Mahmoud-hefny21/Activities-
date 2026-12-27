@@ -4,7 +4,13 @@ import { ApplicantPhotoPreview } from '../applications/applicant-photo.jsx';
 export const ApplicationView = () => (
   <section id="applicationView" className="view">
     <div className="app-form-card">
-      <button id="applicationBackHomeBtn" className="club-detail-close application-exit" type="button" aria-label="Close application and return to the previous page" title="Close">
+      <button
+        id="applicationBackHomeBtn"
+        className="club-detail-close application-exit"
+        type="button"
+        aria-label="Close application and return to the previous page"
+        title="Close"
+      >
         ×
       </button>
       <div className="application-club-heading">
@@ -29,7 +35,15 @@ export const ApplicationView = () => (
         </div>
         <div className="field-group">
           <label htmlFor="applicationUniversityId">University ID</label>
-          <input id="applicationUniversityId" type="text" name="universityId" placeholder="e.g. 2024/06700" maxLength="12" title="MIU ID like 2024/06700 (entry year / 5-digit number)" required />
+          <input
+            id="applicationUniversityId"
+            type="text"
+            name="universityId"
+            placeholder="e.g. 2024/06700"
+            maxLength="12"
+            title="MIU ID like 2024/06700 (entry year / 5-digit number)"
+            required
+          />
         </div>
         <div className="field-group">
           <label htmlFor="applicationMajor">Faculty</label>
@@ -45,12 +59,10 @@ export const ApplicationView = () => (
           <label htmlFor="applicationPhone">Phone number</label>
           <input id="applicationPhone" type="tel" name="phone" placeholder="012XXXXXXXXX" autoComplete="tel" required />
         </div>
-        <h3 className="application-section-title">{"Photo & committee"}</h3>
+        <h3 className="application-section-title">{'Photo & committee'}</h3>
         <div className="field-group applicant-photo-field">
           <label htmlFor="applicantPhotoInput">
-            Your photo
-            {' '}
-            <span className="required-mark">Required</span>
+            Your photo <span className="required-mark">Required</span>
           </label>
           <div className="applicant-photo-control">
             <input id="applicantPhotoInput" name="applicantPhoto" type="file" accept="image/png,image/jpeg,image/webp" required />
@@ -86,7 +98,9 @@ export const ApplicationView = () => (
           <textarea id="applicationNotes" name="notes" rows="3" placeholder="Optional notes" />
         </div>
         <div id="applicationCustomFields" className="application-custom-fields"></div>
-        <button className="submit-btn" type="submit">Submit application</button>
+        <button className="submit-btn" type="submit">
+          Submit application
+        </button>
         <p id="applicationFeedback" className="application-feedback" aria-live="polite"></p>
       </form>
     </div>

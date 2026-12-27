@@ -3,10 +3,21 @@ const assert = require('node:assert/strict');
 const { importDetails, mergeDetails, socialLinks } = require('../services/clubs/club-import-details');
 
 test('club sheet details split into public profile and private officers', () => {
-  const details = importDetails({ mission: ' Build  leaders ', vision: 'Every student', facultyAdvisor: 'Dr. Sara', clubNumber: '12',
+  const details = importDetails({
+    mission: ' Build  leaders ',
+    vision: 'Every student',
+    facultyAdvisor: 'Dr. Sara',
+    clubNumber: '12',
     socialLinks: 'https://instagram.com/club\nwww.facebook.com/club, @clubhandle javascript:alert(1)',
-    presidentName: 'Ali', presidentEmail: 'ALI@miuegypt.edu.eg', presidentUniversityId: '2023/1', presidentPhone: '010', presidentFacultyYear: 'CS 2nd',
-    vicePresidentName: 'Mona', supervisorName: 'Dr. Omar', supervisorEmail: 'omar@miuegypt.edu.eg' });
+    presidentName: 'Ali',
+    presidentEmail: 'ALI@miuegypt.edu.eg',
+    presidentUniversityId: '2023/1',
+    presidentPhone: '010',
+    presidentFacultyYear: 'CS 2nd',
+    vicePresidentName: 'Mona',
+    supervisorName: 'Dr. Omar',
+    supervisorEmail: 'omar@miuegypt.edu.eg'
+  });
   assert.equal(details.profile.mission, 'Build leaders');
   assert.deepEqual(details.profile.socialLinks, ['https://instagram.com/club', 'https://www.facebook.com/club', '@clubhandle']);
   assert.equal(details.profile.presidentName, 'Ali');
@@ -19,7 +30,10 @@ test('club sheet details split into public profile and private officers', () => 
 });
 
 test('re-uploading keeps saved values where the new sheet cell is blank', () => {
-  const saved = mergeDetails({}, importDetails({ mission: 'Old mission', vision: 'Old vision', presidentPhone: '010', socialLinks: 'https://x.com/club' }));
+  const saved = mergeDetails(
+    {},
+    importDetails({ mission: 'Old mission', vision: 'Old vision', presidentPhone: '010', socialLinks: 'https://x.com/club' })
+  );
   const next = mergeDetails(saved, importDetails({ mission: 'New mission', vision: '', presidentPhone: '', socialLinks: '' }));
   assert.equal(next.profile.mission, 'New mission');
   assert.equal(next.profile.vision, 'Old vision');
@@ -28,5 +42,8 @@ test('re-uploading keeps saved values where the new sheet cell is blank', () => 
 });
 
 test('only web links and @handles are kept as social links', () => {
-  assert.deepEqual(socialLinks('ftp://bad data:text/html,x <script> @ok_handle https://tiktok.com/@club'), ['@ok_handle', 'https://tiktok.com/@club']);
+  assert.deepEqual(socialLinks('ftp://bad data:text/html,x <script> @ok_handle https://tiktok.com/@club'), [
+    '@ok_handle',
+    'https://tiktok.com/@club'
+  ]);
 });

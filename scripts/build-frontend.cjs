@@ -6,7 +6,7 @@ const joined = require('../client/styles/manifest.json');
 const check = process.argv.includes('--check');
 // Git may give the parts and the built file different line endings on Windows, so only the text is compared.
 const text = bytes => bytes.toString('utf8').replace(/\r\n/g, '\n');
-const same = (file, a, b) => /\.css$|assets\/js\//.test(file) ? text(a) === text(b) : a.equals(b);
+const same = (file, a, b) => (/\.css$|assets\/js\//.test(file) ? text(a) === text(b) : a.equals(b));
 const assets = [
   ...joined.map(({ output, sources }) => [output, Buffer.concat(sources.map(file => fs.readFileSync(path.join(root, file))))]),
   ['public/assets/vendor/exceljs.min.js', fs.readFileSync(require.resolve('exceljs/dist/exceljs.min.js'))],
@@ -23,4 +23,6 @@ for (const [file, bytes] of assets) {
     if (!fs.existsSync(destination) || !same(file, fs.readFileSync(destination), bytes)) fs.writeFileSync(destination, bytes);
   }
 }
-console.log(`Frontend assets ${check ? 'verified' : 'assembled'}: stylesheets, classic scripts and the installed ExcelJS browser distribution.`);
+console.log(
+  `Frontend assets ${check ? 'verified' : 'assembled'}: stylesheets, classic scripts and the installed ExcelJS browser distribution.`
+);

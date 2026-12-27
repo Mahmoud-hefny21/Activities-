@@ -9,13 +9,22 @@ import { MIU_SEAL } from '../../lib/brand.js';
 export const approvalBodyProps = { className: 'staff-dashboard approval-dashboard' };
 
 export function StaffHead({ title, ...rest }) {
-  return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard', 'dashboard-sidebar', 'staff-dashboard', 'number-cards']} {...rest} />;
+  return (
+    <SiteHead
+      title={`${title} · MIU Activities`}
+      late={['pages/club-dashboard', 'dashboard-sidebar', 'staff-dashboard', 'number-cards']}
+      {...rest}
+    />
+  );
 }
 
 export function ApprovalHead({ styles = [], scripts = [], ...rest }) {
   return (
-    <StaffHead {...rest} scripts={['feed-media', ...scripts]}
-      styles={['pages/approval-dashboard', 'modal-controls', 'pages/event-reports', ...styles]} />
+    <StaffHead
+      {...rest}
+      scripts={['feed-media', ...scripts]}
+      styles={['pages/approval-dashboard', 'modal-controls', 'pages/event-reports', ...styles]}
+    />
   );
 }
 
@@ -24,7 +33,10 @@ function StaffBrand({ name, note = 'Approval Dashboard' }) {
   return (
     <div className="president-sidebar-brand" aria-hidden="true">
       <img src={MIU_SEAL} alt="" />
-      <span><strong>{name}</strong><small>{note}</small></span>
+      <span>
+        <strong>{name}</strong>
+        <small>{note}</small>
+      </span>
     </div>
   );
 }
@@ -35,14 +47,19 @@ export function StaffBanner({ title, note }) {
     <div className="committee-top">
       <span className="staff-banner-line" aria-hidden="true"></span>
       <div className="club-dashboard-identity">
-        <span className="club-dashboard-logo"><img src={MIU_SEAL} alt="" /></span>
+        <span className="club-dashboard-logo">
+          <img src={MIU_SEAL} alt="" />
+        </span>
         <div>
           <h2 id="committeeTitle">{title}</h2>
           <p className="club-dashboard-subtitle">{note}</p>
           <div className="top-actions">
-            <a className="secondary-btn" href="/">Home</a>
-            {' '}
-            <a className="secondary-btn" href="/" data-history-back="">Back</a>
+            <a className="secondary-btn" href="/">
+              Home
+            </a>{' '}
+            <a className="secondary-btn" href="/" data-history-back="">
+              Back
+            </a>
           </div>
         </div>
       </div>
@@ -68,22 +85,43 @@ const Unread = ({ name }) => <span className="sidebar-unread-badge" data-unread-
 export function MenuItem({ panel, badge, active = false, children, ...rest }) {
   const Tag = rest.href ? 'a' : 'button';
   return (
-    <Tag className={'committee-sidebar-link' + (active ? ' is-active' : '')} data-dashboard-panel={panel} type={rest.href ? undefined : 'button'} {...rest}>
-      {children}{badge && <>{' '}<Unread name={badge} /></>}
+    <Tag
+      className={'committee-sidebar-link' + (active ? ' is-active' : '')}
+      data-dashboard-panel={panel}
+      type={rest.href ? undefined : 'button'}
+      {...rest}
+    >
+      {children}
+      {badge && (
+        <>
+          {' '}
+          <Unread name={badge} />
+        </>
+      )}
     </Tag>
   );
 }
 
 // Opens the conversations (chats.jsx), which count what waits by themselves.
-const ChatsMenuItem = props => <MenuItem data-open-chats="" {...props}>Club messages <span className="sidebar-unread-badge" data-chat-badge="club" hidden></span></MenuItem>;
+const ChatsMenuItem = props => (
+  <MenuItem data-open-chats="" {...props}>
+    Club messages <span className="sidebar-unread-badge" data-chat-badge="club" hidden></span>
+  </MenuItem>
+);
 
 // The first lines of every menu.
 export function MenuStart({ title = 'DASHBOARD', overview = 'committeeOverviewPanel', requests }) {
   return (
     <>
       <h2>{title}</h2>
-      <MenuItem href={'#' + overview} panel={overview} active>Overview</MenuItem>
-      {requests && <MenuItem href="#pendingRequestsSection" panel="pendingRequestsSection" badge="requests">{requests}</MenuItem>}
+      <MenuItem href={'#' + overview} panel={overview} active>
+        Overview
+      </MenuItem>
+      {requests && (
+        <MenuItem href="#pendingRequestsSection" panel="pendingRequestsSection" badge="requests">
+          {requests}
+        </MenuItem>
+      )}
     </>
   );
 }
@@ -100,13 +138,24 @@ export function NumberCard({ label, note, count, panel, ...rest }) {
   );
 }
 
-export const ChatsCard = props => <NumberCard label="Club messages" note="Chat with club leaders" count={{ 'data-chat-badge': 'club', children: '0' }} data-open-chats="" {...props} />;
+export const ChatsCard = props => (
+  <NumberCard
+    label="Club messages"
+    note="Chat with club leaders"
+    count={{ 'data-chat-badge': 'club', children: '0' }}
+    data-open-chats=""
+    {...props}
+  />
+);
 
 export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, chats = true, children }) {
   return (
     <section id={id} className="committee-overview-panel">
       <h2>Overview</h2>
-      <div className={'committee-overview-stats number-cards' + (columns ? ' overview-grid-' + columns : '')}>{children}{chats && <ChatsCard />}</div>
+      <div className={'committee-overview-stats number-cards' + (columns ? ' overview-grid-' + columns : '')}>
+        {children}
+        {chats && <ChatsCard />}
+      </div>
       {after}
     </section>
   );
@@ -124,13 +173,20 @@ export function RequestsPanel({ title = 'Pending requests' }) {
 // Filled by FeedbackReview (client/components/content/student-feedback.jsx).
 export function StudentFeedbackPanel() {
   return (
-    <section id="studentFeedbackPanel" className="committee-inline-panel student-feedback-inline-panel" hidden aria-labelledby="studentFeedbackTitle">
+    <section
+      id="studentFeedbackPanel"
+      className="committee-inline-panel student-feedback-inline-panel"
+      hidden
+      aria-labelledby="studentFeedbackTitle"
+    >
       <header className="student-feedback-inline-header">
         <div>
           <span className="committee-label">STUDENT FEEDBACK</span>
-          <h2 id="studentFeedbackTitle">{"Club ratings & MIU results"}</h2>
+          <h2 id="studentFeedbackTitle">{'Club ratings & MIU results'}</h2>
         </div>
-        <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">Refresh results</button>
+        <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">
+          Refresh results
+        </button>
       </header>
       <div id="studentFeedbackResults" className="feedback-results student-feedback-results" aria-live="polite">
         Loading feedback…
@@ -150,11 +206,9 @@ export function ApprovalPage({ heading, scope, label, brand, brandNote, menu, di
           <StaffBrand name={brand} note={brandNote} />
           {menu}
           <ChatsMenuItem hidden={scope === 'custom'} />
-        </aside>
-        {' '}
+        </aside>{' '}
         {children}
-      </main>
-      {' '}
+      </main>{' '}
       {dialogs}
       <div data-react-root hidden></div>
       <div id="site-footer"></div>
@@ -168,9 +222,7 @@ export function ReviewCard({ title, note, children }) {
   return (
     <section id="committee-overview" className="committee-card">
       <StaffBanner title={title} note={note} />
-      <p id="sessionMessage"></p>
-      {' '}
-      {children}
+      <p id="sessionMessage"></p> {children}
     </section>
   );
 }

@@ -29,15 +29,24 @@ export async function loadStudentClubs(force = false) {
 }
 
 function StudentClubCard({ club }) {
-  return <button type="button" className="student-club-card" data-open-club={String(club.id)} onClick={event => openClubDetail(Number(event.currentTarget.dataset.openClub))}>
-    <img src={String(club.image || MIU_SEAL)} alt="" loading="lazy" decoding="async" />
-    <span className="student-club-copy">
-      <strong>{String(club.name ?? '')}</strong>
-      <span>{[club.committee, club.position].filter(Boolean).join(' \u00b7 ') || 'Member'}</span>
-      {club.memberType === 'senior' ? <span className="student-club-tag">Senior member</span> : null}
-    </span>
-    <span className="student-club-open" aria-hidden="true">{'\u203a'}</span>
-  </button>;
+  return (
+    <button
+      type="button"
+      className="student-club-card"
+      data-open-club={String(club.id)}
+      onClick={event => openClubDetail(Number(event.currentTarget.dataset.openClub))}
+    >
+      <img src={String(club.image || MIU_SEAL)} alt="" loading="lazy" decoding="async" />
+      <span className="student-club-copy">
+        <strong>{String(club.name ?? '')}</strong>
+        <span>{[club.committee, club.position].filter(Boolean).join(' \u00b7 ') || 'Member'}</span>
+        {club.memberType === 'senior' ? <span className="student-club-tag">Senior member</span> : null}
+      </span>
+      <span className="student-club-open" aria-hidden="true">
+        {'\u203a'}
+      </span>
+    </button>
+  );
 }
 
 export function StudentClubs() {
@@ -46,19 +55,30 @@ export function StudentClubs() {
   const preview = document.getElementById('studentClubsPreview');
   const previewList = document.getElementById('studentClubsPreviewList');
   // The server's "Loading" line goes before React's first draw.
-  if (list && (clubs || error) && !cleared.has(list)) { cleared.add(list); list.replaceChildren(); }
+  if (list && (clubs || error) && !cleared.has(list)) {
+    cleared.add(list);
+    list.replaceChildren();
+  }
 
   useLayoutEffect(() => {
     if (clubs && preview && previewList) preview.hidden = !clubs.length;
   }, [clubs, preview, previewList]);
 
-  const content = error ? <p className="member-assignment-empty">{String(error)}</p>
-    : clubs?.length ? clubs.map((club, index) => <StudentClubCard key={index} club={club} />)
-    : <p className="member-assignment-empty">You are not in a club yet. <a href="/?explore=clubs#clubGrid">Explore clubs {'\u2192'}</a></p>;
+  const content = error ? (
+    <p className="member-assignment-empty">{String(error)}</p>
+  ) : clubs?.length ? (
+    clubs.map((club, index) => <StudentClubCard key={index} club={club} />)
+  ) : (
+    <p className="member-assignment-empty">
+      You are not in a club yet. <a href="/?explore=clubs#clubGrid">Explore clubs {'\u2192'}</a>
+    </p>
+  );
 
-  return <>
-    {list && (clubs || error) && createPortal(content, list, 'list')}
-    {preview && previewList && clubs && createPortal(clubs.length ? <StudentClubCard club={clubs[0]} /> : null, previewList, 'preview')}
-    {clubs && countIds.map(id => countPortal(id, clubs.length))}
-  </>;
+  return (
+    <>
+      {list && (clubs || error) && createPortal(content, list, 'list')}
+      {preview && previewList && clubs && createPortal(clubs.length ? <StudentClubCard club={clubs[0]} /> : null, previewList, 'preview')}
+      {clubs && countIds.map(id => countPortal(id, clubs.length))}
+    </>
+  );
 }

@@ -6,8 +6,9 @@ import { initializeDashboardApplicants, renderHeadDashboard } from '../../client
 
 afterEach(() => vi.unstubAllGlobals());
 
-const datedSlot = days => new Date(Date.now() + days * 864e5)
-  .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' \u00b7 1:00 PM \u2013 1:15 PM';
+const datedSlot = days =>
+  new Date(Date.now() + days * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) +
+  ' \u00b7 1:00 PM \u2013 1:15 PM';
 
 test('dashboard applicant filters and review buttons work the same for the president and a committee head', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
@@ -16,16 +17,27 @@ test('dashboard applicant filters and review buttons work the same for the presi
   const review = vi.fn();
   const fetch = vi.fn().mockResolvedValue({ ok: true });
   const applications = Array.from({ length: 6 }, (_, index) => ({
-    id: index + 1, studentName: 'Applicant ' + (index + 1), committee: index === 0 ? 'Events' : 'Design',
-    status: index === 4 ? 'accepted' : 'pending', interviewed: index === 1, slot: index === 5 ? datedSlot(3) : index === 3 ? datedSlot(-3) : 'Saturday 1:00 PM - 1:10 PM'
+    id: index + 1,
+    studentName: 'Applicant ' + (index + 1),
+    committee: index === 0 ? 'Events' : 'Design',
+    status: index === 4 ? 'accepted' : 'pending',
+    interviewed: index === 1,
+    slot: index === 5 ? datedSlot(3) : index === 3 ? datedSlot(-3) : 'Saturday 1:00 PM - 1:10 PM'
   }));
   const state = { applications, clubAccount: { role: 'president', name: 'Art Club' } };
   for (const [key, value] of Object.entries({
-    state, fetch, openReviewModal: review, deleteApplication: id => fetch('/api/applications/' + id, { method: 'DELETE' }),
-    statTotal: get('statTotal'), statAccepted: get('statAccepted'), statRejected: get('statRejected'),
-    applicationsList: list, clubDashboardName: get('clubDashboardName'),
+    state,
+    fetch,
+    openReviewModal: review,
+    deleteApplication: id => fetch('/api/applications/' + id, { method: 'DELETE' }),
+    statTotal: get('statTotal'),
+    statAccepted: get('statAccepted'),
+    statRejected: get('statRejected'),
+    applicationsList: list,
+    clubDashboardName: get('clubDashboardName'),
     MiuSearch: { matchesSearch: (search, name) => name.toLowerCase().includes(search) }
-  })) vi.stubGlobal(key, value);
+  }))
+    vi.stubGlobal(key, value);
   initializeDashboardApplicants();
   act(renderHeadDashboard);
   expect(list.querySelectorAll('.head-applicant-card')).toHaveLength(6);

@@ -7,7 +7,10 @@ function setup(fetch) {
   const document = { addEventListener() {} };
   class HTMLInputElement {}
   vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/shared.js'), 'utf8'), {
-    window, fetch, document, HTMLInputElement
+    window,
+    fetch,
+    document,
+    HTMLInputElement
   });
   return window.MiuUI;
 }
@@ -31,7 +34,10 @@ test('shared escaping preserves null, numeric, Unicode and HTML attribute output
 test('JSON client preserves URL, options, body, overrides and successful payload', async () => {
   const calls = [];
   const payload = { saved: true };
-  const ui = setup(async (...args) => { calls.push(args); return { ok: true, json: async () => payload }; });
+  const ui = setup(async (...args) => {
+    calls.push(args);
+    return { ok: true, json: async () => payload };
+  });
   const api = ui.createJsonClient({ defaults: { cache: 'no-store', credentials: 'same-origin' }, fallbackMessage: 'Failed' });
   const options = { method: 'POST', body: '{"id":"001"}', headers: { 'Content-Type': 'application/json' }, cache: 'reload' };
   assert.equal(await api('/api/existing?club=42', options), payload);
@@ -41,10 +47,27 @@ test('JSON client preserves URL, options, body, overrides and successful payload
 });
 test('JSON client preserves per-feature parse, fallback and HTTP-status policy', async () => {
   const ui = setup(async () => ({ ok: false, status: 401, json: async () => ({ message: 'Sign in required' }) }));
-  await assert.rejects(ui.createJsonClient({ fallbackMessage: 'Fallback', includeStatus: true })('/api/existing'), error => error.message === 'Sign in required' && error.status === 401);
-  const invalid = setup(async () => ({ ok: false, status: 503, json: async () => { throw new SyntaxError('Invalid JSON'); } }));
-  await assert.rejects(invalid.createJsonClient({ fallbackMessage: 'Attendance unavailable' })('/api/existing'), error => error.message === 'Attendance unavailable' && !('status' in error));
+  await assert.rejects(
+    ui.createJsonClient({ fallbackMessage: 'Fallback', includeStatus: true })('/api/existing'),
+    error => error.message === 'Sign in required' && error.status === 401
+  );
+  const invalid = setup(async () => ({
+    ok: false,
+    status: 503,
+    json: async () => {
+      throw new SyntaxError('Invalid JSON');
+    }
+  }));
+  await assert.rejects(
+    invalid.createJsonClient({ fallbackMessage: 'Attendance unavailable' })('/api/existing'),
+    error => error.message === 'Attendance unavailable' && !('status' in error)
+  );
   await assert.rejects(invalid.createJsonClient({ fallbackMessage: 'Fallback', tolerateInvalidJson: false })('/api/existing'), SyntaxError);
-  const success = setup(async () => ({ ok: true, json: async () => { throw new SyntaxError('Invalid JSON'); } }));
+  const success = setup(async () => ({
+    ok: true,
+    json: async () => {
+      throw new SyntaxError('Invalid JSON');
+    }
+  }));
   assert.equal(JSON.stringify(await success.createJsonClient({})('/api/existing')), '{}');
 });

@@ -23,14 +23,26 @@ test('the club loader renders the club grid, card actions and empty state', asyn
 
   const clubs = [
     { id: 2, name: 'Closed', status: 'closed', applicants: 0, pinned: false, image: '/closed.png' },
-    { id: 1, name: 'A & B', status: 'open', members: 1, pinned: true, imageFit: 'contain', image: 'https://res.cloudinary.com/test/image.png' }
+    {
+      id: 1,
+      name: 'A & B',
+      status: 'open',
+      members: 1,
+      pinned: true,
+      imageFit: 'contain',
+      image: 'https://res.cloudinary.com/test/image.png'
+    }
   ];
-  const fetch = vi.fn()
+  const fetch = vi
+    .fn()
     .mockResolvedValueOnce({ ok: false, status: 404 })
     .mockResolvedValueOnce({ ok: true, status: 200, json: async () => clubs })
     .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] });
   const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
-  const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
+  const loader = source.slice(
+    source.indexOf('async function loadClubs('),
+    source.indexOf('async function loadUniversityContentInBackground(')
+  );
   const gridCode = source.slice(source.indexOf('function renderClubGrid()'), source.indexOf('function getAllEvents()'));
   const { loadClubs } = runInNewContext(loader + gridCode + '\n;({ loadClubs })', {
     fetch,
@@ -49,7 +61,9 @@ test('the club loader renders the club grid, card actions and empty state', asyn
     renderTodayEvents() {}
   });
 
-  await act(async () => { await expect(loadClubs()).rejects.toThrow('Could not load club events.'); });
+  await act(async () => {
+    await expect(loadClubs()).rejects.toThrow('Could not load club events.');
+  });
   expect(grid.childElementCount).toBe(0);
   expect(empty.classList.contains('hidden')).toBe(true);
 

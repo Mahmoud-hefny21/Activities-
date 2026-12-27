@@ -15,9 +15,9 @@ export function renderHeadDashboard() {
   const clubApplications = state.applications;
 
   const total = clubApplications.length;
-  const accepted = clubApplications.filter((app) => app.status === 'accepted').length;
-  const rejected = clubApplications.filter((app) => app.status === 'rejected').length;
-  const needsReview = clubApplications.filter((app) => app.status === 'pending' && !app.interviewed).length;
+  const accepted = clubApplications.filter(app => app.status === 'accepted').length;
+  const rejected = clubApplications.filter(app => app.status === 'rejected').length;
+  const needsReview = clubApplications.filter(app => app.status === 'pending' && !app.interviewed).length;
 
   statTotal.textContent = total;
   statAccepted.textContent = accepted;
@@ -40,15 +40,28 @@ export function renderHeadDashboard() {
   const recentList = document.getElementById('presidentRecentApplicantsList');
   if (recentSection && recentList) {
     const recent = [...clubApplications]
-      .sort((left, right) => (new Date(right.updatedAt || right.createdAt || 0) - new Date(left.updatedAt || left.createdAt || 0)) || Number(right.id) - Number(left.id))
+      .sort(
+        (left, right) =>
+          new Date(right.updatedAt || right.createdAt || 0) - new Date(left.updatedAt || left.createdAt || 0) ||
+          Number(right.id) - Number(left.id)
+      )
       .slice(0, 3);
-    mountInHost(recentList, <RecentApplicants applications={recent} committee={state.clubAccount?.committee}
-      formatDate={recentApplicantTime} onReview={openReviewModal} />);
+    mountInHost(
+      recentList,
+      <RecentApplicants
+        applications={recent}
+        committee={state.clubAccount?.committee}
+        formatDate={recentApplicantTime}
+        onReview={openReviewModal}
+      />
+    );
   }
 
   clubDashboardName.textContent = state.clubAccount?.name || 'Club dashboard';
 
-  const search = String(document.getElementById('applicantSearchFilter')?.value || '').trim().toLowerCase();
+  const search = String(document.getElementById('applicantSearchFilter')?.value || '')
+    .trim()
+    .toLowerCase();
   const statusFilter = document.getElementById('applicantStatusFilter')?.value || 'all';
   const committeeFilter = document.getElementById('applicantCommitteeFilter');
   if (committeeFilter) {
@@ -60,30 +73,49 @@ export function renderHeadDashboard() {
       if (!allowGeneral && name.toLowerCase() === 'general') return;
       if (!committeeMap.has(name.toLowerCase())) committeeMap.set(name.toLowerCase(), name);
     };
-    (Array.isArray(state.clubCommittees) ? state.clubCommittees : []).forEach((name) => addCommittee(name, false));
-    clubApplications.forEach((app) => addCommittee(app.committee, true));
+    (Array.isArray(state.clubCommittees) ? state.clubCommittees : []).forEach(name => addCommittee(name, false));
+    clubApplications.forEach(app => addCommittee(app.committee, true));
     const committees = [...committeeMap.values()].sort((left, right) => left.localeCompare(right));
     committeeFilter.replaceChildren(new Option('All committees', 'all'));
-    committees.forEach((committee) => committeeFilter.add(new Option(committee, committee)));
+    committees.forEach(committee => committeeFilter.add(new Option(committee, committee)));
     if (committees.includes(selectedCommittee)) committeeFilter.value = selectedCommittee;
   }
   const selectedCommittee = committeeFilter?.value || 'all';
-  const visibleApplications = clubApplications.filter((app) => {
-    const matchesSearch = window.MiuSearch.matchesSearch(search, app.studentName, app.email, app.universityId, app.major, app.phone, app.committee);
+  const visibleApplications = clubApplications.filter(app => {
+    const matchesSearch = window.MiuSearch.matchesSearch(
+      search,
+      app.studentName,
+      app.email,
+      app.universityId,
+      app.major,
+      app.phone,
+      app.committee
+    );
     const matchesCommittee = selectedCommittee === 'all' || app.committee === selectedCommittee;
-    const matchesStatus = statusFilter === 'all'
-      || (statusFilter === 'pending' && app.status === 'pending' && !app.interviewed)
-      || (statusFilter === 'processing' && app.status === 'pending' && app.interviewed)
-      || (['accepted', 'rejected', 'removed'].includes(statusFilter) && app.status === statusFilter);
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'pending' && app.status === 'pending' && !app.interviewed) ||
+      (statusFilter === 'processing' && app.status === 'pending' && app.interviewed) ||
+      (['accepted', 'rejected', 'removed'].includes(statusFilter) && app.status === statusFilter);
     return matchesSearch && matchesCommittee && matchesStatus;
   });
-  showFilterButton(document.getElementById('applicantFilterButton'), [statusFilter, selectedCommittee].filter(value => value !== 'all').length);
+  showFilterButton(
+    document.getElementById('applicantFilterButton'),
+    [statusFilter, selectedCommittee].filter(value => value !== 'all').length
+  );
   const resultsCount = document.getElementById('applicantResultsCount');
   if (resultsCount) resultsCount.textContent = `${visibleApplications.length} of ${clubApplications.length} applicants`;
 
   renderInterviewOverview(clubApplications);
-  mountInHost(applicationsList, <ApplicantList applications={visibleApplications} committee={state.clubAccount?.committee}
-    onReview={openReviewModal} onDelete={deleteApplication} />);
+  mountInHost(
+    applicationsList,
+    <ApplicantList
+      applications={visibleApplications}
+      committee={state.clubAccount?.committee}
+      onReview={openReviewModal}
+      onDelete={deleteApplication}
+    />
+  );
 }
 
 // Interview slots read like "Fri, 25 Dec 2026 · 1:00 PM – 1:15 PM" (services/clubs/interview-slots.js). Older
@@ -95,19 +127,28 @@ function nextSlotDate(slot) {
     const date = new Date(`${month} ${day}, ${year} ${hour}:${minutes} ${half}`);
     return date < new Date(Date.now() - 15 * 60000) ? null : { date, day: label, time: `${hour}:${minutes} ${half}` };
   }
-  const match = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+(\d{1,2}):(\d{2})\s*(am|pm)/i.exec(String(slot || '').trim());
+  const match = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+(\d{1,2}):(\d{2})\s*(am|pm)/i.exec(
+    String(slot || '').trim()
+  );
   if (!match) return null;
   const day = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(match[1].toLowerCase());
-  let hours = Number(match[2]) % 12 + (match[4].toLowerCase() === 'pm' ? 12 : 0);
-  const date = new Date(); date.setHours(hours, Number(match[3]), 0, 0);
+  let hours = (Number(match[2]) % 12) + (match[4].toLowerCase() === 'pm' ? 12 : 0);
+  const date = new Date();
+  date.setHours(hours, Number(match[3]), 0, 0);
   date.setDate(date.getDate() + ((day - date.getDay() + 7) % 7));
   if (date < new Date(Date.now() - 15 * 60000)) date.setDate(date.getDate() + 7);
-  return { date, day: match[1][0].toUpperCase() + match[1].slice(1).toLowerCase(), time: `${match[2]}:${match[3]} ${match[4].toUpperCase()}` };
+  return {
+    date,
+    day: match[1][0].toUpperCase() + match[1].slice(1).toLowerCase(),
+    time: `${match[2]}:${match[3]} ${match[4].toUpperCase()}`
+  };
 }
 
 function upcomingInterviews(applications) {
-  return applications.filter(app => app.status === 'pending' && !app.interviewed)
-    .map(app => ({ app, slot: nextSlotDate(app.slot) })).filter(item => item.slot)
+  return applications
+    .filter(app => app.status === 'pending' && !app.interviewed)
+    .map(app => ({ app, slot: nextSlotDate(app.slot) }))
+    .filter(item => item.slot)
     .sort((left, right) => left.slot.date - right.slot.date);
 }
 
@@ -120,17 +161,24 @@ function renderInterviewOverview(applications) {
   const accepted = count(app => app.status === 'accepted');
   const decided = accepted + count(app => app.status === 'rejected');
   const values = {
-    headStatTotal: applications.length, headStatAccepted: accepted,
+    headStatTotal: applications.length,
+    headStatAccepted: accepted,
     headStatInterviewed: count(app => app.status === 'pending' && app.interviewed),
     headStatPending: count(app => app.status === 'pending' && !app.interviewed)
   };
-  Object.entries(values).forEach(([id, value]) => { const node = document.getElementById(id); if (node) node.textContent = value; });
+  Object.entries(values).forEach(([id, value]) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  });
   // Completion: applicants who already have a decision (accepted or not accepted).
-  const percent = applications.length ? Math.round(100 * decided / applications.length) : 0;
+  const percent = applications.length ? Math.round((100 * decided) / applications.length) : 0;
   const completion = document.getElementById('headCompletionValue');
   if (completion) completion.textContent = `${percent}%`;
   const bar = document.getElementById('headCompletionBar');
-  if (bar) { bar.setAttribute('aria-valuenow', String(percent)); bar.firstElementChild?.style.setProperty('--head-completion', `${percent}%`); }
+  if (bar) {
+    bar.setAttribute('aria-valuenow', String(percent));
+    bar.firstElementChild?.style.setProperty('--head-completion', `${percent}%`);
+  }
 
   const list = document.getElementById('headNextInterviewsList');
   if (list) renderInterviewRows(list, upcomingInterviews(applications).slice(0, 3), openReviewModal);

@@ -8,7 +8,7 @@ const models = Object.create(null);
 const scalarTypes = new Set([String, Number, Boolean, Date, ObjectId, Mixed]);
 
 function isValidObjectId(value) {
-  return value instanceof ObjectId || typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
+  return value instanceof ObjectId || (typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value));
 }
 
 function castError(path, kind) {
@@ -87,7 +87,7 @@ class Field {
     if (errors[path]) return;
     const { required, min, max, maxlength, validate } = this.options;
     let kind;
-    if (required && (value == null || this.instance === 'String' && value === '')) kind = 'required';
+    if (required && (value == null || (this.instance === 'String' && value === ''))) kind = 'required';
     else if (value == null) return;
     else if (this.enumValues.length && !this.enumValues.includes(value)) kind = 'enum';
     else if (min !== undefined && value < min) kind = 'min';
@@ -95,9 +95,10 @@ class Field {
     else if (maxlength !== undefined && value.length > maxlength) kind = 'maxlength';
     else if (validate && !validate(value)) kind = 'user defined';
     if (kind) errors[path] = Object.assign(new Error(`Invalid field ${path}.`), { path, kind });
-    if (this.schema) value.forEach((item, index) => {
-      if (item != null) this.schema.check(item, errors, undefined, `${path}.${index}`);
-    });
+    if (this.schema)
+      value.forEach((item, index) => {
+        if (item != null) this.schema.check(item, errors, undefined, `${path}.${index}`);
+      });
   }
 }
 
@@ -135,9 +136,15 @@ class Schema {
     if (this.options.versionKey) this.paths[this.options.versionKey] = new Field(this.options.versionKey, { type: Number });
   }
 
-  path(name) { return this.paths[name]; }
-  index(keys, options = {}) { this.indexDefinitions.push([keys, options]); }
-  indexes() { return this.indexDefinitions.slice(); }
+  path(name) {
+    return this.paths[name];
+  }
+  index(keys, options = {}) {
+    this.indexDefinitions.push([keys, options]);
+  }
+  indexes() {
+    return this.indexDefinitions.slice();
+  }
 
   includes(name, selection) {
     if (!selection) return true;
@@ -177,7 +184,9 @@ function minimize(value) {
   if (Array.isArray(value)) return value.map(minimize);
   if (!value || value.constructor !== Object) return value;
   const fields = Object.entries(value).map(([key, entry]) => [key, minimize(entry)]);
-  return Object.fromEntries(fields.filter(([, entry]) => entry !== undefined && !(entry?.constructor === Object && !Object.keys(entry).length)));
+  return Object.fromEntries(
+    fields.filter(([, entry]) => entry !== undefined && !(entry?.constructor === Object && !Object.keys(entry).length))
+  );
 }
 
 function model(name, schema) {
@@ -189,7 +198,8 @@ function model(name, schema) {
     }
 
     $init(input, selection = this[state].selection, preserveUnknown = true) {
-      const metadata = this[state], errors = {};
+      const metadata = this[state],
+        errors = {};
       const data = schema.normalize(input, { defaults: true, preserveUnknown, selection, errors });
       for (const key of metadata.fields || []) delete this[key];
       const fields = new Set(Object.keys(schema.paths).map(key => key.split('.')[0]));
@@ -201,12 +211,15 @@ function model(name, schema) {
       return this;
     }
 
-    get(path) { return get(this, path); }
+    get(path) {
+      return get(this, path);
+    }
 
     directModifiedPaths() {
       const { fields, baseline } = this[state];
-      return [...fields].filter(key => !isDeepStrictEqual(this[key], baseline[key])
-        && !(schema.path(key)?.options.immutable && !this.isNew));
+      return [...fields].filter(
+        key => !isDeepStrictEqual(this[key], baseline[key]) && !(schema.path(key)?.options.immutable && !this.isNew)
+      );
     }
 
     toObject() {
@@ -219,7 +232,9 @@ function model(name, schema) {
       return minimize(schema.normalize(data, { preserveUnknown: true, selection, errors: {} }));
     }
 
-    toJSON() { return this.toObject(); }
+    toJSON() {
+      return this.toObject();
+    }
 
     validateSync() {
       const { selection, errors: initialErrors, baseline } = this[state];
@@ -238,7 +253,9 @@ function model(name, schema) {
       if (error) throw error;
     }
 
-    static hydrate(data, selection) { return new this(data, { hydrated: true, selection }); }
+    static hydrate(data, selection) {
+      return new this(data, { hydrated: true, selection });
+    }
   }
   const collectionName = name.toLowerCase() + (name.endsWith('Dispatch') ? 'es' : 's');
   Object.assign(Record, { modelName: name, schema, collection: { collectionName, name: collectionName } });

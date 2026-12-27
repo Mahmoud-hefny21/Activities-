@@ -15,12 +15,17 @@ export async function deleteApplication(appId) {
 }
 
 function mountCommitteeOptions(prompt, committees = []) {
-  mountInHost(applicationCommitteeInput, <>
-    <option value="">{prompt}</option>
-    {committees.map((committee, index) => <option key={index} value={String(committee.committee)} disabled={committee.selectable !== true}>
-      {String(committee.label || committee.committee)}
-    </option>)}
-  </>);
+  mountInHost(
+    applicationCommitteeInput,
+    <>
+      <option value="">{prompt}</option>
+      {committees.map((committee, index) => (
+        <option key={index} value={String(committee.committee)} disabled={committee.selectable !== true}>
+          {String(committee.label || committee.committee)}
+        </option>
+      ))}
+    </>
+  );
 }
 
 export async function loadApplicationCommittees(clubId) {
@@ -32,7 +37,7 @@ export async function loadApplicationCommittees(clubId) {
     const committees = await response.json();
     if (!response.ok) throw new Error(committees.message || 'Could not load this club’s committees.');
     mountCommitteeOptions('Choose a committee', committees);
-    const hasOpenCommittees = committees.some((committee) => committee.selectable === true);
+    const hasOpenCommittees = committees.some(committee => committee.selectable === true);
     applicationCommitteeInput.disabled = committees.length === 0;
     applicationForm.querySelector('[type="submit"]').disabled = !hasOpenCommittees;
     if (!committees.length) {
@@ -52,10 +57,10 @@ export async function loadApplicationCommittees(clubId) {
 export function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
   // The dashboard opens on My Profile; the old Overview panel is no longer shown (old links land on the profile).
   const section = ['profile', 'clubs', 'applications', 'attendance', 'my-attendance'].includes(sectionName) ? sectionName : 'profile';
-  document.querySelectorAll('[data-student-panel]').forEach((panel) => {
+  document.querySelectorAll('[data-student-panel]').forEach(panel => {
     panel.hidden = panel.dataset.studentPanel !== section;
   });
-  document.querySelectorAll('.student-dashboard-nav [data-student-section]').forEach((button) => {
+  document.querySelectorAll('.student-dashboard-nav [data-student-section]').forEach(button => {
     const active = button.dataset.studentSection === section;
     button.classList.toggle('is-active', active);
     if (active) button.setAttribute('aria-current', 'page');
@@ -79,9 +84,10 @@ export function setStudentDashboardSection(sectionName, { updateUrl = true } = {
 const lastAppViewStorageKey = 'miu-last-app-view';
 
 export function persistCurrentViewState() {
-  const viewName = Object.keys(views).find((key) => views[key]?.classList.contains('active'));
+  const viewName = Object.keys(views).find(key => views[key]?.classList.contains('active'));
   if (!viewName || viewName === 'authLoading') return;
-  const activeStudentSection = document.querySelector('.student-dashboard-nav [data-student-section].is-active')?.dataset.studentSection || 'profile';
+  const activeStudentSection =
+    document.querySelector('.student-dashboard-nav [data-student-section].is-active')?.dataset.studentSection || 'profile';
   const snapshot = {
     viewName,
     clubId: Number(state.selectedClub?.id) || null,
@@ -106,7 +112,10 @@ const appViewBackStack = [];
 let returningToAppView = false;
 function returnToPreviousAppView() {
   const previous = appViewBackStack.pop();
-  if (!previous) { window.miuGoBack?.('/'); return; }
+  if (!previous) {
+    window.miuGoBack?.('/');
+    return;
+  }
   returningToAppView = true;
   showView(previous);
   returningToAppView = false;
@@ -114,8 +123,10 @@ function returnToPreviousAppView() {
 // A club opened from the list (the address stays the same): Back closes it and the list is where it was left.
 // A club opened by its own link goes back to the page it was opened from.
 let listScroll = 0;
-const clubOverList = () => Boolean(views.club?.classList.contains('active')) && appViewBackStack.at(-1) === 'home'
-  && !new URLSearchParams(window.location.search).has('club');
+const clubOverList = () =>
+  Boolean(views.club?.classList.contains('active')) &&
+  appViewBackStack.at(-1) === 'home' &&
+  !new URLSearchParams(window.location.search).has('club');
 if (typeof window !== 'undefined') {
   window.miuViewCanGoBack = clubOverList;
   window.miuViewGoBack = () => {
@@ -144,14 +155,14 @@ async function restoreLastAppView() {
   const savedView = readLastAppView();
   if (!savedView || !views[savedView.viewName]) return false;
 
-  if (savedView.viewName === 'club' && state.clubs.some((club) => Number(club.id) === Number(savedView.clubId))) {
+  if (savedView.viewName === 'club' && state.clubs.some(club => Number(club.id) === Number(savedView.clubId))) {
     openClubDetail(Number(savedView.clubId));
     return true;
   }
-  if (savedView.viewName === 'application' && state.clubs.some((club) => Number(club.id) === Number(savedView.clubId))) {
+  if (savedView.viewName === 'application' && state.clubs.some(club => Number(club.id) === Number(savedView.clubId))) {
     if (savedView.editingFormId) {
       await loadMyForms();
-      const savedForm = state.myForms.find((item) => Number(item.id) === Number(savedView.editingFormId));
+      const savedForm = state.myForms.find(item => Number(item.id) === Number(savedView.editingFormId));
       if (savedForm) {
         await startEditingMyForm(savedForm);
         return true;
@@ -163,7 +174,9 @@ async function restoreLastAppView() {
   if (savedView.viewName === 'myForms') {
     const studentSession = await fetch('/api/student-auth/session', { cache: 'no-store' }).catch(() => null);
     if (!studentSession?.ok) {
-      try { sessionStorage.removeItem(lastAppViewStorageKey); } catch {}
+      try {
+        sessionStorage.removeItem(lastAppViewStorageKey);
+      } catch {}
       return false;
     }
     await loadMyForms();
@@ -189,8 +202,11 @@ async function init() {
   await loadClubs();
   if (window.siteStartup?.afterStartup) {
     window.siteStartup.afterStartup(async () => {
-      try { await window.loadHomepageSettings(); }
-      catch { /* Keep the default homepage copy if settings are temporarily unavailable. */ }
+      try {
+        await window.loadHomepageSettings();
+      } catch {
+        /* Keep the default homepage copy if settings are temporarily unavailable. */
+      }
     });
   } else {
     await window.loadHomepageSettings().catch(() => {});
@@ -215,18 +231,18 @@ async function init() {
       cleanUrl.searchParams.delete('apply');
       window.history.replaceState(window.history.state, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
     }
-    if (requestedApplicationClubId && state.clubs.some((club) => club.id === requestedApplicationClubId)) {
+    if (requestedApplicationClubId && state.clubs.some(club => club.id === requestedApplicationClubId)) {
       await openApplicationForm(requestedApplicationClubId);
       return;
     }
     const requestedRatingClubId = Number(query.get('rate'));
-    if (requestedRatingClubId && state.clubs.some((club) => club.id === requestedRatingClubId)) {
+    if (requestedRatingClubId && state.clubs.some(club => club.id === requestedRatingClubId)) {
       await openClubDetail(requestedRatingClubId);
       document.querySelector('[data-action="rate-club"]')?.click();
       return;
     }
     const requestedClubId = Number(query.get('club'));
-    if (requestedClubId && state.clubs.some((club) => club.id === requestedClubId)) {
+    if (requestedClubId && state.clubs.some(club => club.id === requestedClubId)) {
       await openClubDetail(requestedClubId);
       return;
     }
@@ -243,18 +259,19 @@ async function init() {
     }
     if (query.get('explore') === 'clubs') {
       showView('home');
-      if (location.hash === '#browseClubs') requestAnimationFrame(() => {
-        const target = document.getElementById('browseClubs');
-        if (!target) return;
-        const stickyHeaderHeight = document.querySelector('.topbar-nav')?.getBoundingClientRect().height || 0;
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - stickyHeaderHeight - 16;
-        window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-      });
+      if (location.hash === '#browseClubs')
+        requestAnimationFrame(() => {
+          const target = document.getElementById('browseClubs');
+          if (!target) return;
+          const stickyHeaderHeight = document.querySelector('.topbar-nav')?.getBoundingClientRect().height || 0;
+          const targetTop = target.getBoundingClientRect().top + window.scrollY - stickyHeaderHeight - 16;
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        });
       return;
     }
     const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
     const isReload = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
-    if (isReload && await restoreLastAppView()) return;
+    if (isReload && (await restoreLastAppView())) return;
     showView('home');
   }
 }
@@ -262,8 +279,12 @@ async function init() {
 // A busy server or database can fail for a moment: retry quietly before showing an error.
 async function initWithRetry() {
   for (let attempt = 0; ; attempt++) {
-    try { return await init(); }
-    catch (error) { if (attempt >= 2 || navigator.onLine === false) throw error; await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1))); }
+    try {
+      return await init();
+    } catch (error) {
+      if (attempt >= 2 || navigator.onLine === false) throw error;
+      await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)));
+    }
   }
 }
 export function startHomePage() {
@@ -280,26 +301,25 @@ export function initializeHomeNavigation() {
   document.getElementById('myFormsButton')?.addEventListener('click', () => {});
   document.getElementById('myFormsBackHomeBtn')?.addEventListener('click', returnToPreviousAppView);
 
-  document.querySelectorAll('[data-student-section]').forEach((button) => {
+  document.querySelectorAll('[data-student-section]').forEach(button => {
     button.addEventListener('click', () => setStudentDashboardSection(button.dataset.studentSection));
   });
   document.getElementById('applicationBackHomeBtn')?.addEventListener('click', () => {
     state.editingMyForm = null;
-    const returnView = views[state.applicationReturnView] && state.applicationReturnView !== 'application'
-      ? state.applicationReturnView
-      : 'home';
+    const returnView =
+      views[state.applicationReturnView] && state.applicationReturnView !== 'application' ? state.applicationReturnView : 'home';
     showView(returnView);
   });
   // Coming back to this page with the browser's Back/Forward button should never land on the
   // application form again: if the page is restored from the back/forward cache with the form open, close it.
-  window.addEventListener('pageshow', (event) => {
+  window.addEventListener('pageshow', event => {
     if (event.persisted && views.application?.classList.contains('active')) {
       document.getElementById('applicationBackHomeBtn')?.click();
     }
   });
   document.getElementById('backHomeBtn')?.addEventListener('click', returnToPreviousAppView);
 
-  document.getElementById('presidentClubStatusForm')?.addEventListener('submit', async (event) => {
+  document.getElementById('presidentClubStatusForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
     const select = document.getElementById('presidentClubStatusSelect');
@@ -322,7 +342,7 @@ export function initializeHomeNavigation() {
       if (!response.ok || result.savedToDatabase !== true) throw new Error(result.message || 'Could not save club status.');
       state.clubAccount.status = result.status;
       showClubStatus(result.status);
-      const club = state.clubs.find((item) => Number(item.id) === Number(result.clubId));
+      const club = state.clubs.find(item => Number(item.id) === Number(result.clubId));
       if (club) {
         club.status = result.status;
         if (Number.isFinite(Number(result.applicants))) club.applicants = Number(result.applicants);
@@ -338,5 +358,10 @@ export function initializeHomeNavigation() {
     }
   });
 
-  document.addEventListener("keydown", event => { if(event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "a") { event.preventDefault(); location.assign("/admin"); } });
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      location.assign('/admin');
+    }
+  });
 }

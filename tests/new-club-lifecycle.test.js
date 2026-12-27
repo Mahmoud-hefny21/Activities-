@@ -8,105 +8,274 @@ const { assignNewClubRole, removeClubRoleAssignment } = require('../services/clu
 const source = serverSource();
 
 function chain(value) {
-  const result = { select() { return this; }, sort() { return this; }, read() { return this; },
-    readConcern() { return this; }, session() { return this; }, lean: async () => value, then(resolve, reject) { return Promise.resolve(value).then(resolve, reject); } };
+  const result = {
+    select() {
+      return this;
+    },
+    sort() {
+      return this;
+    },
+    read() {
+      return this;
+    },
+    readConcern() {
+      return this;
+    },
+    session() {
+      return this;
+    },
+    lean: async () => value,
+    then(resolve, reject) {
+      return Promise.resolve(value).then(resolve, reject);
+    }
+  };
   return result;
 }
 function fixture() {
-  const routes = new Map(); const dbClubs = [{ id: 50, name: 'Existing', members: 18, memberRoster: [], archivedAt: null }]; const dbAccounts = [];
-  let failAccount = false; let studentCollision = false; let aborted = 0;
-  const session = { pendingUpdates: [], pendingClubs: [], pendingAccounts: [], startTransaction() {},
-    async commitTransaction() { dbClubs.push(...this.pendingClubs); dbAccounts.push(...this.pendingAccounts); for (const update of this.pendingUpdates) Object.assign(update.existing,update.value); },
-    async abortTransaction() { aborted++; this.pendingClubs = []; this.pendingAccounts = []; this.pendingUpdates = []; }, async endSession() {} };
-  const context = { collaboration: require('../services/content/collaboration'), reverseAttendanceService: { bindDevice: async () => {} },
-    console: { error() {} }, crypto, Buffer, dbReady: true,
-    clubs: [{ id: 1, name: 'Stale cached club' }], clubAccounts: [],
-    app: { post: (path, ...handlers) => routes.set(`POST ${path}`, handlers.at(-1)),
-      get: (path, ...handlers) => routes.set(`GET ${path}`, handlers.at(-1)) },
+  const routes = new Map();
+  const dbClubs = [{ id: 50, name: 'Existing', members: 18, memberRoster: [], archivedAt: null }];
+  const dbAccounts = [];
+  let failAccount = false;
+  let studentCollision = false;
+  let aborted = 0;
+  const session = {
+    pendingUpdates: [],
+    pendingClubs: [],
+    pendingAccounts: [],
+    startTransaction() {},
+    async commitTransaction() {
+      dbClubs.push(...this.pendingClubs);
+      dbAccounts.push(...this.pendingAccounts);
+      for (const update of this.pendingUpdates) Object.assign(update.existing, update.value);
+    },
+    async abortTransaction() {
+      aborted++;
+      this.pendingClubs = [];
+      this.pendingAccounts = [];
+      this.pendingUpdates = [];
+    },
+    async endSession() {}
+  };
+  const context = {
+    collaboration: require('../services/content/collaboration'),
+    reverseAttendanceService: { bindDevice: async () => {} },
+    console: { error() {} },
+    crypto,
+    Buffer,
+    dbReady: true,
+    clubs: [{ id: 1, name: 'Stale cached club' }],
+    clubAccounts: [],
+    app: {
+      post: (path, ...handlers) => routes.set(`POST ${path}`, handlers.at(-1)),
+      get: (path, ...handlers) => routes.set(`GET ${path}`, handlers.at(-1))
+    },
     persistence: { startSession: async () => session },
     Club: {
-      findOne: () => chain(dbClubs.at(-1)), find: () => chain(dbClubs),
+      findOne: () => chain(dbClubs.at(-1)),
+      find: () => chain(dbClubs),
       aggregate: () => chain(dbClubs.filter(club => !club.archivedAt)),
       create: async ([value], { session }) => {
-        const doc = new Club(value); const error = doc.validateSync(); if (error) throw error;
+        const doc = new Club(value);
+        const error = doc.validateSync();
+        if (error) throw error;
         session.pendingClubs.push(doc.toObject());
       }
     },
     ClubAccount: {
       find: () => chain(dbAccounts),
-      findOne: filter => chain(dbAccounts.find(account => filter.email ? account.email === filter.email : filter.googleSub ? account.googleSub === filter.googleSub : String(account._id) === String(filter._id)) || null),
+      findOne: filter =>
+        chain(
+          dbAccounts.find(account =>
+            filter.email
+              ? account.email === filter.email
+              : filter.googleSub
+                ? account.googleSub === filter.googleSub
+                : String(account._id) === String(filter._id)
+          ) || null
+        ),
       findOneAndUpdate(filter, update, options) {
-        const existing = dbAccounts.find(account => String(account._id) === String(filter._id) && (filter.sessionVersion === undefined || (account.sessionVersion || 0) === filter.sessionVersion));
+        const existing = dbAccounts.find(
+          account =>
+            String(account._id) === String(filter._id) &&
+            (filter.sessionVersion === undefined || (account.sessionVersion || 0) === filter.sessionVersion)
+        );
         if (!existing) return chain(null);
         const value = { ...existing, ...update.$set, sessionVersion: (existing.sessionVersion || 0) + (update.$inc?.sessionVersion || 0) };
-        if (options?.session) session.pendingUpdates.push({ existing, value }); else Object.assign(existing,value);
+        if (options?.session) session.pendingUpdates.push({ existing, value });
+        else Object.assign(existing, value);
         return chain(value);
       },
       create: async ([value], { session }) => {
         if (failAccount) throw new Error('ACCOUNT_WRITE_FAILED');
-        const doc = new ClubAccount(value); const error = doc.validateSync(); if (error) throw error;
-        session.pendingAccounts.push(doc.toObject()); return [doc];
+        const doc = new ClubAccount(value);
+        const error = doc.validateSync();
+        if (error) throw error;
+        session.pendingAccounts.push(doc.toObject());
+        return [doc];
       }
     },
     StudentAccount: { exists: async () => studentCollision },
     Application: { aggregate: () => chain([]) },
-    require: name => ['./services/clubs/new-club-accounts', './services/clubs/club-member-count'].includes(name) ? require(`.${name}`) : ({ StudentFeedback: { aggregate: () => chain([]) } }),
-    publicFields: '', publicClubProjection: () => ({}), sendRevalidatedPublicJson: (req, res, records) => res.json(records), sharedPublicRead: (key, load) => load(),
-    toApiRecord: value => value, sanitizePublicClub: require('../services/clubs/public-club-media').sanitizePublicClub,
-    topOfHomePage: require('../services/clubs/home-order').topOfHomePage, cleanText: (value, limit) => String(value || '').trim().slice(0, limit), positiveNumber: value => Math.max(0, Number(value) || 0),
+    require: name =>
+      ['./services/clubs/new-club-accounts', './services/clubs/club-member-count'].includes(name)
+        ? require(`.${name}`)
+        : { StudentFeedback: { aggregate: () => chain([]) } },
+    publicFields: '',
+    publicClubProjection: () => ({}),
+    sendRevalidatedPublicJson: (req, res, records) => res.json(records),
+    sharedPublicRead: (key, load) => load(),
+    toApiRecord: value => value,
+    sanitizePublicClub: require('../services/clubs/public-club-media').sanitizePublicClub,
+    topOfHomePage: require('../services/clubs/home-order').topOfHomePage,
+    cleanText: (value, limit) =>
+      String(value || '')
+        .trim()
+        .slice(0, limit),
+    positiveNumber: value => Math.max(0, Number(value) || 0),
     normalizeApplicationFields: value => value || [],
-    cloudinaryFolders: { club: 'clubs' }, readCloudinaryAsset: async url => ({ url, publicId: 'test-only' }),
-    Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates,
-    emailMatches: () => false, requireLiveDatabase: () => true, removeClubImage: async () => {}, writePrivateClubAccountsFile: () => {}, notifyClubOpening: async () => {}, joined: [], syncPersonToClubs: async (email, { staff }) => { context.joined.push(`${email} ${staff.role}`); },
-    checkLoginSourceLock: async () => false, clearLoginSourceFailures: async () => true,
-    countLoginSourceFailure: async () => false, recordSuccessfulSignIn: async () => {},
-    clubPasswordMatches: (password, account) => typeof password === 'string'
-      && crypto.scryptSync(password, account.salt, 64).toString('hex') === account.passwordHash,
-    setClubSessionCookie: (req, res) => res.setHeader('Set-Cookie', 'test-session'), requireClubAuth() {}
-    , secureCookieSuffix: () => ''
+    cloudinaryFolders: { club: 'clubs' },
+    readCloudinaryAsset: async url => ({ url, publicId: 'test-only' }),
+    Graduate: require('./helpers/graduates.cjs').graduatesOf(),
+    refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates,
+    emailMatches: () => false,
+    requireLiveDatabase: () => true,
+    removeClubImage: async () => {},
+    writePrivateClubAccountsFile: () => {},
+    notifyClubOpening: async () => {},
+    joined: [],
+    syncPersonToClubs: async (email, { staff }) => {
+      context.joined.push(`${email} ${staff.role}`);
+    },
+    checkLoginSourceLock: async () => false,
+    clearLoginSourceFailures: async () => true,
+    countLoginSourceFailure: async () => false,
+    recordSuccessfulSignIn: async () => {},
+    clubPasswordMatches: (password, account) =>
+      typeof password === 'string' && crypto.scryptSync(password, account.salt, 64).toString('hex') === account.passwordHash,
+    setClubSessionCookie: (req, res) => res.setHeader('Set-Cookie', 'test-session'),
+    requireClubAuth() {},
+    secureCookieSuffix: () => ''
   };
   vm.createContext(context);
-  function evaluate(from, to) { vm.runInContext(source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))), context); }
-  vm.runInContext(serverPart('const DEFAULT_REQUIREMENTS =', 'async function makeClub(', 'function toPublicClubRecord(',
-    "app.post('/api/admin/clubs'", "app.post('/api/committee/clubs'", 'async function createClub(',
-    "app.get('/api/clubs'", 'async function readPublicClubList(', "app.get('/api/miu-hub'"), context);
-  evaluate('function getManagedCommittees(', '// A club\'s committees:');
+  function evaluate(from, to) {
+    vm.runInContext(source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))), context);
+  }
+  vm.runInContext(
+    serverPart(
+      'const DEFAULT_REQUIREMENTS =',
+      'async function makeClub(',
+      'function toPublicClubRecord(',
+      "app.post('/api/admin/clubs'",
+      "app.post('/api/committee/clubs'",
+      'async function createClub(',
+      "app.get('/api/clubs'",
+      'async function readPublicClubList(',
+      "app.get('/api/miu-hub'"
+    ),
+    context
+  );
+  evaluate('function getManagedCommittees(', "// A club's committees:");
   evaluate("app.post('/api/auth/login',", "app.post('/api/admin/setup'");
   evaluate("app.get('/api/club/dashboard',", '// Public event registration');
-  const payload = { name: 'Brand New Club', committee: 'New Committee', category: 'Science', tagline: 'New activities',
-    description: 'Student club description', requirements: 'Interest in science', status: 'open', seats: 30,
-    imageUrl: 'https://example.test/club.png', clubLoginEmail: 'new-president@miuegypt.edu.eg' };
+  const payload = {
+    name: 'Brand New Club',
+    committee: 'New Committee',
+    category: 'Science',
+    tagline: 'New activities',
+    description: 'Student club description',
+    requirements: 'Interest in science',
+    status: 'open',
+    seats: 30,
+    imageUrl: 'https://example.test/club.png',
+    clubLoginEmail: 'new-president@miuegypt.edu.eg'
+  };
   async function call(method, path, req = {}) {
-    const response = { code: 200, headers: {}, status(code) { this.code = code; return this; },
-      json(body) { this.body = body; }, setHeader(key, value) { this.headers[key] = value; }, append() {} };
+    const response = {
+      code: 200,
+      headers: {},
+      status(code) {
+        this.code = code;
+        return this;
+      },
+      json(body) {
+        this.body = body;
+      },
+      setHeader(key, value) {
+        this.headers[key] = value;
+      },
+      append() {}
+    };
     await routes.get(`${method} ${path}`)({ body: payload, query: {}, ...req }, response);
     return response;
   }
-  return { call, payload, dbClubs, dbAccounts, context, failAccount: () => { failAccount = true; },
-    studentCollision: () => { studentCollision = true; }, aborted: () => aborted };
+  return {
+    call,
+    payload,
+    dbClubs,
+    dbAccounts,
+    context,
+    failAccount: () => {
+      failAccount = true;
+    },
+    studentCollision: () => {
+      studentCollision = true;
+    },
+    aborted: () => aborted
+  };
 }
 
 test('club import cannot silently move a Vice President role from another club', async () => {
-  const current = { _id:'account-1', email:'vp@miuegypt.edu.eg', role:'vice_president', clubId:8,
-    roleAssignments:[{ role:'vice_president', clubId:8, assignedClubIds:[], committee:'' }], sessionVersion:2 };
-  const ClubAccount = { findOne: () => ({ session() { return this; }, lean: async () => current }) };
-  await assert.rejects(assignNewClubRole({ ClubAccount, session:{}, email:current.email, clubId:9, role:'vice_president' }),
-    error => error.status === 409 && /already manages another club/i.test(error.message));
+  const current = {
+    _id: 'account-1',
+    email: 'vp@miuegypt.edu.eg',
+    role: 'vice_president',
+    clubId: 8,
+    roleAssignments: [{ role: 'vice_president', clubId: 8, assignedClubIds: [], committee: '' }],
+    sessionVersion: 2
+  };
+  const ClubAccount = {
+    findOne: () => ({
+      session() {
+        return this;
+      },
+      lean: async () => current
+    })
+  };
+  await assert.rejects(
+    assignNewClubRole({ ClubAccount, session: {}, email: current.email, clubId: 9, role: 'vice_president' }),
+    error => error.status === 409 && /already manages another club/i.test(error.message)
+  );
 });
 
 test('replacing an imported officer removes only that club role and preserves other account roles', async () => {
-  const account = { _id: 'account-1', email: 'officer@miuegypt.edu.eg', role: 'president', clubId: 8,
+  const account = {
+    _id: 'account-1',
+    email: 'officer@miuegypt.edu.eg',
+    role: 'president',
+    clubId: 8,
     roleAssignments: [
       { role: 'president', clubId: 8, committee: '' },
       { role: 'head', clubId: 12, committee: 'Media' }
-    ], sessionVersion: 3 };
+    ],
+    sessionVersion: 3
+  };
   let update;
   const ClubAccount = {
-    findOne: () => ({ session() { return this; }, lean: async () => account }),
+    findOne: () => ({
+      session() {
+        return this;
+      },
+      lean: async () => account
+    }),
     findOneAndUpdate(filter, value) {
       assert.equal(filter.sessionVersion, 3);
       update = { ...account, ...value.$set, sessionVersion: 4 };
-      return { session() { return this; }, lean: async () => update };
+      return {
+        session() {
+          return this;
+        },
+        lean: async () => update
+      };
     }
   };
   const result = await removeClubRoleAssignment({ ClubAccount, session: {}, email: account.email, clubId: 8, role: 'president' });
@@ -118,12 +287,28 @@ test('replacing an imported officer removes only that club role and preserves ot
 });
 
 test('replacing an imported officer deletes an account only when that was its final role', async () => {
-  const account = { _id: 'account-2', email: 'officer@miuegypt.edu.eg', role: 'vice_president', clubId: 8,
-    roleAssignments: [{ role: 'vice_president', clubId: 8 }], sessionVersion: 0 };
+  const account = {
+    _id: 'account-2',
+    email: 'officer@miuegypt.edu.eg',
+    role: 'vice_president',
+    clubId: 8,
+    roleAssignments: [{ role: 'vice_president', clubId: 8 }],
+    sessionVersion: 0
+  };
   let deleted = false;
   const ClubAccount = {
-    findOne: () => ({ session() { return this; }, lean: async () => account }),
-    deleteOne: async (filter, options) => { assert.equal(filter._id, account._id); assert.ok(options.session); deleted = true; return { deletedCount: 1 }; }
+    findOne: () => ({
+      session() {
+        return this;
+      },
+      lean: async () => account
+    }),
+    deleteOne: async (filter, options) => {
+      assert.equal(filter._id, account._id);
+      assert.ok(options.session);
+      deleted = true;
+      return { deletedCount: 1 };
+    }
   };
   const result = await removeClubRoleAssignment({ ClubAccount, session: {}, email: account.email, clubId: 8, role: 'vice_president' });
   assert.equal(deleted, true);
@@ -137,7 +322,8 @@ test('new club receives a president account and appears in both public API varia
   assert.equal(created.code, 201);
   assert.equal(created.body.id, 51, 'ID comes from database rather than stale instance cache');
   assert.equal(created.body.seats, 0, 'clubs have no application seat limit');
-  assert.equal(state.dbAccounts[0].clubId, 51); assert.equal(state.dbAccounts[0].role, 'president');
+  assert.equal(state.dbAccounts[0].clubId, 51);
+  assert.equal(state.dbAccounts[0].role, 'president');
   assert.equal(state.dbAccounts[0].password, undefined);
   assert.deepEqual(state.context.joined, [`${state.dbAccounts[0].email} president`], 'the president joins the members list');
   assert.ok(state.dbAccounts[0].passwordHash);
@@ -147,16 +333,26 @@ test('new club receives a president account and appears in both public API varia
     const homepage = await state.call('GET', '/api/clubs', { query });
     assert.equal(homepage.code, 200);
     assert.ok(homepage.body.some(club => club.id === 51 && club.name === state.payload.name));
-    assert.equal(homepage.body.find(club => club.id === 50).members, 0, 'member totals come from roster and accepted applications, not the legacy manual count');
+    assert.equal(
+      homepage.body.find(club => club.id === 50).members,
+      0,
+      'member totals come from roster and accepted applications, not the legacy manual count'
+    );
     assert.equal(homepage.body.find(club => club.id === 51).members, 1, 'the president counts too');
   }
-  const login = await require('../services/staff/staff-google-auth').resolveStaffGoogleAccount(state.context.ClubAccount,
-    { email: state.payload.clubLoginEmail, googleSub: 'verified-google-subject' });
-  assert.equal(login.redirect, '/club-dashboard'); assert.equal(login.account.role, 'president');
+  const login = await require('../services/staff/staff-google-auth').resolveStaffGoogleAccount(state.context.ClubAccount, {
+    email: state.payload.clubLoginEmail,
+    googleSub: 'verified-google-subject'
+  });
+  assert.equal(login.redirect, '/club-dashboard');
+  assert.equal(login.account.role, 'president');
   assert.equal(login.account.googleSub, 'verified-google-subject');
   const dashboard = await state.call('GET', '/api/club/dashboard', { clubAccount: state.dbAccounts[0] });
-  assert.equal(dashboard.body.id, 51); assert.equal(dashboard.body.role, 'president');
-  const wrongPassword = await state.call('POST', '/api/auth/login', { body: { email: state.payload.clubLoginEmail, password: 'wrong-password' } });
+  assert.equal(dashboard.body.id, 51);
+  assert.equal(dashboard.body.role, 'president');
+  const wrongPassword = await state.call('POST', '/api/auth/login', {
+    body: { email: state.payload.clubLoginEmail, password: 'wrong-password' }
+  });
   assert.equal(wrongPassword.code, 401);
 });
 
@@ -173,11 +369,15 @@ test('the public club list carries no committees list and no student roster data
   assert.doesNotMatch(JSON.stringify(response.body), /example\.test|Private Student/);
 });
 test('account write failure rolls back club creation and does not update the public cache', async () => {
-  const state = fixture(); state.failAccount();
+  const state = fixture();
+  state.failAccount();
   const result = await state.call('POST', '/api/admin/clubs');
-  assert.equal(result.code, 503); assert.equal(state.aborted(), 1);
-  assert.equal(state.dbClubs.length, 1); assert.equal(state.dbAccounts.length, 0);
-  assert.equal(state.context.clubs.length, 1); assert.equal(state.context.clubAccounts.length, 0);
+  assert.equal(result.code, 503);
+  assert.equal(state.aborted(), 1);
+  assert.equal(state.dbClubs.length, 1);
+  assert.equal(state.dbAccounts.length, 0);
+  assert.equal(state.context.clubs.length, 1);
+  assert.equal(state.context.clubAccounts.length, 0);
 });
 test('club creation rejects an existing name regardless of case, spacing, or archive status', async () => {
   const active = fixture();
@@ -198,36 +398,87 @@ test('club creation rejects an existing name regardless of case, spacing, or arc
   assert.equal(archived.dbClubs.length, 1);
 });
 test('existing student can become president through Google; invalid emails and missing image reject creation', async () => {
-  const student = fixture(); student.studentCollision();
+  const student = fixture();
+  student.studentCollision();
   assert.equal((await student.call('POST', '/api/admin/clubs')).code, 201);
   const noImage = fixture();
   assert.equal((await noImage.call('POST', '/api/admin/clubs', { body: { ...noImage.payload, imageUrl: '' } })).code, 400);
-  for (const patch of [{clubLoginEmail:'outside@example.com'}, {supervisorEmail:'outside@example.com'}, {supervisorEmail:student.payload.clubLoginEmail}]) {
-    const state=fixture(); assert.equal((await state.call('POST','/api/admin/clubs',{body:{...state.payload,...patch}})).code,400);
-    assert.equal(state.dbClubs.length,1);
+  for (const patch of [
+    { clubLoginEmail: 'outside@example.com' },
+    { supervisorEmail: 'outside@example.com' },
+    { supervisorEmail: student.payload.clubLoginEmail }
+  ]) {
+    const state = fixture();
+    assert.equal((await state.call('POST', '/api/admin/clubs', { body: { ...state.payload, ...patch } })).code, 400);
+    assert.equal(state.dbClubs.length, 1);
   }
 });
 
-test('optional supervisor is saved atomically with a scoped role; blank creates only the president',async()=>{
-  const blank=fixture();assert.equal((await blank.call('POST','/api/admin/clubs',{body:{...blank.payload,supervisorEmail:'  '}})).code,201);assert.equal(blank.dbAccounts.length,1);
-  const state=fixture();const result=await state.call('POST','/api/admin/clubs',{body:{...state.payload,supervisorEmail:'SUPERVISOR@miuegypt.edu.eg'}});
-  assert.equal(result.code,201);assert.equal(state.dbAccounts.length,2);const supervisor=state.dbAccounts.find(account=>account.role==='supervisor');
-  assert.equal(supervisor.email,'supervisor@miuegypt.edu.eg');assert.deepEqual(supervisor.assignedClubIds,[51]);
+test('optional supervisor is saved atomically with a scoped role; blank creates only the president', async () => {
+  const blank = fixture();
+  assert.equal((await blank.call('POST', '/api/admin/clubs', { body: { ...blank.payload, supervisorEmail: '  ' } })).code, 201);
+  assert.equal(blank.dbAccounts.length, 1);
+  const state = fixture();
+  const result = await state.call('POST', '/api/admin/clubs', {
+    body: { ...state.payload, supervisorEmail: 'SUPERVISOR@miuegypt.edu.eg' }
+  });
+  assert.equal(result.code, 201);
+  assert.equal(state.dbAccounts.length, 2);
+  const supervisor = state.dbAccounts.find(account => account.role === 'supervisor');
+  assert.equal(supervisor.email, 'supervisor@miuegypt.edu.eg');
+  assert.deepEqual(supervisor.assignedClubIds, [51]);
 });
 
-test('existing supervisor retains Google identity, other roles and clubs; existing president conflict rolls back',async()=>{
-  const state=fixture();const existing=new ClubAccount({email:'supervisor@miuegypt.edu.eg',role:'dean',clubId:0,salt:'kept',passwordHash:'kept',googleSub:'kept-sub',sessionVersion:3,
-    roleAssignments:[{role:'dean',clubId:0},{role:'supervisor',clubId:50,assignedClubIds:[50]}]}).toObject();state.dbAccounts.push(existing);
-  assert.equal((await state.call('POST','/api/admin/clubs',{body:{...state.payload,supervisorEmail:existing.email}})).code,201);
-  assert.equal(existing.role,'dean');assert.equal(existing.googleSub,'kept-sub');assert.equal(existing.passwordHash,'kept');assert.equal(existing.sessionVersion,3);
-  assert.deepEqual(existing.roleAssignments.find(item=>item.role==='supervisor').assignedClubIds,[50,51]);
-  const conflict=fixture();conflict.dbAccounts.push(new ClubAccount({email:conflict.payload.clubLoginEmail,role:'president',clubId:50,salt:'kept',passwordHash:'kept'}).toObject());
-  assert.equal((await conflict.call('POST','/api/admin/clubs')).code,409);assert.equal(conflict.dbClubs.length,1);assert.equal(conflict.aborted(),1);
+test('existing supervisor retains Google identity, other roles and clubs; existing president conflict rolls back', async () => {
+  const state = fixture();
+  const existing = new ClubAccount({
+    email: 'supervisor@miuegypt.edu.eg',
+    role: 'dean',
+    clubId: 0,
+    salt: 'kept',
+    passwordHash: 'kept',
+    googleSub: 'kept-sub',
+    sessionVersion: 3,
+    roleAssignments: [
+      { role: 'dean', clubId: 0 },
+      { role: 'supervisor', clubId: 50, assignedClubIds: [50] }
+    ]
+  }).toObject();
+  state.dbAccounts.push(existing);
+  assert.equal((await state.call('POST', '/api/admin/clubs', { body: { ...state.payload, supervisorEmail: existing.email } })).code, 201);
+  assert.equal(existing.role, 'dean');
+  assert.equal(existing.googleSub, 'kept-sub');
+  assert.equal(existing.passwordHash, 'kept');
+  assert.equal(existing.sessionVersion, 3);
+  assert.deepEqual(existing.roleAssignments.find(item => item.role === 'supervisor').assignedClubIds, [50, 51]);
+  const conflict = fixture();
+  conflict.dbAccounts.push(
+    new ClubAccount({
+      email: conflict.payload.clubLoginEmail,
+      role: 'president',
+      clubId: 50,
+      salt: 'kept',
+      passwordHash: 'kept'
+    }).toObject()
+  );
+  assert.equal((await conflict.call('POST', '/api/admin/clubs')).code, 409);
+  assert.equal(conflict.dbClubs.length, 1);
+  assert.equal(conflict.aborted(), 1);
 });
 
-test('failure while assigning supervisor rolls back club and new president',async()=>{
-  const state=fixture();const create=state.context.ClubAccount.create;let count=0;
-  state.context.ClubAccount.create=async(...args)=>{if(++count===2)throw Error('SUPERVISOR_WRITE_FAILED');return create(...args);};
-  assert.equal((await state.call('POST','/api/admin/clubs',{body:{...state.payload,supervisorEmail:'supervisor@miuegypt.edu.eg'}})).code,503);
-  assert.equal(state.dbClubs.length,1);assert.equal(state.dbAccounts.length,0);assert.equal(state.context.clubAccounts.length,0);
+test('failure while assigning supervisor rolls back club and new president', async () => {
+  const state = fixture();
+  const create = state.context.ClubAccount.create;
+  let count = 0;
+  state.context.ClubAccount.create = async (...args) => {
+    if (++count === 2) throw Error('SUPERVISOR_WRITE_FAILED');
+    return create(...args);
+  };
+  assert.equal(
+    (await state.call('POST', '/api/admin/clubs', { body: { ...state.payload, supervisorEmail: 'supervisor@miuegypt.edu.eg' } })).code,
+    503
+  );
+  assert.equal(state.dbClubs.length, 1);
+  assert.equal(state.dbAccounts.length, 0);
+  assert.equal(state.context.clubAccounts.length, 0);
 });

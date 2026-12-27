@@ -10,11 +10,26 @@ function routeWith(clubStatus) {
   app.use(express.json());
   const reached = [];
   const context = {
-    app, studentFields: require('../public/assets/js/student-fields'),
+    app,
+    studentFields: require('../public/assets/js/student-fields'),
     requireLiveDatabase: () => true,
-    Club: { findOne: () => ({ read() { return this; }, readConcern() { return this; }, lean: async () => ({ id: 4, name: 'DIMAS', status: clubStatus }) }) },
+    Club: {
+      findOne: () => ({
+        read() {
+          return this;
+        },
+        readConcern() {
+          return this;
+        },
+        lean: async () => ({ id: 4, name: 'DIMAS', status: clubStatus })
+      })
+    },
     cleanText: value => String(value || '').trim(),
-    refreshClubCommittees: async () => {}, getManagedCommittees: () => { reached.push('committee check'); return []; },
+    refreshClubCommittees: async () => {},
+    getManagedCommittees: () => {
+      reached.push('committee check');
+      return [];
+    },
     console
   };
   vm.createContext(context);
@@ -26,10 +41,14 @@ const body = { clubId: 4, universityId: '2024/06700', age: 20, committee: 'IT', 
 for (const status of ['full', 'closed', 'opening-soon']) {
   test(`a direct application to a ${status} club is rejected with 409`, async t => {
     const { app, reached } = routeWith(status);
-    const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+    const server = await new Promise(resolve => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
     t.after(() => new Promise(resolve => server.close(resolve)));
     const response = await fetch(`http://127.0.0.1:${server.address().port}/api/applications`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
     });
     assert.equal(response.status, 409);
     assert.match((await response.json()).message, /not open/);
@@ -39,10 +58,14 @@ for (const status of ['full', 'closed', 'opening-soon']) {
 
 test('an open club passes the status check (and continues to the committee check)', async t => {
   const { app, reached } = routeWith('open');
-  const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  const server = await new Promise(resolve => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
   t.after(() => new Promise(resolve => server.close(resolve)));
   const response = await fetch(`http://127.0.0.1:${server.address().port}/api/applications`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
   });
   assert.equal(response.status, 409);
   assert.match((await response.json()).message, /committee is not accepting/);

@@ -5,14 +5,17 @@
   window.__miuAccountSessionRequest = () => {
     if (window.__miuAccountSessionRequestPromise) return window.__miuAccountSessionRequestPromise;
     const request = fetch('/api/site/account-session', { cache: 'no-store', siteStartupNonBlocking: true })
-      .then(async response => response.ok ? response.json() : null)
+      .then(async response => (response.ok ? response.json() : null))
       .then(session => {
         if (session) window.__miuAccountSession = session;
         // Signed out, or another account: the pictures of the last account's pages kept for the swipe back go.
         try {
-          const kept = JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]'), mine = kept.filter(page => !page.who || page.who === session?.email);
+          const kept = JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]'),
+            mine = kept.filter(page => !page.who || page.who === session?.email);
           if (mine.length < kept.length) sessionStorage.setItem('miu:swipe-pages', JSON.stringify(mine));
-        } catch { /* Storage is optional. */ }
+        } catch {
+          /* Storage is optional. */
+        }
         return session;
       })
       .finally(() => {
@@ -30,10 +33,18 @@
   };
   let spreadsheets;
   window.downloadFormattedExcel = async (rows, filename, title) => {
-    spreadsheets ||= window.MiuSheets ? Promise.resolve() : new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.src = '/assets/js/spreadsheet-export.js?v=20261226noselect1'; script.onload = resolve;
-      script.onerror = () => { spreadsheets = null; reject(new Error('Could not load Excel export. Please retry.')); }; document.head.append(script);
-    });
+    spreadsheets ||= window.MiuSheets
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/assets/js/spreadsheet-export.js?v=20261226noselect1';
+          script.onload = resolve;
+          script.onerror = () => {
+            spreadsheets = null;
+            reject(new Error('Could not load Excel export. Please retry.'));
+          };
+          document.head.append(script);
+        });
     await spreadsheets;
     const workbook = await window.MiuSheets.newWorkbook();
     window.MiuSheets.formatSheet(workbook, rows, title);
@@ -47,12 +58,10 @@
       const script = document.createElement('script');
       script.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
       script.async = true;
-      script.onload = () => typeof window.QRCode === 'function'
-        ? resolve()
-        : reject(new Error('QR generator did not load.'));
+      script.onload = () => (typeof window.QRCode === 'function' ? resolve() : reject(new Error('QR generator did not load.')));
       script.onerror = () => reject(new Error('QR generator could not be reached. Check your connection and try again.'));
       document.head.append(script);
-    }).catch((error) => {
+    }).catch(error => {
       qrCodeLibraryPromise = null;
       throw error;
     });
@@ -67,7 +76,9 @@
       url.searchParams.delete('apply');
       if (url.origin !== location.origin || url.href === location.href || /(?:login|sign-in)/i.test(url.pathname)) return '';
       return url.pathname + url.search + url.hash;
-    } catch { return ''; }
+    } catch {
+      return '';
+    }
   };
   let previous = document.referrer ? safePrevious(document.referrer) : '';
   let navStack = [];
@@ -88,7 +99,9 @@
     if (previous && navStack[navStack.length - 1] !== previous) navStack.push(previous);
     navStack = navStack.slice(-30);
     sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
-  } catch { /* Private browsing can disable storage. */ }
+  } catch {
+    /* Private browsing can disable storage. */
+  }
   // In the React app (pages/... that share one page load), a page change is a router navigation:
   // the page left becomes "previous", and Back goes there without reloading.
   let previousIsHistoryEntry = Boolean(document.referrer && safePrevious(document.referrer) === previous);
@@ -110,25 +123,45 @@
     returning = '';
     try {
       sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
-    } catch { /* Private browsing can disable storage. */ }
+    } catch {
+      /* Private browsing can disable storage. */
+    }
   };
   const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
   // True only when Back leads to a real earlier page (or dashboard section), never to a fallback page.
   // miuInnerView: something opened inside the page or section (one report of the list). Back closes it first.
   // { url: the name its swipe picture is kept under, back() }
   window.miuCanGoBack = () => Boolean(window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
-  window.miuPreviousPage = () => (window.miuInnerView ? window.miuInnerView.url : window.miuDashboardCanGoBack?.() ? window.miuDashboardPrevious?.() || ''
-    : window.miuViewCanGoBack?.() ? location.pathname + location.search + location.hash : previous);
+  window.miuPreviousPage = () =>
+    window.miuInnerView
+      ? window.miuInnerView.url
+      : window.miuDashboardCanGoBack?.()
+        ? window.miuDashboardPrevious?.() || ''
+        : window.miuViewCanGoBack?.()
+          ? location.pathname + location.search + location.hash
+          : previous;
   window.miuGoBack = (fallback = '/') => {
-    if (window.miuInnerView) { window.miuInnerView.back(); return; }
+    if (window.miuInnerView) {
+      window.miuInnerView.back();
+      return;
+    }
     if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
     if (previous) {
       // A report closed from the sidebar leaves one entry of its own (client/lib/report-dashboard-panels.mjs).
-      if (previousIsHistoryEntry && history.length > 1) { if (history.state?.miuDashboardInline) history.go(-2); else history.back(); }
-      else {
+      if (previousIsHistoryEntry && history.length > 1) {
+        if (history.state?.miuDashboardInline) history.go(-2);
+        else history.back();
+      } else {
         // Opened as a new page, but it is still a step back: without this the two pages would lead to each other for ever.
         returning = previous;
-        try { sessionStorage.setItem('miu:page-navigation', JSON.stringify({ returning, stack: navStack.filter((url, index) => index < navStack.length - 1 || url !== previous) })); } catch { /* Storage is optional. */ }
+        try {
+          sessionStorage.setItem(
+            'miu:page-navigation',
+            JSON.stringify({ returning, stack: navStack.filter((url, index) => index < navStack.length - 1 || url !== previous) })
+          );
+        } catch {
+          /* Storage is optional. */
+        }
         go(previous);
       }
     } else go(fallback);
@@ -140,13 +173,22 @@
       }
     });
   }
-  document.addEventListener('click', event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const control = event.target.closest('[data-history-back], a, button');
-    if (!control || control.hasAttribute('data-fq-back') || (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))) return;
-    event.preventDefault(); event.stopImmediatePropagation();
-    if (control.closest('.report-panel-back')) window.miuInnerView = null; // It says "Back to dashboard".
-    window.miuGoBack(control.getAttribute('href') || '/');
-  }, true);
+  document.addEventListener(
+    'click',
+    event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const control = event.target.closest('[data-history-back], a, button');
+      if (
+        !control ||
+        control.hasAttribute('data-fq-back') ||
+        (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))
+      )
+        return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (control.closest('.report-panel-back')) window.miuInnerView = null; // It says "Back to dashboard".
+      window.miuGoBack(control.getAttribute('href') || '/');
+    },
+    true
+  );
 })();
-

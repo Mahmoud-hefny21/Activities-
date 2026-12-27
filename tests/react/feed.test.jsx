@@ -4,29 +4,57 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { App } from '../../client/views/pages/feed.jsx';
 
-const post = { id: 17, type: 'event', title: 'MIU Welcome Day', description: 'University event details', date: '2030-10-20', createdAt: '2026-10-18T10:00:00Z', publishedBy: 'private.staff@example.test' };
+const post = {
+  id: 17,
+  type: 'event',
+  title: 'MIU Welcome Day',
+  description: 'University event details',
+  date: '2030-10-20',
+  createdAt: '2026-10-18T10:00:00Z',
+  publishedBy: 'private.staff@example.test'
+};
 const logo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 let calls, items, failAfterFirst, watchers;
 
 beforeEach(() => {
-  calls = []; watchers = []; failAfterFirst = false;
+  calls = [];
+  watchers = [];
+  failAfterFirst = false;
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   Element.prototype.scrollIntoView = function () {};
   Object.assign(window, {
-    FeedMedia: { isVideo: () => false, poster: src => src }, studentFeedbackForm: () => '',
+    FeedMedia: { isVideo: () => false, poster: src => src },
+    studentFeedbackForm: () => '',
     miuEventPictures: event => [{ src: event.image || event.clubImage || '', isLogo: !event.image }].filter(picture => picture.src),
-    isMiuEventLogo: () => false, miuImage: url => url,
+    isMiuEventLogo: () => false,
+    miuImage: url => url,
     MiuSaved: { load: async () => {}, has: () => false, set: async () => {} },
-    siteStartup: { watch: task => { watchers.push(task); return () => {}; } }
+    siteStartup: {
+      watch: task => {
+        watchers.push(task);
+        return () => {};
+      }
+    }
   });
   window.fetch = async url => {
     url = String(url);
     calls.push(url);
     if (url.startsWith('/api/public-content/feed')) {
-      if (failAfterFirst && calls.filter(call => call.startsWith('/api/public-content/feed')).length > 1) return { ok: false, status: 503, json: async () => ({}) };
-      return { ok: true, json: async () => ({ pagination: { page: 1, totalPages: 1, totalItems: items.length },
-        items: items.map(item => ({ club: { id: 0, name: 'Misr International University', image: logo }, item, index: item.id,
-          collection: item.type === 'event' ? 'events' : 'posts', university: true })) }) };
+      if (failAfterFirst && calls.filter(call => call.startsWith('/api/public-content/feed')).length > 1)
+        return { ok: false, status: 503, json: async () => ({}) };
+      return {
+        ok: true,
+        json: async () => ({
+          pagination: { page: 1, totalPages: 1, totalItems: items.length },
+          items: items.map(item => ({
+            club: { id: 0, name: 'Misr International University', image: logo },
+            item,
+            index: item.id,
+            collection: item.type === 'event' ? 'events' : 'posts',
+            university: true
+          }))
+        })
+      };
     }
     if (url.startsWith('/api/club-stories')) return { ok: true, json: async () => ({ clubs: [] }) };
     return { ok: true, json: async () => ({ entries: {} }) };
@@ -34,10 +62,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+const settle = () =>
+  act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  });
 async function page(search = '') {
   history.replaceState(null, '', '/pages/feed.html' + search);
-  await act(async () => { render(<App />); });
+  await act(async () => {
+    render(<App />);
+  });
   await settle();
   return document.getElementById('communityFeedList');
 }
@@ -59,8 +92,12 @@ test.each([2, 3])('feed opens a modal with %i collaborators without expanding th
   const toggle = list.querySelector('.feed-group-name button');
   expect(toggle.textContent).toBe(count + ' others');
   const dialog = list.querySelector('dialog.feed-clubs-dialog');
-  dialog.showModal = () => { dialog.open = true; };
-  dialog.close = () => { dialog.open = false; };
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  dialog.close = () => {
+    dialog.open = false;
+  };
   expect(dialog.open).toBe(false);
   await act(async () => toggle.click());
   expect(dialog.open).toBe(true);
@@ -82,11 +119,16 @@ test('share dialog ignores clicks on its heading and closes on a backdrop click'
   const list = await page();
   const proto = HTMLDialogElement.prototype;
   const original = proto.showModal;
-  proto.showModal = function () { this.open = true; };
+  proto.showModal = function () {
+    this.open = true;
+  };
   try {
     await act(async () => list.querySelector('.feed-share').click());
     const dialog = document.querySelector('dialog.feed-share-dialog');
-    dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
+    dialog.close = () => {
+      dialog.open = false;
+      dialog.dispatchEvent(new Event('close'));
+    };
     await act(async () => dialog.querySelector('h2').click());
     expect(dialog.open).toBe(true);
     await act(async () => dialog.click());
@@ -110,9 +152,12 @@ test('paginated university events load immediately and retain deep-link focus', 
 });
 
 test('refresh outages cannot clear university events already shown in the feed', async () => {
-  items = [post]; failAfterFirst = true;
+  items = [post];
+  failAfterFirst = true;
   const list = await page();
-  await act(async () => { await Promise.all(watchers.map(task => task())); });
+  await act(async () => {
+    await Promise.all(watchers.map(task => task()));
+  });
   await settle();
   expect(list.innerHTML).toMatch(/MIU Welcome Day/);
   expect(list.innerHTML).toMatch(/Misr International University/);

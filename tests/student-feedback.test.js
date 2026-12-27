@@ -15,7 +15,10 @@ test('poll definitions reject missing, repeated, excessive, or invalid options',
 
 test('feedback permissions, validation, privacy and response updates', async () => {
   const routes = new Map();
-  const app = { get: (path, ...handlers) => routes.set(`GET ${path}`, handlers), put: (path, ...handlers) => routes.set(`PUT ${path}`, handlers) };
+  const app = {
+    get: (path, ...handlers) => routes.set(`GET ${path}`, handlers),
+    put: (path, ...handlers) => routes.set(`PUT ${path}`, handlers)
+  };
   const target = { _id: 'club-object', id: 1, name: 'Club' };
   const poll = { _id: 'post-object', id: 1, title: 'Welcome party', interaction: 'poll', options: ['Artist A', 'Artist B'] };
   const query = value => ({ lean: async () => value });
@@ -28,17 +31,33 @@ test('feedback permissions, validation, privacy and response updates', async () 
     if (existing) Object.assign(existing, update.$set);
     else rows.push({ ...key, ...update.$set });
   };
-  registerFeedbackRoutes(app, { feedbackModel: Feedback,
+  registerFeedbackRoutes(app, {
+    feedbackModel: Feedback,
     Club: { find: () => query([target]), findOne: ({ id }) => query(id === 1 ? target : null) },
     UniversityContent: { find: () => query([poll]), findOne: ({ id }) => query(id === 1 ? poll : null) },
-    requireStudentAuth: (req, res, next) => { if (req.role !== 'student') return res.status(401).json({}); req.studentAccount = { email: 'student@miuegypt.edu.eg' }; return next(); },
+    requireStudentAuth: (req, res, next) => {
+      if (req.role !== 'student') return res.status(401).json({});
+      req.studentAccount = { email: 'student@miuegypt.edu.eg' };
+      return next();
+    },
     isAdminSessionValid: async req => req.role === 'admin',
     getClubAccountFromRequest: async req => ({ role: req.role }),
     requireLiveDatabase: () => true
   });
   async function call(method, path, role, params = {}, body = {}) {
     const req = { role, params, body };
-    const res = { code: 200, setHeader() {}, status(code) { this.code = code; return this; }, json(data) { this.data = data; return this; } };
+    const res = {
+      code: 200,
+      setHeader() {},
+      status(code) {
+        this.code = code;
+        return this;
+      },
+      json(data) {
+        this.data = data;
+        return this;
+      }
+    };
     const handlers = routes.get(`${method} ${path}`);
     const run = async index => handlers[index]?.(req, res, () => run(index + 1));
     await run(0);
@@ -50,7 +69,8 @@ test('feedback permissions, validation, privacy and response updates', async () 
       assert.equal((await call('GET', '/api/feedback/results/:kind', role, { kind })).code, allowed ? 200 : 403, `${role}: ${kind}`);
     }
   }
-  const submit = (role, kind, value, id = '1', comment = '') => call('PUT', '/api/feedback/:kind/:id', role, { kind, id }, { value, comment, email: 'forged@example.com' });
+  const submit = (role, kind, value, id = '1', comment = '') =>
+    call('PUT', '/api/feedback/:kind/:id', role, { kind, id }, { value, comment, email: 'forged@example.com' });
   assert.equal((await submit('guest', 'club', 5)).code, 401);
   assert.equal((await submit('pr', 'club', 5)).code, 401);
   for (const value of [0, 6, 2.5, '5', null]) assert.equal((await submit('student', 'club', value)).code, 400);
@@ -65,7 +85,10 @@ test('feedback permissions, validation, privacy and response updates', async () 
   assert.equal((await submit('student', 'university', 0)).code, 200);
   assert.equal((await submit('student', 'university', 1)).code, 200);
   const results = await call('GET', '/api/feedback/results/:kind', 'pr', { kind: 'university' });
-  assert.deepEqual(results.data[0].counts.map(item => item.count), [0, 1]);
+  assert.deepEqual(
+    results.data[0].counts.map(item => item.count),
+    [0, 1]
+  );
   assert.ok(!JSON.stringify(results.data).includes('student@'));
   poll._id = 'replacement-post-object';
   const replaced = await call('GET', '/api/feedback/results/:kind', 'admin', { kind: 'university' });

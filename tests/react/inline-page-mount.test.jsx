@@ -9,10 +9,14 @@ test('an inline page bundle leaves the host dashboard root intact', async () => 
   const App = () => <p>Inline tool</p>;
 
   try {
-    await act(async () => { startPage({ App, panel: 'mountInlineTest' }, false); });
+    await act(async () => {
+      startPage({ App, panel: 'mountInlineTest' }, false);
+    });
     expect(dashboard.textContent).toBe('Dashboard');
 
-    await act(async () => { void window.mountInlineTest(inline); });
+    await act(async () => {
+      void window.mountInlineTest(inline);
+    });
     expect(inline.textContent).toBe('Inline tool');
     expect(dashboard.textContent).toBe('Dashboard');
   } finally {

@@ -6,9 +6,9 @@ import { bookingDateRingCode, crc16, SCHEDULE_RING_SECTORS } from './circle-sche
 const CANVAS_SIZE = 640;
 
 const COLOR_WHITE = [255, 255, 255, 255];
-const COLOR_DARK_DISC = [28, 30, 34, 255];    // Sleek dark charcoal disc
+const COLOR_DARK_DISC = [28, 30, 34, 255]; // Sleek dark charcoal disc
 const COLOR_GREY_DASH = [132, 136, 144, 255]; // Soft medium grey dashes (bit 0)
-const COLOR_SYNC_RED = [168, 32, 47, 255];    // Exact MIU Accent Red (#a8202f) 12-o'clock anchor
+const COLOR_SYNC_RED = [168, 32, 47, 255]; // Exact MIU Accent Red (#a8202f) 12-o'clock anchor
 
 let cachedLogo;
 const cachedCustomLogos = new Map();
@@ -25,7 +25,11 @@ async function loadLogo() {
 
 function cloudinaryPngUrl(raw) {
   let parsed;
-  try { parsed = new URL(raw); } catch { return ''; }
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return '';
+  }
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'res.cloudinary.com') return '';
   if (!parsed.pathname.includes('/image/upload/')) return '';
   parsed.pathname = parsed.pathname.replace('/image/upload/', '/image/upload/f_png,w_192,h_192,c_fit/');
@@ -35,13 +39,21 @@ function cloudinaryPngUrl(raw) {
 async function loadCustomLogo(logoSource) {
   if (!logoSource) return null;
   if (Buffer.isBuffer(logoSource)) {
-    try { return PNG.sync.read(logoSource); } catch { return null; }
+    try {
+      return PNG.sync.read(logoSource);
+    } catch {
+      return null;
+    }
   }
   if (typeof logoSource !== 'string') return null;
   const trimmed = logoSource.trim();
   const dataPng = /^data:image\/png;base64,([A-Za-z0-9+/=\r\n]+)$/i.exec(trimmed);
   if (dataPng) {
-    try { return PNG.sync.read(Buffer.from(dataPng[1], 'base64')); } catch { return null; }
+    try {
+      return PNG.sync.read(Buffer.from(dataPng[1], 'base64'));
+    } catch {
+      return null;
+    }
   }
   const url = cloudinaryPngUrl(trimmed);
   if (!url) return null;
@@ -59,11 +71,15 @@ async function loadCustomLogo(logoSource) {
   }
 }
 
-
 export function tokenToCodeHex(token) {
-  const clean = String(token || '').replace(/[^a-f0-9]/gi, '').toLowerCase();
+  const clean = String(token || '')
+    .replace(/[^a-f0-9]/gi, '')
+    .toLowerCase();
   if (clean.length >= 12) return clean.slice(0, 12);
-  return createHash('sha256').update(String(token || '')).digest('hex').slice(0, 12);
+  return createHash('sha256')
+    .update(String(token || ''))
+    .digest('hex')
+    .slice(0, 12);
 }
 
 function payloadBitsForToken(token) {
@@ -135,9 +151,10 @@ function drawArcDash(png, cx, cy, ringRadius, halfThickness, startAngle, endAngl
       if (Math.abs(distFromCenter - ringRadius) > halfThickness + 1.2) continue;
 
       const rel = norm(Math.atan2(dy, dx) - sNorm);
-      const distToStroke = rel <= span
-        ? Math.abs(distFromCenter - ringRadius)
-        : Math.min(Math.hypot(x + 0.5 - sx, y + 0.5 - sy), Math.hypot(x + 0.5 - ex, y + 0.5 - ey));
+      const distToStroke =
+        rel <= span
+          ? Math.abs(distFromCenter - ringRadius)
+          : Math.min(Math.hypot(x + 0.5 - sx, y + 0.5 - sy), Math.hypot(x + 0.5 - ex, y + 0.5 - ey));
 
       const coverage = Math.max(0, Math.min(1, halfThickness + 0.5 - distToStroke));
       if (coverage > 0) blendPixel(png, x, y, color[0], color[1], color[2], coverage);
@@ -207,8 +224,8 @@ function drawCircularLogo(png, logo, cx, cy, badgeRadius) {
 }
 
 // Ring radii as fractions of discRadius (shared contract with circle-decoder.js)
-const RING_FRACTIONS = [0.42, 0.54, 0.66, 0.78, 0.90];
-export const RING_FRACTIONS_6 = [0.38, 0.48, 0.58, 0.68, 0.78, 0.90];
+const RING_FRACTIONS = [0.42, 0.54, 0.66, 0.78, 0.9];
+export const RING_FRACTIONS_6 = [0.38, 0.48, 0.58, 0.68, 0.78, 0.9];
 export const SECTORS = 16;
 
 export async function renderTicketQr(token, day, logoSource) {

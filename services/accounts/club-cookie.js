@@ -32,7 +32,7 @@ function createClubSession(account, assignment = null) {
 // acting role on top of it.
 async function getSignedClubAccountFromRequest(req, res = null) {
   const cookies = String(req.headers.cookie || '').split(';');
-  const clubCookie = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith('miu_club='));
+  const clubCookie = cookies.map(cookie => cookie.trim()).find(cookie => cookie.startsWith('miu_club='));
   if (!clubCookie) return null;
 
   let cookieParts = clubCookie.slice('miu_club='.length).split('.');
@@ -48,7 +48,7 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   let selectedRole = '';
   // The role this session was opened with was removed. The session and page checks move it to another role the
   // person still holds (same club first); every other request is refused, so an open tab never writes elsewhere.
-  const remainingRole = (storedAccount) => {
+  const remainingRole = storedAccount => {
     if (!req.allowDashboardFallback) return null;
     const assignments = require('../staff/staff-google-auth').staffRoleAssignments(storedAccount);
     const next = assignments.find(item => item.clubId === Number(clubIdText)) || assignments[0];
@@ -66,21 +66,32 @@ async function getSignedClubAccountFromRequest(req, res = null) {
       if (typeof res.append === 'function') res.append('Set-Cookie', value);
       else res.setHeader('Set-Cookie', value);
     }
-    return assignment ? { ...resolvedAccount, role: assignment.role, clubId: assignment.clubId,
-      committee: assignment.committee, assignedClubIds: assignment.assignedClubIds } : resolvedAccount;
+    return assignment
+      ? {
+          ...resolvedAccount,
+          role: assignment.role,
+          clubId: assignment.clubId,
+          committee: assignment.committee,
+          assignedClubIds: assignment.assignedClubIds
+        }
+      : resolvedAccount;
   };
 
   if (cookieParts.length === 6) {
     const [, encodedEmail, roleText, newExpiresText, versionText, newSignature] = cookieParts;
     if (!/^[a-z_]{2,40}$/.test(roleText || '') || !/^\d+$/.test(versionText || '')) return null;
     selectedRole = roleText;
-    try { Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase(); } catch { return null; }
+    try {
+      Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase();
+    } catch {
+      return null;
+    }
     expiresText = newExpiresText;
     version = Number(versionText);
     signature = newSignature;
     payload = `${clubIdText}.${encodedEmail}.${roleText}.${expiresText}.${versionText}`;
     const email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase();
-    account = site.clubAccounts.find((item) => item.email === email);
+    account = site.clubAccounts.find(item => item.email === email);
   } else if (cookieParts.length === 5) {
     const [, encodedEmail, newExpiresText, versionText, newSignature] = cookieParts;
     if (!/^\d+$/.test(versionText || '')) return null;
@@ -94,15 +105,23 @@ async function getSignedClubAccountFromRequest(req, res = null) {
     version = Number(versionText);
     signature = newSignature;
     payload = `${clubIdText}.${encodedEmail}.${expiresText}.${versionText}`;
-    account = site.clubAccounts.find((item) => item.clubId === Number(clubIdText) && item.email === email);
+    account = site.clubAccounts.find(item => item.clubId === Number(clubIdText) && item.email === email);
   } else {
     return null;
   }
 
-  if (!/^\d+$/.test(clubIdText || '') || !/^\d+$/.test(expiresText || '')
-    || Number(expiresText) < Date.now() || !/^[a-f0-9]{64}$/.test(signature || '')) return null;
+  if (
+    !/^\d+$/.test(clubIdText || '') ||
+    !/^\d+$/.test(expiresText || '') ||
+    Number(expiresText) < Date.now() ||
+    !/^[a-f0-9]{64}$/.test(signature || '')
+  )
+    return null;
 
-  const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(typedClubCookie ? `club:v2|${payload}` : payload).digest('hex');
+  const expectedSignature = crypto
+    .createHmac('sha256', sessionSecret)
+    .update(typedClubCookie ? `club:v2|${payload}` : payload)
+    .digest('hex');
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedSignature, 'hex'))) return null;
   if (!site.dbReady) {
     await ensureReady();
@@ -114,7 +133,8 @@ async function getSignedClubAccountFromRequest(req, res = null) {
     // The account was closed with its last role: formerStaffStudent() keeps the person signed in as a student.
     if (!account) req.closedStaffSession = { email, version };
   }
-  if (!account || ['supervisor', 'miu_events', 'software_development'].includes(account.role) && ![5, 6].includes(cookieParts.length)) return null;
+  if (!account || (['supervisor', 'miu_events', 'software_development'].includes(account.role) && ![5, 6].includes(cookieParts.length)))
+    return null;
   if (site.dbReady) {
     let storedAccount = await ClubAccount.findOne({ email: account.email }).lean();
     if (!storedAccount) req.closedStaffSession = { email: account.email, version };
@@ -123,12 +143,15 @@ async function getSignedClubAccountFromRequest(req, res = null) {
       storedAccount = await require('../staff/custom-staff-access').decorateCustomStaff(storedAccount);
       if (!storedAccount) return null;
     }
-    const accountIndex = site.clubAccounts.findIndex((item) => item.email === storedAccount.email);
+    const accountIndex = site.clubAccounts.findIndex(item => item.email === storedAccount.email);
     if (accountIndex >= 0) site.clubAccounts[accountIndex] = storedAccount;
     else site.clubAccounts.push(storedAccount);
     if (selectedRole) {
-      const assignment = require('../staff/staff-google-auth')
-        .resolveStaffDashboardAssignment(storedAccount, selectedRole, Number(clubIdText));
+      const assignment = require('../staff/staff-google-auth').resolveStaffDashboardAssignment(
+        storedAccount,
+        selectedRole,
+        Number(clubIdText)
+      );
       if (!assignment) return remainingRole(storedAccount);
       return complete(storedAccount, assignment);
     }
@@ -137,8 +160,7 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   }
   if (Number(account.sessionVersion || 0) !== version) return null;
   if (selectedRole) {
-    const assignment = require('../staff/staff-google-auth')
-      .resolveStaffDashboardAssignment(account, selectedRole, Number(clubIdText));
+    const assignment = require('../staff/staff-google-auth').resolveStaffDashboardAssignment(account, selectedRole, Number(clubIdText));
     if (!assignment) return null;
     return complete(account, assignment);
   }

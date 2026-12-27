@@ -21,7 +21,10 @@ export async function submitApplication(event) {
     applicationFeedback.classList.add('is-error');
     return;
   }
-  if (applicantPhoto && (!['image/png', 'image/jpeg', 'image/webp'].includes(applicantPhoto.type) || applicantPhoto.size > 10 * 1024 * 1024)) {
+  if (
+    applicantPhoto &&
+    (!['image/png', 'image/jpeg', 'image/webp'].includes(applicantPhoto.type) || applicantPhoto.size > 10 * 1024 * 1024)
+  ) {
     applicationFeedback.textContent = 'Choose a PNG, JPG, or WebP photo up to 10 MB.';
     applicationFeedback.classList.add('is-error');
     return;
@@ -48,11 +51,11 @@ export async function submitApplication(event) {
     ...(document.getElementById('applicationSlotGroup')?.hidden ? {} : { interviewSlotId: formData.get('interviewSlotId') || '' }),
     motivation: formData.get('motivation') || 'Interested in joining this committee.',
     notes: formData.get('notes') || '',
-    answers: (state.activeApplicationFields || state.selectedClub?.applicationFields || []).map((field) => ({
+    answers: (state.activeApplicationFields || state.selectedClub?.applicationFields || []).map(field => ({
       key: field.key,
-      value: formData.get(`club-answer-${field.key}`) || '',
+      value: formData.get(`club-answer-${field.key}`) || ''
     })),
-    rating: 4,
+    rating: 4
   };
 
   try {
@@ -74,14 +77,22 @@ export async function submitApplication(event) {
     const response = await fetch(editing ? `/api/my-forms/${encodeURIComponent(editing.id)}` : '/api/applications', {
       method: editing ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json', ...(editing?.token ? { Authorization: `Bearer ${editing.token}` } : {}) },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload)
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || (editing ? 'Could not save your changes.' : 'Could not submit the application.'));
 
-    if (!editing && (response.status !== 201 || !result.application?.id || Number(result.application.clubId) !== Number(payload.clubId)
-      || typeof result.managementToken !== 'string' || !result.managementToken.trim())) {
-      throw new Error('The server accepted the form but could not link it to My Forms. Check with the club before submitting again to avoid a duplicate application.');
+    if (
+      !editing &&
+      (response.status !== 201 ||
+        !result.application?.id ||
+        Number(result.application.clubId) !== Number(payload.clubId) ||
+        typeof result.managementToken !== 'string' ||
+        !result.managementToken.trim())
+    ) {
+      throw new Error(
+        'The server accepted the form but could not link it to My Forms. Check with the club before submitting again to avoid a duplicate application.'
+      );
     }
 
     if (editing && String(result?.id ?? '') !== String(editing.id)) {
@@ -91,7 +102,7 @@ export async function submitApplication(event) {
     if (formVersion !== submission.version || !views.application.classList.contains('active')) return;
     if (editing) {
       editing.application = result;
-      state.myForms = state.myForms.map((item) => item.id === editing.id ? { ...item, application: result } : item);
+      state.myForms = state.myForms.map(item => (item.id === editing.id ? { ...item, application: result } : item));
       applicationFeedback.textContent = 'Your changes were saved.';
       if (applicantPhoto) {
         clearApplicantPhotoPreview();

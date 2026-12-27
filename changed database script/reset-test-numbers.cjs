@@ -14,7 +14,10 @@ async function resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, 
     fixed.push(`${sum(saved.views?.clubs)} club and ${sum(saved.views?.events)} event page views are back to 0`);
   }
   const polls = (await UniversityContent.find({ interaction: 'poll' }).select('_id').session(session).lean()).map(item => String(item._id));
-  for (const [Model, filter, what] of [[StudentFeedback, { updatedAt: { $lt: BEFORE }, targetKey: { $nin: polls } }, 'ratings'], [QuizSubmission, { updatedAt: { $lt: BEFORE } }, 'quiz results with their points']]) {
+  for (const [Model, filter, what] of [
+    [StudentFeedback, { updatedAt: { $lt: BEFORE }, targetKey: { $nin: polls } }, 'ratings'],
+    [QuizSubmission, { updatedAt: { $lt: BEFORE } }, 'quiz results with their points']
+  ]) {
     const count = await Model.countDocuments(filter).session(session);
     if (count) await Model.deleteMany(filter, { session });
     if (count) fixed.push(`${count} ${what} deleted`);
@@ -24,7 +27,11 @@ async function resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, 
 
 // Also asked for on 2026-12-25: the activity log is for edits. The sign-ins and opened dashboards from before the same date go; every edit stays.
 async function removeOldVisits({ request, session }) {
-  const count = (await request(session).query(`DELETE FROM [dbo].[AuditLog] WHERE [action] IN (${list(VISITS)}) AND [timestamp] < '${BEFORE.toISOString().slice(0, 23)}'; SELECT @@ROWCOUNT AS n;`)).recordset[0].n;
+  const count = (
+    await request(session).query(
+      `DELETE FROM [dbo].[AuditLog] WHERE [action] IN (${list(VISITS)}) AND [timestamp] < '${BEFORE.toISOString().slice(0, 23)}'; SELECT @@ROWCOUNT AS n;`
+    )
+  ).recordset[0].n;
   return { fixed: count ? [`${count} sign-ins and opened dashboards are deleted`] : [], ask: [] };
 }
 

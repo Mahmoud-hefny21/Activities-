@@ -17,13 +17,27 @@ export const MemberManagerDialog = () => (
       </header>
       <div className="member-dialog-toolbar">
         <span id="memberRosterCount">Loading members…</span>
-        <button id="downloadMembersExcelBtn" className="secondary-btn" type="button" hidden title="Excel file with every member of your club">
+        <button
+          id="downloadMembersExcelBtn"
+          className="secondary-btn"
+          type="button"
+          hidden
+          title="Excel file with every member of your club"
+        >
           Download Excel
         </button>
-        <button id="importMembersExcelBtn" className="secondary-btn" type="button" hidden title="Add or update many members from the members template">
+        <button
+          id="importMembersExcelBtn"
+          className="secondary-btn"
+          type="button"
+          hidden
+          title="Add or update many members from the members template"
+        >
           Import from Excel
         </button>
-        <button id="showMemberFormBtn" className="primary-btn" type="button">Add member</button>
+        <button id="showMemberFormBtn" className="primary-btn" type="button">
+          Add member
+        </button>
       </div>
       <section id="clubMemberImport" className="club-member-import" aria-label="Import members from Excel" hidden></section>
       <form id="clubMemberForm" className="member-add-form hidden">
@@ -38,7 +52,14 @@ export const MemberManagerDialog = () => (
           </label>
           <label>
             MIU ID
-            <input name="universityId" maxLength="12" placeholder="e.g. 2024/06700" title="MIU ID like 2024/06700 (entry year / 5-digit number)" autoComplete="off" required />
+            <input
+              name="universityId"
+              maxLength="12"
+              placeholder="e.g. 2024/06700"
+              title="MIU ID like 2024/06700 (entry year / 5-digit number)"
+              autoComplete="off"
+              required
+            />
           </label>
           <label>
             Faculty / Major
@@ -59,9 +80,31 @@ export const MemberManagerDialog = () => (
           <label>
             Position in committee
             <div className="badge-combobox" id="clubMemberPositionBox">
-              <input name="position" id="clubMemberPosition" maxLength="100" autoComplete="off" placeholder="Choose or enter committee position" required />
-              <button type="button" id="clubMemberPositionToggle" className="badge-combobox-toggle" aria-label="Show club positions" aria-expanded="false" tabIndex="-1">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <input
+                name="position"
+                id="clubMemberPosition"
+                maxLength="100"
+                autoComplete="off"
+                placeholder="Choose or enter committee position"
+                required
+              />
+              <button
+                type="button"
+                id="clubMemberPositionToggle"
+                className="badge-combobox-toggle"
+                aria-label="Show club positions"
+                aria-expanded="false"
+                tabIndex="-1"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
@@ -75,8 +118,7 @@ export const MemberManagerDialog = () => (
           </label>
         </div>
         <section id="directMemberInterview" className="direct-member-interview" aria-labelledby="directMemberInterviewTitle">
-          <h3 id="directMemberInterviewTitle">Interview questions</h3>
-          {' '}
+          <h3 id="directMemberInterviewTitle">Interview questions</h3>{' '}
           <div id="directMemberInterviewQuestions" className="modal-interview-questions"></div>
           <div className="member-form-grid">
             <label className="member-form-wide">
@@ -98,8 +140,12 @@ export const MemberManagerDialog = () => (
         </section>
         <div className="member-form-actions">
           <div>
-            <button id="cancelMemberFormBtn" className="secondary-btn" type="button">Cancel</button>
-            <button className="primary-btn" type="submit">Add as member</button>
+            <button id="cancelMemberFormBtn" className="secondary-btn" type="button">
+              Cancel
+            </button>
+            <button className="primary-btn" type="submit">
+              Add as member
+            </button>
           </div>
         </div>
       </form>

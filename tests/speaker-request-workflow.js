@@ -34,7 +34,17 @@ assert.match(validateSpeakerPayload({ ...goodPayload, expectedStudentBenefit: ''
 assert.match(validateSpeakerPayload({ ...goodPayload, speakerSelectionReason: 'x'.repeat(2001) }).error, /too long/i);
 assert.equal(validateSpeakerPayload({ ...goodPayload, linkedinProfile: '' }).value.linkedinProfile, '');
 assert.match(validateSpeakerPayload({ ...goodPayload, linkedinProfile: 'https://example.com/profile' }).error, /LinkedIn/i);
-const publicPayload = { fullName: 'Dr. Ada Example', jobTitleCompany: 'Researcher, MIU', email: 'ADA@example.edu', linkedinProfile: 'https://www.linkedin.com/in/ada', proposedTopic: 'Responsible AI', shortBio: '', sessionFormat: 'Online', availability: 'Weekdays in February', specialRequirements: '' };
+const publicPayload = {
+  fullName: 'Dr. Ada Example',
+  jobTitleCompany: 'Researcher, MIU',
+  email: 'ADA@example.edu',
+  linkedinProfile: 'https://www.linkedin.com/in/ada',
+  proposedTopic: 'Responsible AI',
+  shortBio: '',
+  sessionFormat: 'Online',
+  availability: 'Weekdays in February',
+  specialRequirements: ''
+};
 assert.equal(validatePublicSpeakerInvitePayload(publicPayload).value.speakerEmail, 'ada@example.edu');
 assert.equal(validatePublicSpeakerInvitePayload(publicPayload).value.sessionFormat, 'Online');
 assert.match(validatePublicSpeakerInvitePayload({ ...publicPayload, fullName: ' ' }).error, /full name/i);
@@ -85,11 +95,20 @@ assert.equal(validateSpeakerCvAsset({ format: 'docx', bytes: 1024, public_id: 'm
 assert.equal(validateSpeakerCvAsset({ format: 'pdf', bytes: MAX_CV_BYTES + 1, public_id: 'miu-speaker-cvs/uuid.pdf' }), false);
 assert.equal(validateSpeakerCvAsset({ format: 'pdf', bytes: 1024, public_id: 'other-folder/uuid.pdf' }), false);
 assert.equal(decodeSpeakerCvData('data:application/pdf;base64,JVBERi0xLjQK').buffer.subarray(0, 5).toString('ascii'), '%PDF-');
-assert.equal(decodeSpeakerCvData('data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBA==').format, 'docx');
-assert.equal(decodeSpeakerCvData('data:application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBA==').format, 'pptx');
+assert.equal(
+  decodeSpeakerCvData('data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBA==').format,
+  'docx'
+);
+assert.equal(
+  decodeSpeakerCvData('data:application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBA==').format,
+  'pptx'
+);
 assert.equal(decodeSpeakerCvData('data:application/vnd.ms-powerpoint;base64,0M8R4KGxGuE=').format, 'ppt');
 assert.equal(decodeSpeakerCvData('data:application/msword;base64,0M8R4KGxGuE=').format, 'doc');
-assert.equal(decodeSpeakerCvData('data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,bm90emlw').error !== undefined, true);
+assert.equal(
+  decodeSpeakerCvData('data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,bm90emlw').error !== undefined,
+  true
+);
 assert.match(decodeSpeakerCvData('data:application/pdf;base64,bm90IGEgcGRm').error, /PDF header/i);
 assert.match(decodeSpeakerCvData('data:application/msword;base64,JVBERi0=').error, /valid DOC/i);
 
@@ -107,7 +126,14 @@ assert(SpeakerCvUpload.schema.path('expiresAt'));
 assert(SpeakerInvite.schema.path('tokenHash').options.unique);
 assert(SpeakerInvite.schema.path('createdByRole').enumValues.includes('head'));
 assert(SpeakerInvite.schema.path('createdByRole').enumValues.includes('dean'));
-assert(SpeakerInvite.schema.indexes().some(([keys, options]) => keys.clubId === 1 && keys.createdByEmail === 1 && options.unique && options.partialFilterExpression?.stableToken === true));
+assert(
+  SpeakerInvite.schema
+    .indexes()
+    .some(
+      ([keys, options]) =>
+        keys.clubId === 1 && keys.createdByEmail === 1 && options.unique && options.partialFilterExpression?.stableToken === true
+    )
+);
 assert.equal(MAX_CV_BYTES, 5 * 1024 * 1024);
 
 console.log('Speaker request workflow checks passed.');

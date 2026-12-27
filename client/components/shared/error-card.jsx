@@ -29,9 +29,13 @@ export function ErrorCard({ status, title, detail, help, reference, spaced = fal
           <img src={MIU_SEAL_SMALL} alt="Misr International University" />
         </span>
         {spaced ? ' ' : null}
-        <span><small>CLUBS PORTAL</small></span>
+        <span>
+          <small>CLUBS PORTAL</small>
+        </span>
       </div>
-      <div className="error-code" aria-label={`Error ${status}`}>{status}</div>
+      <div className="error-code" aria-label={`Error ${status}`}>
+        {status}
+      </div>
       <h1 id="error-title">{title}</h1>
       <p className="error-detail">{detail}</p>
       <p className="error-help">{help}</p>

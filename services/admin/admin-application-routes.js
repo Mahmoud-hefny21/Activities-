@@ -11,8 +11,7 @@ function registerAdminApplications(app) {
   app.get('/api/admin/applications', async (req, res) => {
     try {
       if (!requireLiveDatabase(res)) return;
-      const records = (await Application.find().sort({ id: -1 }).lean())
-        .map(toApiRecord);
+      const records = (await Application.find().sort({ id: -1 }).lean()).map(toApiRecord);
       res.setHeader('Cache-Control', 'no-store');
       res.json(records);
     } catch (error) {
@@ -37,10 +36,11 @@ function registerAdminApplications(app) {
       if (!requireLiveDatabase(res)) return;
       const previousApplication = await Application.findOne({ id: appId }).select('status email').lean();
       if (!previousApplication) return res.status(404).json({ message: 'Application not found.' });
-      if (['pending', 'accepted'].includes(status) && previousApplication.status !== status) await refuseGraduates(Graduate, [previousApplication.email]);
+      if (['pending', 'accepted'].includes(status) && previousApplication.status !== status)
+        await refuseGraduates(Graduate, [previousApplication.email]);
       const updated = await Application.findOneAndUpdate({ id: appId }, { $set: updates }, { new: true }).lean();
       if (!updated) return res.status(404).json({ message: 'Application not found.' });
-      const cached = site.applications.find((item) => item.id === appId);
+      const cached = site.applications.find(item => item.id === appId);
       if (cached) Object.assign(cached, updates);
       if (status === 'accepted' && previousApplication.status !== 'accepted') {
         await dispatchAcceptedApplicationPush(updated);
@@ -55,7 +55,7 @@ function registerAdminApplications(app) {
 
   app.delete('/api/admin/applications/:id', async (req, res) => {
     const appId = Number(req.params.id);
-    const applicationIndex = site.applications.findIndex((item) => item.id === appId);
+    const applicationIndex = site.applications.findIndex(item => item.id === appId);
     if (applicationIndex < 0) return res.status(404).json({ message: 'Application not found.' });
     try {
       if (!requireLiveDatabase(res)) return;

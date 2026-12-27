@@ -35,19 +35,21 @@ function createCirclePassStore({ CirclePass, clock = Date.now }) {
       return existing.circleCode;
     }
 
-    const expiresAt = meta.expiresAt instanceof Date ? meta.expiresAt : new Date(meta.expiresAt || (clock() + 30000));
+    const expiresAt = meta.expiresAt instanceof Date ? meta.expiresAt : new Date(meta.expiresAt || clock() + 30000);
     for (let attempt = 0; attempt < 5; attempt++) {
       const circleCode = crypto.randomBytes(6).toString('hex');
       try {
-        await CirclePass.create([{
-          passKey,
-          circleCode,
-          originalPayload,
-          ownerId: String(meta.ownerId || ''),
-          eventKey: String(meta.eventKey || ''),
-          eventDate: String(meta.eventDate || ''),
-          expiresAt
-        }]);
+        await CirclePass.create([
+          {
+            passKey,
+            circleCode,
+            originalPayload,
+            ownerId: String(meta.ownerId || ''),
+            eventKey: String(meta.eventKey || ''),
+            eventDate: String(meta.eventDate || ''),
+            expiresAt
+          }
+        ]);
         return circleCode;
       } catch (error) {
         if (error?.code !== 11000) throw error;
