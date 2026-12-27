@@ -16,8 +16,8 @@ export const bundles = {
   "pages/admin-login": "/assets/react/pages/admin-login.js?v=827b1db6b0",
   "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=c15e3b1210",
   "pages/ask-ai": "/assets/react/pages/ask-ai.js?v=9d8fac9044",
-  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=f0607ebecb",
-  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=d3ececbea1",
+  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=6cb3c4d795",
+  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=7f2c3f010a",
   "pages/event-reports": "/assets/react/pages/event-reports.js?v=9c2658ced1",
   "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=43e1e34bc0",
   "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=e3d97a40b8",
@@ -3690,7 +3690,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-qr.js?v=f0607ebecb"></script>
+        <script type="module" src="/assets/react/pages/attendance-qr.js?v=6cb3c4d795"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3727,7 +3727,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=d3ececbea1"></script>
+        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=7f2c3f010a"></script>
       </head>
       <body>
         <div id="site-header"></div>

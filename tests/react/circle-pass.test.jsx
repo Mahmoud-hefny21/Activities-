@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { StudentQr } from '../../client/components/attendance/student-qr.jsx';
 import { holdPass, resolvePass, watchPass } from '../../client/components/attendance/scanner.jsx';
 
@@ -20,7 +20,7 @@ test('StudentQr displays the server-rendered circular pass image instead of a sq
   };
   const now = Date.now();
   window.fetch = async url => {
-    if (url.endsWith('/my-events')) return reply({ items: [event] });
+    if (url.endsWith('/my-events')) return reply({ items: [event, { ...event, eventIndex: 4, eventRequestId: 5, title: 'Second workshop' }] });
     if (url.includes('/qr')) {
       return reply({
         available: true,
@@ -52,6 +52,12 @@ test('StudentQr displays the server-rendered circular pass image instead of a sq
   expect(img.getAttribute('src')).toBe('/api/reverse-attendance/club/1/3/qr/image?code=a1b2c3d4e5f6&eventRequestId=2');
   expect(document.querySelector('[data-ra-qr] canvas')).toBeNull();
   expect(scrolledTo).toEqual([1]);
+  const select = document.querySelector('select');
+  await act(async () => {
+    fireEvent.change(select, { target: { value: select.querySelectorAll('option')[1].value } });
+    await new Promise(resolve => setTimeout(resolve, 30));
+  });
+  expect(scrolledTo).toEqual([1, 1]);
   delete Element.prototype.scrollIntoView;
 });
 

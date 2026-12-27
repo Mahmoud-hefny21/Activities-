@@ -388,6 +388,7 @@ export function StudentQr() {
       live.current.generation++;
       timers.current.controller?.abort();
       clearQr();
+      shownKind.current = ''; // another event: its pass is brought into view too
       passRef.current = {};
       setPass({});
       return loadQr();
