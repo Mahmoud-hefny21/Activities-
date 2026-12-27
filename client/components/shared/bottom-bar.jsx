@@ -625,27 +625,24 @@ export function initializeBottomBar() {
   // Slide away when the footer comes into view; come back as soon as the visitor scrolls up.
   let lastY = window.scrollY,
     footerVisible = false;
-  const show = () => {
-    bar.classList.remove('is-away');
-    document.body.classList.remove('bottom-bar-away');
-  };
-  const hide = () => {
-    bar.classList.add('is-away');
-    document.body.classList.add('bottom-bar-away');
+  // toggle() touches nothing when the bar is already where it should be, which is almost every scroll step.
+  const setAway = away => {
+    bar.classList.toggle('is-away', away);
+    document.body.classList.toggle('bottom-bar-away', away);
   };
   const syncFooterVisibility = () => {
     const y = window.scrollY;
     const footer = document.querySelector('.site-footer, footer');
     const wasVisible = footerVisible;
     footerVisible = !!footer && footer.getBoundingClientRect().top < window.innerHeight - 40;
-    if (!footerVisible || (wasVisible && !footerVisible)) show();
+    if (!footerVisible || (wasVisible && !footerVisible)) setAway(false);
     if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') {
       lastY = y;
       return;
     }
     const atEnd = footerVisible && y + window.innerHeight >= document.documentElement.scrollHeight - 8;
-    if (atEnd || (y > lastY + 4 && footerVisible)) hide();
-    else if (y < lastY - 4 || y <= 4) show();
+    if (atEnd || (y > lastY + 4 && footerVisible)) setAway(true);
+    else if (y < lastY - 4 || y <= 4) setAway(false);
     lastY = y;
   };
   window.addEventListener('scroll', syncFooterVisibility, { passive: true, signal });

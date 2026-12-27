@@ -19,10 +19,10 @@ html body .number-cards:not(#_a) {
 /* Five and seven cards: the second row is shared equally, so both rows end at the same edge. */
 @media (min-width: 1101px) {
   html body .number-cards:not(#_a):has(> :nth-child(5):last-child, > :nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
-  html body .number-cards:not(#_a):has(> :nth-child(5):last-child) > * { grid-column: span 4; }
-  html body .number-cards:not(#_a):has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 6; }
-  html body .number-cards:not(#_a):has(> :nth-child(7):last-child) > * { grid-column: span 3; }
-  html body .number-cards:not(#_a):has(> :nth-child(7):last-child) > :nth-child(n + 5) { grid-column: span 4; }
+  html body .number-cards:not(#_a):has(> :nth-child(5):last-child) > .overview-stat-card { grid-column: span 4; }
+  html body .number-cards:not(#_a):has(> :nth-child(5):last-child) > .overview-stat-card:nth-child(n + 4) { grid-column: span 6; }
+  html body .number-cards:not(#_a):has(> :nth-child(7):last-child) > .overview-stat-card { grid-column: span 3; }
+  html body .number-cards:not(#_a):has(> :nth-child(7):last-child) > .overview-stat-card:nth-child(n + 5) { grid-column: span 4; }
 }
 html body h2 + .number-cards { margin-top: 0; }
 .overview-stat-card {

@@ -864,6 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const footerSlot = document.querySelector('body > #site-footer');
       if (footerSlot) footerSlot.before(wrap);
       else document.body.append(wrap);
+      liftQuizLauncher();
       // Warm the quiz up once the page is idle so the first tap opens instantly.
       const warmQuiz = () =>
         window.requestIdleCallback
@@ -924,13 +925,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // AI launcher: while the footer is on screen, lift the button by the visible footer height so it
 // sits just above the footer instead of on top of it. Only runs when the page scrolls or resizes.
-(() => {
+const liftQuizLauncher = (() => {
   let frame = 0;
   const update = () => {
     frame = 0;
+    const launcher = document.querySelector('.quiz-launcher');
+    if (!launcher) return;
     const footer = document.getElementById('site-footer') || document.querySelector('footer');
     const visible = footer ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top) : 0;
-    document.documentElement.style.setProperty('--quiz-footer-offset', `${Math.round(visible)}px`);
+    // Kept on the button itself: on <html> every scroll step would restyle the whole page.
+    launcher.style.setProperty('--quiz-footer-offset', `${Math.round(visible)}px`);
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
@@ -938,5 +942,5 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   window.addEventListener('load', schedule);
-  schedule();
+  return schedule;
 })();

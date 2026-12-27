@@ -138,6 +138,8 @@
   [data-nav-count][data-badge-state="pending"] { background: #f8dc94; color: #6b4400; }
 
   /* ---------- Page ---------- */
+  /* The tools below stay under the first screen while the overview loads, so nothing on it moves. */
+  #overviewContent { min-height: calc(100vh - var(--ad-header)); }
   .ad-main { width: auto; max-width: none; min-width: 0; margin: 0; padding: 0; }
   /* The banner of the website's dashboards: campus photo behind a wash, words on the left. */
   .ad-page-head, .ad-hero { border: 1px solid var(--ad-line); border-radius: 22px; background: var(--hero-sky); box-shadow: var(--miu-card-shadow); }
@@ -723,7 +725,7 @@
     .ad-attention li { flex-wrap: wrap; gap: 10px 12px; }
     .ad-attention .ad-btn { margin-left: 50px; }
     .ad-tabs:not(:has(> :nth-child(4))) { width: 100%; }
-    .ad-tabs:not(:has(> :nth-child(4))) a { flex: 1 0 auto; justify-content: center; }
+    .ad-tabs > a:first-child:nth-last-child(-n + 3), .ad-tabs > a:first-child:nth-last-child(-n + 3) ~ a { flex: 1 0 auto; justify-content: center; }
     .ad-tabs:has(> :nth-child(4)) { width: auto; max-width: none; margin-inline: -14px; padding-inline: 14px; border-width: 1px 0; border-radius: 0; box-shadow: none; }
     .ad-directory li { padding: 14px; border-radius: 16px; gap: 10px; }
     .ad-directory a { min-height: 36px; padding: 6px 14px; }

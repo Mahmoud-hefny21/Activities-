@@ -563,7 +563,7 @@ select.miu-select-native {
   width: 100%;
   min-width: 0;
 }
-:is(.member-sort, .attendance-record-filter, .calendar-month-filter):has(> .miu-select-ui) > :not(.miu-select-ui):not(select) {
+.member-sort > span {
   flex: 0 0 auto;
   white-space: nowrap;
 }

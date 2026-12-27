@@ -3988,7 +3988,7 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
     align-content: flex-start
   }
 
-  #calendarModal .calendar-day:has(.calendar-more)>strong {
+  #calendarModal .calendar-day > strong:has(~ .calendar-more) {
     flex-basis: auto
   }
 
@@ -7726,13 +7726,13 @@ html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actio
     grid-column: 1 / -1 !important;
   }
   /* 3-action cards (e.g. View Details + Review All Edits + Delete): View Details full row, Review All Edits & Delete balanced 50/50 */
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:not(:has(.approve, .reopen-review)):has(> button:nth-of-type(3):last-of-type) > button:first-of-type {
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button:first-of-type:not(.approve, .reopen-review):has(~ button:nth-of-type(3):last-of-type):not(:has(~ :is(.approve, .reopen-review))) {
     grid-column: 1 / -1 !important;
   }
   /* Restart review + 3 buttons or Review + odd trailing button: never leave an orphan half-width button */
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:has(.reopen-review):has(> button:nth-of-type(4):last-of-type) > button:last-of-type,
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:has(.approve):not(:has(.changes)):has(> button:nth-of-type(3):last-of-type) > button:last-of-type,
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:has(.approve):has(> button:nth-of-type(5):last-of-type) > button:last-of-type {
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .reopen-review ~ button:nth-of-type(4):last-of-type,
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .approve ~ button:nth-of-type(3):last-of-type:not(.changes, .changes ~ *),
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .approve ~ button:nth-of-type(5):last-of-type {
     grid-column: 1 / -1 !important;
   }
   /* Pending requests list (e.g. Dean without Request Edit): pair Delete cleanly with View Details instead of leaving an orphan */
@@ -8733,8 +8733,8 @@ dialog#miuListDialog .attendance-review-person {
   border-radius: 16px;
   background: var(--miu-blush, var(--bg-soft));
 }
-dialog#miuListDialog .attendance-review-person:has(> button) strong,
-dialog#miuListDialog .attendance-review-person:has(> button) small:first-of-type {
+dialog#miuListDialog .attendance-review-person > strong:has(~ button),
+dialog#miuListDialog .attendance-review-person > small:first-of-type:has(~ button) {
   padding-right: 88px;
 }
 dialog#miuListDialog .attendance-review-person strong {
@@ -10729,7 +10729,7 @@ select.miu-select-native {
   width: 100%;
   min-width: 0;
 }
-:is(.member-sort, .attendance-record-filter, .calendar-month-filter):has(> .miu-select-ui) > :not(.miu-select-ui):not(select) {
+.member-sort > span {
   flex: 0 0 auto;
   white-space: nowrap;
 }

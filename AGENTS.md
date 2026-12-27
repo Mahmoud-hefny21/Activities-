@@ -48,6 +48,7 @@ anything users see or do. Read all of this before changing code.
 - `client/app/` is the SPA router (`routes.js` lists in-app pages). Between two other pages of the site there is no loading screen: the browser keeps the old page until the new one is ready (`site-startup-quiet` in `site-loading.js` and `foundation.css`). Safari's engine crashes when it holds that picture: there the new page shows as soon as it is built. `client/components/` holds
   the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
   student, and shared (page head, navigation, small parts every page uses).
+- Speed: a CSS rule with `:has()` must end in a class or id, never in `*`, `div` or `button` (it restyles the whole page at every change; a test checks it), and code that runs while scrolling never writes on `<html>` or `<body>`.
 - All code has one shape, Prettier's, with the settings in `.prettierrc.json` (the editor's Prettier extension reads them; `npx prettier@3 --write FILE` does the same). Stylesheets keep their own shape.
 - Code two files need is written once: in the browser `client/lib/helpers.js`, on the server `services/platform/helpers.js` (`norm`, `clean`, `fail`, `cairoDay`)
   and `services/clubs/club-activity.js` (an event or booth by its request). What the Content Studio and its forms look like together is `pages/content-studio.css`.

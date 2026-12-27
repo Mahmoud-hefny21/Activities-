@@ -1284,8 +1284,10 @@ document.addEventListener(
   const sources = new WeakMap();
   // shortcut: unbounded per-page cache of data URLs, fine for the few dozen club logos a page shows.
   const fittedCache = new Map();
-  const distance = (a, b) => Math.max(...[0, 1, 2, 3].map(i => Math.abs(a[i] - b[i])));
-  const white = color => color[3] > 240 && color.slice(0, 3).every(channel => channel > 230);
+  // These two run for every pixel of a logo, so they build no lists; `from` is where the pixel starts in a long list of them.
+  const distance = (a, b, from = 0) =>
+    Math.max(Math.abs(a[from] - b[0]), Math.abs(a[from + 1] - b[1]), Math.abs(a[from + 2] - b[2]), Math.abs(a[from + 3] - b[3]));
+  const white = (color, from = 0) => color[from + 3] > 240 && color[from] > 230 && color[from + 1] > 230 && color[from + 2] > 230;
 
   document.addEventListener(
     'load',
@@ -1338,8 +1340,8 @@ document.addEventListener(
               count = 0;
             for (let y = top; y <= bottom; y++) {
               for (let x = left; x <= right; x++) {
-                const pixel = at(x, y);
-                if (pixel[3] < 32 || distance(pixel, color) < 36) continue;
+                const pixel = (y * w + x) * 4;
+                if (pixels[pixel + 3] < 32 || distance(pixels, color, pixel) < 36) continue;
                 minX = Math.min(minX, x);
                 minY = Math.min(minY, y);
                 maxX = Math.max(maxX, x);
@@ -1356,7 +1358,7 @@ document.addEventListener(
             const [left, top, right, bottom] = box;
             const strongest = (x1, y1, x2, y2) => {
               let most = 0;
-              for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) most = Math.max(most, distance(at(x, y), color));
+              for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) most = Math.max(most, distance(pixels, color, (y * w + x) * 4));
               return most;
             };
             // It starts at the very edge, stays pale, and ends in a clean line; real artwork is stronger than that.
@@ -1485,7 +1487,7 @@ document.addEventListener(
                 let x = direction === 1 ? 0 : fitted.width - 1;
                 while (x >= 0 && x < fitted.width) {
                   const offset = (y * fitted.width + x) * 4;
-                  if (!white(image.data.subarray(offset, offset + 4))) break;
+                  if (!white(image.data, offset)) break;
                   image.data[offset + 3] = 0;
                   x += direction;
                 }

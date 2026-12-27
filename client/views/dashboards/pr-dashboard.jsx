@@ -79,7 +79,7 @@ export function Body() {
           <dialog id="memberDirectoryDialog" className="member-directory-dialog" aria-labelledby="memberDirectoryTitle">
             <div className="member-directory-inner">
               <header className="member-directory-header">
-                <div>
+                <div className="member-directory-title">
                   <span className="admin-eyebrow">PUBLIC RELATIONS</span>
                   <h2 id="memberDirectoryTitle">Club member directory</h2>
                   <p id="memberDirectoryDescription"></p>

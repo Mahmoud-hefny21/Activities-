@@ -61,7 +61,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     background: transparent !important;
     box-shadow: none !important;
   }
-  #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > * { grid-column: 2; min-width: 0; }
+  #headDashboardView .committee-card > * { grid-column: 2; min-width: 0; }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .president-dashboard-layout { display: contents; }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .committee-top { margin-top: 24px !important; }
   /* Burgundy sidebar */

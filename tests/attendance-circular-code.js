@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const source = fs
   .readFileSync('public/assets/js/attendance-qr-style.js', 'utf8')
   .replace(
-    'window.renderAttendanceQr=renderAttendanceQr;',
-    'window.__test={makePayload,toBits,toSymbols,pointAt,MARKER,RINGS,SECTORS};window.renderAttendanceQr=renderAttendanceQr;'
+    'window.renderAttendanceQr = renderAttendanceQr;',
+    'window.__test={makePayload,toBits,toSymbols,pointAt,MARKER,RINGS,SECTORS};window.renderAttendanceQr = renderAttendanceQr;'
   );
 const window = {};
 vm.runInNewContext(source, { window, TextEncoder, TextDecoder, document: {}, console });

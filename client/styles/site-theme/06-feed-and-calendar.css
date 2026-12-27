@@ -248,7 +248,7 @@
     align-content: flex-start
   }
 
-  #calendarModal .calendar-day:has(.calendar-more)>strong {
+  #calendarModal .calendar-day > strong:has(~ .calendar-more) {
     flex-basis: auto
   }
 

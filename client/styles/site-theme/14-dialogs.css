@@ -80,8 +80,8 @@ dialog#miuListDialog .attendance-review-person {
   border-radius: 16px;
   background: var(--miu-blush, var(--bg-soft));
 }
-dialog#miuListDialog .attendance-review-person:has(> button) strong,
-dialog#miuListDialog .attendance-review-person:has(> button) small:first-of-type {
+dialog#miuListDialog .attendance-review-person > strong:has(~ button),
+dialog#miuListDialog .attendance-review-person > small:first-of-type:has(~ button) {
   padding-right: 88px;
 }
 dialog#miuListDialog .attendance-review-person strong {
