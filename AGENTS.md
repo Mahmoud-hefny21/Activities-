@@ -56,6 +56,7 @@ anything users see or do. Read all of this before changing code.
 - **Look of the site.** Anything new uses it from the first time; look at a finished neighbour page first. Quick actions are soft tiles with a coloured icon
   (`.president-quick-card`, `.ad-quick`), never solid burgundy blocks. A section title is small with the burgundy bar. Filters sit in one tinted box, fields the same height (`.report-filters`).
   Burgundy is only for the main button; the others are outlined pills. Nothing found is one short line in a tinted box. A line that opens more is a pill with an arrow, a file field has the site's button (`27-shared-page-parts.css`).
+  MIU Hub, Feed, Events, Sponsors and Booths share the part under the banner (`.miu-ref-toolbar`, `.miu-ref-section-head` in `03-listing-pages-and-header.css`): same sizes and places, so nothing jumps between them.
   No card stands alone with an empty gap beside it. Check 1440, 390 and dark mode.
 - `client/views/index.jsx` only puts the home page together: the markup of each view, dashboard panel and dialog is its own file in `client/components/home-page/`.
 - The club's year plan has its own page (`client/views/pages/year-plan.jsx`), opened from the Overview and the Content Studio, for whoever manages the club's events.

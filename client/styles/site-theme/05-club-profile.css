@@ -969,27 +969,12 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   font-size: .74rem
 }
 
-.miu-all-events-head, .miu-events-sort {
-  align-items: center
-}
-
-.miu-all-events-head[hidden] {
-  display: none
-}
-
 .miu-events-sort select {
+  background: 0 0;
   font: inherit;
 }
 
-.miu-events-sort select {
-  background: 0 0;
-}
-
-@media (max-width:640px) {
-
-  .miu-all-events-head {
-    flex-wrap: wrap;
-    gap: 8px
-  }
+.miu-ref-section-head .miu-events-sort .miu-select-trigger {
+  font-size: .8rem !important
 }
 

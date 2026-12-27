@@ -106,13 +106,6 @@ html body :is(#headDashboardView .president-quick-title, #headDashboardView .pre
 .miu-save-btn[aria-pressed="true"] svg { fill: currentColor; }
 :root[data-theme="dark"] .miu-save-btn { color: var(--miu-dark-accent); }
 
-/* Phones: filter pills are text only and a little narrower, so a row of four fits without scrolling. */
-@media (max-width: 640px) {
-  html body .miu-ref-pills { gap: 6px; }
-  html body .miu-ref-pill { padding-inline: 8px; font-size: .72rem; }
-  html body .miu-ref-pill svg { display: none; }
-}
-
 /* Action buttons on every dashboard (requests, request popups, attendance reviews, records, applicants): one template.
    Most actions use the site's light button; Accept is the primary burgundy button; Reject / Delete
    are a quiet red outline. */

@@ -6,19 +6,8 @@
 }
 
 #miuHubUpdates, .miu-hub-card { scroll-margin-top: calc(var(--sticky-site-header-height, 70px) + 14px); }
-.miu-hub-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .miu-hub-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
-.miu-hub-status {
-  padding: 20px 12px;
-  margin: 0 0 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  background: var(--bg-panel);
-  color: var(--text-muted);
-  text-align: center;
-  font-size: .87rem;
-}
 .miu-hub-status[hidden], .miu-hub-event-error[hidden], #miuHubMore[hidden] { display: none !important; }
 .miu-hub-card {
   display: flex;
@@ -151,7 +140,6 @@
 :root[data-theme="dark"] .miu-hub-respond > summary { color: #ffc2c9; }
 
 /* Search: explicit clear button (the browser's own clear icon is hidden to avoid two). */
-.miu-hub-page .miu-ref-search-group { position: relative; }
 .miu-hub-page #miuHubSearch { padding-right: 40px; }
 .miu-hub-page #miuHubSearch::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .miu-search-clear { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--miu-blush, #fbeff0); color: var(--miu-burgundy, #8e1b2c); font-size: 1.15rem; line-height: 1; cursor: pointer; }
@@ -161,7 +149,6 @@
 .miu-hub-list[aria-busy="true"] { opacity: .6; transition: opacity .15s ease; }
 
 @media (max-width: 679px) {
-  .miu-hub-page .miu-ref-search-group { max-width: none; flex-basis: 100%; }
   .miu-hub-page .miu-hub-list { gap: 10px; }
   /* Phone: thumbnail on the left, text on the right. */
   .miu-hub-page .miu-hub-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); flex-direction: row; }

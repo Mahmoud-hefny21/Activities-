@@ -299,30 +299,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet>.modal-clo
 }
 
 @media (max-width:640px) {
-  html body .miu-ref-pills {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scrollbar-width: none;
-    max-width: 100%;
-    padding-bottom: 2px
-  }
-
-  html body .miu-ref-pills::-webkit-scrollbar {
-    display: none
-  }
-
-  html body .miu-ref-pills>* {
-    flex: none !important;
-    white-space: nowrap !important
-  }
-
-  html body .miu-ref-toolbar {
-    min-width: 0
-  }
-}
-
-@media (max-width:640px) {
   html body :is(#boothDetail, #sponsorDetail, #eventModal).event-modal {
     align-items: center !important;
     padding: 12px !important

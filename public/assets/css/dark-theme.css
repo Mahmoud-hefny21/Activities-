@@ -263,7 +263,7 @@
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }
-:root[data-theme="dark"] body :is(.mini-btn, .date-time-picker button, .feed-filter:not(.is-active), .content-form-assignment select, .content-task-assignment select, .module-nav a:not(.is-active)) {
+:root[data-theme="dark"] body :is(.mini-btn, .date-time-picker button, .content-form-assignment select, .content-task-assignment select, .module-nav a:not(.is-active)) {
   background-color: var(--bg-soft) !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;

@@ -57,31 +57,9 @@
 .catalog-page .secondary-btn:hover { color: #a31820; }
 
 .catalog-page .event-timeline-location { color: var(--text-muted, #58677d); line-height: 1.55; }
-.catalog-page .events-empty {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 32px 20px;
-  border: 1px dashed var(--border-color, #dfe5ef);
-  border-radius: 18px;
-  background: var(--bg-panel, #fff);
-  color: var(--text-muted, #58677d);
-  text-align: center;
-}
 
 .community-feed-page { width: min(100% - 32px, 1120px); max-width: 1120px; padding-top: clamp(20px, 4vw, 40px); }
 .community-feed-panel { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.community-feed-toolbar { gap: 8px; }
-.feed-filter {
-  min-height: 42px;
-  padding-inline: 16px;
-  border-color: var(--border-color, #dfe5ef);
-  background: var(--bg-soft, #f4f6fa);
-  transition: background .16s ease, color .16s ease, border-color .16s ease;
-}
-.feed-filter:hover,
-.feed-filter.is-active { border-color: #a31820; background: #a31820; color: #fff; }
-.feed-filter:focus-visible { outline: 3px solid rgba(177, 28, 35, .45); outline-offset: 2px; }
-.community-feed-status { min-height: 1.5em; color: var(--text-muted, #58677d); }
 .community-feed-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: stretch; gap: 16px; }
 .feed-post-card {
   box-sizing: border-box;
@@ -105,11 +83,9 @@
   .catalog-page .welcome-box::after { right: -90px; bottom: -110px; }
   .community-feed-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .community-feed-panel { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .community-feed-toolbar { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
-  .feed-filter { flex: 0 0 auto; }
   .feed-post-card { min-height: 0; padding: 15px; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .feed-filter, .feed-post-card { transition: none; }
+  .feed-post-card { transition: none; }
   .feed-post-card:hover { transform: none; }
 }

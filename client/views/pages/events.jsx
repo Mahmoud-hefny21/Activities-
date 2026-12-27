@@ -200,7 +200,7 @@ export function App() {
   else list = sorted.map(event => <EventCard key={saveKey(event)} event={event} index={event._index} onError={setSaveError} />);
 
   return (
-    <section className="events-page miu-events-listing miu-events-ref">
+    <section className="events-page miu-events-listing">
       <div className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Campus events</span>
@@ -228,16 +228,18 @@ export function App() {
         </nav>
         <SearchBox id="miuEventSearch" label="Search events" placeholder="Search events…" pager={pager} />
       </div>
-      <header className="miu-ref-section-head miu-all-events-head" id="allEventsHead" hidden={Boolean(pager.rows) && !events.length}>
+      <header className="miu-ref-section-head" id="allEventsHead">
         <h2>{searching ? 'Search results' : 'All events'}</h2>
-        <label className="miu-events-sort">
-          <span aria-hidden="true">Sort by:</span>
-          <select id="eventsSort" aria-label="Sort events" value={sort} onChange={event => setSort(event.target.value)}>
-            <option value="upcoming">Upcoming</option>
-            <option value="latest">Latest date</option>
-            <option value="title">Name (A–Z)</option>
-          </select>
-        </label>
+        {(!pager.rows || events.length > 0) && (
+          <label className="miu-events-sort">
+            <span aria-hidden="true">Sort by:</span>
+            <select id="eventsSort" aria-label="Sort events" value={sort} onChange={event => setSort(event.target.value)}>
+              <option value="upcoming">Upcoming</option>
+              <option value="latest">Latest date</option>
+              <option value="title">Name (A–Z)</option>
+            </select>
+          </label>
+        )}
       </header>
       <p id="eventSavedFeedback" role="status" hidden={!saveError}>
         {saveError}

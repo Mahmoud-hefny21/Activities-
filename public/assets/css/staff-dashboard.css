@@ -108,7 +108,7 @@ html body.approval-dashboard:not(#_a) #supervisorContent:empty,
 .staff-tabs::-webkit-scrollbar { display: none; }
 .staff-tabs button { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 38px; padding: 0 15px; border: 0; border-radius: 999px; background: none; color: var(--text-main); font: inherit; font-size: .84rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
 .staff-tabs button:hover { background: var(--cd-blush); color: var(--cd-burgundy); }
-.staff-tabs button[aria-current] { background: var(--cd-burgundy); color: #fff; box-shadow: 0 4px 12px -6px rgba(142, 27, 44, .55); }
+.staff-tabs button[aria-current] { background: var(--cd-burgundy); color: #fff; }
 .staff-tabs button:focus-visible { outline: 3px solid var(--cd-burgundy); outline-offset: -3px; }
 .staff-tabs button[aria-current]:focus-visible { outline-color: #fff; }
 .staff-tab-count { min-width: 19px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; background: var(--cd-blush); color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; line-height: 1.35; text-align: center; }

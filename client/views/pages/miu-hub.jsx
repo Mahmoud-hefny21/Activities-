@@ -344,7 +344,7 @@ export function App() {
       </section>
       <section id="miuHubUpdates" aria-labelledby="miuHubUpdatesTitle">
         <div className="miu-ref-toolbar">
-          <div className="miu-ref-pills miu-hub-filters" role="group" aria-label="Filter MIU Hub">
+          <div className="miu-ref-pills" role="group" aria-label="Filter MIU Hub">
             {FILTERS.map(([key, text], i) => (
               <Fragment key={key}>
                 {i > 0 && ' '}

@@ -170,3 +170,25 @@ test('university announcements keep the official university name and escaped tit
   expect(list.innerHTML).toMatch(/Misr International University/);
   expect(list.innerHTML).toMatch(/University announcement/);
 });
+
+test('the Feed has the filters, search and title of the other pages, and searching asks the server', async () => {
+  items = [post];
+  await page();
+  expect([...document.querySelectorAll('.miu-ref-pills .miu-ref-pill')].map(pill => pill.textContent)).toEqual([
+    'All',
+    'Announcements',
+    'Events',
+    'Activities'
+  ]);
+  expect(document.querySelector('.miu-ref-section-head h2').textContent).toBe('Latest posts');
+  await act(async () => document.querySelector('[data-filter="activities"]').click());
+  await settle();
+  expect(calls.some(call => call.includes('/feed?page=1&filter=activities'))).toBe(true);
+  const box = document.getElementById('miuFeedSearch');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, 'hackathon');
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 260));
+  });
+  expect(calls.some(call => call.includes('q=hackathon'))).toBe(true);
+});

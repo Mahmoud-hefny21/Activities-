@@ -638,7 +638,7 @@ html body #clubView #clubDetail .detail-box strong {
 html body .app-container.social-feed-page {
   max-width: 1280px !important;
   margin-inline: auto !important;
-  padding-inline: clamp(14px, 3vw, 24px) !important
+  padding-inline: 12px !important
 }
 
 @media (min-width:741px) {
@@ -1042,20 +1042,4 @@ html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher {
   color: #ffd6dc !important
 }
 
-@media (max-width:640px) {
-
-  html body main.miu-sponsors-page .miu-ref-pills {
-    flex-wrap: nowrap !important;
-    scrollbar-width: none
-  }
-
-  html body main.miu-sponsors-page .miu-ref-pills::-webkit-scrollbar {
-    display: none
-  }
-
-  html body main.miu-sponsors-page .miu-ref-pill {
-    flex: none !important;
-    white-space: nowrap
-  }
-}
 

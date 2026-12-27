@@ -2,7 +2,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   FeedMedia,
+  FilterPills,
   Pagination,
+  SearchBox,
   StudentFeedbackForm,
   usePagedContent,
   useLiveRefresh,
@@ -542,9 +544,7 @@ function PostView({ children, feedKey, onClose }) {
 
 const FILTERS = [
   ['all', 'All'],
-  ['announcements', 'Announcements']
-];
-const MORE_FILTERS = [
+  ['announcements', 'Announcements'],
   ['events', 'Events'],
   ['activities', 'Activities']
 ];
@@ -553,14 +553,16 @@ const SHARED_KEY = /^[1-9]\d{0,15}\.(posts|events)\.(r[1-9]\d{0,15}|h[0-9a-f]{32
 export function App() {
   const [params] = useState(() => new URLSearchParams(location.search));
   const requestedPost = Number(params.get('post'));
-  const pager = usePagedContent('feed', { post: Number.isSafeInteger(requestedPost) && requestedPost > 0 ? requestedPost : 0 });
+  const pager = usePagedContent('feed', {
+    search: true,
+    post: Number.isSafeInteger(requestedPost) && requestedPost > 0 ? requestedPost : 0
+  });
   const [sharedKey, setSharedKey] = useState(() => params.get('entry'));
   const [sharedEntry, setSharedEntry] = useState(null);
   const [sharedError, setSharedError] = useState('');
   const [statuses, setStatuses] = useState({});
   const [dialog, setDialog] = useState(null); // { type: 'comments'|'share'|'gallery'|'post', ... }
   const storiesReload = useRef(null);
-  const menuRef = useRef(null);
   const focused = useRef(false);
   const cards = useRef(new Map());
   useSavedVersion();
@@ -600,23 +602,24 @@ export function App() {
     card.focus({ preventScroll: true });
   });
 
-  function chooseFilter(value) {
-    const menu = menuRef.current;
-    if (menu?.contains(document.activeElement) || MORE_FILTERS.some(([key]) => key === value)) {
-      if (menu) {
-        menu.open = false;
-        menu.querySelector('summary').focus({ preventScroll: true });
-      }
-    }
-    if (sharedKey) {
-      setSharedKey(null);
-      setSharedEntry(null);
-      const url = new URL(location.href);
-      url.searchParams.delete('entry');
-      history.replaceState(history.state, '', url);
-    }
-    void pager.setFilter(value);
+  // Filtering or searching leaves the shared post that was shown first.
+  function leaveSharedPost() {
+    if (!sharedKey) return;
+    setSharedKey(null);
+    setSharedEntry(null);
+    setSharedError('');
+    const url = new URL(location.href);
+    url.searchParams.delete('entry');
+    history.replaceState(history.state, '', url);
   }
+  const chooseFilter = value => {
+    leaveSharedPost();
+    void pager.setFilter(value);
+  };
+  const search = value => {
+    leaveSharedPost();
+    pager.setSearchValue(value);
+  };
 
   const setStatus = key => value => setStatuses(map => ({ ...map, [key]: value }));
 
@@ -675,20 +678,7 @@ export function App() {
   else if (sharedError && !displayed.length) statusText = sharedError;
   else if (!pager.rows) statusText = 'Loading community updates…';
   else if (!displayed.length)
-    statusText = pager.filter === 'all' ? 'No club updates have been published yet.' : 'No posts match this filter yet.';
-
-  const filterButton = ([key, text]) => (
-    <button
-      key={key}
-      className={'feed-filter' + (pager.filter === key ? ' is-active' : '')}
-      type="button"
-      data-filter={key}
-      aria-pressed={String(pager.filter === key)}
-      onClick={() => chooseFilter(key)}
-    >
-      {text}
-    </button>
-  );
+    statusText = pager.searching || pager.filter !== 'all' ? 'No posts match your filter.' : 'No posts published yet.';
 
   return (
     <>
@@ -699,18 +689,19 @@ export function App() {
         </div>
       </section>
       <section className="community-feed-panel" aria-label="Club community posts">
-        <FeedStories reloadRef={storiesReload} />
-        <div className="community-feed-toolbar" role="group" aria-label="Filter community feed">
-          {FILTERS.map(filterButton)}{' '}
-          <details className="feed-filter-menu" ref={menuRef}>
-            <summary aria-label="More feed filters">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 6h16M7 12h10m-7 6h4"></path>
-              </svg>
-            </summary>
-            <div>{MORE_FILTERS.map(filterButton)}</div>
-          </details>
+        <div className="miu-ref-toolbar">
+          <FilterPills label="Filter posts" options={FILTERS} value={pager.filter} onChange={chooseFilter} attr="data-filter" />
+          <SearchBox
+            id="miuFeedSearch"
+            label="Search posts"
+            placeholder="Search posts…"
+            pager={{ searchValue: pager.searchValue, setSearchValue: search }}
+          />
         </div>
+        <header className="miu-ref-section-head">
+          <h2>Latest posts</h2>
+        </header>
+        <FeedStories reloadRef={storiesReload} />
         <p id="communityFeedStatus" className="community-feed-status" role="status" hidden={statusText === null}>
           {statusText}
         </p>

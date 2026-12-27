@@ -82,23 +82,7 @@
    Events page redesign pass: same card language as the home page, equal sizes,
    aligned rows, phone layout, dark mode.
    =========================================================================== */
-/* Toolbar: one tidy row; on phones the pills scroll sideways instead of wrapping. */
-.miu-events-ref .miu-ref-toolbar { align-items: center; }
-@media (max-width: 640px) {
-  .miu-events-ref .miu-ref-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
-  .miu-events-ref .miu-ref-toolbar > * { flex: none !important; height: auto; min-height: 0; }
-}
-
 /* Upcoming Events timeline: a sliding row (3 / 2 / 1 per view) with dots + arrows. */
-#allEventsHead[hidden] { display: none !important; }
-#allEventsHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-#allEventsHead h2 { margin: 0; font-size: clamp(.9rem, 4vw, 1.2rem); }
-/* Sort control: a compact pill like the filter pills, with room before the first card. */
-#allEventsHead { margin-bottom: 20px; }
-#allEventsHead .miu-events-sort { height: 32px; padding: 0 4px 0 12px; font-size: .72rem; white-space: nowrap; box-shadow: none; }
-#allEventsHead .miu-events-sort span { font-size: .72rem; }
-html body #allEventsHead .miu-events-sort select { font-size: .78rem !important; }
-
 /* Event cards share the MIU Hub / Feed card size: 20px corners and a 16:9 picture area.
    On phones the page frame has the same 12px side spacing as MIU Hub, so cards are as wide. */
 @media (max-width: 740px) {

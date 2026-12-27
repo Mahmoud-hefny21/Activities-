@@ -381,7 +381,6 @@ html body #presidentHeadManager .team-tabs > button:hover {
 html body #presidentHeadManager .team-tabs > button[aria-current="page"] {
   background: var(--primary-700, #8e1b2c);
   color: #ffffff;
-  box-shadow: 0 4px 12px -6px rgba(142, 27, 44, 0.55);
 }
 html body #presidentHeadManager .team-tab-count {
   min-width: 19px;

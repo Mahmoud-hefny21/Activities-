@@ -1520,43 +1520,11 @@ dialog::backdrop {
   color: #fff
 }
 
-.miu-events-listing .events-empty {
-  border: 1px solid var(--border-color);
-  background: var(--bg-panel)
-}
-
-.miu-events-listing .events-empty {
-  grid-column: 1/-1;
-  padding: 18px;
-  margin: 0;
-  border-radius: 16px;
-  color: var(--text-muted)
-}
-
 .community-feed-page .community-feed-panel {
   padding: 0;
   border: 0;
   background: 0 0;
   box-shadow: none
-}
-
-.community-feed-page .community-feed-toolbar {
-  gap: 6px;
-  margin: 0 0 12px
-}
-
-.community-feed-page .feed-filter {
-  min-height: 36px;
-  padding: 6px 12px;
-  background: var(--bg-panel);
-  font-size: .75rem;
-  box-shadow: var(--shadow-sm)
-}
-
-.community-feed-page .feed-filter:is(.is-active, :hover) {
-  background: var(--miu-grad);
-  border-color: transparent;
-  color: #fff
 }
 
 .community-feed-page .feed-post-card {
@@ -2186,78 +2154,87 @@ footer.site-footer .footer-bottom {
   background: linear-gradient(126deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
 }
 
+/* Under the banner of MIU Hub, Feed, Events, Sponsors, Booths and Saved: filters, search, title, then the list.
+   One size and one place on all of them, so nothing moves when going from one page to the next. */
 .miu-ref-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: safe center;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
-  margin-bottom: 20px
+  gap: 16px;
+  margin-bottom: 18px
 }
 
 .miu-ref-pills {
   display: flex;
-  flex-wrap: balance;
   align-items: center;
-  gap: 8px
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none
+}
+
+.miu-ref-pills::-webkit-scrollbar {
+  display: none
 }
 
 .miu-ref-pill {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 37px;
-  padding: 6px 12px;
+  box-sizing: border-box;
+  min-width: 52px;
+  height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--border-color);
   border-radius: 999px;
   background: var(--bg-panel);
   color: var(--text-main);
   font: inherit;
-  font-size: .76rem;
-  font-weight: 720;
+  font-size: .78rem;
+  font-weight: 650;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease), border-color .18s var(--miu-ease), box-shadow .18s var(--miu-ease)
+  transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease), border-color .18s var(--miu-ease)
 }
 
 .miu-ref-pill:hover {
   border-color: var(--primary-700);
-  background: var(--miu-blush);
-  color: var(--miu-burgundy)
+  background: var(--miu-blush)
+}
+
+.miu-ref-pill:focus-visible {
+  outline: 2px solid var(--miu-burgundy);
+  outline-offset: -2px
 }
 
 .miu-ref-pill:is(.is-active, [aria-pressed=true], [aria-current=page]) {
   border-color: transparent;
-  background: var(--miu-grad);
-  box-shadow: var(--shadow-primary)
+  background: var(--miu-grad) border-box
 }
 
 :root[data-theme=dark] .miu-ref-pill:hover:not(.is-active):not([aria-pressed=true]):not([aria-current=page]) {
-  background: rgba(180, 42, 58, .22);
-  color: #ffc2c9
+  background: rgba(180, 42, 58, .22)
 }
 
 .miu-ref-search-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 260px;
-  max-width: 380px;
-  margin-inline-start: auto
-}
-
-.miu-ref-search-group .miu-search {
-  flex: 1 1 auto
+  position: relative;
+  flex: 0 1 340px;
+  min-width: 0
 }
 
 .miu-ref-search-group .miu-search input[type=search] {
-  min-height: 40px;
-  padding: 8px 14px 8px 38px;
-  border-radius: 999px !important;
-  background: var(--bg-panel);
-  box-shadow: var(--shadow-sm)
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 0;
+  padding: 0 16px 0 40px;
+  font-weight: 500
+}
+
+.miu-ref-search-group .miu-search svg {
+  left: 15px
 }
 
 .miu-ref-section-head {
@@ -2265,16 +2242,19 @@ footer.site-footer .footer-bottom {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 16px
+  height: 36px;
+  margin: 0 0 12px
 }
 
 .miu-ref-section-head h2 {
   position: relative;
   margin: 0;
   padding-inline-start: 13px;
-  font-size: clamp(1.1rem, 2vw, 1.38rem);
-  font-weight: 820;
-  letter-spacing: -.03em;
+  font-size: 1.15rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  white-space: nowrap;
   color: var(--text-main)
 }
 
@@ -2290,8 +2270,48 @@ footer.site-footer .footer-bottom {
 .miu-ref-section-head .miu-ref-section-meta {
   font-size: .82rem;
   font-weight: 700;
+  white-space: nowrap;
   color: var(--miu-burgundy);
   text-decoration: none
+}
+
+/* Nothing found, or still loading: one short line in a quiet box. */
+.miu-hub-status, .events-empty:not(.miu-home-event-empty), .community-feed-status {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 20px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: .87rem;
+  text-align: center
+}
+
+@media (max-width:740px) {
+  .miu-ref-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px
+  }
+
+  .miu-ref-pills {
+    gap: 6px
+  }
+
+  .miu-ref-pill {
+    min-width: 48px;
+    padding: 0 11px;
+    font-size: .74rem
+  }
+
+  .miu-ref-pill svg {
+    display: none
+  }
+
+  .miu-ref-search-group {
+    flex: none
+  }
 }
 
 @media (max-width:640px) {
@@ -2304,25 +2324,6 @@ footer.site-footer .footer-bottom {
   .miu-ref-hero-title {
     padding-inline-start: 22px
   }
-
-  .miu-ref-search-group {
-    max-width: none;
-    width: 100%;
-    margin-inline-start: 0
-  }
-}
-
-.social-feed-page .community-feed-toolbar {
-  gap: 8px;
-  margin-bottom: 18px
-}
-
-.social-feed-page .feed-filter {
-  min-height: 38px;
-  padding: 7px 16px;
-  font-size: .82rem;
-  font-weight: 650;
-  border-color: var(--border-color)
 }
 
 .social-feed-page .feed-social-card {
@@ -3714,28 +3715,13 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   font-size: .74rem
 }
 
-.miu-all-events-head, .miu-events-sort {
-  align-items: center
-}
-
-.miu-all-events-head[hidden] {
-  display: none
-}
-
 .miu-events-sort select {
+  background: 0 0;
   font: inherit;
 }
 
-.miu-events-sort select {
-  background: 0 0;
-}
-
-@media (max-width:640px) {
-
-  .miu-all-events-head {
-    flex-wrap: wrap;
-    gap: 8px
-  }
+.miu-ref-section-head .miu-events-sort .miu-select-trigger {
+  font-size: .8rem !important
 }
 
 :root[data-theme=dark] #communityFeedList .feed-post-menu summary, :root[data-theme=dark] #communityFeedList .feed-social-actions button {
@@ -5166,7 +5152,7 @@ html body #clubView #clubDetail .detail-box strong {
 html body .app-container.social-feed-page {
   max-width: 1280px !important;
   margin-inline: auto !important;
-  padding-inline: clamp(14px, 3vw, 24px) !important
+  padding-inline: 12px !important
 }
 
 @media (min-width:741px) {
@@ -5570,22 +5556,6 @@ html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher {
   color: #ffd6dc !important
 }
 
-@media (max-width:640px) {
-
-  html body main.miu-sponsors-page .miu-ref-pills {
-    flex-wrap: nowrap !important;
-    scrollbar-width: none
-  }
-
-  html body main.miu-sponsors-page .miu-ref-pills::-webkit-scrollbar {
-    display: none
-  }
-
-  html body main.miu-sponsors-page .miu-ref-pill {
-    flex: none !important;
-    white-space: nowrap
-  }
-}
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet {
   display: flex !important;
@@ -5885,30 +5855,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet.event-moda
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet>.modal-close-rail {
   margin: 0 !important
-}
-
-@media (max-width:640px) {
-  html body .miu-ref-pills {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scrollbar-width: none;
-    max-width: 100%;
-    padding-bottom: 2px
-  }
-
-  html body .miu-ref-pills::-webkit-scrollbar {
-    display: none
-  }
-
-  html body .miu-ref-pills>* {
-    flex: none !important;
-    white-space: nowrap !important
-  }
-
-  html body .miu-ref-toolbar {
-    min-width: 0
-  }
 }
 
 @media (max-width:640px) {
@@ -7572,13 +7518,6 @@ html body :is(#headDashboardView .president-quick-title, #headDashboardView .pre
 .miu-save-btn svg { width: 26px; height: 26px; }
 .miu-save-btn[aria-pressed="true"] svg { fill: currentColor; }
 :root[data-theme="dark"] .miu-save-btn { color: var(--miu-dark-accent); }
-
-/* Phones: filter pills are text only and a little narrower, so a row of four fits without scrolling. */
-@media (max-width: 640px) {
-  html body .miu-ref-pills { gap: 6px; }
-  html body .miu-ref-pill { padding-inline: 8px; font-size: .72rem; }
-  html body .miu-ref-pill svg { display: none; }
-}
 
 /* Action buttons on every dashboard (requests, request popups, attendance reviews, records, applicants): one template.
    Most actions use the site's light button; Accept is the primary burgundy button; Reject / Delete
@@ -13759,7 +13698,6 @@ html body #presidentHeadManager .team-tabs > button:hover {
 html body #presidentHeadManager .team-tabs > button[aria-current="page"] {
   background: var(--primary-700, #8e1b2c);
   color: #ffffff;
-  box-shadow: 0 4px 12px -6px rgba(142, 27, 44, 0.55);
 }
 html body #presidentHeadManager .team-tab-count {
   min-width: 19px;
