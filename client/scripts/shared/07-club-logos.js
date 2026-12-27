@@ -25,7 +25,10 @@
     '.fq-result img',
     '.my-form-logo',
     '.student-club-card img',
+    '.req-card > img',
     '.supervisor-request-card > img',
+    '.attendance-review-club-avatar img',
+    '#requestDetailImage',
     '.about-logos img',
     '#supervisorRequestDetailImage',
     'img.ad-avatar:not(.is-photo)'

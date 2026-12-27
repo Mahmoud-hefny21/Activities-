@@ -123,9 +123,6 @@ html body.approval-dashboard:not(#_a) #supervisorContent:empty,
 
 @media (max-width: 640px) {
   html body.approval-dashboard:not(#_a) .committee-card > :is(.committee-overview-panel, .committee-requests-section, section.committee-inline-panel, dialog.committee-inline-panel, #supervisorContent) { padding: 14px !important; border-radius: 18px !important; }
-  /* Advisor decisions, same as PR: Approve and Reject share a row, the other two are full width */
-  html body.approval-dashboard:not(#_a) .supervisor-request-card .req-actions > :is(.approve, .reject) { grid-column: auto !important; width: 100% !important; }
-  html body.approval-dashboard:not(#_a) .supervisor-request-card .req-actions > :is(.changes, .view-details) { grid-column: 1 / -1 !important; width: 100% !important; }
   /* Compact segmented tray on phones so tabs fit cleanly without harsh pill-edge clipping */
   .staff-tabs { width: 100%; gap: 3px; margin-bottom: 12px; padding: 4px; border-radius: 15px; }
   .staff-tabs button { min-height: 38px; padding: 0 11px; border-radius: 11px; font-size: .79rem; gap: 5px; }

@@ -146,12 +146,6 @@
 .review-history-entry .review-committee-links { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 6px; }
 .review-history-entry .review-committee-links:empty { display: none; }
 
-/* Request list cards (All requests / tracking): compact buttons, two per row; Delete smaller underneath. */
-#statusOverviewList .req-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 12px; }
-#statusOverviewList .req-actions > :is(button, a) { width: 100% !important; min-width: 0; min-height: 40px !important; padding: 8px 10px !important; font-size: .84rem !important; line-height: 1.2; }
-#statusOverviewList .req-actions > :is(button, a):only-child,
-#statusOverviewList .req-actions > :is(textarea, input, select, [role="status"]) { grid-column: 1 / -1; }
-#statusOverviewList .req-actions > .delete { grid-column: 1 / -1; justify-self: start; width: auto !important; min-height: 34px !important; padding: 6px 14px !important; font-size: .8rem !important; }
 /* Entries keep their full height; the list scrolls instead of squeezing them. */
 .review-history-list { align-content: start; grid-auto-rows: max-content; }
 .review-history-entry { flex-shrink: 0; height: auto !important; min-height: max-content; }

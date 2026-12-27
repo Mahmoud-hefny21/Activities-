@@ -126,9 +126,10 @@ function WorkflowFields({ workflow }) {
     </fieldset>
   );
 }
+const DECISIONS = ['approve', 'reject', 'request_changes', 'request_edit']; // the order on every dashboard
 function DecisionButtons({ workflow, disabled }) {
   const actions = workflow?.revision ? workflow.actions : ['approve', 'request_edit', 'reject'];
-  return actions.map(action => {
+  return DECISIONS.filter(action => actions.includes(action)).map(action => {
     const value = action === 'request_changes' ? 'request_edit' : action;
     const label = action === 'approve' ? 'Approve and forward' : action === 'reject' ? 'Reject' : 'Request changes';
     return (

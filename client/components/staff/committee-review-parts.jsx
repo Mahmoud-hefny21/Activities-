@@ -229,23 +229,6 @@ export function QueueCard({ item, r }) {
           <>
             <input placeholder="Comment (optional)" data-comment={item.id} ref={comment} />
             <Decisions role={role} busy={busy} run={run} />
-            {(role === 'dean' || role === 'pr') && (
-              <button
-                type="button"
-                className="delete"
-                disabled={busy}
-                onClick={async () => {
-                  if (
-                    await confirmAction(
-                      `Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`
-                    )
-                  )
-                    run('delete');
-                }}
-              >
-                Delete
-              </button>
-            )}
           </>
         )}
         <button
@@ -258,6 +241,23 @@ export function QueueCard({ item, r }) {
           {EYE}
           <span>View details</span>
         </button>
+        {!item.workflow && (role === 'dean' || role === 'pr') && (
+          <button
+            type="button"
+            className="delete"
+            disabled={busy}
+            onClick={async () => {
+              if (
+                await confirmAction(
+                  `Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`
+                )
+              )
+                run('delete');
+            }}
+          >
+            Delete
+          </button>
+        )}
         {item.workflow && item.canDelete && (
           <button type="button" className="delete" disabled={busy} onClick={() => r.deleteForGood(item)}>
             Delete

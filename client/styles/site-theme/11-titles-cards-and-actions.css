@@ -181,7 +181,6 @@ html body .status-overview-list .req-card.no-image::before {
   border: 1px solid var(--border-color);
   border-radius: 14px !important;
   background: var(--bg-soft, #f7eef0);
-  object-fit: cover !important;
   display: block;
 }
 html body .status-overview-list .req-card > div:not(.req-actions) { display: grid; gap: 4px; min-width: 0; }
@@ -238,7 +237,6 @@ html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actio
     grid-column: 1 / -1 !important;
   }
   html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button {
-    grid-column: auto !important;
     justify-self: stretch !important;
     width: 100% !important;
     min-height: 38px !important;
@@ -247,25 +245,14 @@ html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actio
     font-size: .81rem !important;
     white-space: nowrap !important;
   }
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button:only-of-type,
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .reopen-review {
-    grid-column: 1 / -1 !important;
-  }
-  /* 3-action cards (e.g. View Details + Review All Edits + Delete): View Details full row, Review All Edits & Delete balanced 50/50 */
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button:first-of-type:not(.approve, .reopen-review):has(~ button:nth-of-type(3):last-of-type):not(:has(~ :is(.approve, .reopen-review))) {
-    grid-column: 1 / -1 !important;
-  }
-  /* Restart review + 3 buttons or Review + odd trailing button: never leave an orphan half-width button */
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .reopen-review ~ button:nth-of-type(4):last-of-type,
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .approve ~ button:nth-of-type(3):last-of-type:not(.changes, .changes ~ *),
-  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .approve ~ button:nth-of-type(5):last-of-type {
-    grid-column: 1 / -1 !important;
-  }
-  /* Pending requests list (e.g. Dean without Request Edit): pair Delete cleanly with View Details instead of leaving an orphan */
-  html body #requestsList > .req-card > .req-actions:not(:has(.changes)):has(> .delete):has(> .view-details) > .view-details {
-    grid-column: auto !important;
-  }
 }
+/* Buttons of a request card stand two in a row on phones, in every list; the last one fills the row when it is alone.
+   "Restart review" has a row of its own, so after it the count starts again. */
+html body .req-card > .req-actions > :is(.reopen-review, button:last-of-type:nth-of-type(odd)),
+html body .req-card > .req-actions > .reopen-review ~ button:last-of-type:nth-of-type(even) { grid-column: 1 / -1 !important; }
+html body .req-card > .req-actions > .reopen-review ~ button:last-of-type:nth-of-type(odd) { grid-column: auto !important; }
+/* The whole logo or poster shows, never a cut piece of it. */
+html body .req-card > img { object-fit: contain; }
 html body .status-overview-list .req-actions > input {
   box-sizing: border-box;
   width: 100% !important;

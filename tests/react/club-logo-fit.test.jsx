@@ -77,7 +77,10 @@ test.each([
   '<li class="fq-result"><img></li>',
   '<img class="my-form-logo">',
   '<button class="student-club-card"><img></button>',
+  '<article class="req-card"><img></article>',
   '<article class="supervisor-request-card"><img></article>',
+  '<div class="attendance-review-club-avatar"><img></div>',
+  '<img id="requestDetailImage">',
   '<img class="ad-avatar">'
 ])('the small logos are fitted the same way: %s', markup => {
   const { img } = fit((x, y) => (inside(x, y, [20, 20, 79, 79]) ? 0 : 255), markup, 'https://x.test/' + encodeURIComponent(markup));

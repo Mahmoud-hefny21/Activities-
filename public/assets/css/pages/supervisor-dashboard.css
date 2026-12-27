@@ -43,7 +43,7 @@
   flex-wrap: wrap; gap: 12px 14px; margin: 0 0 12px; padding: 14px;
   border: 1px solid #eee; border-radius: 16px; background: var(--bg-panel);
 }
-.supervisor-request-card > img { box-sizing: border-box; flex: 0 0 90px; width: 90px; height: 90px; border-radius: 12px; object-fit: cover; }
+.supervisor-request-card > img { box-sizing: border-box; flex: 0 0 90px; width: 90px; height: 90px; border-radius: 12px; }
 .supervisor-request-card > .req-summary { flex: 1 1 calc(100% - 110px); min-width: 0; overflow-wrap: anywhere; }
 .supervisor-request-heading > strong { display: block; margin-bottom: 3px; font-size: 1.12rem; }
 .supervisor-request-heading .req-meta { margin-bottom: 5px; font-size: .9rem; color: var(--text-muted); }
@@ -88,10 +88,8 @@
   .supervisor-main #supervisorContent > .supervisor-request-card > .req-summary { flex: 1 1 calc(100% - 78px) !important; width: calc(100% - 78px); min-width: 0; }
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > input,
-  .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > .view-details,
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > [role="status"] { grid-column: 1 / -1; width: 100%; }
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > :is(button, input) { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 42px; white-space: normal; overflow-wrap: anywhere; }
-  .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > .view-details { display: inline-flex; width: 100%; align-items: center; justify-content: center; }
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > .view-details svg { flex: 0 0 18px; width: 18px; height: 18px; }
 }
 @media (max-width: 560px) {

@@ -224,3 +224,19 @@ test('a workflow request the team may delete has a Delete button that removes it
   await settle();
   expect(sent.map(item => [item.method, item.path])).toEqual([['DELETE', '/api/workflow/requests/content/1?revision=4']]);
 });
+
+test('the buttons of a request card have one order everywhere: decisions, details, then delete', async () => {
+  role = 'dean';
+  pending = [
+    request({ status: 'pending_dean' }),
+    request({ id: 3, status: 'pending_dean', workflow: true, canDelete: true, workflowActions: ['approve', 'reject', 'request_changes'] })
+  ];
+  await open(Dean);
+  const labels = [...document.querySelectorAll('#requestsList .req-actions')].map(row =>
+    [...row.querySelectorAll('button')].map(button => button.textContent)
+  );
+  expect(labels).toEqual([
+    ['Approve', 'Reject', 'View details', 'Delete'],
+    ['Approve', 'Reject', 'Request edits', 'View details', 'Delete']
+  ]);
+});

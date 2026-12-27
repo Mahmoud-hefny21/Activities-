@@ -2,11 +2,12 @@
 
 .app-container { flex: 1 0 auto; width: min(100%, 1192px); padding: 32px 16px 52px; }
 .req-card { border: 1px solid #eee; border-radius: 16px; padding: 14px; display: flex; gap: 14px; margin-bottom: 12px; background: #fff; }
-.req-card img { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; }
+.req-card img { width: 90px; height: 90px; border-radius: 12px; }
 .req-meta { font-size: .82rem; color: #6b7280; }
 .badge-status { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fff1d5; color: #92400e; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
 .req-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .req-actions button, .req-actions input { padding: 6px 12px; border-radius: 999px; border: 1px solid #ddd; background: #fff; font-weight: 700; cursor: pointer; font-size: .8rem; }
+.req-actions input { font-weight: 500; cursor: text; }
 .req-actions .view-details { display: inline-flex; align-items: center; gap: 6px; }
 .req-actions .view-details svg { width: 15px; height: 15px; }
 /* The action bar intentionally occupies its own row. Let the card wrap
@@ -50,9 +51,8 @@
   #requestsList > .req-card { align-items: flex-start; }
   #requestsList > .req-card > img { flex-basis: 64px; width: 64px; height: 64px; }
   #requestsList > .req-card > .req-summary { flex-basis: calc(100% - 78px) !important; }
-  #requestsList > .req-card > .req-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #requestsList > .req-card > .req-actions > input,
-  #requestsList > .req-card > .req-actions > .view-details { grid-column: 1 / -1; width: 100%; }
+  #requestsList > .req-card > .req-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  #requestsList > .req-card > .req-actions > input { grid-column: 1 / -1; width: 100%; }
   #requestsList > .req-card > .req-actions > :is(button, input) { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 42px; white-space: normal; overflow-wrap: anywhere; }
 }
 .committee-top > .top-actions { margin-left: auto; justify-content: flex-end; }

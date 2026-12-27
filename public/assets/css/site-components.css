@@ -456,7 +456,7 @@
 .attendance-review-card { margin-top: 14px; }
 .attendance-review-heading { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 12px; }
 .attendance-review-club-avatar { display: grid; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid rgba(185, 27, 31, .24); border-radius: 50%; background: linear-gradient(145deg, #fff, #fff1f1); box-shadow: 0 5px 13px rgba(35, 42, 54, .12), 0 0 0 3px #fff, 0 0 0 5px rgba(185, 27, 31, .15); color: #a51d26; font-weight: 800; }
-.attendance-review-club-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.attendance-review-club-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain; }
 .attendance-review-heading-copy { min-width: 0; text-align: right; }
 .attendance-review-heading-copy h3 { margin: 0 0 5px; overflow-wrap: anywhere; }
 .attendance-review-meta { margin: 0; color: var(--text-muted); font-size: .9rem; overflow-wrap: anywhere; }
@@ -1133,82 +1133,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   white-space: nowrap;
 }
 .event-attendance-status[hidden] { display: none !important; }
-
-/* Committee cards need a wrapping row layout so notices never squeeze the summary. */
-.req-card > .req-summary { min-width: 0; overflow-wrap: anywhere; }
-.req-card > .req-actions { flex: 1 0 100%; min-width: 0; }
-#requestsList { display: grid; gap: 12px; min-width: 0; }
-#requestsList > .req-card {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 14px;
-  margin: 0;
-}
-#requestsList > .req-card > img { box-sizing: border-box; flex: 0 0 90px; width: 90px; height: 90px; }
-#requestsList > .req-card > .req-summary { flex: 1 1 calc(100% - 110px); min-width: 0; }
-#requestsList > .req-card > .content-review-update { flex: 1 0 100%; width: 100%; min-width: 0; }
-#requestsList > .req-card > .req-actions { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; width: 100%; margin: 0; }
-#requestsList > .req-card > .req-actions > input { flex: 1 1 220px; min-width: min(100%, 220px); }
-
-@media (max-width: 700px) {
-  #requestsList > .req-card {
-    box-sizing: border-box;
-    min-width: 0;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 10px 12px;
-  }
-
-  #requestsList > .req-card > img {
-    box-sizing: border-box;
-    flex: 0 0 64px;
-    width: 64px;
-    height: 64px;
-  }
-
-  #requestsList > .req-card > .req-summary {
-    flex: 1 1 calc(100% - 76px);
-    min-width: 0;
-  }
-
-  #requestsList > .req-card .req-meta,
-  #requestsList > .req-card .status-overview-meta {
-    overflow-wrap: anywhere;
-    word-break: normal;
-  }
-
-  #requestsList > .req-card > .req-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-    margin-top: 0;
-  }
-
-  #requestsList > .req-card > .req-actions > input,
-  #requestsList > .req-card > .req-actions > .view-details {
-    grid-column: 1 / -1;
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-  }
-
-  #requestsList > .req-card > .req-actions > :is(button, input) {
-    box-sizing: border-box;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 42px;
-    padding: 8px 10px;
-    line-height: 1.25;
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
 
 /* Feed media uses the image frame; video downloads only after a play gesture. */
 .feed-video-preview { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 320px; overflow: hidden; padding: 0; border: 0; border-radius: 12px; background: #101827; cursor: pointer; color: #fff; }
@@ -1908,12 +1832,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 .review-history-entry .review-committee-links { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 6px; }
 .review-history-entry .review-committee-links:empty { display: none; }
 
-/* Request list cards (All requests / tracking): compact buttons, two per row; Delete smaller underneath. */
-#statusOverviewList .req-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 12px; }
-#statusOverviewList .req-actions > :is(button, a) { width: 100% !important; min-width: 0; min-height: 40px !important; padding: 8px 10px !important; font-size: .84rem !important; line-height: 1.2; }
-#statusOverviewList .req-actions > :is(button, a):only-child,
-#statusOverviewList .req-actions > :is(textarea, input, select, [role="status"]) { grid-column: 1 / -1; }
-#statusOverviewList .req-actions > .delete { grid-column: 1 / -1; justify-self: start; width: auto !important; min-height: 34px !important; padding: 6px 14px !important; font-size: .8rem !important; }
 /* Entries keep their full height; the list scrolls instead of squeezing them. */
 .review-history-list { align-content: start; grid-auto-rows: max-content; }
 .review-history-entry { flex-shrink: 0; height: auto !important; min-height: max-content; }

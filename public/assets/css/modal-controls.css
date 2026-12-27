@@ -175,19 +175,15 @@ dialog::backdrop {
 
   :is(.req-card, .application-card, .record, .content-card, .speaker-request-card)
   :is(.req-actions, .card-actions, .record-actions, .application-actions)
-  > :is(input, .view-details, [role="status"]) { grid-column: 1 / -1; }
+  > :is(input, [role="status"]) { grid-column: 1 / -1; text-align: left; }
 
   .req-card .req-actions > .view-details svg { display: block; flex: 0 0 18px; width: 18px; height: 18px; }
 
-  :is(.req-card, .application-card, .record, .content-card, .speaker-request-card)
+  /* The rows of .req-card are in 11-titles-cards-and-actions.css. */
+  :is(.application-card, .record:not(.req-card), .content-card, .speaker-request-card)
   :is(.req-actions, .card-actions, .record-actions, .application-actions)
   > :is(.delete, .delete-request, [data-action="delete"]) { grid-column: 1 / -1; }
 
-  /* Keep request-card actions balanced: decision buttons and edit/delete share rows. */
-  .req-card .req-actions > :is(.changes, .delete) { grid-column: auto; }
-  /* A third decision is a full row; the preceding two remain a balanced pair. */
-  .req-card .req-actions > .changes:nth-last-child(2) { grid-column: 1 / -1; }
-  .supervisor-request-card .req-actions > .reject { grid-column: 1 / -1; }
   /* Applicant Preview and Delete stay balanced; the generic delete rule spans a row. */
   .head-applicant-card .head-applicant-actions > [data-action="delete"] { grid-column: auto; }
 }

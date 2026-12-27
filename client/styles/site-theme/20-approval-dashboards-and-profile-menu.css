@@ -34,7 +34,7 @@ dialog:is(#requestDialog, #supervisorRequestDialog) .request-detail-image-wrap {
 dialog:is(#requestDialog, #supervisorRequestDialog) .request-detail-image {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
 }
 
 dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid {
