@@ -1472,7 +1472,7 @@ var VERSIONS = {
 	"/assets/css/pages/public-listings.css": "20261225clean1",
 	"/assets/css/pages/attendance-scanner.css": "20261227clean1",
 	"/assets/css/pages/saved.css": "20261223saved1",
-	"/assets/css/pages/speaker-requests.css": "20261227clean1",
+	"/assets/css/pages/speaker-requests.css": "20261227tiles1",
 	"/assets/css/pages/supervisor-dashboard.css": "20261226popups4",
 	"/assets/css/pages/workflow.css": "20261225filters1",
 	"/assets/css/site-theme.css": "20261227tiles1",
@@ -6638,7 +6638,7 @@ function AddClub() {
 	const host = document.getElementById("addClubHost");
 	return host ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AddClubForm, {}), host) : null;
 }
-// client/components/staff/committee-review.jsx
+// client/components/staff/committee-review-parts.jsx
 var TYPE_LABELS$1 = {
 	event: "Event",
 	feed: "Feed",
@@ -6669,7 +6669,6 @@ var STAGE_OF = {
 	security: "pending_security",
 	dean: "pending_dean"
 };
-var FRESH_MS$1 = 25e3;
 var STATUS_LABELS = {
 	draft: "Draft",
 	pending_supervisor: "Waiting for Faculty Advisor",
@@ -7413,6 +7412,7 @@ function ReviewHistory({ item, focus, r }) {
 }
 var timelineStatus = (status) => TIMELINE_STATUS[status] || (status ? plainWords(status) : "—");
 var displayAction = (action) => ACTIONS[action] || (action ? plainWords(action) : "Updated the request");
+// client/components/staff/committee-review.jsx
 function CommitteeReview() {
 	const [queue, setQueue] = (0, import_react.useState)(null);
 	const [status, setStatus] = (0, import_react.useState)(null);
@@ -7621,7 +7621,7 @@ function CommitteeReview() {
 		}
 	}
 	async function fetchStatusItems(force = false) {
-		if (!force && Array.isArray(st.statusCache) && Date.now() - st.statusLoadedAt < FRESH_MS$1) return st.statusCache;
+		if (!force && Array.isArray(st.statusCache) && Date.now() - st.statusLoadedAt < 25e3) return st.statusCache;
 		const response = await fetch("/api/committee/status", { cache: "no-store" });
 		const items = await response.json();
 		if (!response.ok) throw new Error(items.message || "Could not load request statuses.");
@@ -7630,7 +7630,7 @@ function CommitteeReview() {
 		return st.statusCache;
 	}
 	async function refreshStatusInBackground() {
-		if (Array.isArray(st.statusCache) && Date.now() - st.statusLoadedAt < FRESH_MS$1) return;
+		if (Array.isArray(st.statusCache) && Date.now() - st.statusLoadedAt < 25e3) return;
 		try {
 			const previous = JSON.stringify(st.statusCache);
 			const items = await fetchStatusItems(true);
@@ -8084,7 +8084,7 @@ function CommitteeReview() {
 			].includes(st.historyItem?.status) || !event.currentTarget.value.trim();
 		});
 		on(document, "visibilitychange", () => {
-			if (document.visibilityState === "visible" && st.role && Date.now() - st.unreadAt >= FRESH_MS$1) refreshBadges();
+			if (document.visibilityState === "visible" && st.role && Date.now() - st.unreadAt >= 25e3) refreshBadges();
 		});
 		on(window, "dashboard:refresh", () => {
 			if (st.role) refreshBadges();
@@ -8150,6 +8150,7 @@ function CommitteeReview() {
 		}) : history.text, target("reviewHistoryList"))
 	] });
 }
+// client/components/staff/committee-review-dialogs.jsx
 function RequestDialog$1({ label = "REQUEST DETAILS", imageAlt = "Club request image", approve = "Accept", restart = "Restart review", children }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
 		id: "requestDialog",
@@ -23783,6 +23784,4976 @@ function StudentCheckinAuto() {
 		})]
 	}, index)), banner);
 }
+// client/components/home-page/home-view.jsx
+var HomeView = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "homeView",
+	className: "view active",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "welcome-box hero-panel miu-home-hero",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "miu-hero-copy",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						id: "homePageTitle",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {})
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "homePageSubtitle",
+						children: defaultSubtitle
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "miu-hero-actions",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+							className: "primary-btn miu-explore",
+							href: "/clubs",
+							children: [
+								"Explore clubs",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "→"
+								})
+							]
+						})
+					})
+				]
+			})
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "todayEvents",
+			className: "today-events hidden"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-home-stats",
+			"aria-label": "MIU activities at a glance",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "miu-home-stat",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+							viewBox: "0 0 24 24",
+							fill: "currentColor",
+							"aria-hidden": "true",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "12",
+									cy: "6",
+									r: "3"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "4.5",
+									cy: "8",
+									r: "2.5"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "19.5",
+									cy: "8",
+									r: "2.5"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 19v-2a6 6 0 0 1 12 0v2zM1 18v-2a4 4 0 0 1 5-4 8 8 0 0 0-2 6zm19 0a8 8 0 0 0-2-6 4 4 0 0 1 5 4v2z" })
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "totalClubsStat",
+							children: "—"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total clubs" })
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "miu-home-stat",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+							viewBox: "0 0 24 24",
+							fill: "none",
+							stroke: "currentColor",
+							strokeWidth: "2",
+							"aria-hidden": "true",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+								x: "4",
+								y: "5",
+								width: "16",
+								height: "16",
+								rx: "2"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v5m8-5v5M4 10h16m-11 5h1m4 0h1m-6 3h1m4 0h1" })]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "openClubsStat",
+							children: "—"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open for recruitment" })
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "miu-home-stat",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+							viewBox: "0 0 24 24",
+							fill: "currentColor",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m12 2 3 6.3 7 .9-5.1 5 1.2 7-6.1-3.3L5.9 21l1.2-6.8L2 9.2l7-.9z" })
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "upcomingEventsStat",
+							children: "—"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Upcoming events" })
+					]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-home-spotlights",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					id: "featuredClubs",
+					className: "miu-featured-section",
+					"aria-labelledby": "featuredClubsTitle",
+					hidden: true,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+							className: "miu-section-heading",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									id: "featuredClubsTitle",
+									children: "Featured clubs"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "miu-upcoming-actions",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											className: "slide-arrow slide-prev",
+											id: "featuredPrev",
+											type: "button",
+											"aria-label": "Previous club",
+											hidden: true,
+											children: "‹"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											className: "slide-arrow slide-next",
+											id: "featuredNext",
+											type: "button",
+											"aria-label": "Next club",
+											hidden: true,
+											children: "›"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											href: "/clubs",
+											children: [
+												"View all clubs",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "→"
+												})
+											]
+										})
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "miu-featured-track",
+							id: "featuredClubsTrack"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "miu-featured-dots",
+							id: "featuredClubsDots",
+							"aria-label": "Featured club slides"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "events-slideshow miu-upcoming-section",
+					id: "eventsSlideshow",
+					"aria-labelledby": "miuUpcomingTitle",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+							className: "miu-section-heading",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									id: "miuUpcomingTitle",
+									children: "What’s happening at MIU?"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "miu-upcoming-actions",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											className: "slide-arrow slide-prev",
+											id: "slidePrev",
+											type: "button",
+											"aria-label": "Previous event",
+											hidden: true,
+											children: "‹"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											className: "slide-arrow slide-next",
+											id: "slideNext",
+											type: "button",
+											"aria-label": "Next event",
+											hidden: true,
+											children: "›"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											href: "/pages/miu-hub.html",
+											children: [
+												"MIU Hub",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "→"
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											href: "/pages/events.html",
+											children: [
+												"Events",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "→"
+												})
+											]
+										})
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "events-slideshow-track",
+							id: "eventsSlideshowTrack"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "events-slideshow-dots",
+							id: "eventsSlideshowDots"
+						})
+					]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			className: "miu-campus-banner",
+			href: "/clubs",
+			"aria-label": "Be a part of something bigger. Explore clubs",
+			children: [
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "miu-banner-heading",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+						"Be a",
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "part" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+						"of something",
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "bigger!" })
+					] })
+				}),
+				" "
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			id: "browseClubs",
+			"aria-labelledby": "clubsPageTitle",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "miu-ref-hero clubs-page-hero",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "miu-ref-hero-copy",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "admin-eyebrow",
+								children: "Club directory"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+								id: "clubsPageTitle",
+								className: "miu-ref-hero-title",
+								children: [
+									"Explore",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Clubs" })
+								]
+							}),
+							" "
+						]
+					})
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "miu-section-heading clubs-ref-heading",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "browseClubsTitle",
+							children: "All clubs"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "miu-club-availability",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									id: "fullClubsStat",
+									children: "—"
+								}),
+								" ",
+								"Full",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									id: "openingSoonClubsStat",
+									children: "—"
+								}),
+								" ",
+								"Opening soon"
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "search-filter-section clubs-ref-controls",
+					id: "searchFilterSection",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "clubs-ref-search-row",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "miu-search",
+									children: [
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											fill: "none",
+											stroke: "currentColor",
+											strokeWidth: "2",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "10.5",
+												cy: "10.5",
+												r: "6.5"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m16 16 4.5 4.5" })]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											id: "clubSearchInput",
+											type: "search",
+											"aria-label": "Search clubs",
+											placeholder: "Search clubs, events, or activities…"
+										}),
+										" "
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									id: "clubFilterToggleBtn",
+									className: "clubs-ref-filter-btn",
+									type: "button",
+									"aria-label": "Show open clubs only",
+									"aria-pressed": "false",
+									title: "Show open clubs only",
+									children: [
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+											viewBox: "0 0 24 24",
+											fill: "none",
+											stroke: "currentColor",
+											strokeWidth: "2",
+											strokeLinecap: "round",
+											strokeLinejoin: "round",
+											"aria-hidden": "true",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 6h16M7 12h10m-7 6h4" })
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "clubs-ref-filter-dot",
+											"aria-hidden": "true"
+										}),
+										" "
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "clubs-chips-scroller",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									className: "clubs-chips-arrow is-prev",
+									type: "button",
+									"data-chips-step": "-1",
+									"aria-label": "Scroll categories left",
+									hidden: true,
+									children: "‹"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									id: "categoryChips",
+									className: "category-chips clubs-ref-chips",
+									role: "group",
+									"aria-label": "Filter clubs by category"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									className: "clubs-chips-arrow is-next",
+									type: "button",
+									"data-chips-step": "1",
+									"aria-label": "Scroll categories right",
+									children: "›"
+								})
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "clubGrid",
+					className: "club-grid clubs-ref-grid"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					id: "emptyClubsState",
+					className: "empty-state hidden",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+							className: "empty-state-icon",
+							viewBox: "0 0 24 24",
+							fill: "none",
+							stroke: "currentColor",
+							strokeWidth: "1.5",
+							strokeLinecap: "round",
+							strokeLinejoin: "round",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "11",
+									cy: "11",
+									r: "8"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 21-4.3-4.3" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 11h6" })
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "No matching clubs found" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Try another search." }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "clearFiltersBtn",
+							className: "secondary-btn",
+							type: "button",
+							children: "Clear filters"
+						})
+					]
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/my-forms-view.jsx
+var MyFormsView = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "myFormsView",
+	className: "view",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			id: "myFormsBackHomeBtn",
+			className: "secondary-btn dashboard-page-back",
+			type: "button",
+			children: "Back"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "admin-panel my-forms-panel",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "admin-header miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "miu-ref-hero-copy",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "admin-eyebrow",
+							children: "STUDENT PORTAL"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "studentDashboardWelcome",
+							className: "miu-ref-hero-title",
+							children: "Welcome back"
+						})]
+					})
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "student-dashboard-layout",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+							className: "student-dashboard-sidebar",
+							"aria-label": "Student dashboard navigation",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "student-sidebar-brand",
+									"aria-hidden": "true",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: MIU_LOGO,
+										alt: ""
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "MIU Activities" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Student account" })] })]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "student-sidebar-label",
+									children: "YOUR ACCOUNT"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+									className: "student-dashboard-nav",
+									"aria-label": "Dashboard sections",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "student-dashboard-nav-item is-active",
+											type: "button",
+											"data-student-section": "profile",
+											"aria-current": "page",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+												className: "student-nav-icon",
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: "1.8",
+												"aria-hidden": "true",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "12",
+													cy: "8",
+													r: "3"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 21v-2a7 7 0 0 1 14 0v2" })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My profile" })]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "student-dashboard-nav-item",
+											type: "button",
+											"data-student-section": "clubs",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+													className: "student-nav-icon",
+													viewBox: "0 0 24 24",
+													fill: "none",
+													stroke: "currentColor",
+													strokeWidth: "1.8",
+													"aria-hidden": "true",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+															cx: "9",
+															cy: "8",
+															r: "3"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My clubs" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "student-nav-count",
+													id: "studentSidebarClubCount",
+													children: "—"
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "student-dashboard-nav-item",
+											type: "button",
+											"data-student-section": "applications",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+													className: "student-nav-icon",
+													viewBox: "0 0 24 24",
+													fill: "none",
+													stroke: "currentColor",
+													strokeWidth: "1.8",
+													"aria-hidden": "true",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+														x: "5",
+														y: "3",
+														width: "14",
+														height: "18",
+														rx: "2"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 8h6M9 12h6M9 16h4" })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Applications" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "student-nav-count",
+													id: "studentSidebarApplicationCount",
+													children: "—"
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "student-dashboard-nav-item",
+											type: "button",
+											"data-student-section": "attendance",
+											"data-task-entry": "",
+											hidden: true,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+													className: "student-nav-icon",
+													viewBox: "0 0 24 24",
+													fill: "none",
+													stroke: "currentColor",
+													strokeWidth: "1.8",
+													"aria-hidden": "true",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+														cx: "12",
+														cy: "12",
+														r: "9"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Attendance" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "student-nav-count",
+													id: "studentSidebarAttendanceCount",
+													children: "—"
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "student-dashboard-nav-item",
+											type: "button",
+											"data-student-section": "my-attendance",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+													className: "student-nav-icon",
+													viewBox: "0 0 24 24",
+													fill: "none",
+													stroke: "currentColor",
+													strokeWidth: "1.8",
+													"aria-hidden": "true",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+															x: "3",
+															y: "3",
+															width: "7",
+															height: "7",
+															rx: "1"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+															x: "14",
+															y: "3",
+															width: "7",
+															height: "7",
+															rx: "1"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+															x: "3",
+															y: "14",
+															width: "7",
+															height: "7",
+															rx: "1"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" })
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My events & QR" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "student-nav-count",
+													id: "studentSidebarEventCount",
+													children: "—"
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											className: "student-dashboard-nav-item",
+											type: "button",
+											"data-open-support": "",
+											"aria-haspopup": "dialog",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+													className: "student-nav-icon",
+													viewBox: "0 0 24 24",
+													fill: "none",
+													stroke: "currentColor",
+													strokeWidth: "1.8",
+													"aria-hidden": "true",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" })
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help & support" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "sidebar-unread-badge",
+													"data-chat-badge": "student",
+													hidden: true
+												})
+											]
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									className: "student-dashboard-explore",
+									href: "/clubs",
+									children: [
+										"Explore clubs",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											children: "→"
+										})
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "student-dashboard-main",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "student-dashboard-section student-dashboard-overview",
+									"data-student-panel": "overview",
+									"aria-labelledby": "studentOverviewTitle",
+									hidden: true,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "student-section-heading",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												id: "studentOverviewTitle",
+												children: "Your activity"
+											})
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "student-dashboard-shortcuts",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+													className: "student-dashboard-shortcut",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+															className: "student-shortcut-icon",
+															viewBox: "0 0 24 24",
+															fill: "none",
+															stroke: "currentColor",
+															strokeWidth: "1.8",
+															"aria-hidden": "true",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+																	cx: "9",
+																	cy: "8",
+																	r: "3"
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1" }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })
+															]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "student-shortcut-label",
+															children: "MY CLUBS"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+															id: "studentDashboardClubCount",
+															children: "—"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "clubs",
+															children: [
+																"View my clubs",
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "→"
+																})
+															]
+														})
+													]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+													className: "student-dashboard-shortcut",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+															className: "student-shortcut-icon",
+															viewBox: "0 0 24 24",
+															fill: "none",
+															stroke: "currentColor",
+															strokeWidth: "1.8",
+															"aria-hidden": "true",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+																x: "5",
+																y: "3",
+																width: "14",
+																height: "18",
+																rx: "2"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 8h6M9 12h6M9 16h4" })]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "student-shortcut-label",
+															children: "CLUB APPLICATIONS"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+															id: "studentDashboardApplicationCount",
+															children: "—"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Applications you have submitted." }),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "applications",
+															children: [
+																"View applications",
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "→"
+																})
+															]
+														})
+													]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+													className: "student-dashboard-shortcut",
+													"data-task-entry": "",
+													hidden: true,
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+															className: "student-shortcut-icon",
+															viewBox: "0 0 24 24",
+															fill: "none",
+															stroke: "currentColor",
+															strokeWidth: "1.8",
+															"aria-hidden": "true",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+																cx: "12",
+																cy: "12",
+																r: "9"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "student-shortcut-label",
+															children: "ATTENDANCE REQUESTS"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+															id: "studentDashboardAttendanceCount",
+															children: "—"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "attendance",
+															children: [
+																"View requests",
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "→"
+																})
+															]
+														})
+													]
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+											className: "student-clubs-preview",
+											id: "studentClubsPreview",
+											"aria-labelledby": "studentClubsPreviewTitle",
+											hidden: true,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+													className: "miu-section-heading",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+															id: "studentClubsPreviewTitle",
+															children: "My clubs"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "clubs",
+															children: [
+																"View all",
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "→"
+																})
+															]
+														})
+													]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "studentClubsPreviewList" })
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+											className: "student-clubs-preview",
+											id: "studentNextEvent",
+											"aria-labelledby": "studentNextEventTitle",
+											hidden: true,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+													className: "miu-section-heading",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+															id: "studentNextEventTitle",
+															children: "Next club event"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+															href: "/pages/events.html",
+															children: [
+																"View all",
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "→"
+																})
+															]
+														})
+													]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													id: "studentNextEventButton",
+													className: "miu-featured-card",
+													type: "button",
+													"aria-haspopup": "dialog"
+												})
+											]
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "student-dashboard-section portal-profile",
+									"data-student-panel": "profile",
+									"aria-labelledby": "studentProfileTitle",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+											className: "portal-heading",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+												id: "studentProfileTitle",
+												children: "My profile"
+											}) })
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											id: "studentProfileStatus",
+											className: "admin-feedback",
+											role: "status"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+											id: "studentProfileSignIn",
+											className: "primary-btn",
+											href: "/pages/applicant-login.html?redirect=%2F%3FmyForms%3D1%26section%3Dprofile",
+											hidden: true,
+											children: "Sign in"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											id: "studentProfileDetails",
+											hidden: true,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "portal-profile-identity",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "portal-avatar",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	id: "studentProfileInitial",
+																	"aria-hidden": "true"
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																	id: "studentProfilePhoto",
+																	alt: "",
+																	hidden: true
+																}),
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																	id: "studentProfilePhotoButton",
+																	type: "button",
+																	"aria-label": "Change profile photo",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+																		viewBox: "0 0 24 24",
+																		"aria-hidden": "true",
+																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 7h4l2-3h6l2 3h4v13H3z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+																			cx: "12",
+																			cy: "13",
+																			r: "3"
+																		})]
+																	})
+																})
+															]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { id: "studentProfileName" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: "studentProfileMajor" }),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															id: "studentProfilePhotoStatus",
+															className: "admin-feedback",
+															role: "status"
+														})
+													]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "portal-profile-stats",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "clubs",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																id: "studentProfileClubCount",
+																children: "—"
+															}), "My clubs"]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "my-attendance",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																id: "studentProfileEventCount",
+																children: "—"
+															}), "Upcoming events"]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															disabled: true,
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																id: "studentProfileCheckInCount",
+																children: "—"
+															}), "Verified check-ins"]
+														})
+													]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "portal-profile-actions",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															id: "studentProfileEditButton",
+															type: "button",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+																	viewBox: "0 0 24 24",
+																	"aria-hidden": "true",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m14 5 5 5M4 20l5-1L21 7l-4-4L5 15z" })
+																}),
+																"Edit profile",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "›"
+																})
+															]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "applications",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+																	viewBox: "0 0 24 24",
+																	"aria-hidden": "true",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+																		x: "5",
+																		y: "3",
+																		width: "14",
+																		height: "18",
+																		rx: "2"
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 8h8m-8 4h8m-8 4h5" })]
+																}),
+																"My applications",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "›"
+																})
+															]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "my-attendance",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+																	viewBox: "0 0 24 24",
+																	"aria-hidden": "true",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+																		x: "4",
+																		y: "5",
+																		width: "16",
+																		height: "16",
+																		rx: "2"
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v5m8-5v5m-8 7 3 3 5-5" })]
+																}),
+																"My events & QR",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "›"
+																})
+															]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-student-section": "clubs",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+																	viewBox: "0 0 24 24",
+																	"aria-hidden": "true",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+																		cx: "9",
+																		cy: "7",
+																		r: "3"
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" })]
+																}),
+																"My clubs",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "›"
+																})
+															]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															"data-open-support": "",
+															"aria-haspopup": "dialog",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+																	viewBox: "0 0 24 24",
+																	"aria-hidden": "true",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" })
+																}),
+																"Help & support",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "sidebar-unread-badge",
+																	"data-chat-badge": "student",
+																	hidden: true
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	"aria-hidden": "true",
+																	children: "›"
+																})
+															]
+														})
+													]
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
+											id: "studentProfileEditor",
+											className: "portal-profile-editor",
+											"aria-labelledby": "studentProfileEditorTitle",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+													id: "studentProfileEditorTitle",
+													children: "Edit profile"
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+													id: "studentProfileForm",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "field-group",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+																htmlFor: "studentProfileNameInput",
+																children: "Full name"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																id: "studentProfileNameInput",
+																name: "name",
+																autoComplete: "name",
+																maxLength: "160",
+																required: true
+															})]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "field-group",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+																htmlFor: "studentProfileUniversityIdInput",
+																children: "MIU ID"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																id: "studentProfileUniversityIdInput",
+																name: "universityId",
+																maxLength: "12",
+																placeholder: "e.g. 2024/06700",
+																title: "MIU ID like 2024/06700 (entry year / 5-digit number)"
+															})]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "field-group",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+																htmlFor: "studentProfileMajorInput",
+																children: "Faculty / Major"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+																id: "studentProfileMajorInput",
+																name: "major",
+																required: true,
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																	value: "",
+																	children: "Choose your faculty"
+																})
+															})]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "field-group",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+																htmlFor: "studentProfilePhoneInput",
+																children: "Phone number"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																id: "studentProfilePhoneInput",
+																name: "phone",
+																type: "tel",
+																autoComplete: "tel",
+																maxLength: "40"
+															})]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															id: "studentProfileEditStatus",
+															className: "admin-feedback",
+															role: "status"
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "portal-editor-actions",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																id: "studentProfileCancelButton",
+																className: "secondary-btn",
+																type: "button",
+																children: "Cancel"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																className: "primary-btn",
+																type: "submit",
+																children: "Save changes"
+															})]
+														})
+													]
+												})
+											]
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "student-dashboard-section",
+									"data-student-panel": "clubs",
+									"aria-labelledby": "studentClubsTitle",
+									hidden: true,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "student-section-heading",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "admin-eyebrow",
+												children: "YOUR MEMBERSHIPS"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												id: "studentClubsTitle",
+												children: "My clubs"
+											})] })
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											id: "studentClubsList",
+											className: "student-clubs-list",
+											"aria-live": "polite",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "member-assignment-empty",
+												children: "Loading your clubs…"
+											})
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "student-dashboard-section",
+									"data-student-panel": "applications",
+									"aria-labelledby": "studentApplicationsTitle",
+									hidden: true,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "student-section-heading",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "admin-eyebrow",
+												children: "YOUR CLUB FORMS"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												id: "studentApplicationsTitle",
+												children: "Applications"
+											})] })
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											id: "myFormsFeedback",
+											className: "admin-feedback",
+											role: "status"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											id: "myFormsList",
+											className: "my-forms-list"
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "student-dashboard-section",
+									"data-student-panel": "my-attendance",
+									"aria-labelledby": "studentMyAttendanceTitle",
+									hidden: true,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "student-section-heading",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												id: "studentMyAttendanceTitle",
+												children: "My events & QR"
+											}) })
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											id: "studentMyAttendanceList",
+											className: "student-attendance-list",
+											"aria-live": "polite",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "member-assignment-empty",
+												children: "Loading your events…"
+											})
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+									className: "student-dashboard-section",
+									"data-student-panel": "attendance",
+									"aria-labelledby": "memberAssignmentsTitle",
+									hidden: true,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+										className: "member-assignment-panel",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "member-assignment-heading",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "admin-eyebrow",
+													children: "CLUB MEMBERS"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+													id: "memberAssignmentsTitle",
+													children: "Event attendance assignments"
+												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													id: "refreshMemberAssignmentsBtn",
+													className: "secondary-btn",
+													type: "button",
+													children: "Refresh"
+												})]
+											}),
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												id: "memberAssignmentsList",
+												className: "member-assignment-list",
+												"aria-live": "polite",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "member-assignment-empty",
+													children: "Sign in to load your member assignments."
+												})
+											})
+										]
+									})
+								})
+							]
+						})
+					]
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/application-view.jsx
+var ApplicationView = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+	id: "applicationView",
+	className: "view",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "app-form-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				id: "applicationBackHomeBtn",
+				className: "club-detail-close application-exit",
+				type: "button",
+				"aria-label": "Close application and return to the previous page",
+				title: "Close",
+				children: "×"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "application-club-heading",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "application-club-logo-frame",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							id: "applicationClubLogo",
+							className: "application-club-logo",
+							alt: "Club logo"
+						})
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "application-club-heading-copy",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "form-topline",
+								children: "CLUB APPLICATION"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								id: "applicationTitle",
+								children: "Join a club"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								id: "applicationFormIntro",
+								className: "application-form-intro"
+							})
+						]
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "applicationForm",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "application-section-title",
+						children: "Your details"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationFirstName",
+								children: "First name"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "applicationFirstName",
+								type: "text",
+								name: "firstName",
+								placeholder: "Enter first name",
+								autoComplete: "given-name",
+								required: true
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationLastName",
+								children: "Last name"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "applicationLastName",
+								type: "text",
+								name: "lastName",
+								placeholder: "Enter last name",
+								autoComplete: "family-name",
+								required: true
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationUniversityId",
+								children: "University ID"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "applicationUniversityId",
+								type: "text",
+								name: "universityId",
+								placeholder: "e.g. 2024/06700",
+								maxLength: "12",
+								title: "MIU ID like 2024/06700 (entry year / 5-digit number)",
+								required: true
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationMajor",
+								children: "Faculty"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								id: "applicationMajor",
+								name: "major",
+								autoComplete: "organization-title",
+								required: true,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: "Choose your faculty"
+								})
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationEmail",
+								children: "University email"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "applicationEmail",
+								type: "email",
+								name: "email",
+								placeholder: "example@miuegypt.edu.eg",
+								autoComplete: "email",
+								required: true
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationPhone",
+								children: "Phone number"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "applicationPhone",
+								type: "tel",
+								name: "phone",
+								placeholder: "012XXXXXXXXX",
+								autoComplete: "tel",
+								required: true
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "application-section-title",
+						children: "Photo & committee"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group applicant-photo-field",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								htmlFor: "applicantPhotoInput",
+								children: [
+									"Your photo",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "required-mark",
+										children: "Required"
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "applicant-photo-control",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "applicantPhotoInput",
+										name: "applicantPhoto",
+										type: "file",
+										accept: "image/png,image/jpeg,image/webp",
+										required: true
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "applicant-photo-preview-frame",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhotoPreview, {})
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "PNG, JPG, or WebP. Maximum size: 10 MB." })
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationCommitteeInput",
+								children: "Committee"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								id: "applicationCommitteeInput",
+								name: "committee",
+								required: true,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: "Choose a committee"
+								})
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						id: "applicationSlotGroup",
+						hidden: true,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationSlot",
+								children: "Interview time"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								id: "applicationSlot",
+								name: "interviewSlotId",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: "Choose an interview time"
+								})
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								id: "applicationSlotPicker",
+								className: "slot-picker"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+								id: "applicationSlotHint",
+								className: "application-slot-hint",
+								children: "Available interview times."
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "application-section-title",
+						children: "About you"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationMotivation",
+								children: "Why do you want to join this?"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								id: "applicationMotivation",
+								name: "motivation",
+								rows: "4",
+								placeholder: "Write your motivation here…"
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "applicationNotes",
+								children: "Notes"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								id: "applicationNotes",
+								name: "notes",
+								rows: "3",
+								placeholder: "Optional notes"
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "applicationCustomFields",
+						className: "application-custom-fields"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "submit-btn",
+						type: "submit",
+						children: "Submit application"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "applicationFeedback",
+						className: "application-feedback",
+						"aria-live": "polite"
+					})
+				]
+			})
+		]
+	})
+});
+// client/components/shared/line-icon.jsx
+var LineIcon = ({ className, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+	className,
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "1.9",
+	strokeLinecap: "round",
+	strokeLinejoin: "round",
+	"aria-hidden": "true",
+	children
+});
+// client/components/home-page/club-sidebar.jsx
+var ClubSidebar = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+	id: "presidentSidebar",
+	className: "president-sidebar hidden",
+	"data-unread-scope": "club-president",
+	"aria-label": "Club dashboard sections",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "president-sidebar-brand",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				id: "presidentSidebarLogo",
+				alt: ""
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+				id: "presidentSidebarName",
+				children: "Club"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+				id: "presidentSidebarRole",
+				children: "Club Dashboard"
+			})] })]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "president-sidebar-title",
+			children: "Club dashboard"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#presidentOverviewPanel",
+			"data-dashboard-section": "presidentOverviewPanel",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m3 10 9-7 9 7" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 9v11h14V9" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Overview"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "president-sidebar-group-title",
+			children: "Club"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#presidentClubStatusPanel",
+			"data-dashboard-section": "presidentClubStatusPanel",
+			"data-president-only": "",
+			"data-permission": "recruitment",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					cx: "12",
+					cy: "12",
+					r: "9"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m8 12 3 3 5-6" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Club status"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#presidentHeadManager",
+			"data-dashboard-section": "presidentHeadManager",
+			"data-unread-section": "committeeHeads",
+			"data-president-only": "",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+					className: "sidebar-icon",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+							cx: "9",
+							cy: "8",
+							r: "3"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-label",
+					children: "Committee heads"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-unread-badge",
+					"data-unread-badge": "committeeHeads",
+					hidden: true
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			id: "openMemberManagerBtn",
+			className: "president-sidebar-action hidden",
+			"data-unread-section": "clubMembers",
+			type: "button",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+					className: "sidebar-icon",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+						cx: "12",
+						cy: "7",
+						r: "3.5"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 21v-1a7 7 0 0 1 14 0v1" })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-label",
+					children: "Club members"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-unread-badge",
+					"data-unread-badge": "clubMembers",
+					hidden: true
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			className: "president-sidebar-action",
+			"data-president-only": "",
+			"data-open-chats": "",
+			type: "button",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+					className: "sidebar-icon",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-label",
+					children: "Messages"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-unread-badge",
+					"data-chat-badge": "club",
+					hidden: true
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "president-sidebar-group-title",
+			children: "Recruitment"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#presidentFormManager",
+			"data-dashboard-section": "presidentFormManager",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+					x: "5",
+					y: "3",
+					width: "14",
+					height: "18",
+					rx: "2"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 8h6M9 12h6M9 16h4" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Application form"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#interviewFormManager",
+			"data-dashboard-section": "interviewFormManager",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+				className: "sidebar-icon",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Interview questions"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#presidentApplicantsPanel",
+			"data-dashboard-section": "presidentApplicantsPanel",
+			"data-unread-section": "applicants",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+					className: "sidebar-icon",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+							cx: "9",
+							cy: "8",
+							r: "4"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m17 11 2 2 4-4" })
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-label",
+					children: "Applicants"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-unread-badge",
+					"data-unread-badge": "applicants",
+					hidden: true
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "president-sidebar-group-title",
+			children: "Events"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			id: "openAttendanceManagerBtn",
+			className: "president-sidebar-action hidden",
+			"data-unread-section": "eventAttendance",
+			type: "button",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+					className: "sidebar-icon",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "3",
+							y: "3",
+							width: "7",
+							height: "7",
+							rx: "1"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "14",
+							y: "3",
+							width: "7",
+							height: "7",
+							rx: "1"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "3",
+							y: "14",
+							width: "7",
+							height: "7",
+							rx: "1"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" })
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-label",
+					children: "Event attendance"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "sidebar-unread-badge",
+					"data-unread-badge": "eventAttendance",
+					hidden: true
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#clubRegistrationsPanel",
+			"data-dashboard-section": "clubRegistrationsPanel",
+			"data-club-owner-only": "",
+			"data-permission": "events",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 5h6M9 3h6v4H9z" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+						x: "5",
+						y: "5",
+						width: "14",
+						height: "16",
+						rx: "2"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m9 14 2 2 4-4" })
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Event registrations"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "/pages/report-downloads.html?type=attendance",
+			className: "president-sidebar-action",
+			"data-president-only": "",
+			"data-permission": "attendance",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 3v6h6M8 13h8M8 17h8" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Attendance sheets"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "/pages/report-downloads.html?type=attendance&audience=all_students",
+			className: "president-sidebar-action",
+			"data-president-only": "",
+			"data-permission": "attendance",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					cx: "12",
+					cy: "12",
+					r: "9"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Open event attendance"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "/pages/post-event-reports.html",
+			"data-president-only": "",
+			"data-content-manager": "",
+			"data-permission": "events",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+						x: "3",
+						y: "5",
+						width: "18",
+						height: "14",
+						rx: "2"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+						cx: "9",
+						cy: "11",
+						r: "2"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 17-5-5-8 7" })
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Post-event reports"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "/pages/report-downloads.html?type=reports",
+			"data-president-only": "",
+			"data-permission": "events",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+				className: "sidebar-icon",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 20V10M10 20V4M16 20v-7M22 20H2" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Event reports"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "president-sidebar-group-title",
+			children: "Requests"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			id: "openClubRequestHistoryBtn",
+			className: "president-sidebar-action hidden",
+			"data-president-only": "",
+			type: "button",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+				className: "sidebar-icon",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "All requests"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			id: "openEntryPermitDialogBtn",
+			className: "president-sidebar-action hidden",
+			type: "button",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+				className: "sidebar-icon",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "Entry permits"
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "#speakerRequestDashboardPanel",
+			"data-dashboard-section": "speakerRequestDashboardPanel",
+			"data-speaker-manager-only": "",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+				className: "sidebar-icon",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+					x: "9",
+					y: "2",
+					width: "6",
+					height: "12",
+					rx: "3"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sidebar-label",
+				children: "External speaker requests"
+			})]
+		}),
+		" "
+	]
+});
+// client/components/home-page/club-status-panel.jsx
+var ClubStatusPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "presidentClubStatusPanel",
+	className: "president-club-status-panel hidden",
+	"aria-labelledby": "presidentClubStatusTitle",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "president-club-status-copy",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "CLUB AVAILABILITY"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					id: "presidentClubStatusTitle",
+					children: "Manage club status"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Controls student applications." })
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			id: "presidentClubStatusForm",
+			className: "president-club-status-form",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					htmlFor: "presidentClubStatusSelect",
+					children: ["Club status", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "presidentClubStatusSelect",
+						required: true,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "open",
+								children: "Open"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "opening-soon",
+								children: "Opening soon"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "full",
+								children: "Full"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "closed",
+								children: "Closed"
+							})
+						]
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "primary-btn",
+					type: "submit",
+					children: "Save status"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "presidentClubStatusFeedback",
+					role: "status",
+					"aria-live": "polite"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			id: "presidentInterviewSlots",
+			className: "president-interview-slots",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "president-club-status-copy",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "INTERVIEWS"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview times" })]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "interviewSlotForm",
+					className: "interview-slot-form",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Day", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "date",
+							name: "date",
+							required: true
+						})] }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["From", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "time",
+							name: "start",
+							required: true
+						})] }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["To", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "time",
+							name: "end",
+							required: true
+						})] }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Seats", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "number",
+							name: "capacity",
+							min: "1",
+							max: "500",
+							defaultValue: "5",
+							required: true
+						})] }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "interview-slot-interval",
+							children: ["Slot length", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								name: "interval",
+								defaultValue: "0",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "0",
+										children: "One slot (whole range)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "5",
+										children: "Every 5 min"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "10",
+										children: "Every 10 min"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "15",
+										children: "Every 15 min"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "20",
+										children: "Every 20 min"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "30",
+										children: "Every 30 min"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "45",
+										children: "Every 45 min"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "60",
+										children: "Every 60 min"
+									})
+								]
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "interview-slot-place",
+							children: ["Place (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "location",
+								maxLength: "120",
+								placeholder: "e.g. Building B, Room 204"
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							children: "Add time"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "interviewSlotFeedback",
+					role: "status",
+					"aria-live": "polite"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					id: "interviewSlotList",
+					className: "interview-slot-list",
+					"aria-label": "Interview times"
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/committee-heads-panel.jsx
+var CommitteeHeadsPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "presidentHeadManager",
+	className: "committee-head-manager hidden",
+	"data-team-tab": "heads",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "admin-section-heading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "TEAM"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Committee heads" })
+				] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					id: "committeeHeadCount",
+					className: "admin-club-count",
+					children: "0 committees"
+				})
+			]
+		}),
+		" ",
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+			className: "team-tabs",
+			"aria-label": "Team management sections",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-team-tab-btn": "heads",
+					"aria-current": "page",
+					children: ["Committee heads ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						id: "teamHeadsTabCount",
+						className: "team-tab-count",
+						hidden: true
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-team-tab-btn": "committees",
+					children: ["Committees ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						id: "teamCommitteesTabCount",
+						className: "team-tab-count",
+						hidden: true
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-team-tab-btn": "vps",
+					children: ["Vice presidents ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						id: "teamVpsTabCount",
+						className: "team-tab-count",
+						hidden: true
+					})]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "committee-availability-settings",
+			"data-team-panel": "committees",
+			"aria-labelledby": "committeeAvailabilityHeading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "admin-section-heading",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+						id: "committeeAvailabilityHeading",
+						children: "Committees"
+					}), " "] })
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "createCommitteeForm",
+					className: "committee-head-form",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "field-group",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "newCommitteeName",
+									children: "New committee"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "newCommitteeName",
+									name: "committee",
+									maxLength: "100",
+									placeholder: "e.g. Logistics",
+									autoComplete: "off",
+									required: true
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							children: "Add committee"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "presidentCommitteeAvailability",
+					className: "committee-head-list"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "president-form-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "saveCommitteeAvailabilityBtn",
+							className: "primary-btn",
+							type: "button",
+							children: "Save availability"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "committeeAvailabilityFeedback",
+							className: "admin-feedback",
+							"aria-live": "polite"
+						})
+					]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "team-heads-panel",
+			"data-team-panel": "heads",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+					id: "addHeadDetails",
+					className: "team-add-drawer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "+ Add committee head" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						id: "createCommitteeHeadForm",
+						className: "committee-head-form",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "field-group",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "committeeHeadName",
+										children: "Committee"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										id: "committeeHeadName",
+										name: "committee",
+										required: true,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "",
+											children: "Choose a committee"
+										})
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "field-group",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "committeeHeadTitle",
+										children: "Role"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										id: "committeeHeadTitle",
+										name: "title",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "head",
+											children: "Head"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "co_head",
+											children: "Co-Head"
+										})]
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "field-group",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "committeeHeadEmail",
+										children: "Head MIU Google email"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "committeeHeadEmail",
+										name: "email",
+										type: "email",
+										placeholder: "name@miuegypt.edu.eg",
+										maxLength: "254",
+										pattern: "[a-zA-Z0-9._%+\\-]+@miuegypt[.]edu[.]eg",
+										autoComplete: "off",
+										autoCapitalize: "none",
+										spellCheck: "false",
+										required: true
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Signs in with MIU Google." })
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								className: "primary-btn",
+								type: "submit",
+								children: "Add committee head"
+							})
+						]
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "committeeHeadFeedback",
+					className: "admin-feedback",
+					"aria-live": "polite"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "committeeHeadList",
+					className: "committee-head-list"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			id: "vicePresidentManager",
+			className: "hidden",
+			"data-team-panel": "vps",
+			"aria-labelledby": "vicePresidentHeading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "admin-section-heading",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+							id: "vicePresidentHeading",
+							children: "Vice presidents"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Full club dashboard access." })
+					] })
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "createVicePresidentForm",
+					className: "committee-head-form",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "field-group",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "vicePresidentEmail",
+									children: "Vice president MIU Google email"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "vicePresidentEmail",
+									name: "email",
+									type: "email",
+									placeholder: "name@miuegypt.edu.eg",
+									maxLength: "254",
+									pattern: "[a-zA-Z0-9._%+\\-]+@miuegypt[.]edu[.]eg",
+									autoComplete: "off",
+									autoCapitalize: "none",
+									spellCheck: "false",
+									required: true
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Signs in with MIU Google." })
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							children: "Add vice president"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "vicePresidentFeedback",
+					className: "admin-feedback",
+					"aria-live": "polite"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "vicePresidentList",
+					className: "committee-head-list"
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/application-form-panel.jsx
+var ApplicationFormPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "presidentFormManager",
+	className: "committee-head-manager president-form-manager hidden",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "admin-section-heading",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "PUBLIC APPLICATION FORM"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Application form" })
+			] })
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "field-group",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+				htmlFor: "applicationQuestionScope",
+				children: "Questions for"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+				id: "applicationQuestionScope",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					value: "",
+					children: "Whole club"
+				})
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			id: "presidentFormEditor",
+			className: "president-form-editor",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "field-group",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							htmlFor: "presidentApplicationIntro",
+							children: "Form introduction"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							id: "presidentApplicationIntro",
+							rows: "3",
+							maxLength: "500",
+							placeholder: "Short intro shown to applicants (optional)"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "qb-heading",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Extra questions" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "admin-form-hint",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							id: "presidentQuestionCount",
+							children: "0 of 12 questions"
+						})
+					})] })
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "presidentApplicationFieldList",
+					className: "qb-list"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "qb-add-row",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "addPresidentApplicationFieldBtn",
+							className: "secondary-btn qb-add-btn",
+							type: "button",
+							children: "+ Add question"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "qb-template-picker",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "visually-hidden",
+									children: "Add a ready question"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									id: "presidentQuestionTemplate",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "",
+											children: "Add a ready question…"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "0",
+											children: "Which year are you in?"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "1",
+											children: "How many hours per week can you give?"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "2",
+											children: "Member of a student club before?"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "3",
+											children: "Experience related to this committee"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "4",
+											children: "Skills you would bring"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "5",
+											children: "LinkedIn or portfolio link"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "6",
+											children: "How did you hear about us?"
+										})
+									]
+								}),
+								" "
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "president-form-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "reloadApplicationQuestionsBtn",
+							className: "secondary-btn",
+							type: "button",
+							children: "Reload"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "savePresidentApplicationFormBtn",
+							className: "primary-btn",
+							type: "submit",
+							children: "Save form"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							id: "presidentFormUnsaved",
+							className: "qb-unsaved",
+							hidden: true,
+							children: "Unsaved changes"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "presidentFormFeedback",
+							className: "admin-feedback",
+							"aria-live": "polite"
+						})
+					]
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/interview-questions-panel.jsx
+var InterviewQuestionsPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "interviewFormManager",
+	className: "committee-head-manager interview-form-panel hidden",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "admin-section-heading",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "INTERVIEW EVALUATION"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					id: "interviewFormHeading",
+					children: "Manage interview questions"
+				})
+			] })
+		}),
+		" ",
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "field-group",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+				htmlFor: "interviewQuestionScope",
+				children: "Questions for"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+				id: "interviewQuestionScope",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					value: "",
+					children: "Club interviews"
+				})
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "interviewSectionList",
+			className: "qb-list"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "qb-add-row",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "addInterviewSectionBtn",
+					className: "secondary-btn qb-add-btn",
+					type: "button",
+					children: "+ Add section"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "useInterviewTemplateBtn",
+					className: "secondary-btn",
+					type: "button",
+					children: "Use the standard template"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "president-form-actions",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "reloadInterviewQuestionsBtn",
+					className: "secondary-btn",
+					type: "button",
+					children: "Reload"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "saveInterviewFormBtn",
+					className: "primary-btn",
+					type: "button",
+					children: "Save form"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					id: "interviewFormUnsaved",
+					className: "qb-unsaved",
+					hidden: true,
+					children: "Unsaved changes"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "interviewFormFeedback",
+					className: "admin-feedback",
+					"aria-live": "polite"
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/speaker-request-panel.jsx
+var SpeakerRequestPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "speakerRequestDashboardPanel",
+	className: "committee-head-manager speaker-dashboard-panel hidden",
+	"aria-labelledby": "clubSpeakerRequestTitle",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "admin-section-heading",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "admin-eyebrow",
+				children: "SPEAKERS"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				id: "clubSpeakerRequestTitle",
+				children: "External speaker request"
+			})] })
+		}),
+		" ",
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "speakerPageMessage",
+			className: "speaker-message",
+			role: "status",
+			"aria-live": "polite",
+			children: "Loading your account…"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			id: "speakerContent",
+			className: "speaker-dashboard-content",
+			hidden: true,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerLinkPanel, {
+					id: "speakerInviteDashboardPanel",
+					titleId: "clubSpeakerInviteTitle",
+					"data-president-only": "",
+					"data-permission": "speakers",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "speaker-panel",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							id: "speakerInvitePanel",
+							hidden: true,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "speaker-help",
+									children: "Share it with the speaker."
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									id: "generateSpeakerInvite",
+									className: "primary-btn",
+									type: "button",
+									children: "Generate speaker form link"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									id: "speakerInviteResult",
+									className: "speaker-invite-result",
+									hidden: true,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											id: "speakerInviteUrl",
+											type: "url",
+											readOnly: true
+										})] }),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "speaker-form-actions",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													id: "copySpeakerInvite",
+													className: "secondary-btn",
+													type: "button",
+													children: "Copy link"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													id: "downloadSpeakerInviteQr",
+													className: "secondary-btn",
+													type: "button",
+													children: "Download QR"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													id: "revokeSpeakerInvite",
+													className: "secondary-btn",
+													type: "button",
+													children: "Revoke and generate another"
+												})
+											]
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											id: "speakerInviteQr",
+											className: "speaker-invite-qr",
+											"aria-label": "QR code for speaker form link"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											id: "speakerInviteExpiry",
+											className: "speaker-help"
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									id: "speakerInviteMessage",
+									className: "speaker-message",
+									role: "status",
+									"aria-live": "polite"
+								})
+							]
+						})
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "speaker-panel",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "speakerFormTitle",
+							children: "Propose a speaker"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "speaker-signed-in",
+							children: [
+								"Submitting as",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "speakerIdentity" })
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							id: "speakerRequestForm",
+							"data-account-mode": "club",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									id: "speakerClubField",
+									children: ["Hosting club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										name: "clubId",
+										id: "speakerClub",
+										required: true,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "",
+											children: "Choose a club"
+										})
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Speaker name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "speakerName",
+									minLength: "2",
+									maxLength: "160",
+									autoComplete: "name",
+									required: true
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Current position & company", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "jobTitleCompany",
+									minLength: "2",
+									maxLength: "300",
+									autoComplete: "organization-title",
+									required: true
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+									"LinkedIn profile",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "speaker-optional",
+										children: "(optional)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										name: "linkedinProfile",
+										type: "url",
+										maxLength: "500",
+										autoComplete: "url",
+										placeholder: "https://www.linkedin.com/in/..."
+									})
+								] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Proposed talk topic", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "proposedTopic",
+									minLength: "3",
+									maxLength: "300",
+									required: true
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Why did we choose this speaker?", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									name: "speakerSelectionReason",
+									minLength: "3",
+									maxLength: "2000",
+									rows: "3",
+									required: true,
+									placeholder: "Explain how the speaker's experience fits this event"
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Expected benefit to students", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									name: "expectedStudentBenefit",
+									minLength: "3",
+									maxLength: "2000",
+									rows: "3",
+									required: true,
+									placeholder: "Describe what students will learn or gain"
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "speaker-field-wide",
+									children: [
+										"CV or supporting documents",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "speaker-optional",
+											children: "(optional; PDF, Word or PowerPoint; 5 files, 5 MB each)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											id: "speakerFiles",
+											name: "speakerFiles",
+											type: "file",
+											accept: ".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation",
+											multiple: true
+										})
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									id: "speakerFormMessage",
+									className: "speaker-message",
+									role: "status",
+									"aria-live": "polite"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "speaker-form-actions",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										id: "speakerSubmit",
+										className: "primary-btn",
+										type: "submit",
+										children: "Submit request"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										id: "speakerCancelEdit",
+										className: "secondary-btn",
+										type: "button",
+										hidden: true,
+										children: "Cancel changes"
+									})]
+								})
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "speaker-panel",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						id: "speakerRequestsHeading",
+						children: "Your requests"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "speakerRequestsList",
+						className: "speaker-request-list",
+						"aria-live": "polite"
+					})]
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/club-overview-panel.jsx
+var ClubOverviewPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	id: "presidentOverviewPanel",
+	className: "president-dashboard-section",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "admin-section-heading president-overview-heading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "CLUB DASHBOARD"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Overview" })
+				] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					id: "toggleInterviewFormBtn",
+					className: "secondary-btn interview-form-toggle",
+					type: "button",
+					"aria-expanded": "false",
+					"aria-controls": "interviewFormManager",
+					children: [
+						" ",
+						"Manage interview questions",
+						" "
+					]
+				})
+			]
+		}),
+		" ",
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+			className: "president-quick-actions",
+			"aria-label": "Quick actions",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "president-quick-grid",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						className: "president-quick-card",
+						href: "/pages/event-form.html",
+						"data-president-only": "",
+						"data-content-manager": "",
+						"data-permission": "events",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+								x: "3",
+								y: "4",
+								width: "18",
+								height: "17",
+								rx: "2"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Create an event" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send a new event for approval" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						className: "president-quick-card",
+						href: "/pages/club-content.html",
+						"data-assigned-content-only": "",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 20h9" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Content Studio" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Posts, sponsors, booths" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "president-quick-card",
+						type: "button",
+						"data-quick-section": "presidentApplicantsPanel",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "9",
+									cy: "8",
+									r: "4"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m17 11 2 2 4-4" })
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Review applicants" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accept or reject new applications" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						className: "president-quick-card",
+						href: "/pages/post-event-reports.html",
+						"data-president-only": "",
+						"data-content-manager": "",
+						"data-permission": "events",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+									x: "3",
+									y: "5",
+									width: "18",
+									height: "14",
+									rx: "2"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "9",
+									cy: "11",
+									r: "2"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 17-5-5-8 7" })
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Post-event reports" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Report on events that have ended" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						className: "president-quick-card",
+						href: "/pages/report-downloads.html?type=reports",
+						"data-president-only": "",
+						"data-permission": "events",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+							className: "president-quick-icon",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 20V10M10 20V4M16 20v-7M22 20H2" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Event reports" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Semester reports and Excel" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						className: "president-quick-card",
+						href: "/pages/year-plan.html",
+						"data-president-only": "",
+						"data-permission": "events",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 6h11M9 12h11M9 18h11" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m3 6 1.2 1.2L6.5 5M3 12l1.2 1.2 2.3-2.2M3 18l1.2 1.2 2.3-2.2" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Year plan" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Your club's events of the year" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "president-quick-card",
+						type: "button",
+						"data-president-only": "",
+						"data-club-qr-open": "",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+									x: "3",
+									y: "3",
+									width: "7",
+									height: "7",
+									rx: "1"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+									x: "14",
+									y: "3",
+									width: "7",
+									height: "7",
+									rx: "1"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+									x: "3",
+									y: "14",
+									width: "7",
+									height: "7",
+									rx: "1"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" })
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club QR code" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "QR for applying" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "president-quick-card",
+						type: "button",
+						"data-president-only": "",
+						"data-permission": "events media",
+						"data-collab-dialog-open": "",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
+							className: "president-quick-icon",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "9",
+									cy: "7",
+									r: "4"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 3.13a4 4 0 0 1 0 7.75" })
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Collaborations" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accept or decline club invitations" })]
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "president-quick-card",
+						type: "button",
+						"data-president-only": "",
+						"data-open-chats": "",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+							className: "president-quick-icon",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "president-quick-text",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: ["Messages ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {
+								className: "sidebar-unread-badge",
+								"data-chat-badge": "club",
+								hidden: true
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Contact the MIU offices" })]
+						})]
+					})
+				]
+			})
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "stats-row",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "stat-box",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total applicants" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "statTotal",
+							children: "0"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "stat-box",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accepted" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "statAccepted",
+							children: "0"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "stat-box",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rejected" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "statRejected",
+							children: "0"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "stat-box stat-box-actionable",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Needs review" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "statNeedsReview",
+							children: "0"
+						})
+					]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			id: "headInterviewOverview",
+			className: "head-interview-overview",
+			"aria-label": "Interview overview",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "head-card head-recruitment",
+					"aria-labelledby": "headRecruitmentTitle",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+							className: "head-card-heading",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								id: "headRecruitmentTitle",
+								children: "Recruitment overview"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "head-cycle-pill",
+								children: "This cycle"
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "head-recruitment-stats",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "is-total",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "9",
+												cy: "8",
+												r: "3"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											id: "headStatTotal",
+											children: "0"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total applicants" })
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "is-accepted",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "12",
+												cy: "12",
+												r: "9"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m8 12 3 3 5-6" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											id: "headStatAccepted",
+											children: "0"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accepted" })
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "is-interviewed",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+												x: "3",
+												y: "4",
+												width: "18",
+												height: "17",
+												rx: "2"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											id: "headStatInterviewed",
+											children: "0"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Interviewed" })
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "is-pending",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "12",
+												cy: "12",
+												r: "9"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+											id: "headStatPending",
+											children: "0"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pending review" })
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "head-completion",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "head-completion-label",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										id: "headCompletionLabel",
+										children: "Recruitment completion"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										id: "headCompletionValue",
+										children: "0%"
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "head-completion-track",
+									role: "progressbar",
+									"aria-labelledby": "headCompletionLabel",
+									"aria-valuemin": "0",
+									"aria-valuemax": "100",
+									"aria-valuenow": "0",
+									id: "headCompletionBar",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {})
+								})
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "head-card head-next-interviews",
+					"aria-labelledby": "headNextInterviewsTitle",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+							className: "head-card-heading",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+									id: "headNextInterviewsTitle",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+										viewBox: "0 0 24 24",
+										"aria-hidden": "true",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+											x: "3",
+											y: "4",
+											width: "18",
+											height: "17",
+											rx: "2"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" })]
+									}), "Next interviews"]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									id: "headViewScheduleBtn",
+									className: "head-card-link",
+									type: "button",
+									"aria-haspopup": "dialog",
+									children: [
+										"View schedule",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											children: "→"
+										})
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							id: "headNextInterviewsList",
+							className: "head-next-list",
+							"aria-live": "polite"
+						})
+					]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			id: "presidentTodo",
+			className: "president-todo",
+			"aria-labelledby": "presidentTodoTitle",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+					id: "presidentTodoTitle",
+					className: "president-quick-title",
+					children: "Needs your attention"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					id: "presidentTodoList",
+					className: "president-todo-list",
+					"aria-live": "polite",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+						className: "president-todo-loading",
+						children: "Checking your club…"
+					})
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			id: "presidentRecentApplicants",
+			className: "president-recent-applicants",
+			"aria-labelledby": "presidentRecentApplicantsTitle",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "president-recent-heading",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "LATEST ACTIVITY"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+						id: "presidentRecentApplicantsTitle",
+						children: "Recent applicants"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "presidentOverviewApplicantsBtn",
+						className: "secondary-btn",
+						type: "button",
+						children: "View applicants"
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "presidentRecentApplicantsList",
+					className: "president-recent-list",
+					"aria-live": "polite"
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/applicants-panel.jsx
+var ApplicantsPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	id: "presidentApplicantsPanel",
+	className: "president-applicants-panel",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "applicant-list-heading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "APPLICATIONS"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Applicants" })] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					id: "applicantResultsCount",
+					className: "admin-club-count",
+					"aria-live": "polite",
+					children: "Loading applicants…"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "applicant-filter-bar filter-fold",
+			role: "search",
+			"aria-label": "Filter applicants",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+					"Search applicants",
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "applicantSearchFilter",
+						type: "search",
+						placeholder: "Name, email, or student ID",
+						autoComplete: "off"
+					}),
+					" "
+				] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "applicantFilterButton" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+					"Status",
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "applicantStatusFilter",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "all",
+								children: "All statuses"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "pending",
+								children: "Pending"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "processing",
+								children: "Interviewed · pending"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "accepted",
+								children: "Accepted"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "rejected",
+								children: "Rejected"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "removed",
+								children: "Removed"
+							})
+						]
+					}),
+					" "
+				] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+					"Committee",
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+						id: "applicantCommitteeFilter",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "all",
+							children: "All committees"
+						})
+					}),
+					" "
+				] })
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "applicationsList",
+			className: "applications-list",
+			"aria-live": "polite"
+		})
+	]
+});
+// client/components/home-page/club-dashboard-view.jsx
+var ClubDashboardView = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	id: "headDashboardView",
+	className: "view",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			id: "backHomeBtn",
+			className: "secondary-btn club-dashboard-back",
+			type: "button",
+			children: "Back"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "committee-card",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "committee-top",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "staff-banner-line",
+							"aria-hidden": "true"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "club-dashboard-identity",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									id: "clubDashboardLogo",
+									className: "club-dashboard-logo",
+									alt: "Club logo"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										id: "clubDashboardRoleLabel",
+										className: "committee-label",
+										children: "CLUB APPLICATIONS"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										id: "clubDashboardName",
+										children: "Club dashboard"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "club-dashboard-facts",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											id: "clubDashboardStatus",
+											className: "club-dashboard-status"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "clubDashboardMembers" })]
+									})
+								] })
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "top-actions",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+								id: "openContentStudioBtn",
+								className: "secondary-btn",
+								href: "/pages/club-content.html",
+								children: "Open Content Studio"
+							})
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					id: "approvalCheckpointPanel",
+					className: "approval-checkpoints hidden",
+					"aria-label": "Application workflow checkpoints",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							id: "approvalCheckpointTrack",
+							className: "approval-checkpoint-track",
+							"aria-live": "polite"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "approval-checkpoint-more-row",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									id: "approvalCheckpointMoreBtn",
+									className: "secondary-btn approval-checkpoint-more hidden",
+									type: "button",
+									children: "More"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									id: "approvalCheckpointStatus",
+									className: "approval-checkpoint-status is-live",
+									children: "Loading timeline…"
+								})
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
+					id: "approvalCheckpointMoreDialog",
+					className: "approval-checkpoint-more-dialog",
+					"aria-labelledby": "approvalCheckpointMoreTitle",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "approval-checkpoint-more-inner",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+								className: "approval-checkpoint-more-header",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "admin-eyebrow",
+										children: "WORKFLOW TRACKING"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										id: "approvalCheckpointMoreTitle",
+										children: "All requests"
+									})] }),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										id: "closeApprovalCheckpointMoreBtn",
+										className: "calendar-close-btn",
+										type: "button",
+										"aria-label": "Close requests",
+										children: "×"
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								id: "approvalCheckpointMoreList",
+								className: "approval-checkpoint-more-list"
+							})
+						]
+					})
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					id: "presidentDashboardLayout",
+					className: "president-dashboard-layout",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubSidebar, {}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "president-dashboard-main",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubStatusPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeHeadsPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicationFormPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InterviewQuestionsPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerRequestPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubOverviewPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantsPanel, {}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									id: "clubRegistrationsPanel",
+									className: "committee-head-manager hidden",
+									"aria-labelledby": "clubRegistrationsTitle",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "admin-section-heading",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "admin-eyebrow",
+												children: "EVENT REGISTRATIONS"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												id: "clubRegistrationsTitle",
+												children: "Registrations"
+											})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												id: "refreshClubRegistrationsBtn",
+												className: "secondary-btn",
+												type: "button",
+												children: "Refresh"
+											})]
+										}),
+										" ",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											id: "clubRegistrationsMessage",
+											className: "admin-feedback",
+											role: "status",
+											"aria-live": "polite",
+											children: "Loading registrations…"
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											id: "clubRegistrationsList",
+											className: "club-registrations-list"
+										})
+									]
+								})
+							]
+						})
+					]
+				})
+			]
+		})
+	]
+});
+// client/components/home-page/member-manager-dialog.jsx
+var MemberManagerDialog = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
+	id: "memberManagerDialog",
+	className: "member-manager-dialog",
+	"aria-labelledby": "memberManagerTitle",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "member-dialog-inner",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "modal-close-rail",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "closeMemberManagerBtn",
+					className: "calendar-close-btn booth-sheet-close",
+					type: "button",
+					"aria-label": "Close club members",
+					children: "×"
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "member-dialog-header",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "PRESIDENT DASHBOARD"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						id: "memberManagerTitle",
+						children: "Club members"
+					}),
+					" "
+				] })
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "member-dialog-toolbar",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						id: "memberRosterCount",
+						children: "Loading members…"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "downloadMembersExcelBtn",
+						className: "secondary-btn",
+						type: "button",
+						hidden: true,
+						title: "Excel file with every member of your club",
+						children: "Download Excel"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "importMembersExcelBtn",
+						className: "secondary-btn",
+						type: "button",
+						hidden: true,
+						title: "Add or update many members from the members template",
+						children: "Import from Excel"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "showMemberFormBtn",
+						className: "primary-btn",
+						type: "button",
+						children: "Add member"
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+				id: "clubMemberImport",
+				className: "club-member-import",
+				"aria-label": "Import members from Excel",
+				hidden: true
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "clubMemberForm",
+				className: "member-add-form hidden",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "member-form-grid",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Full name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "name",
+								maxLength: "120",
+								autoComplete: "off",
+								required: true
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["MIU email for Google sign-in", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "email",
+								type: "email",
+								maxLength: "254",
+								autoComplete: "off",
+								placeholder: "name@miuegypt.edu.eg",
+								required: true
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["MIU ID", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "universityId",
+								maxLength: "12",
+								placeholder: "e.g. 2024/06700",
+								title: "MIU ID like 2024/06700 (entry year / 5-digit number)",
+								autoComplete: "off",
+								required: true
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Faculty / Major", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								id: "clubMemberMajor",
+								name: "major",
+								required: true,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: "Choose a faculty"
+								})
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Phone number", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "phone",
+								type: "tel",
+								maxLength: "40",
+								autoComplete: "tel",
+								required: true
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Committee", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								name: "committee",
+								id: "clubMemberCommittee",
+								required: true,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: "Choose a committee"
+								})
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+								"Position in committee",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "badge-combobox",
+									id: "clubMemberPositionBox",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											name: "position",
+											id: "clubMemberPosition",
+											maxLength: "100",
+											autoComplete: "off",
+											placeholder: "Choose or enter committee position",
+											required: true
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											id: "clubMemberPositionToggle",
+											className: "badge-combobox-toggle",
+											"aria-label": "Show club positions",
+											"aria-expanded": "false",
+											tabIndex: "-1",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: "2.2",
+												strokeLinecap: "round",
+												strokeLinejoin: "round",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m6 9 6 6 6-6" })
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+											id: "clubMemberPositionMenu",
+											className: "badge-combobox-menu",
+											role: "listbox",
+											"aria-label": "Club positions",
+											hidden: true
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", { id: "clubBadgeOptions" })
+							] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "member-form-wide",
+								children: ["Why do they want to join?", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									name: "motivation",
+									maxLength: "2000",
+									rows: "3"
+								})]
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						id: "directMemberInterview",
+						className: "direct-member-interview",
+						"aria-labelledby": "directMemberInterviewTitle",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								id: "directMemberInterviewTitle",
+								children: "Interview questions"
+							}),
+							" ",
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								id: "directMemberInterviewQuestions",
+								className: "modal-interview-questions"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "member-form-grid",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: "member-form-wide",
+										children: ["Interview notes", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+											name: "interviewNotes",
+											maxLength: "2000",
+											rows: "3"
+										})]
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Interview rating", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										name: "interviewRating",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "0",
+												children: "Not rated"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "1",
+												children: "1/5"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "2",
+												children: "2/5"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "3",
+												children: "3/5"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "4",
+												children: "4/5"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "5",
+												children: "5/5"
+											})
+										]
+									})] })
+								]
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "member-form-actions",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "cancelMemberFormBtn",
+							className: "secondary-btn",
+							type: "button",
+							children: "Cancel"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							children: "Add as member"
+						})] })
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "clubMemberFeedback",
+				className: "admin-feedback",
+				"aria-live": "polite"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberListTools, {})
+		]
+	})
+});
+// client/components/home-page/attendance-qr-dialog.jsx
+var AttendanceQrDialog = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
+	id: "attendanceQrDialog",
+	className: "member-manager-dialog attendance-qr-dialog",
+	"aria-labelledby": "attendanceDialogTitle",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "member-dialog-inner attendance-qr-dialog-inner",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "modal-close-rail",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "closeAttendanceQrBtn",
+					className: "calendar-close-btn booth-sheet-close",
+					type: "button",
+					"aria-label": "Close QR code",
+					children: "×"
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "member-dialog-header",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "CLUB OPERATIONS"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					id: "attendanceDialogTitle",
+					children: "Event attendance"
+				})] })
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "attendanceQrForm",
+				className: "attendance-qr-form",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "attendance-all-students-option",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "attendanceAllStudents",
+								type: "checkbox"
+							}),
+							" ",
+							"Open to all MIU students"
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+						"Event or booth happening today",
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							id: "attendanceEventSelect",
+							required: true,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: "Loading activities…"
+							})
+						}),
+						" "
+					] }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "createAttendanceQrBtn",
+						className: "primary-btn",
+						type: "submit",
+						children: "Take attendance"
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "attendance-activity-manager",
+				"aria-labelledby": "attendanceActivityManagerTitle",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "attendance-activity-manager-heading",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							id: "attendanceActivityManagerTitle",
+							children: "Today’s events and booths"
+						})
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "attendanceActivityList",
+						className: "attendance-activity-list"
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "attendanceSelfCheckinForm",
+				className: "attendance-self-checkin-form hidden",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "attendance-self-checkin-heading",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Check in for yourself" })
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "attendanceSelfCheckinWho",
+						className: "attendance-self-checkin-who",
+						hidden: true
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Your name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "attendanceSelfCheckinName",
+						name: "name",
+						type: "text",
+						maxLength: "160",
+						autoComplete: "name",
+						required: true,
+						placeholder: "Enter your name"
+					})] }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["MIU ID", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "attendanceSelfCheckinId",
+						name: "universityId",
+						type: "text",
+						maxLength: "12",
+						required: true,
+						placeholder: "e.g. 2024/06700",
+						title: "MIU ID like 2024/06700 (entry year / 5-digit number)"
+					})] }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Major", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "attendanceSelfCheckinMajor",
+						name: "major",
+						type: "text",
+						maxLength: "120",
+						required: true,
+						placeholder: "Enter your major"
+					})] }),
+					" ",
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Today’s event or booth", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+						id: "attendanceSelfCheckinEvent",
+						required: true,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: "Loading activities…"
+						})
+					})] }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "attendanceSelfCheckinBtn",
+						className: "primary-btn",
+						type: "submit",
+						children: "Record my attendance"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "attendanceSelfCheckoutBtn",
+						className: "secondary-btn",
+						type: "submit",
+						value: "checkout",
+						formNoValidate: true,
+						children: "Check out"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "attendanceSelfCheckinFeedback",
+						className: "admin-feedback",
+						"aria-live": "polite"
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+				id: "attendanceDelegationPanel",
+				className: "attendance-delegation-panel attendance-delegation-details hidden",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("summary", {
+						"aria-labelledby": "attendanceDelegationTitle",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "attendance-delegation-summary-copy",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									id: "attendanceDelegationTitle",
+									children: "Assign attendance"
+								})
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "attendance-delegation-tag",
+								children: "Club members"
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "attendance-delegation-content",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+								id: "attendanceDelegationForm",
+								className: "attendance-delegation-form",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Member", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										id: "attendanceDelegationMember",
+										className: "badge-combobox"
+									})] }),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event or booth", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										id: "attendanceDelegationEvent",
+										required: true,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "",
+											children: "Load today’s activities…"
+										})
+									})] }),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										id: "sendAttendanceDelegationBtn",
+										className: "primary-btn",
+										type: "submit",
+										children: "Send request"
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								id: "attendanceDelegationFeedback",
+								className: "admin-feedback",
+								"aria-live": "polite"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								id: "attendanceDelegationList",
+								className: "attendance-delegation-list",
+								"aria-label": "Members assigned today"
+							})
+						]
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "attendanceManagerFeedback",
+				className: "admin-feedback",
+				"aria-live": "polite"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				id: "attendanceQrResult",
+				className: "attendance-qr-result hidden",
+				"aria-live": "polite",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { id: "attendanceQrEventTitle" }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "attendanceQrCanvas",
+						className: "attendance-qr-canvas"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "attendanceQrRefreshStatus",
+						role: "status",
+						children: "Scan with your phone."
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+				id: "attendanceRecordsDetails",
+				className: "attendance-records-details",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Attendance records" }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "attendance-records-toolbar",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "attendance-record-filter",
+								children: [
+									"Activity",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										id: "attendanceRecordsActivityFilter",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "all",
+											children: "All events and booths"
+										})
+									}),
+									" "
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								id: "refreshAttendanceBtn",
+								className: "secondary-btn",
+								type: "button",
+								children: "Refresh records"
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "attendanceRecordsList",
+						className: "attendance-records-list",
+						"aria-live": "polite"
+					})
+				]
+			})
+		]
+	})
+});
+// client/components/home-page/entry-permit-form-dialog.jsx
+var EntryPermitFormDialog = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
+	id: "entryPermitDialog",
+	className: "committee-attendance-dialog entry-permit-dialog",
+	"aria-labelledby": "entryPermitDialogTitle",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "committee-attendance-inner",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "modal-close-rail",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "closeEntryPermitDialogBtn",
+					className: "calendar-close-btn booth-sheet-close",
+					type: "button",
+					"aria-label": "Close entry permit form",
+					children: "×"
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "committee-attendance-header",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "CLUB OPERATIONS"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					id: "entryPermitDialogTitle",
+					children: "New campus entry permit"
+				})] })
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "dashboardEntryPermitForm",
+				className: "entry-permit-form",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "entry-permit-fields",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Request title", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "title",
+								required: true,
+								maxLength: "140",
+								placeholder: "e.g. Equipment entry for event"
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "entry-permit-field",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "dashboardPermitDate",
+									children: "Requested date"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "entry-permit-picker",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "dashboardPermitDate",
+										name: "date",
+										type: "date",
+										required: true
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										"data-open-picker": "dashboardPermitDate",
+										"aria-label": "Choose requested date",
+										title: "Choose date",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+												x: "3.5",
+												y: "5",
+												width: "17",
+												height: "15.5",
+												rx: "2"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" })]
+										})
+									})]
+								})]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "entry-permit-field",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "dashboardPermitTime",
+									children: "Entry time"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "entry-permit-picker",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "dashboardPermitTime",
+										name: "time",
+										type: "time",
+										required: true
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										"data-open-picker": "dashboardPermitTime",
+										"aria-label": "Choose entry time",
+										title: "Choose time",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											viewBox: "0 0 24 24",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "12",
+												cy: "12",
+												r: "8.5"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3.5 2" })]
+										})
+									})]
+								})]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Campus location / destination", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "location",
+								required: true,
+								maxLength: "120",
+								placeholder: "Building, gate, or venue"
+							})] })
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "entry-permit-items-section",
+						"aria-labelledby": "entryPermitItemsTitle",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "entry-permit-items-heading",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									id: "entryPermitItemsTitle",
+									children: "People and items to bring in"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One row each." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									id: "addPermitItemRowBtn",
+									className: "secondary-btn",
+									type: "button",
+									children: "Add row"
+								})]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "entry-permit-table-wrap",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+									className: "entry-permit-table",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											children: "Quantity"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											children: "Number / ID"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											children: "Details"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+											scope: "col",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "sr-only",
+												children: "Remove row"
+											})
+										})
+									] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { id: "dashboardPermitItemsBody" })]
+								})
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "entry-permit-form-footer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "dashboardEntryPermitFeedback",
+							role: "status",
+							"aria-live": "polite"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "submitEntryPermitBtn",
+							className: "primary-btn",
+							type: "submit",
+							children: "Submit to Public Relations"
+						})]
+					})
+				]
+			})
+		]
+	})
+});
+// client/components/home-page/applicant-review-dialog.jsx
+var ApplicantReviewDialog = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	id: "reviewModal",
+	className: "modal hidden",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "modal-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "modal-header",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview evaluation" }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "closeModalBtn",
+						className: "close-btn",
+						type: "button",
+						"aria-label": "Close interview",
+						children: "×"
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "review-applicant-summary",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						id: "modalApplicantPhoto",
+						className: "review-applicant-photo hidden",
+						alt: "Applicant photo"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "modalApplicantAvatar",
+						className: "avatar-box",
+						children: "A"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "form-row",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "modal-field",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Applicant" }),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										id: "modalName",
+										className: "field-value"
+									})
+								]
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "modal-field",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Email" }),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										id: "modalEmail",
+										className: "field-value"
+									})
+								]
+							})
+						]
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "modalApplicantDetails",
+				className: "head-applicant-details"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "modalInterviewQuestions",
+				className: "modal-interview-questions hidden"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "form-row",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "modal-field",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Why do you want to join this?" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							id: "modalMotivation",
+							rows: "2"
+						})
+					]
+				})
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "form-row",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "modal-field",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Notes" }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "modalNotes" })
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "modal-field",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Rating" }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								id: "modalRating",
+								defaultValue: "4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "1",
+										children: "1/5"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "2",
+										children: "2/5"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "3",
+										children: "3/5"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "4",
+										children: "4/5"
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "5",
+										children: "5/5"
+									})
+								]
+							})
+						]
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "form-row",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "modal-field full-width",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Photo" }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "photo-box",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "file",
+									id: "modalPhoto",
+									accept: "image/png,image/jpeg,image/webp"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									id: "photoName",
+									children: "No file chosen"
+								})
+							]
+						})
+					]
+				})
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "modalInterviewFeedback",
+				className: "application-feedback",
+				"aria-live": "polite"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "modalCustomAnswers",
+				className: "modal-custom-answers hidden"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "modal-actions",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "action-btn primary-btn",
+						id: "saveReviewBtn",
+						children: "Save"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "action-btn success",
+						id: "acceptReviewBtn",
+						children: "Accept"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "action-btn danger",
+						id: "rejectReviewBtn",
+						children: "Reject"
+					})
+				]
+			})
+		]
+	})
+});
 // client/views/index.jsx
 var views_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$28,
@@ -23881,17 +28852,6 @@ function Head$31() {
 		})
 	] });
 }
-var LineIcon = ({ className, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-	className,
-	viewBox: "0 0 24 24",
-	fill: "none",
-	stroke: "currentColor",
-	strokeWidth: "1.9",
-	strokeLinecap: "round",
-	strokeLinejoin: "round",
-	"aria-hidden": "true",
-	children
-});
 function Body$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23913,500 +28873,7 @@ function Body$31() {
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Checking your session…" })]
 						}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							id: "homeView",
-							className: "view active",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "welcome-box hero-panel miu-home-hero",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "miu-hero-copy",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-												id: "homePageTitle",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {})
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												id: "homePageSubtitle",
-												children: defaultSubtitle
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "miu-hero-actions",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-													className: "primary-btn miu-explore",
-													href: "/clubs",
-													children: [
-														"Explore clubs",
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															"aria-hidden": "true",
-															children: "→"
-														})
-													]
-												})
-											})
-										]
-									})
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "todayEvents",
-									className: "today-events hidden"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "miu-home-stats",
-									"aria-label": "MIU activities at a glance",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "miu-home-stat",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-													viewBox: "0 0 24 24",
-													fill: "currentColor",
-													"aria-hidden": "true",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-															cx: "12",
-															cy: "6",
-															r: "3"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-															cx: "4.5",
-															cy: "8",
-															r: "2.5"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-															cx: "19.5",
-															cy: "8",
-															r: "2.5"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 19v-2a6 6 0 0 1 12 0v2zM1 18v-2a4 4 0 0 1 5-4 8 8 0 0 0-2 6zm19 0a8 8 0 0 0-2-6 4 4 0 0 1 5 4v2z" })
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "totalClubsStat",
-													children: "—"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total clubs" })
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "miu-home-stat",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-													viewBox: "0 0 24 24",
-													fill: "none",
-													stroke: "currentColor",
-													strokeWidth: "2",
-													"aria-hidden": "true",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-														x: "4",
-														y: "5",
-														width: "16",
-														height: "16",
-														rx: "2"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v5m8-5v5M4 10h16m-11 5h1m4 0h1m-6 3h1m4 0h1" })]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "openClubsStat",
-													children: "—"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open for recruitment" })
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "miu-home-stat",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-													viewBox: "0 0 24 24",
-													fill: "currentColor",
-													"aria-hidden": "true",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m12 2 3 6.3 7 .9-5.1 5 1.2 7-6.1-3.3L5.9 21l1.2-6.8L2 9.2l7-.9z" })
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "upcomingEventsStat",
-													children: "—"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Upcoming events" })
-											]
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "miu-home-spotlights",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "featuredClubs",
-											className: "miu-featured-section",
-											"aria-labelledby": "featuredClubsTitle",
-											hidden: true,
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-													className: "miu-section-heading",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-															id: "featuredClubsTitle",
-															children: "Featured clubs"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "miu-upcoming-actions",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	className: "slide-arrow slide-prev",
-																	id: "featuredPrev",
-																	type: "button",
-																	"aria-label": "Previous club",
-																	hidden: true,
-																	children: "‹"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	className: "slide-arrow slide-next",
-																	id: "featuredNext",
-																	type: "button",
-																	"aria-label": "Next club",
-																	hidden: true,
-																	children: "›"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																	href: "/clubs",
-																	children: [
-																		"View all clubs",
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			"aria-hidden": "true",
-																			children: "→"
-																		})
-																	]
-																})
-															]
-														})
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "miu-featured-track",
-													id: "featuredClubsTrack"
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "miu-featured-dots",
-													id: "featuredClubsDots",
-													"aria-label": "Featured club slides"
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											className: "events-slideshow miu-upcoming-section",
-											id: "eventsSlideshow",
-											"aria-labelledby": "miuUpcomingTitle",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-													className: "miu-section-heading",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-															id: "miuUpcomingTitle",
-															children: "What’s happening at MIU?"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "miu-upcoming-actions",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	className: "slide-arrow slide-prev",
-																	id: "slidePrev",
-																	type: "button",
-																	"aria-label": "Previous event",
-																	hidden: true,
-																	children: "‹"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	className: "slide-arrow slide-next",
-																	id: "slideNext",
-																	type: "button",
-																	"aria-label": "Next event",
-																	hidden: true,
-																	children: "›"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																	href: "/pages/miu-hub.html",
-																	children: [
-																		"MIU Hub",
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			"aria-hidden": "true",
-																			children: "→"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																	href: "/pages/events.html",
-																	children: [
-																		"Events",
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			"aria-hidden": "true",
-																			children: "→"
-																		})
-																	]
-																})
-															]
-														})
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "events-slideshow-track",
-													id: "eventsSlideshowTrack"
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "events-slideshow-dots",
-													id: "eventsSlideshowDots"
-												})
-											]
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-									className: "miu-campus-banner",
-									href: "/clubs",
-									"aria-label": "Be a part of something bigger. Explore clubs",
-									children: [
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "miu-banner-heading",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												"Be a",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "part" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-												"of something",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "bigger!" })
-											] })
-										}),
-										" "
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-									id: "browseClubs",
-									"aria-labelledby": "clubsPageTitle",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "miu-ref-hero clubs-page-hero",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "miu-ref-hero-copy",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "admin-eyebrow",
-														children: "Club directory"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
-														id: "clubsPageTitle",
-														className: "miu-ref-hero-title",
-														children: [
-															"Explore",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Clubs" })
-														]
-													}),
-													" "
-												]
-											})
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-											className: "miu-section-heading clubs-ref-heading",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-													id: "browseClubsTitle",
-													children: "All clubs"
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "miu-club-availability",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-															id: "fullClubsStat",
-															children: "—"
-														}),
-														" ",
-														"Full",
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															"aria-hidden": "true",
-															children: "·"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-															id: "openingSoonClubsStat",
-															children: "—"
-														}),
-														" ",
-														"Opening soon"
-													]
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "search-filter-section clubs-ref-controls",
-											id: "searchFilterSection",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "clubs-ref-search-row",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															className: "miu-search",
-															children: [
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																	viewBox: "0 0 24 24",
-																	fill: "none",
-																	stroke: "currentColor",
-																	strokeWidth: "2",
-																	"aria-hidden": "true",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																		cx: "10.5",
-																		cy: "10.5",
-																		r: "6.5"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m16 16 4.5 4.5" })]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																	id: "clubSearchInput",
-																	type: "search",
-																	"aria-label": "Search clubs",
-																	placeholder: "Search clubs, events, or activities…"
-																}),
-																" "
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															id: "clubFilterToggleBtn",
-															className: "clubs-ref-filter-btn",
-															type: "button",
-															"aria-label": "Show open clubs only",
-															"aria-pressed": "false",
-															title: "Show open clubs only",
-															children: [
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-																	viewBox: "0 0 24 24",
-																	fill: "none",
-																	stroke: "currentColor",
-																	strokeWidth: "2",
-																	strokeLinecap: "round",
-																	strokeLinejoin: "round",
-																	"aria-hidden": "true",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 6h16M7 12h10m-7 6h4" })
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "clubs-ref-filter-dot",
-																	"aria-hidden": "true"
-																}),
-																" "
-															]
-														})
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "clubs-chips-scroller",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															className: "clubs-chips-arrow is-prev",
-															type: "button",
-															"data-chips-step": "-1",
-															"aria-label": "Scroll categories left",
-															hidden: true,
-															children: "‹"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															id: "categoryChips",
-															className: "category-chips clubs-ref-chips",
-															role: "group",
-															"aria-label": "Filter clubs by category"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															className: "clubs-chips-arrow is-next",
-															type: "button",
-															"data-chips-step": "1",
-															"aria-label": "Scroll categories right",
-															children: "›"
-														})
-													]
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											id: "clubGrid",
-											className: "club-grid clubs-ref-grid"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											id: "emptyClubsState",
-											className: "empty-state hidden",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-													className: "empty-state-icon",
-													viewBox: "0 0 24 24",
-													fill: "none",
-													stroke: "currentColor",
-													strokeWidth: "1.5",
-													strokeLinecap: "round",
-													strokeLinejoin: "round",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-															cx: "11",
-															cy: "11",
-															r: "8"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 21-4.3-4.3" }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 11h6" })
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "No matching clubs found" }),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Try another search." }),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													id: "clearFiltersBtn",
-													className: "secondary-btn",
-													type: "button",
-													children: "Clear filters"
-												})
-											]
-										})
-									]
-								})
-							]
-						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomeView, {}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 							id: "clubView",
@@ -24417,4244 +28884,19 @@ function Body$31() {
 							})
 						}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							id: "myFormsView",
-							className: "view",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "myFormsBackHomeBtn",
-									className: "secondary-btn dashboard-page-back",
-									type: "button",
-									children: "Back"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "admin-panel my-forms-panel",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "admin-header miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "miu-ref-hero-copy",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "admin-eyebrow",
-													children: "STUDENT PORTAL"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-													id: "studentDashboardWelcome",
-													className: "miu-ref-hero-title",
-													children: "Welcome back"
-												})]
-											})
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "student-dashboard-layout",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-													className: "student-dashboard-sidebar",
-													"aria-label": "Student dashboard navigation",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "student-sidebar-brand",
-															"aria-hidden": "true",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																src: MIU_LOGO,
-																alt: ""
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "MIU Activities" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Student account" })] })]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "student-sidebar-label",
-															children: "YOUR ACCOUNT"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-															className: "student-dashboard-nav",
-															"aria-label": "Dashboard sections",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	className: "student-dashboard-nav-item is-active",
-																	type: "button",
-																	"data-student-section": "profile",
-																	"aria-current": "page",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																		className: "student-nav-icon",
-																		viewBox: "0 0 24 24",
-																		fill: "none",
-																		stroke: "currentColor",
-																		strokeWidth: "1.8",
-																		"aria-hidden": "true",
-																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																			cx: "12",
-																			cy: "8",
-																			r: "3"
-																		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 21v-2a7 7 0 0 1 14 0v2" })]
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My profile" })]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	className: "student-dashboard-nav-item",
-																	type: "button",
-																	"data-student-section": "clubs",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																			className: "student-nav-icon",
-																			viewBox: "0 0 24 24",
-																			fill: "none",
-																			stroke: "currentColor",
-																			strokeWidth: "1.8",
-																			"aria-hidden": "true",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																					cx: "9",
-																					cy: "8",
-																					r: "3"
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1" }),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })
-																			]
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My clubs" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "student-nav-count",
-																			id: "studentSidebarClubCount",
-																			children: "—"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	className: "student-dashboard-nav-item",
-																	type: "button",
-																	"data-student-section": "applications",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																			className: "student-nav-icon",
-																			viewBox: "0 0 24 24",
-																			fill: "none",
-																			stroke: "currentColor",
-																			strokeWidth: "1.8",
-																			"aria-hidden": "true",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																				x: "5",
-																				y: "3",
-																				width: "14",
-																				height: "18",
-																				rx: "2"
-																			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 8h6M9 12h6M9 16h4" })]
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Applications" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "student-nav-count",
-																			id: "studentSidebarApplicationCount",
-																			children: "—"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	className: "student-dashboard-nav-item",
-																	type: "button",
-																	"data-student-section": "attendance",
-																	"data-task-entry": "",
-																	hidden: true,
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																			className: "student-nav-icon",
-																			viewBox: "0 0 24 24",
-																			fill: "none",
-																			stroke: "currentColor",
-																			strokeWidth: "1.8",
-																			"aria-hidden": "true",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																				cx: "12",
-																				cy: "12",
-																				r: "9"
-																			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Attendance" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "student-nav-count",
-																			id: "studentSidebarAttendanceCount",
-																			children: "—"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	className: "student-dashboard-nav-item",
-																	type: "button",
-																	"data-student-section": "my-attendance",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																			className: "student-nav-icon",
-																			viewBox: "0 0 24 24",
-																			fill: "none",
-																			stroke: "currentColor",
-																			strokeWidth: "1.8",
-																			"aria-hidden": "true",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																					x: "3",
-																					y: "3",
-																					width: "7",
-																					height: "7",
-																					rx: "1"
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																					x: "14",
-																					y: "3",
-																					width: "7",
-																					height: "7",
-																					rx: "1"
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																					x: "3",
-																					y: "14",
-																					width: "7",
-																					height: "7",
-																					rx: "1"
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" })
-																			]
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My events & QR" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "student-nav-count",
-																			id: "studentSidebarEventCount",
-																			children: "—"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	className: "student-dashboard-nav-item",
-																	type: "button",
-																	"data-open-support": "",
-																	"aria-haspopup": "dialog",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-																			className: "student-nav-icon",
-																			viewBox: "0 0 24 24",
-																			fill: "none",
-																			stroke: "currentColor",
-																			strokeWidth: "1.8",
-																			"aria-hidden": "true",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" })
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help & support" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "sidebar-unread-badge",
-																			"data-chat-badge": "student",
-																			hidden: true
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															className: "student-dashboard-explore",
-															href: "/clubs",
-															children: [
-																"Explore clubs",
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	"aria-hidden": "true",
-																	children: "→"
-																})
-															]
-														})
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "student-dashboard-main",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															className: "student-dashboard-section student-dashboard-overview",
-															"data-student-panel": "overview",
-															"aria-labelledby": "studentOverviewTitle",
-															hidden: true,
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "student-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																		id: "studentOverviewTitle",
-																		children: "Your activity"
-																	})
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "student-dashboard-shortcuts",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-																			className: "student-dashboard-shortcut",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																					className: "student-shortcut-icon",
-																					viewBox: "0 0 24 24",
-																					fill: "none",
-																					stroke: "currentColor",
-																					strokeWidth: "1.8",
-																					"aria-hidden": "true",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																							cx: "9",
-																							cy: "8",
-																							r: "3"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1" }),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })
-																					]
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																					className: "student-shortcut-label",
-																					children: "MY CLUBS"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "studentDashboardClubCount",
-																					children: "—"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "clubs",
-																					children: [
-																						"View my clubs",
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "→"
-																						})
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-																			className: "student-dashboard-shortcut",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																					className: "student-shortcut-icon",
-																					viewBox: "0 0 24 24",
-																					fill: "none",
-																					stroke: "currentColor",
-																					strokeWidth: "1.8",
-																					"aria-hidden": "true",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																						x: "5",
-																						y: "3",
-																						width: "14",
-																						height: "18",
-																						rx: "2"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 8h6M9 12h6M9 16h4" })]
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																					className: "student-shortcut-label",
-																					children: "CLUB APPLICATIONS"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "studentDashboardApplicationCount",
-																					children: "—"
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Applications you have submitted." }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "applications",
-																					children: [
-																						"View applications",
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "→"
-																						})
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-																			className: "student-dashboard-shortcut",
-																			"data-task-entry": "",
-																			hidden: true,
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																					className: "student-shortcut-icon",
-																					viewBox: "0 0 24 24",
-																					fill: "none",
-																					stroke: "currentColor",
-																					strokeWidth: "1.8",
-																					"aria-hidden": "true",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																						cx: "12",
-																						cy: "12",
-																						r: "9"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
-																				}),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																					className: "student-shortcut-label",
-																					children: "ATTENDANCE REQUESTS"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "studentDashboardAttendanceCount",
-																					children: "—"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "attendance",
-																					children: [
-																						"View requests",
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "→"
-																						})
-																					]
-																				})
-																			]
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	className: "student-clubs-preview",
-																	id: "studentClubsPreview",
-																	"aria-labelledby": "studentClubsPreviewTitle",
-																	hidden: true,
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-																			className: "miu-section-heading",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																					id: "studentClubsPreviewTitle",
-																					children: "My clubs"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "clubs",
-																					children: [
-																						"View all",
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "→"
-																						})
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "studentClubsPreviewList" })
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	className: "student-clubs-preview",
-																	id: "studentNextEvent",
-																	"aria-labelledby": "studentNextEventTitle",
-																	hidden: true,
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-																			className: "miu-section-heading",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																					id: "studentNextEventTitle",
-																					children: "Next club event"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																					href: "/pages/events.html",
-																					children: [
-																						"View all",
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "→"
-																						})
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			id: "studentNextEventButton",
-																			className: "miu-featured-card",
-																			type: "button",
-																			"aria-haspopup": "dialog"
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															className: "student-dashboard-section portal-profile",
-															"data-student-panel": "profile",
-															"aria-labelledby": "studentProfileTitle",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-																	className: "portal-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																		id: "studentProfileTitle",
-																		children: "My profile"
-																	}) })
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																	id: "studentProfileStatus",
-																	className: "admin-feedback",
-																	role: "status"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-																	id: "studentProfileSignIn",
-																	className: "primary-btn",
-																	href: "/pages/applicant-login.html?redirect=%2F%3FmyForms%3D1%26section%3Dprofile",
-																	hidden: true,
-																	children: "Sign in"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	id: "studentProfileDetails",
-																	hidden: true,
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "portal-profile-identity",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "portal-avatar",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							id: "studentProfileInitial",
-																							"aria-hidden": "true"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																							id: "studentProfilePhoto",
-																							alt: "",
-																							hidden: true
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																							id: "studentProfilePhotoButton",
-																							type: "button",
-																							"aria-label": "Change profile photo",
-																							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																								viewBox: "0 0 24 24",
-																								"aria-hidden": "true",
-																								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 7h4l2-3h6l2 3h4v13H3z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																									cx: "12",
-																									cy: "13",
-																									r: "3"
-																								})]
-																							})
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { id: "studentProfileName" }),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: "studentProfileMajor" }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																					id: "studentProfilePhotoStatus",
-																					className: "admin-feedback",
-																					role: "status"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "portal-profile-stats",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "clubs",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																						id: "studentProfileClubCount",
-																						children: "—"
-																					}), "My clubs"]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "my-attendance",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																						id: "studentProfileEventCount",
-																						children: "—"
-																					}), "Upcoming events"]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					disabled: true,
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																						id: "studentProfileCheckInCount",
-																						children: "—"
-																					}), "Verified check-ins"]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "portal-profile-actions",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					id: "studentProfileEditButton",
-																					type: "button",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-																							viewBox: "0 0 24 24",
-																							"aria-hidden": "true",
-																							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m14 5 5 5M4 20l5-1L21 7l-4-4L5 15z" })
-																						}),
-																						"Edit profile",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "›"
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "applications",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																							viewBox: "0 0 24 24",
-																							"aria-hidden": "true",
-																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																								x: "5",
-																								y: "3",
-																								width: "14",
-																								height: "18",
-																								rx: "2"
-																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 8h8m-8 4h8m-8 4h5" })]
-																						}),
-																						"My applications",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "›"
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "my-attendance",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																							viewBox: "0 0 24 24",
-																							"aria-hidden": "true",
-																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																								x: "4",
-																								y: "5",
-																								width: "16",
-																								height: "16",
-																								rx: "2"
-																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v5m8-5v5m-8 7 3 3 5-5" })]
-																						}),
-																						"My events & QR",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "›"
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-student-section": "clubs",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																							viewBox: "0 0 24 24",
-																							"aria-hidden": "true",
-																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																								cx: "9",
-																								cy: "7",
-																								r: "3"
-																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" })]
-																						}),
-																						"My clubs",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "›"
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																					type: "button",
-																					"data-open-support": "",
-																					"aria-haspopup": "dialog",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-																							viewBox: "0 0 24 24",
-																							"aria-hidden": "true",
-																							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" })
-																						}),
-																						"Help & support",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							className: "sidebar-unread-badge",
-																							"data-chat-badge": "student",
-																							hidden: true
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							"aria-hidden": "true",
-																							children: "›"
-																						})
-																					]
-																				})
-																			]
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
-																	id: "studentProfileEditor",
-																	className: "portal-profile-editor",
-																	"aria-labelledby": "studentProfileEditorTitle",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																			id: "studentProfileEditorTitle",
-																			children: "Edit profile"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																			id: "studentProfileForm",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "field-group",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																						htmlFor: "studentProfileNameInput",
-																						children: "Full name"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																						id: "studentProfileNameInput",
-																						name: "name",
-																						autoComplete: "name",
-																						maxLength: "160",
-																						required: true
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "field-group",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																						htmlFor: "studentProfileUniversityIdInput",
-																						children: "MIU ID"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																						id: "studentProfileUniversityIdInput",
-																						name: "universityId",
-																						maxLength: "12",
-																						placeholder: "e.g. 2024/06700",
-																						title: "MIU ID like 2024/06700 (entry year / 5-digit number)"
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "field-group",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																						htmlFor: "studentProfileMajorInput",
-																						children: "Faculty / Major"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																						id: "studentProfileMajorInput",
-																						name: "major",
-																						required: true,
-																						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																							value: "",
-																							children: "Choose your faculty"
-																						})
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "field-group",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																						htmlFor: "studentProfilePhoneInput",
-																						children: "Phone number"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																						id: "studentProfilePhoneInput",
-																						name: "phone",
-																						type: "tel",
-																						autoComplete: "tel",
-																						maxLength: "40"
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																					id: "studentProfileEditStatus",
-																					className: "admin-feedback",
-																					role: "status"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "portal-editor-actions",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																						id: "studentProfileCancelButton",
-																						className: "secondary-btn",
-																						type: "button",
-																						children: "Cancel"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																						className: "primary-btn",
-																						type: "submit",
-																						children: "Save changes"
-																					})]
-																				})
-																			]
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															className: "student-dashboard-section",
-															"data-student-panel": "clubs",
-															"aria-labelledby": "studentClubsTitle",
-															hidden: true,
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "student-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "admin-eyebrow",
-																		children: "YOUR MEMBERSHIPS"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																		id: "studentClubsTitle",
-																		children: "My clubs"
-																	})] })
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	id: "studentClubsList",
-																	className: "student-clubs-list",
-																	"aria-live": "polite",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																		className: "member-assignment-empty",
-																		children: "Loading your clubs…"
-																	})
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															className: "student-dashboard-section",
-															"data-student-panel": "applications",
-															"aria-labelledby": "studentApplicationsTitle",
-															hidden: true,
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "student-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "admin-eyebrow",
-																		children: "YOUR CLUB FORMS"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																		id: "studentApplicationsTitle",
-																		children: "Applications"
-																	})] })
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																	id: "myFormsFeedback",
-																	className: "admin-feedback",
-																	role: "status"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	id: "myFormsList",
-																	className: "my-forms-list"
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															className: "student-dashboard-section",
-															"data-student-panel": "my-attendance",
-															"aria-labelledby": "studentMyAttendanceTitle",
-															hidden: true,
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "student-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																		id: "studentMyAttendanceTitle",
-																		children: "My events & QR"
-																	}) })
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	id: "studentMyAttendanceList",
-																	className: "student-attendance-list",
-																	"aria-live": "polite",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																		className: "member-assignment-empty",
-																		children: "Loading your events…"
-																	})
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-															className: "student-dashboard-section",
-															"data-student-panel": "attendance",
-															"aria-labelledby": "memberAssignmentsTitle",
-															hidden: true,
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																className: "member-assignment-panel",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																		className: "member-assignment-heading",
-																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "admin-eyebrow",
-																			children: "CLUB MEMBERS"
-																		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																			id: "memberAssignmentsTitle",
-																			children: "Event attendance assignments"
-																		})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			id: "refreshMemberAssignmentsBtn",
-																			className: "secondary-btn",
-																			type: "button",
-																			children: "Refresh"
-																		})]
-																	}),
-																	" ",
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																		id: "memberAssignmentsList",
-																		className: "member-assignment-list",
-																		"aria-live": "polite",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																			className: "member-assignment-empty",
-																			children: "Sign in to load your member assignments."
-																		})
-																	})
-																]
-															})
-														})
-													]
-												})
-											]
-										})
-									]
-								})
-							]
-						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MyFormsView, {}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							id: "applicationView",
-							className: "view",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "app-form-card",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "applicationBackHomeBtn",
-										className: "club-detail-close application-exit",
-										type: "button",
-										"aria-label": "Close application and return to the previous page",
-										title: "Close",
-										children: "×"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "application-club-heading",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "application-club-logo-frame",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-													id: "applicationClubLogo",
-													className: "application-club-logo",
-													alt: "Club logo"
-												})
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "application-club-heading-copy",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "form-topline",
-														children: "CLUB APPLICATION"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-														id: "applicationTitle",
-														children: "Join a club"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														id: "applicationFormIntro",
-														className: "application-form-intro"
-													})
-												]
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-										id: "applicationForm",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "application-section-title",
-												children: "Your details"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationFirstName",
-														children: "First name"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "applicationFirstName",
-														type: "text",
-														name: "firstName",
-														placeholder: "Enter first name",
-														autoComplete: "given-name",
-														required: true
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationLastName",
-														children: "Last name"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "applicationLastName",
-														type: "text",
-														name: "lastName",
-														placeholder: "Enter last name",
-														autoComplete: "family-name",
-														required: true
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationUniversityId",
-														children: "University ID"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "applicationUniversityId",
-														type: "text",
-														name: "universityId",
-														placeholder: "e.g. 2024/06700",
-														maxLength: "12",
-														title: "MIU ID like 2024/06700 (entry year / 5-digit number)",
-														required: true
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationMajor",
-														children: "Faculty"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-														id: "applicationMajor",
-														name: "major",
-														autoComplete: "organization-title",
-														required: true,
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "",
-															children: "Choose your faculty"
-														})
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationEmail",
-														children: "University email"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "applicationEmail",
-														type: "email",
-														name: "email",
-														placeholder: "example@miuegypt.edu.eg",
-														autoComplete: "email",
-														required: true
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationPhone",
-														children: "Phone number"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "applicationPhone",
-														type: "tel",
-														name: "phone",
-														placeholder: "012XXXXXXXXX",
-														autoComplete: "tel",
-														required: true
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "application-section-title",
-												children: "Photo & committee"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group applicant-photo-field",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-														htmlFor: "applicantPhotoInput",
-														children: [
-															"Your photo",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "required-mark",
-																children: "Required"
-															})
-														]
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "applicant-photo-control",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																id: "applicantPhotoInput",
-																name: "applicantPhoto",
-																type: "file",
-																accept: "image/png,image/jpeg,image/webp",
-																required: true
-															}),
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																className: "applicant-photo-preview-frame",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhotoPreview, {})
-															})
-														]
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "PNG, JPG, or WebP. Maximum size: 10 MB." })
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationCommitteeInput",
-														children: "Committee"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-														id: "applicationCommitteeInput",
-														name: "committee",
-														required: true,
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "",
-															children: "Choose a committee"
-														})
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												id: "applicationSlotGroup",
-												hidden: true,
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationSlot",
-														children: "Interview time"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-														id: "applicationSlot",
-														name: "interviewSlotId",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "",
-															children: "Choose an interview time"
-														})
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														id: "applicationSlotPicker",
-														className: "slot-picker"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-														id: "applicationSlotHint",
-														className: "application-slot-hint",
-														children: "Available interview times."
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "application-section-title",
-												children: "About you"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationMotivation",
-														children: "Why do you want to join this?"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-														id: "applicationMotivation",
-														name: "motivation",
-														rows: "4",
-														placeholder: "Write your motivation here…"
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationNotes",
-														children: "Notes"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-														id: "applicationNotes",
-														name: "notes",
-														rows: "3",
-														placeholder: "Optional notes"
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												id: "applicationCustomFields",
-												className: "application-custom-fields"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												className: "submit-btn",
-												type: "submit",
-												children: "Submit application"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												id: "applicationFeedback",
-												className: "application-feedback",
-												"aria-live": "polite"
-											})
-										]
-									})
-								]
-							})
-						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicationView, {}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							id: "headDashboardView",
-							className: "view",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "backHomeBtn",
-									className: "secondary-btn club-dashboard-back",
-									type: "button",
-									children: "Back"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "committee-card",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "committee-top",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "staff-banner-line",
-													"aria-hidden": "true"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "club-dashboard-identity",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-															id: "clubDashboardLogo",
-															className: "club-dashboard-logo",
-															alt: "Club logo"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																id: "clubDashboardRoleLabel",
-																className: "committee-label",
-																children: "CLUB APPLICATIONS"
-															}),
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																id: "clubDashboardName",
-																children: "Club dashboard"
-															}),
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-																className: "club-dashboard-facts",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	id: "clubDashboardStatus",
-																	className: "club-dashboard-status"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "clubDashboardMembers" })]
-															})
-														] })
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "top-actions",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-														id: "openContentStudioBtn",
-														className: "secondary-btn",
-														href: "/pages/club-content.html",
-														children: "Open Content Studio"
-													})
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "approvalCheckpointPanel",
-											className: "approval-checkpoints hidden",
-											"aria-label": "Application workflow checkpoints",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													id: "approvalCheckpointTrack",
-													className: "approval-checkpoint-track",
-													"aria-live": "polite"
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "approval-checkpoint-more-row",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															id: "approvalCheckpointMoreBtn",
-															className: "secondary-btn approval-checkpoint-more hidden",
-															type: "button",
-															children: "More"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															id: "approvalCheckpointStatus",
-															className: "approval-checkpoint-status is-live",
-															children: "Loading timeline…"
-														})
-													]
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
-											id: "approvalCheckpointMoreDialog",
-											className: "approval-checkpoint-more-dialog",
-											"aria-labelledby": "approvalCheckpointMoreTitle",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "approval-checkpoint-more-inner",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-														className: "approval-checkpoint-more-header",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "admin-eyebrow",
-																children: "WORKFLOW TRACKING"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																id: "approvalCheckpointMoreTitle",
-																children: "All requests"
-															})] }),
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																id: "closeApprovalCheckpointMoreBtn",
-																className: "calendar-close-btn",
-																type: "button",
-																"aria-label": "Close requests",
-																children: "×"
-															})
-														]
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														id: "approvalCheckpointMoreList",
-														className: "approval-checkpoint-more-list"
-													})
-												]
-											})
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											id: "presidentDashboardLayout",
-											className: "president-dashboard-layout",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-													id: "presidentSidebar",
-													className: "president-sidebar hidden",
-													"data-unread-scope": "club-president",
-													"aria-label": "Club dashboard sections",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "president-sidebar-brand",
-															"aria-hidden": "true",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																id: "presidentSidebarLogo",
-																alt: ""
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																id: "presidentSidebarName",
-																children: "Club"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-																id: "presidentSidebarRole",
-																children: "Club Dashboard"
-															})] })]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "president-sidebar-title",
-															children: "Club dashboard"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#presidentOverviewPanel",
-															"data-dashboard-section": "presidentOverviewPanel",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m3 10 9-7 9 7" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 9v11h14V9" })]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Overview"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "president-sidebar-group-title",
-															children: "Club"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#presidentClubStatusPanel",
-															"data-dashboard-section": "presidentClubStatusPanel",
-															"data-president-only": "",
-															"data-permission": "recruitment",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																	cx: "12",
-																	cy: "12",
-																	r: "9"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m8 12 3 3 5-6" })]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Club status"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#presidentHeadManager",
-															"data-dashboard-section": "presidentHeadManager",
-															"data-unread-section": "committeeHeads",
-															"data-president-only": "",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																	className: "sidebar-icon",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																			cx: "9",
-																			cy: "8",
-																			r: "3"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })
-																	]
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-label",
-																	children: "Committee heads"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-unread-badge",
-																	"data-unread-badge": "committeeHeads",
-																	hidden: true
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															id: "openMemberManagerBtn",
-															className: "president-sidebar-action hidden",
-															"data-unread-section": "clubMembers",
-															type: "button",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																	className: "sidebar-icon",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																		cx: "12",
-																		cy: "7",
-																		r: "3.5"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 21v-1a7 7 0 0 1 14 0v1" })]
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-label",
-																	children: "Club members"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-unread-badge",
-																	"data-unread-badge": "clubMembers",
-																	hidden: true
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															className: "president-sidebar-action",
-															"data-president-only": "",
-															"data-open-chats": "",
-															type: "button",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																	className: "sidebar-icon",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-label",
-																	children: "Messages"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-unread-badge",
-																	"data-chat-badge": "club",
-																	hidden: true
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "president-sidebar-group-title",
-															children: "Recruitment"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#presidentFormManager",
-															"data-dashboard-section": "presidentFormManager",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																	x: "5",
-																	y: "3",
-																	width: "14",
-																	height: "18",
-																	rx: "2"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 8h6M9 12h6M9 16h4" })]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Application form"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#interviewFormManager",
-															"data-dashboard-section": "interviewFormManager",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																className: "sidebar-icon",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Interview questions"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#presidentApplicantsPanel",
-															"data-dashboard-section": "presidentApplicantsPanel",
-															"data-unread-section": "applicants",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																	className: "sidebar-icon",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1" }),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																			cx: "9",
-																			cy: "8",
-																			r: "4"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m17 11 2 2 4-4" })
-																	]
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-label",
-																	children: "Applicants"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-unread-badge",
-																	"data-unread-badge": "applicants",
-																	hidden: true
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "president-sidebar-group-title",
-															children: "Events"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															id: "openAttendanceManagerBtn",
-															className: "president-sidebar-action hidden",
-															"data-unread-section": "eventAttendance",
-															type: "button",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																	className: "sidebar-icon",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																			x: "3",
-																			y: "3",
-																			width: "7",
-																			height: "7",
-																			rx: "1"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																			x: "14",
-																			y: "3",
-																			width: "7",
-																			height: "7",
-																			rx: "1"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																			x: "3",
-																			y: "14",
-																			width: "7",
-																			height: "7",
-																			rx: "1"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" })
-																	]
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-label",
-																	children: "Event attendance"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "sidebar-unread-badge",
-																	"data-unread-badge": "eventAttendance",
-																	hidden: true
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#clubRegistrationsPanel",
-															"data-dashboard-section": "clubRegistrationsPanel",
-															"data-club-owner-only": "",
-															"data-permission": "events",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 5h6M9 3h6v4H9z" }),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																		x: "5",
-																		y: "5",
-																		width: "14",
-																		height: "16",
-																		rx: "2"
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m9 14 2 2 4-4" })
-																]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Event registrations"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "/pages/report-downloads.html?type=attendance",
-															className: "president-sidebar-action",
-															"data-president-only": "",
-															"data-permission": "attendance",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 3v6h6M8 13h8M8 17h8" })]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Attendance sheets"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "/pages/report-downloads.html?type=attendance&audience=all_students",
-															className: "president-sidebar-action",
-															"data-president-only": "",
-															"data-permission": "attendance",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																	cx: "12",
-																	cy: "12",
-																	r: "9"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" })]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Open event attendance"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "/pages/post-event-reports.html",
-															"data-president-only": "",
-															"data-content-manager": "",
-															"data-permission": "events",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																		x: "3",
-																		y: "5",
-																		width: "18",
-																		height: "14",
-																		rx: "2"
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																		cx: "9",
-																		cy: "11",
-																		r: "2"
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 17-5-5-8 7" })
-																]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Post-event reports"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "/pages/report-downloads.html?type=reports",
-															"data-president-only": "",
-															"data-permission": "events",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																className: "sidebar-icon",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 20V10M10 20V4M16 20v-7M22 20H2" })
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Event reports"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "president-sidebar-group-title",
-															children: "Requests"
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															id: "openClubRequestHistoryBtn",
-															className: "president-sidebar-action hidden",
-															"data-president-only": "",
-															type: "button",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																className: "sidebar-icon",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" })
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "All requests"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															id: "openEntryPermitDialogBtn",
-															className: "president-sidebar-action hidden",
-															type: "button",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																className: "sidebar-icon",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" })
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "Entry permits"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-															href: "#speakerRequestDashboardPanel",
-															"data-dashboard-section": "speakerRequestDashboardPanel",
-															"data-speaker-manager-only": "",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																className: "sidebar-icon",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																	x: "9",
-																	y: "2",
-																	width: "6",
-																	height: "12",
-																	rx: "3"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" })]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sidebar-label",
-																children: "External speaker requests"
-															})]
-														}),
-														" "
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "president-dashboard-main",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															id: "presidentClubStatusPanel",
-															className: "president-club-status-panel hidden",
-															"aria-labelledby": "presidentClubStatusTitle",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "president-club-status-copy",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "admin-eyebrow",
-																			children: "CLUB AVAILABILITY"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																			id: "presidentClubStatusTitle",
-																			children: "Manage club status"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Controls student applications." })
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																	id: "presidentClubStatusForm",
-																	className: "president-club-status-form",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-																			htmlFor: "presidentClubStatusSelect",
-																			children: ["Club status", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																				id: "presidentClubStatusSelect",
-																				required: true,
-																				children: [
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "open",
-																						children: "Open"
-																					}),
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "opening-soon",
-																						children: "Opening soon"
-																					}),
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "full",
-																						children: "Full"
-																					}),
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "closed",
-																						children: "Closed"
-																					})
-																				]
-																			})]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			className: "primary-btn",
-																			type: "submit",
-																			children: "Save status"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																			id: "presidentClubStatusFeedback",
-																			role: "status",
-																			"aria-live": "polite"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	id: "presidentInterviewSlots",
-																	className: "president-interview-slots",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "president-club-status-copy",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "admin-eyebrow",
-																				children: "INTERVIEWS"
-																			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview times" })]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																			id: "interviewSlotForm",
-																			className: "interview-slot-form",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Day", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																					type: "date",
-																					name: "date",
-																					required: true
-																				})] }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["From", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																					type: "time",
-																					name: "start",
-																					required: true
-																				})] }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["To", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																					type: "time",
-																					name: "end",
-																					required: true
-																				})] }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Seats", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																					type: "number",
-																					name: "capacity",
-																					min: "1",
-																					max: "500",
-																					defaultValue: "5",
-																					required: true
-																				})] }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-																					className: "interview-slot-interval",
-																					children: ["Slot length", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																						name: "interval",
-																						defaultValue: "0",
-																						children: [
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "0",
-																								children: "One slot (whole range)"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "5",
-																								children: "Every 5 min"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "10",
-																								children: "Every 10 min"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "15",
-																								children: "Every 15 min"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "20",
-																								children: "Every 20 min"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "30",
-																								children: "Every 30 min"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "45",
-																								children: "Every 45 min"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																								value: "60",
-																								children: "Every 60 min"
-																							})
-																						]
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-																					className: "interview-slot-place",
-																					children: ["Place (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																						name: "location",
-																						maxLength: "120",
-																						placeholder: "e.g. Building B, Room 204"
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					className: "primary-btn",
-																					type: "submit",
-																					children: "Add time"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																			id: "interviewSlotFeedback",
-																			role: "status",
-																			"aria-live": "polite"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-																			id: "interviewSlotList",
-																			className: "interview-slot-list",
-																			"aria-label": "Interview times"
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															id: "presidentHeadManager",
-															className: "committee-head-manager hidden",
-															"data-team-tab": "heads",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "admin-section-heading",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "admin-eyebrow",
-																				children: "TEAM"
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Committee heads" })
-																		] }),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			id: "committeeHeadCount",
-																			className: "admin-club-count",
-																			children: "0 committees"
-																		})
-																	]
-																}),
-																" ",
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-																	className: "team-tabs",
-																	"aria-label": "Team management sections",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																			type: "button",
-																			"data-team-tab-btn": "heads",
-																			"aria-current": "page",
-																			children: ["Committee heads ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				id: "teamHeadsTabCount",
-																				className: "team-tab-count",
-																				hidden: true
-																			})]
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																			type: "button",
-																			"data-team-tab-btn": "committees",
-																			children: ["Committees ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				id: "teamCommitteesTabCount",
-																				className: "team-tab-count",
-																				hidden: true
-																			})]
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																			type: "button",
-																			"data-team-tab-btn": "vps",
-																			children: ["Vice presidents ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				id: "teamVpsTabCount",
-																				className: "team-tab-count",
-																				hidden: true
-																			})]
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	className: "committee-availability-settings",
-																	"data-team-panel": "committees",
-																	"aria-labelledby": "committeeAvailabilityHeading",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			className: "admin-section-heading",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-																				id: "committeeAvailabilityHeading",
-																				children: "Committees"
-																			}), " "] })
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																			id: "createCommitteeForm",
-																			className: "committee-head-form",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "field-group",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																							htmlFor: "newCommitteeName",
-																							children: "New committee"
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																							id: "newCommitteeName",
-																							name: "committee",
-																							maxLength: "100",
-																							placeholder: "e.g. Logistics",
-																							autoComplete: "off",
-																							required: true
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					className: "primary-btn",
-																					type: "submit",
-																					children: "Add committee"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			id: "presidentCommitteeAvailability",
-																			className: "committee-head-list"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "president-form-actions",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					id: "saveCommitteeAvailabilityBtn",
-																					className: "primary-btn",
-																					type: "button",
-																					children: "Save availability"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																					id: "committeeAvailabilityFeedback",
-																					className: "admin-feedback",
-																					"aria-live": "polite"
-																				})
-																			]
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "team-heads-panel",
-																	"data-team-panel": "heads",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
-																			id: "addHeadDetails",
-																			className: "team-add-drawer",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "+ Add committee head" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																				id: "createCommitteeHeadForm",
-																				className: "committee-head-form",
-																				children: [
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																						className: "field-group",
-																						children: [
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																								htmlFor: "committeeHeadName",
-																								children: "Committee"
-																							}),
-																							" ",
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																								id: "committeeHeadName",
-																								name: "committee",
-																								required: true,
-																								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "",
-																									children: "Choose a committee"
-																								})
-																							})
-																						]
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																						className: "field-group",
-																						children: [
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																								htmlFor: "committeeHeadTitle",
-																								children: "Role"
-																							}),
-																							" ",
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																								id: "committeeHeadTitle",
-																								name: "title",
-																								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "head",
-																									children: "Head"
-																								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "co_head",
-																									children: "Co-Head"
-																								})]
-																							})
-																						]
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																						className: "field-group",
-																						children: [
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																								htmlFor: "committeeHeadEmail",
-																								children: "Head MIU Google email"
-																							}),
-																							" ",
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																								id: "committeeHeadEmail",
-																								name: "email",
-																								type: "email",
-																								placeholder: "name@miuegypt.edu.eg",
-																								maxLength: "254",
-																								pattern: "[a-zA-Z0-9._%+\\-]+@miuegypt[.]edu[.]eg",
-																								autoComplete: "off",
-																								autoCapitalize: "none",
-																								spellCheck: "false",
-																								required: true
-																							}),
-																							" ",
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Signs in with MIU Google." })
-																						]
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																						className: "primary-btn",
-																						type: "submit",
-																						children: "Add committee head"
-																					})
-																				]
-																			})]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																			id: "committeeHeadFeedback",
-																			className: "admin-feedback",
-																			"aria-live": "polite"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			id: "committeeHeadList",
-																			className: "committee-head-list"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	id: "vicePresidentManager",
-																	className: "hidden",
-																	"data-team-panel": "vps",
-																	"aria-labelledby": "vicePresidentHeading",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			className: "admin-section-heading",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-																					id: "vicePresidentHeading",
-																					children: "Vice presidents"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Full club dashboard access." })
-																			] })
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																			id: "createVicePresidentForm",
-																			className: "committee-head-form",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "field-group",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																							htmlFor: "vicePresidentEmail",
-																							children: "Vice president MIU Google email"
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																							id: "vicePresidentEmail",
-																							name: "email",
-																							type: "email",
-																							placeholder: "name@miuegypt.edu.eg",
-																							maxLength: "254",
-																							pattern: "[a-zA-Z0-9._%+\\-]+@miuegypt[.]edu[.]eg",
-																							autoComplete: "off",
-																							autoCapitalize: "none",
-																							spellCheck: "false",
-																							required: true
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Signs in with MIU Google." })
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					className: "primary-btn",
-																					type: "submit",
-																					children: "Add vice president"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																			id: "vicePresidentFeedback",
-																			className: "admin-feedback",
-																			"aria-live": "polite"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			id: "vicePresidentList",
-																			className: "committee-head-list"
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															id: "presidentFormManager",
-															className: "committee-head-manager president-form-manager hidden",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "admin-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "admin-eyebrow",
-																			children: "PUBLIC APPLICATION FORM"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Application form" })
-																	] })
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "field-group",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																		htmlFor: "applicationQuestionScope",
-																		children: "Questions for"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																		id: "applicationQuestionScope",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																			value: "",
-																			children: "Whole club"
-																		})
-																	})]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																	id: "presidentFormEditor",
-																	className: "president-form-editor",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "field-group",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																					htmlFor: "presidentApplicationIntro",
-																					children: "Form introduction"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-																					id: "presidentApplicationIntro",
-																					rows: "3",
-																					maxLength: "500",
-																					placeholder: "Short intro shown to applicants (optional)"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			className: "qb-heading",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Extra questions" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																				className: "admin-form-hint",
-																				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																					id: "presidentQuestionCount",
-																					children: "0 of 12 questions"
-																				})
-																			})] })
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			id: "presidentApplicationFieldList",
-																			className: "qb-list"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "qb-add-row",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					id: "addPresidentApplicationFieldBtn",
-																					className: "secondary-btn qb-add-btn",
-																					type: "button",
-																					children: "+ Add question"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-																					className: "qb-template-picker",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																							className: "visually-hidden",
-																							children: "Add a ready question"
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																							id: "presidentQuestionTemplate",
-																							children: [
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "",
-																									children: "Add a ready question…"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "0",
-																									children: "Which year are you in?"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "1",
-																									children: "How many hours per week can you give?"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "2",
-																									children: "Member of a student club before?"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "3",
-																									children: "Experience related to this committee"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "4",
-																									children: "Skills you would bring"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "5",
-																									children: "LinkedIn or portfolio link"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "6",
-																									children: "How did you hear about us?"
-																								})
-																							]
-																						}),
-																						" "
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "president-form-actions",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					id: "reloadApplicationQuestionsBtn",
-																					className: "secondary-btn",
-																					type: "button",
-																					children: "Reload"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																					id: "savePresidentApplicationFormBtn",
-																					className: "primary-btn",
-																					type: "submit",
-																					children: "Save form"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																					id: "presidentFormUnsaved",
-																					className: "qb-unsaved",
-																					hidden: true,
-																					children: "Unsaved changes"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																					id: "presidentFormFeedback",
-																					className: "admin-feedback",
-																					"aria-live": "polite"
-																				})
-																			]
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															id: "interviewFormManager",
-															className: "committee-head-manager interview-form-panel hidden",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "admin-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "admin-eyebrow",
-																			children: "INTERVIEW EVALUATION"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																			id: "interviewFormHeading",
-																			children: "Manage interview questions"
-																		})
-																	] })
-																}),
-																" ",
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "field-group",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-																		htmlFor: "interviewQuestionScope",
-																		children: "Questions for"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																		id: "interviewQuestionScope",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																			value: "",
-																			children: "Club interviews"
-																		})
-																	})]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	id: "interviewSectionList",
-																	className: "qb-list"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "qb-add-row",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			id: "addInterviewSectionBtn",
-																			className: "secondary-btn qb-add-btn",
-																			type: "button",
-																			children: "+ Add section"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			id: "useInterviewTemplateBtn",
-																			className: "secondary-btn",
-																			type: "button",
-																			children: "Use the standard template"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "president-form-actions",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			id: "reloadInterviewQuestionsBtn",
-																			className: "secondary-btn",
-																			type: "button",
-																			children: "Reload"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			id: "saveInterviewFormBtn",
-																			className: "primary-btn",
-																			type: "button",
-																			children: "Save form"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			id: "interviewFormUnsaved",
-																			className: "qb-unsaved",
-																			hidden: true,
-																			children: "Unsaved changes"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																			id: "interviewFormFeedback",
-																			className: "admin-feedback",
-																			"aria-live": "polite"
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															id: "speakerRequestDashboardPanel",
-															className: "committee-head-manager speaker-dashboard-panel hidden",
-															"aria-labelledby": "clubSpeakerRequestTitle",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "admin-section-heading",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "admin-eyebrow",
-																		children: "SPEAKERS"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																		id: "clubSpeakerRequestTitle",
-																		children: "External speaker request"
-																	})] })
-																}),
-																" ",
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																	id: "speakerPageMessage",
-																	className: "speaker-message",
-																	role: "status",
-																	"aria-live": "polite",
-																	children: "Loading your account…"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	id: "speakerContent",
-																	className: "speaker-dashboard-content",
-																	hidden: true,
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerLinkPanel, {
-																			id: "speakerInviteDashboardPanel",
-																			titleId: "clubSpeakerInviteTitle",
-																			"data-president-only": "",
-																			"data-permission": "speakers",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																				className: "speaker-panel",
-																				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					id: "speakerInvitePanel",
-																					hidden: true,
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																							className: "speaker-help",
-																							children: "Share it with the speaker."
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																							id: "generateSpeakerInvite",
-																							className: "primary-btn",
-																							type: "button",
-																							children: "Generate speaker form link"
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							id: "speakerInviteResult",
-																							className: "speaker-invite-result",
-																							hidden: true,
-																							children: [
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																									id: "speakerInviteUrl",
-																									type: "url",
-																									readOnly: true
-																								})] }),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																									className: "speaker-form-actions",
-																									children: [
-																										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																											id: "copySpeakerInvite",
-																											className: "secondary-btn",
-																											type: "button",
-																											children: "Copy link"
-																										}),
-																										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																											id: "downloadSpeakerInviteQr",
-																											className: "secondary-btn",
-																											type: "button",
-																											children: "Download QR"
-																										}),
-																										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																											id: "revokeSpeakerInvite",
-																											className: "secondary-btn",
-																											type: "button",
-																											children: "Revoke and generate another"
-																										})
-																									]
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																									id: "speakerInviteQr",
-																									className: "speaker-invite-qr",
-																									"aria-label": "QR code for speaker form link"
-																								}),
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																									id: "speakerInviteExpiry",
-																									className: "speaker-help"
-																								})
-																							]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																							id: "speakerInviteMessage",
-																							className: "speaker-message",
-																							role: "status",
-																							"aria-live": "polite"
-																						})
-																					]
-																				})
-																			})
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																			className: "speaker-panel",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																					id: "speakerFormTitle",
-																					children: "Propose a speaker"
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-																					className: "speaker-signed-in",
-																					children: [
-																						"Submitting as",
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "speakerIdentity" })
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-																					id: "speakerRequestForm",
-																					"data-account-mode": "club",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-																							id: "speakerClubField",
-																							children: ["Hosting club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																								name: "clubId",
-																								id: "speakerClub",
-																								required: true,
-																								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																									value: "",
-																									children: "Choose a club"
-																								})
-																							})]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Speaker name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																							name: "speakerName",
-																							minLength: "2",
-																							maxLength: "160",
-																							autoComplete: "name",
-																							required: true
-																						})] }),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Current position & company", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																							name: "jobTitleCompany",
-																							minLength: "2",
-																							maxLength: "300",
-																							autoComplete: "organization-title",
-																							required: true
-																						})] }),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-																							"LinkedIn profile",
-																							" ",
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																								className: "speaker-optional",
-																								children: "(optional)"
-																							}),
-																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																								name: "linkedinProfile",
-																								type: "url",
-																								maxLength: "500",
-																								autoComplete: "url",
-																								placeholder: "https://www.linkedin.com/in/..."
-																							})
-																						] }),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Proposed talk topic", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																							name: "proposedTopic",
-																							minLength: "3",
-																							maxLength: "300",
-																							required: true
-																						})] }),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Why did we choose this speaker?", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-																							name: "speakerSelectionReason",
-																							minLength: "3",
-																							maxLength: "2000",
-																							rows: "3",
-																							required: true,
-																							placeholder: "Explain how the speaker's experience fits this event"
-																						})] }),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Expected benefit to students", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-																							name: "expectedStudentBenefit",
-																							minLength: "3",
-																							maxLength: "2000",
-																							rows: "3",
-																							required: true,
-																							placeholder: "Describe what students will learn or gain"
-																						})] }),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-																							className: "speaker-field-wide",
-																							children: [
-																								"CV or supporting documents",
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																									className: "speaker-optional",
-																									children: "(optional; PDF, Word or PowerPoint; 5 files, 5 MB each)"
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																									id: "speakerFiles",
-																									name: "speakerFiles",
-																									type: "file",
-																									accept: ".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation",
-																									multiple: true
-																								})
-																							]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																							id: "speakerFormMessage",
-																							className: "speaker-message",
-																							role: "status",
-																							"aria-live": "polite"
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							className: "speaker-form-actions",
-																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																								id: "speakerSubmit",
-																								className: "primary-btn",
-																								type: "submit",
-																								children: "Submit request"
-																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																								id: "speakerCancelEdit",
-																								className: "secondary-btn",
-																								type: "button",
-																								hidden: true,
-																								children: "Cancel changes"
-																							})]
-																						})
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																			className: "speaker-panel",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-																				id: "speakerRequestsHeading",
-																				children: "Your requests"
-																			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																				id: "speakerRequestsList",
-																				className: "speaker-request-list",
-																				"aria-live": "polite"
-																			})]
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															id: "presidentOverviewPanel",
-															className: "president-dashboard-section",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "admin-section-heading president-overview-heading",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "admin-eyebrow",
-																				children: "CLUB DASHBOARD"
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Overview" })
-																		] }),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																			id: "toggleInterviewFormBtn",
-																			className: "secondary-btn interview-form-toggle",
-																			type: "button",
-																			"aria-expanded": "false",
-																			"aria-controls": "interviewFormManager",
-																			children: [
-																				" ",
-																				"Manage interview questions",
-																				" "
-																			]
-																		})
-																	]
-																}),
-																" ",
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-																	className: "president-quick-actions",
-																	"aria-label": "Quick actions",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																		className: "president-quick-grid",
-																		children: [
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																				className: "president-quick-card",
-																				href: "/pages/event-form.html",
-																				"data-president-only": "",
-																				"data-content-manager": "",
-																				"data-permission": "events",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																						x: "3",
-																						y: "4",
-																						width: "18",
-																						height: "17",
-																						rx: "2"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4" })]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Create an event" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send a new event for approval" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																				className: "president-quick-card",
-																				href: "/pages/club-content.html",
-																				"data-assigned-content-only": "",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 20h9" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" })]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Content Studio" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Posts, sponsors, booths" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																				className: "president-quick-card",
-																				type: "button",
-																				"data-quick-section": "presidentApplicantsPanel",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1" }),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																							cx: "9",
-																							cy: "8",
-																							r: "4"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m17 11 2 2 4-4" })
-																					]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Review applicants" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accept or reject new applications" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																				className: "president-quick-card",
-																				href: "/pages/post-event-reports.html",
-																				"data-president-only": "",
-																				"data-content-manager": "",
-																				"data-permission": "events",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																							x: "3",
-																							y: "5",
-																							width: "18",
-																							height: "14",
-																							rx: "2"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																							cx: "9",
-																							cy: "11",
-																							r: "2"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 17-5-5-8 7" })
-																					]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Post-event reports" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Report on events that have ended" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																				className: "president-quick-card",
-																				href: "/pages/report-downloads.html?type=reports",
-																				"data-president-only": "",
-																				"data-permission": "events",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 20V10M10 20V4M16 20v-7M22 20H2" })
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Event reports" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Semester reports and Excel" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-																				className: "president-quick-card",
-																				href: "/pages/year-plan.html",
-																				"data-president-only": "",
-																				"data-permission": "events",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 6h11M9 12h11M9 18h11" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m3 6 1.2 1.2L6.5 5M3 12l1.2 1.2 2.3-2.2M3 18l1.2 1.2 2.3-2.2" })]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Year plan" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Your club's events of the year" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																				className: "president-quick-card",
-																				type: "button",
-																				"data-president-only": "",
-																				"data-club-qr-open": "",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																							x: "3",
-																							y: "3",
-																							width: "7",
-																							height: "7",
-																							rx: "1"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																							x: "14",
-																							y: "3",
-																							width: "7",
-																							height: "7",
-																							rx: "1"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																							x: "3",
-																							y: "14",
-																							width: "7",
-																							height: "7",
-																							rx: "1"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" })
-																					]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club QR code" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "QR for applying" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																				className: "president-quick-card",
-																				type: "button",
-																				"data-president-only": "",
-																				"data-permission": "events media",
-																				"data-collab-dialog-open": "",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																							cx: "9",
-																							cy: "7",
-																							r: "4"
-																						}),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }),
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 3.13a4 4 0 0 1 0 7.75" })
-																					]
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Collaborations" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accept or decline club invitations" })]
-																				})]
-																			}),
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																				className: "president-quick-card",
-																				type: "button",
-																				"data-president-only": "",
-																				"data-open-chats": "",
-																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
-																					className: "president-quick-icon",
-																					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
-																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																					className: "president-quick-text",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: ["Messages ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {
-																						className: "sidebar-unread-badge",
-																						"data-chat-badge": "club",
-																						hidden: true
-																					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Contact the MIU offices" })]
-																				})]
-																			})
-																		]
-																	})
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "stats-row",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "stat-box",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total applicants" }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "statTotal",
-																					children: "0"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "stat-box",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accepted" }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "statAccepted",
-																					children: "0"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "stat-box",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rejected" }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "statRejected",
-																					children: "0"
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "stat-box stat-box-actionable",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Needs review" }),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																					id: "statNeedsReview",
-																					children: "0"
-																				})
-																			]
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	id: "headInterviewOverview",
-																	className: "head-interview-overview",
-																	"aria-label": "Interview overview",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																			className: "head-card head-recruitment",
-																			"aria-labelledby": "headRecruitmentTitle",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-																					className: "head-card-heading",
-																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																						id: "headRecruitmentTitle",
-																						children: "Recruitment overview"
-																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																						className: "head-cycle-pill",
-																						children: "This cycle"
-																					})]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "head-recruitment-stats",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							className: "is-total",
-																							children: [
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																									viewBox: "0 0 24 24",
-																									"aria-hidden": "true",
-																									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																										cx: "9",
-																										cy: "8",
-																										r: "3"
-																									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" })]
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																									id: "headStatTotal",
-																									children: "0"
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total applicants" })
-																							]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							className: "is-accepted",
-																							children: [
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																									viewBox: "0 0 24 24",
-																									"aria-hidden": "true",
-																									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																										cx: "12",
-																										cy: "12",
-																										r: "9"
-																									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m8 12 3 3 5-6" })]
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																									id: "headStatAccepted",
-																									children: "0"
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accepted" })
-																							]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							className: "is-interviewed",
-																							children: [
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																									viewBox: "0 0 24 24",
-																									"aria-hidden": "true",
-																									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																										x: "3",
-																										y: "4",
-																										width: "18",
-																										height: "17",
-																										rx: "2"
-																									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" })]
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																									id: "headStatInterviewed",
-																									children: "0"
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Interviewed" })
-																							]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							className: "is-pending",
-																							children: [
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																									viewBox: "0 0 24 24",
-																									"aria-hidden": "true",
-																									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																										cx: "12",
-																										cy: "12",
-																										r: "9"
-																									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																									id: "headStatPending",
-																									children: "0"
-																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pending review" })
-																							]
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																					className: "head-completion",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																							className: "head-completion-label",
-																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																								id: "headCompletionLabel",
-																								children: "Recruitment completion"
-																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-																								id: "headCompletionValue",
-																								children: "0%"
-																							})]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																							className: "head-completion-track",
-																							role: "progressbar",
-																							"aria-labelledby": "headCompletionLabel",
-																							"aria-valuemin": "0",
-																							"aria-valuemax": "100",
-																							"aria-valuenow": "0",
-																							id: "headCompletionBar",
-																							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {})
-																						})
-																					]
-																				})
-																			]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																			className: "head-card head-next-interviews",
-																			"aria-labelledby": "headNextInterviewsTitle",
-																			children: [
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-																					className: "head-card-heading",
-																					children: [
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-																							id: "headNextInterviewsTitle",
-																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-																								viewBox: "0 0 24 24",
-																								"aria-hidden": "true",
-																								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																									x: "3",
-																									y: "4",
-																									width: "18",
-																									height: "17",
-																									rx: "2"
-																								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" })]
-																							}), "Next interviews"]
-																						}),
-																						" ",
-																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																							id: "headViewScheduleBtn",
-																							className: "head-card-link",
-																							type: "button",
-																							"aria-haspopup": "dialog",
-																							children: [
-																								"View schedule",
-																								" ",
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																									"aria-hidden": "true",
-																									children: "→"
-																								})
-																							]
-																						})
-																					]
-																				}),
-																				" ",
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																					id: "headNextInterviewsList",
-																					className: "head-next-list",
-																					"aria-live": "polite"
-																				})
-																			]
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	id: "presidentTodo",
-																	className: "president-todo",
-																	"aria-labelledby": "presidentTodoTitle",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-																			id: "presidentTodoTitle",
-																			className: "president-quick-title",
-																			children: "Needs your attention"
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-																			id: "presidentTodoList",
-																			className: "president-todo-list",
-																			"aria-live": "polite",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-																				className: "president-todo-loading",
-																				children: "Checking your club…"
-																			})
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-																	id: "presidentRecentApplicants",
-																	className: "president-recent-applicants",
-																	"aria-labelledby": "presidentRecentApplicantsTitle",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																			className: "president-recent-heading",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "admin-eyebrow",
-																				children: "LATEST ACTIVITY"
-																			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-																				id: "presidentRecentApplicantsTitle",
-																				children: "Recent applicants"
-																			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																				id: "presidentOverviewApplicantsBtn",
-																				className: "secondary-btn",
-																				type: "button",
-																				children: "View applicants"
-																			})]
-																		}),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																			id: "presidentRecentApplicantsList",
-																			className: "president-recent-list",
-																			"aria-live": "polite"
-																		})
-																	]
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															id: "presidentApplicantsPanel",
-															className: "president-applicants-panel",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "applicant-list-heading",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "admin-eyebrow",
-																			children: "APPLICATIONS"
-																		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Applicants" })] }),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			id: "applicantResultsCount",
-																			className: "admin-club-count",
-																			"aria-live": "polite",
-																			children: "Loading applicants…"
-																		})
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "applicant-filter-bar filter-fold",
-																	role: "search",
-																	"aria-label": "Filter applicants",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-																			"Search applicants",
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																				id: "applicantSearchFilter",
-																				type: "search",
-																				placeholder: "Name, email, or student ID",
-																				autoComplete: "off"
-																			}),
-																			" "
-																		] }),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "applicantFilterButton" }),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-																			"Status",
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																				id: "applicantStatusFilter",
-																				children: [
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "all",
-																						children: "All statuses"
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "pending",
-																						children: "Pending"
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "processing",
-																						children: "Interviewed · pending"
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "accepted",
-																						children: "Accepted"
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "rejected",
-																						children: "Rejected"
-																					}),
-																					" ",
-																					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																						value: "removed",
-																						children: "Removed"
-																					})
-																				]
-																			}),
-																			" "
-																		] }),
-																		" ",
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-																			"Committee",
-																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																				id: "applicantCommitteeFilter",
-																				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																					value: "all",
-																					children: "All committees"
-																				})
-																			}),
-																			" "
-																		] })
-																	]
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	id: "applicationsList",
-																	className: "applications-list",
-																	"aria-live": "polite"
-																})
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-															id: "clubRegistrationsPanel",
-															className: "committee-head-manager hidden",
-															"aria-labelledby": "clubRegistrationsTitle",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "admin-section-heading",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "admin-eyebrow",
-																		children: "EVENT REGISTRATIONS"
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-																		id: "clubRegistrationsTitle",
-																		children: "Registrations"
-																	})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																		id: "refreshClubRegistrationsBtn",
-																		className: "secondary-btn",
-																		type: "button",
-																		children: "Refresh"
-																	})]
-																}),
-																" ",
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																	id: "clubRegistrationsMessage",
-																	className: "admin-feedback",
-																	role: "status",
-																	"aria-live": "polite",
-																	children: "Loading registrations…"
-																}),
-																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	id: "clubRegistrationsList",
-																	className: "club-registrations-list"
-																})
-															]
-														})
-													]
-												})
-											]
-										})
-									]
-								})
-							]
-						})
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubDashboardView, {})
 					]
 				}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
-					id: "memberManagerDialog",
-					className: "member-manager-dialog",
-					"aria-labelledby": "memberManagerTitle",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "member-dialog-inner",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "modal-close-rail",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "closeMemberManagerBtn",
-									className: "calendar-close-btn booth-sheet-close",
-									type: "button",
-									"aria-label": "Close club members",
-									children: "×"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-								className: "member-dialog-header",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "admin-eyebrow",
-										children: "PRESIDENT DASHBOARD"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										id: "memberManagerTitle",
-										children: "Club members"
-									}),
-									" "
-								] })
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "member-dialog-toolbar",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										id: "memberRosterCount",
-										children: "Loading members…"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "downloadMembersExcelBtn",
-										className: "secondary-btn",
-										type: "button",
-										hidden: true,
-										title: "Excel file with every member of your club",
-										children: "Download Excel"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "importMembersExcelBtn",
-										className: "secondary-btn",
-										type: "button",
-										hidden: true,
-										title: "Add or update many members from the members template",
-										children: "Import from Excel"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "showMemberFormBtn",
-										className: "primary-btn",
-										type: "button",
-										children: "Add member"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-								id: "clubMemberImport",
-								className: "club-member-import",
-								"aria-label": "Import members from Excel",
-								hidden: true
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "clubMemberForm",
-								className: "member-add-form hidden",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "member-form-grid",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Full name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "name",
-												maxLength: "120",
-												autoComplete: "off",
-												required: true
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["MIU email for Google sign-in", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "email",
-												type: "email",
-												maxLength: "254",
-												autoComplete: "off",
-												placeholder: "name@miuegypt.edu.eg",
-												required: true
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["MIU ID", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "universityId",
-												maxLength: "12",
-												placeholder: "e.g. 2024/06700",
-												title: "MIU ID like 2024/06700 (entry year / 5-digit number)",
-												autoComplete: "off",
-												required: true
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Faculty / Major", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-												id: "clubMemberMajor",
-												name: "major",
-												required: true,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-													value: "",
-													children: "Choose a faculty"
-												})
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Phone number", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "phone",
-												type: "tel",
-												maxLength: "40",
-												autoComplete: "tel",
-												required: true
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Committee", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-												name: "committee",
-												id: "clubMemberCommittee",
-												required: true,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-													value: "",
-													children: "Choose a committee"
-												})
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-												"Position in committee",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "badge-combobox",
-													id: "clubMemberPositionBox",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-															name: "position",
-															id: "clubMemberPosition",
-															maxLength: "100",
-															autoComplete: "off",
-															placeholder: "Choose or enter committee position",
-															required: true
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															type: "button",
-															id: "clubMemberPositionToggle",
-															className: "badge-combobox-toggle",
-															"aria-label": "Show club positions",
-															"aria-expanded": "false",
-															tabIndex: "-1",
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-																viewBox: "0 0 24 24",
-																fill: "none",
-																stroke: "currentColor",
-																strokeWidth: "2.2",
-																strokeLinecap: "round",
-																strokeLinejoin: "round",
-																"aria-hidden": "true",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m6 9 6 6 6-6" })
-															})
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-															id: "clubMemberPositionMenu",
-															className: "badge-combobox-menu",
-															role: "listbox",
-															"aria-label": "Club positions",
-															hidden: true
-														})
-													]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", { id: "clubBadgeOptions" })
-											] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "member-form-wide",
-												children: ["Why do they want to join?", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-													name: "motivation",
-													maxLength: "2000",
-													rows: "3"
-												})]
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-										id: "directMemberInterview",
-										className: "direct-member-interview",
-										"aria-labelledby": "directMemberInterviewTitle",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												id: "directMemberInterviewTitle",
-												children: "Interview questions"
-											}),
-											" ",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												id: "directMemberInterviewQuestions",
-												className: "modal-interview-questions"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "member-form-grid",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-														className: "member-form-wide",
-														children: ["Interview notes", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-															name: "interviewNotes",
-															maxLength: "2000",
-															rows: "3"
-														})]
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Interview rating", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-														name: "interviewRating",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																value: "0",
-																children: "Not rated"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																value: "1",
-																children: "1/5"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																value: "2",
-																children: "2/5"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																value: "3",
-																children: "3/5"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																value: "4",
-																children: "4/5"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																value: "5",
-																children: "5/5"
-															})
-														]
-													})] })
-												]
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "member-form-actions",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											id: "cancelMemberFormBtn",
-											className: "secondary-btn",
-											type: "button",
-											children: "Cancel"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "primary-btn",
-											type: "submit",
-											children: "Add as member"
-										})] })
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "clubMemberFeedback",
-								className: "admin-feedback",
-								"aria-live": "polite"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberListTools, {})
-						]
-					})
-				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberManagerDialog, {}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
-					id: "attendanceQrDialog",
-					className: "member-manager-dialog attendance-qr-dialog",
-					"aria-labelledby": "attendanceDialogTitle",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "member-dialog-inner attendance-qr-dialog-inner",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "modal-close-rail",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "closeAttendanceQrBtn",
-									className: "calendar-close-btn booth-sheet-close",
-									type: "button",
-									"aria-label": "Close QR code",
-									children: "×"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-								className: "member-dialog-header",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "admin-eyebrow",
-									children: "CLUB OPERATIONS"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									id: "attendanceDialogTitle",
-									children: "Event attendance"
-								})] })
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "attendanceQrForm",
-								className: "attendance-qr-form",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "attendance-all-students-option",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "attendanceAllStudents",
-												type: "checkbox"
-											}),
-											" ",
-											"Open to all MIU students"
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-										"Event or booth happening today",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-											id: "attendanceEventSelect",
-											required: true,
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "",
-												children: "Loading activities…"
-											})
-										}),
-										" "
-									] }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "createAttendanceQrBtn",
-										className: "primary-btn",
-										type: "submit",
-										children: "Take attendance"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "attendance-activity-manager",
-								"aria-labelledby": "attendanceActivityManagerTitle",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "attendance-activity-manager-heading",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											id: "attendanceActivityManagerTitle",
-											children: "Today’s events and booths"
-										})
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										id: "attendanceActivityList",
-										className: "attendance-activity-list"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "attendanceSelfCheckinForm",
-								className: "attendance-self-checkin-form hidden",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "attendance-self-checkin-heading",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Check in for yourself" })
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "attendanceSelfCheckinWho",
-										className: "attendance-self-checkin-who",
-										hidden: true
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Your name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "attendanceSelfCheckinName",
-										name: "name",
-										type: "text",
-										maxLength: "160",
-										autoComplete: "name",
-										required: true,
-										placeholder: "Enter your name"
-									})] }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["MIU ID", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "attendanceSelfCheckinId",
-										name: "universityId",
-										type: "text",
-										maxLength: "12",
-										required: true,
-										placeholder: "e.g. 2024/06700",
-										title: "MIU ID like 2024/06700 (entry year / 5-digit number)"
-									})] }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Major", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "attendanceSelfCheckinMajor",
-										name: "major",
-										type: "text",
-										maxLength: "120",
-										required: true,
-										placeholder: "Enter your major"
-									})] }),
-									" ",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Today’s event or booth", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-										id: "attendanceSelfCheckinEvent",
-										required: true,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "",
-											children: "Loading activities…"
-										})
-									})] }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "attendanceSelfCheckinBtn",
-										className: "primary-btn",
-										type: "submit",
-										children: "Record my attendance"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										id: "attendanceSelfCheckoutBtn",
-										className: "secondary-btn",
-										type: "submit",
-										value: "checkout",
-										formNoValidate: true,
-										children: "Check out"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "attendanceSelfCheckinFeedback",
-										className: "admin-feedback",
-										"aria-live": "polite"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
-								id: "attendanceDelegationPanel",
-								className: "attendance-delegation-panel attendance-delegation-details hidden",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("summary", {
-										"aria-labelledby": "attendanceDelegationTitle",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "attendance-delegation-summary-copy",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "attendanceDelegationTitle",
-													children: "Assign attendance"
-												})
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "attendance-delegation-tag",
-												children: "Club members"
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "attendance-delegation-content",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-												id: "attendanceDelegationForm",
-												className: "attendance-delegation-form",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Member", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														id: "attendanceDelegationMember",
-														className: "badge-combobox"
-													})] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event or booth", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-														id: "attendanceDelegationEvent",
-														required: true,
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "",
-															children: "Load today’s activities…"
-														})
-													})] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														id: "sendAttendanceDelegationBtn",
-														className: "primary-btn",
-														type: "submit",
-														children: "Send request"
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												id: "attendanceDelegationFeedback",
-												className: "admin-feedback",
-												"aria-live": "polite"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												id: "attendanceDelegationList",
-												className: "attendance-delegation-list",
-												"aria-label": "Members assigned today"
-											})
-										]
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "attendanceManagerFeedback",
-								className: "admin-feedback",
-								"aria-live": "polite"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								id: "attendanceQrResult",
-								className: "attendance-qr-result hidden",
-								"aria-live": "polite",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { id: "attendanceQrEventTitle" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										id: "attendanceQrCanvas",
-										className: "attendance-qr-canvas"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "attendanceQrRefreshStatus",
-										role: "status",
-										children: "Scan with your phone."
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
-								id: "attendanceRecordsDetails",
-								className: "attendance-records-details",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Attendance records" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "attendance-records-toolbar",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "attendance-record-filter",
-												children: [
-													"Activity",
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-														id: "attendanceRecordsActivityFilter",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "all",
-															children: "All events and booths"
-														})
-													}),
-													" "
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												id: "refreshAttendanceBtn",
-												className: "secondary-btn",
-												type: "button",
-												children: "Refresh records"
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										id: "attendanceRecordsList",
-										className: "attendance-records-list",
-										"aria-live": "polite"
-									})
-								]
-							})
-						]
-					})
-				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceQrDialog, {}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
-					id: "entryPermitDialog",
-					className: "committee-attendance-dialog entry-permit-dialog",
-					"aria-labelledby": "entryPermitDialogTitle",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "committee-attendance-inner",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "modal-close-rail",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "closeEntryPermitDialogBtn",
-									className: "calendar-close-btn booth-sheet-close",
-									type: "button",
-									"aria-label": "Close entry permit form",
-									children: "×"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-								className: "committee-attendance-header",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "admin-eyebrow",
-									children: "CLUB OPERATIONS"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									id: "entryPermitDialogTitle",
-									children: "New campus entry permit"
-								})] })
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "dashboardEntryPermitForm",
-								className: "entry-permit-form",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "entry-permit-fields",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Request title", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "title",
-												required: true,
-												maxLength: "140",
-												placeholder: "e.g. Equipment entry for event"
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "entry-permit-field",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-													htmlFor: "dashboardPermitDate",
-													children: "Requested date"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "entry-permit-picker",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "dashboardPermitDate",
-														name: "date",
-														type: "date",
-														required: true
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														"data-open-picker": "dashboardPermitDate",
-														"aria-label": "Choose requested date",
-														title: "Choose date",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-															viewBox: "0 0 24 24",
-															"aria-hidden": "true",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-																x: "3.5",
-																y: "5",
-																width: "17",
-																height: "15.5",
-																rx: "2"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" })]
-														})
-													})]
-												})]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "entry-permit-field",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-													htmlFor: "dashboardPermitTime",
-													children: "Entry time"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "entry-permit-picker",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "dashboardPermitTime",
-														name: "time",
-														type: "time",
-														required: true
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														"data-open-picker": "dashboardPermitTime",
-														"aria-label": "Choose entry time",
-														title: "Choose time",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-															viewBox: "0 0 24 24",
-															"aria-hidden": "true",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-																cx: "12",
-																cy: "12",
-																r: "8.5"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3.5 2" })]
-														})
-													})]
-												})]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Campus location / destination", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "location",
-												required: true,
-												maxLength: "120",
-												placeholder: "Building, gate, or venue"
-											})] })
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-										className: "entry-permit-items-section",
-										"aria-labelledby": "entryPermitItemsTitle",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "entry-permit-items-heading",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-													id: "entryPermitItemsTitle",
-													children: "People and items to bring in"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One row each." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													id: "addPermitItemRowBtn",
-													className: "secondary-btn",
-													type: "button",
-													children: "Add row"
-												})]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "entry-permit-table-wrap",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-													className: "entry-permit-table",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-															scope: "col",
-															children: "Quantity"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-															scope: "col",
-															children: "Number / ID"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-															scope: "col",
-															children: "Details"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-															scope: "col",
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "sr-only",
-																children: "Remove row"
-															})
-														})
-													] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { id: "dashboardPermitItemsBody" })]
-												})
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "entry-permit-form-footer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											id: "dashboardEntryPermitFeedback",
-											role: "status",
-											"aria-live": "polite"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											id: "submitEntryPermitBtn",
-											className: "primary-btn",
-											type: "submit",
-											children: "Submit to Public Relations"
-										})]
-									})
-								]
-							})
-						]
-					})
-				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EntryPermitFormDialog, {}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "calendar-modal hidden",
@@ -28736,215 +28978,7 @@ function Body$31() {
 			]
 		}),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			id: "reviewModal",
-			className: "modal hidden",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "modal-card",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "modal-header",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview evaluation" }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								id: "closeModalBtn",
-								className: "close-btn",
-								type: "button",
-								"aria-label": "Close interview",
-								children: "×"
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "review-applicant-summary",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								id: "modalApplicantPhoto",
-								className: "review-applicant-photo hidden",
-								alt: "Applicant photo"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								id: "modalApplicantAvatar",
-								className: "avatar-box",
-								children: "A"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "form-row",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "modal-field",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Applicant" }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												id: "modalName",
-												className: "field-value"
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "modal-field",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Email" }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												id: "modalEmail",
-												className: "field-value"
-											})
-										]
-									})
-								]
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "modalApplicantDetails",
-						className: "head-applicant-details"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "modalInterviewQuestions",
-						className: "modal-interview-questions hidden"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "form-row",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "modal-field",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Why do you want to join this?" }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-									id: "modalMotivation",
-									rows: "2"
-								})
-							]
-						})
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "form-row",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "modal-field",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Notes" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "modalNotes" })
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "modal-field",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Rating" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-										id: "modalRating",
-										defaultValue: "4",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "1",
-												children: "1/5"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "2",
-												children: "2/5"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "3",
-												children: "3/5"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "4",
-												children: "4/5"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "5",
-												children: "5/5"
-											})
-										]
-									})
-								]
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "form-row",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "modal-field full-width",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Photo" }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "photo-box",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "file",
-											id: "modalPhoto",
-											accept: "image/png,image/jpeg,image/webp"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											id: "photoName",
-											children: "No file chosen"
-										})
-									]
-								})
-							]
-						})
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "modalInterviewFeedback",
-						className: "application-feedback",
-						"aria-live": "polite"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "modalCustomAnswers",
-						className: "modal-custom-answers hidden"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "modal-actions",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "action-btn primary-btn",
-								id: "saveReviewBtn",
-								children: "Save"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "action-btn success",
-								id: "acceptReviewBtn",
-								children: "Accept"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "action-btn danger",
-								id: "rejectReviewBtn",
-								children: "Reject"
-							})
-						]
-					})
-				]
-			})
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantReviewDialog, {}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			"data-react-root": true,
@@ -43267,7 +43301,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=0bda20f7e7",
+		"script": "/assets/react/attendance.js?v=2545932c46",
 		"preloads": [],
 		"spa": false
 	},
@@ -43291,55 +43325,55 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/dashboards/custom-role.js?v=ec15f5f2f6",
+		"script": "/assets/react/dashboards/custom-role.js?v=7474089f5a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=c4ee68d679",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=14ea9744ff",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=cff4037225",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=ffd54a0a0e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=ec6eb1a646",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=e86329983c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=785cf23140",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=a144dc4a1f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=cff4037225",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=ffd54a0a0e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=caaee05753",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=138c8f13e8",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=122a62678d",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=4a2304756b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=d3809b18e9",
+		"script": "/assets/react/index.js?v=a9820e29e0",
 		"preloads": [],
 		"spa": false
 	},
@@ -43351,46 +43385,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=fa92760756",
+		"script": "/assets/react/pages/admin-login.js?v=6d00bb575f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=9126822eaa",
+		"script": "/assets/react/pages/applicant-login.js?v=6785c73abb",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=f2cbf32784",
+		"script": "/assets/react/pages/ask-ai.js?v=a82c38beb9",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=671af9c92d",
+		"script": "/assets/react/pages/attendance-qr.js?v=8cfb97be86",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=a9448805b4",
+		"script": "/assets/react/pages/attendance-scanner.js?v=fb6fe502c9",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
-			"/assets/react/chunks/booth-form-CHP4hnAq.js",
+			"/assets/react/chunks/booth-form-ovTWOZpk.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -43401,13 +43435,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
-			"/assets/react/chunks/booths-U_AAu5Fm.js",
+			"/assets/react/chunks/booths-B2LjXcMh.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
@@ -43415,16 +43449,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-CZaUozsK.js",
+			"/assets/react/chunks/club-content-B1ZjECpB.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -43435,16 +43469,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
-			"/assets/react/chunks/entry-permit-form-BQaELgyU.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
+			"/assets/react/chunks/entry-permit-form-L3RsuPHl.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -43455,16 +43489,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
-			"/assets/react/chunks/event-form-pRgq2NnL.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
+			"/assets/react/chunks/event-form-DnsqrZFt.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -43475,21 +43509,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/event--kzpmzKG.js",
 			"/assets/react/chunks/event-registration-Dk5w4fbM.js",
+			"/assets/react/chunks/event-skgFw7ra.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/saved-toast-CcWRKZ-Q.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -43499,13 +43533,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/events-B9_Fdgru.js",
+			"/assets/react/chunks/events-D286-fbd.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
@@ -43513,16 +43547,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
-			"/assets/react/chunks/feed-form-CEj-DDew.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
+			"/assets/react/chunks/feed-form-_qXdDkAG.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -43534,13 +43568,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/feed-CM3d1eIC.js",
+			"/assets/react/chunks/feed-C8wpFJ6-.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
@@ -43548,13 +43582,13 @@ var info = [
 	},
 	{
 		"key": "/pages/help.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
-			"/assets/react/chunks/help-CC-yNa1w.js",
+			"/assets/react/chunks/help-EwGZLwrd.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
-			"/assets/react/chunks/privacy-policy-D0IJALbE.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
+			"/assets/react/chunks/privacy-policy-HtxLXO7z.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
@@ -43562,18 +43596,18 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-B_szbIwY.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/miu-hub-DJjMdkjf.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
@@ -43581,28 +43615,28 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-pWV05I4u.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js"
+			"/assets/react/chunks/my-attendance-task-B4CueLvO.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=815aa7396f",
+		"script": "/assets/react/pages/post-event-reports.js?v=1c47d840c5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/privacy-policy.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
-			"/assets/react/chunks/privacy-policy-D0IJALbE.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
+			"/assets/react/chunks/privacy-policy-HtxLXO7z.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
@@ -43610,38 +43644,38 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=604eb035a6",
+		"script": "/assets/react/pages/report-downloads.js?v=a8cb7c82be",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
-			"/assets/react/chunks/saved-BBaLrUja.js",
+			"/assets/react/chunks/saved-C9orW_Rd.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-DJdnvi5k.js",
+			"/assets/react/chunks/sponsor-form-6Gu6ncpM.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js",
 			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
@@ -43649,53 +43683,53 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
-			"/assets/react/chunks/sponsors-BSljDm0w.js",
+			"/assets/react/chunks/sponsors-CWv5_zJh.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=863afcee7b",
+		"script": "/assets/react/pages/workflow.js?v=b355523dfd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/year-plan.html",
-		"script": "/assets/react/app.js?v=f81f0adb73",
+		"script": "/assets/react/app.js?v=59a35a270b",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DQGUjS1y.js",
-			"/assets/react/chunks/content-studio-aYZ00y-w.js",
+			"/assets/react/chunks/content-studio-CWY_y7HF.js",
 			"/assets/react/chunks/helpers-C5m4qNbG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DK6ibePS.js",
+			"/assets/react/chunks/page-head-LEkICHRk.js",
 			"/assets/react/chunks/public-content-C63Lu9CF.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
 			"/assets/react/chunks/student-feedback-CEpOggWw.js",
 			"/assets/react/chunks/webp-DOF3LGjn.js",
-			"/assets/react/chunks/year-plan-Dkmtz-fG.js"
+			"/assets/react/chunks/year-plan-DGEyrylO.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=7a65521c1d",
+		"script": "/assets/react/speaker-intake.js?v=882866f9d9",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=ac1c0df894",
+		"script": "/assets/react/speaker-request.js?v=3c958b976c",
 		"preloads": [],
 		"spa": false
 	},
@@ -43713,30 +43747,30 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=0bda20f7e7",
-	"dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=ec15f5f2f6",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=c4ee68d679",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=cff4037225",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=ec6eb1a646",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=785cf23140",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=cff4037225",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=caaee05753",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=122a62678d",
-	"index": "/assets/react/index.js?v=d3809b18e9",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=fa92760756",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9126822eaa",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f2cbf32784",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=671af9c92d",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=a9448805b4",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=66c20cfc5c",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=99d85e04c1",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=815aa7396f",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=604eb035a6",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=863afcee7b",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=7a65521c1d",
-	"speaker-request": "/assets/react/speaker-request.js?v=ac1c0df894",
+	"attendance": "/assets/react/attendance.js?v=2545932c46",
+	"dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=7474089f5a",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=14ea9744ff",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=ffd54a0a0e",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=e86329983c",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=a144dc4a1f",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=ffd54a0a0e",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=138c8f13e8",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=4a2304756b",
+	"index": "/assets/react/index.js?v=a9820e29e0",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=6d00bb575f",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=6785c73abb",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=a82c38beb9",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=8cfb97be86",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=fb6fe502c9",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=8ea373ea9f",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=b1c73281e4",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=1c47d840c5",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=a8cb7c82be",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=b355523dfd",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=882866f9d9",
+	"speaker-request": "/assets/react/speaker-request.js?v=3c958b976c",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=91728ca28a",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=1eb213d79b",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=831d4489d1",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=e2f3a3d907",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=41eaae689a",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=f36845fbf9",

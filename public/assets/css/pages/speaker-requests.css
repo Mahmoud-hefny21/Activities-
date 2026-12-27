@@ -80,7 +80,7 @@
 .speaker-public-header-inner { max-width: 1240px; }
 .speaker-public-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .speaker-public-brand-copy { display: flex; align-items: center; color: var(--text-muted, #64748b); font-size: .95rem; font-weight: 600; line-height: 1.2; }
-.speaker-public-footer { margin-top: auto; padding: 24px 24px 18px; border-top: 3px solid var(--primary-700, #a92531); background: linear-gradient(135deg, #101827 0%, #1c293a 100%); color: #dbeafe; }
+.speaker-public-footer { margin-top: auto; padding: 24px 24px 18px; background: #2b2c30; color: #dbeafe; }
 .speaker-public-footer-inner { display: grid; gap: 16px; max-width: 1240px; margin: 0 auto; }
 .speaker-public-footer-brand { display: flex; align-items: center; gap: 13px; }
 .speaker-public-footer-logo { display: grid; flex: 0 0 66px; width: 66px; height: 54px; place-items: center; padding: 6px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 12px; background: #fff; box-shadow: 0 5px 16px rgba(0, 0, 0, .16); }

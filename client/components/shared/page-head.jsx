@@ -39,7 +39,7 @@ const VERSIONS = {
   '/assets/css/pages/public-listings.css': '20261225clean1',
   '/assets/css/pages/attendance-scanner.css': '20261227clean1',
   '/assets/css/pages/saved.css': '20261223saved1',
-  '/assets/css/pages/speaker-requests.css': '20261227clean1',
+  '/assets/css/pages/speaker-requests.css': '20261227tiles1',
   '/assets/css/pages/supervisor-dashboard.css': '20261226popups4',
   '/assets/css/pages/workflow.css': '20261225filters1',
   '/assets/css/site-theme.css': '20261227tiles1',

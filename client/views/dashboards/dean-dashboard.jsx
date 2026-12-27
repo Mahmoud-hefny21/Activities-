@@ -2,7 +2,8 @@
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
 import { AddClub, AddClubPanel } from '../../components/staff/add-club.jsx';
-import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
+import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review-dialogs.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
 import { GraduatesPanel, StaffGraduates } from '../../components/graduates/staff-ui.jsx';

@@ -55,6 +55,7 @@ anything users see or do. Read all of this before changing code.
   (`.president-quick-card`, `.ad-quick`), never solid burgundy blocks. A section title is small with the burgundy bar. Filters sit in one tinted box, fields the same height (`.report-filters`).
   Burgundy is only for the main button; the others are outlined pills. Nothing found is one short line in a tinted box. A line that opens more is a pill with an arrow, a file field has the site's button (`27-shared-page-parts.css`).
   No card stands alone with an empty gap beside it. Check 1440, 390 and dark mode.
+- `client/views/index.jsx` only puts the home page together: the markup of each view, dashboard panel and dialog is its own file in `client/components/home-page/`.
 - The club's year plan has its own page (`client/views/pages/year-plan.jsx`), opened from the Overview and the Content Studio, for whoever manages the club's events.
 - `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the
   MIU logo addresses, stores, admin and dashboard data).
@@ -136,7 +137,7 @@ anything users see or do. Read all of this before changing code.
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
   and the panels they share are there too) and `public/assets/css/staff-dashboard.css`, and `number-cards.css` for the number cards. Change those files, not the
   single pages; a dashboard file only lists its own menu, cards and dialogs. The club dashboard is separate: one page
-  (`client/views/index.jsx`) for the president, vice president and committee heads; `club-portal.jsx` shows each their tools. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
+  (`client/components/home-page/club-dashboard-view.jsx`) for the president, vice president and committee heads; `club-portal.jsx` shows each their tools. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
   (`SECTIONS`); the original links stay in the sidebar, hidden, because panels, badges and Back use them.
 - `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
   includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).
@@ -147,8 +148,8 @@ anything users see or do. Read all of this before changing code.
 - `MiuUI.initModalControls` (in `public/assets/js/shared.js`) moves close buttons into a
   `.modal-close-rail`. Render React close buttons already inside `.modal-close-rail`, or in a
   `.committee-inline-panel`, or React's tree breaks.
-- `public/assets/css/base.css` and `site-theme.css` are built: edit their parts in `client/styles/` (`site-theme/01-…` to `28-chats.css`,
-  joined in the order of `manifest.json`), then run `npm run build:frontend`. The order decides which rule wins: a new rule goes in the part it belongs to, or in `27-shared-page-parts.css`.
+- `public/assets/css/base.css`, `site-theme.css`, `site-components.css` and `public/assets/js/shared.js`, `layout.js` are built: edit their parts in `client/styles/` and `client/scripts/`
+  (joined in the order of `client/styles/manifest.json`), then run `npm run build:frontend`. The order decides which rule wins: a new rule goes in the part it belongs to, or in `27-shared-page-parts.css`.
 - Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/shared/page-head.jsx`
   (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
   The same file has the whole `<head>` of an ordinary page (`SiteHead`: give it the page's own `styles`, `late` styles

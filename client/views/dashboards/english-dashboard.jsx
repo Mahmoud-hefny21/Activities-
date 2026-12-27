@@ -1,5 +1,6 @@
 // The page at /dashboards/english-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
-import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
+import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review-dialogs.jsx';
 import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, RequestsPanel, ReviewCard } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;

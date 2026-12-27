@@ -46,5 +46,43 @@
       "client/styles/site-theme/28-chats.css",
       "client/styles/site-theme/29-popups.css"
     ]
+  },
+  {
+    "output": "public/assets/js/shared.js",
+    "sources": [
+      "client/scripts/shared/01-miu-ui.js",
+      "client/scripts/shared/02-pictures.js",
+      "client/scripts/shared/03-save-feedback.js",
+      "client/scripts/shared/04-poster-covers.js",
+      "client/scripts/shared/05-read-more-and-long-lists.js",
+      "client/scripts/shared/06-saved-mark-and-popup-clicks.js",
+      "client/scripts/shared/07-club-logos.js",
+      "client/scripts/shared/08-date-and-time-fields.js",
+      "client/scripts/shared/09-dropdowns.js",
+      "client/scripts/shared/10-page-height.js"
+    ]
+  },
+  {
+    "output": "public/assets/js/layout.js",
+    "sources": [
+      "client/scripts/layout/01-back-and-session.js",
+      "client/scripts/layout/02-site-time.js",
+      "client/scripts/layout/03-floating-back.js",
+      "client/scripts/layout/04-header-and-menus.js"
+    ]
+  },
+  {
+    "output": "public/assets/css/site-components.css",
+    "sources": [
+      "client/styles/site-components/01-home-and-event-slideshow.css",
+      "client/styles/site-components/02-dashboard-navigation-and-forms.css",
+      "client/styles/site-components/03-student-dashboard.css",
+      "client/styles/site-components/04-directory-committees-and-feed.css",
+      "client/styles/site-components/05-club-dashboard.css",
+      "client/styles/site-components/06-staff-dashboards.css",
+      "client/styles/site-components/07-student-events-and-club-view.css",
+      "client/styles/site-components/08-interview-times.css",
+      "client/styles/site-components/09-attendance-and-graduates.css"
+    ]
   }
 ]

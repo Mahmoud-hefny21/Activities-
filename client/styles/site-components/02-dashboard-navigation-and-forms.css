@@ -1,0 +1,502 @@
+/* Keep dashboard navigation horizontally scrollable on narrow screens. */
+.committee-sidebar,
+.president-sidebar,
+.student-dashboard-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-700) var(--bg-soft);
+}
+.committee-sidebar::-webkit-scrollbar,
+.president-sidebar::-webkit-scrollbar,
+.student-dashboard-sidebar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.committee-sidebar::-webkit-scrollbar-track,
+.president-sidebar::-webkit-scrollbar-track,
+.student-dashboard-sidebar::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 999px; }
+.committee-sidebar::-webkit-scrollbar-thumb,
+.president-sidebar::-webkit-scrollbar-thumb,
+.student-dashboard-sidebar::-webkit-scrollbar-thumb { background: var(--primary-700); border-radius: 999px; }
+.committee-sidebar h2 { margin: 3px 10px 10px; color: var(--text-muted, #475569); font-size: .88rem; letter-spacing: .06em; }
+.committee-sidebar h3 { margin: 10px 0 4px; padding: 11px 10px 7px; border-top: 1px solid var(--border-color, #dbe4ee); color: var(--text-muted, #475569); font-size: .72rem; letter-spacing: .07em; }
+.committee-sidebar-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-main, #243247); text-align: left; text-decoration: none; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.committee-sidebar-link:hover, .committee-sidebar-link.is-active { background: var(--bg-panel, #fff); color: var(--primary-800, #8b1e27); box-shadow: inset 0 0 0 1px var(--border-color, #e2e7ed); }
+.committee-sidebar-link[hidden] { display: none; }
+
+.student-feedback-inline-panel { min-width: 0; }
+.student-feedback-inline-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border-color); }
+.student-feedback-inline-header h2 { margin: 5px 0 7px; color: var(--text-main); font-size: clamp(1.35rem, 2.8vw, 1.8rem); }
+.student-feedback-inline-header p { margin: 0; color: var(--text-muted); }
+.student-feedback-inline-header > button { flex: 0 0 auto; min-height: 42px; }
+.student-feedback-section { min-width: 0; }
+.student-feedback-section > h2 { color: var(--text-main); }
+.club-feedback-filters input, .club-feedback-filters select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font: inherit; }
+.club-feedback-grid, .miu-feedback-grid { min-width: 0; }
+.club-feedback-card, .miu-feedback-card { box-sizing: border-box; min-width: 0; }
+.club-feedback-card[hidden] { display: none; }
+.club-feedback-card-main { min-width: 0; }
+.club-feedback-card-main > div, .miu-feedback-card > * { min-width: 0; }
+.club-feedback-card h4, .miu-feedback-card h3 { color: var(--text-main); overflow-wrap: break-word; word-break: normal; }
+.club-feedback-rating { min-width: 0; }
+.club-feedback-rating > span:last-child { min-width: 0; overflow-wrap: normal; word-break: normal; }
+.feedback-star { color: #cbd5e1; font-size: 1.1rem; }
+.club-feedback-rating > span:first-child { flex: 0 0 auto; white-space: nowrap; }
+.feedback-star.is-filled { color: #d99a18; }
+.club-feedback-card p, .miu-feedback-card p { color: var(--text-muted); }
+.club-feedback-detail-button { flex: 0 0 auto; font: inherit; cursor: pointer; }
+.miu-feedback-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.miu-feedback-card-heading > span { padding: 5px 9px; border-radius: 999px; background: var(--primary-50); color: var(--primary-800); font-size: .7rem; font-weight: 800; }
+.miu-feedback-option { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border-color); color: var(--text-main); }
+.miu-feedback-option > * { min-width: 0; overflow-wrap: anywhere; }
+.miu-feedback-card details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.miu-feedback-card summary { color: var(--primary-800); font-weight: 700; cursor: pointer; }
+.club-feedback-dialog { width: min(680px, calc(100% - 28px)); max-height: 82vh; }
+
+.club-feedback-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.club-feedback-dialog-heading h3 { margin: 0; }
+.club-feedback-dialog-close { width: 40px; height: 40px; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-soft); color: var(--text-main); font-size: 1.4rem; cursor: pointer; }
+.club-feedback-response { padding: 14px 0; border-top: 1px solid var(--border-color); overflow-wrap: anywhere; }
+.club-feedback-response p { margin-bottom: 0; color: var(--text-muted); }
+@media (max-width: 700px) {
+  .student-feedback-inline-header { flex-direction: column; }
+  .student-feedback-inline-header > button { width: 100%; }
+  .club-feedback-card p, .miu-feedback-card p { overflow-wrap: anywhere; word-break: normal; }
+  .miu-feedback-card-heading { min-width: 0; flex-wrap: wrap; }
+  .miu-feedback-option { align-items: flex-start; flex-wrap: wrap; }
+}
+.sidebar-unread-badge { display: inline-flex; flex: 0 0 auto; min-width: 22px; height: 22px; align-items: center; justify-content: center; margin-left: auto; padding: 0 6px; border-radius: 999px; background: #c82027; color: #fff; font-size: .75rem; font-weight: 800; line-height: 1; vertical-align: middle; }
+.sidebar-unread-badge[hidden] { display: none !important; }
+.sidebar-unread-badge[data-badge-state="pending"] { background: #f8dc94; color: #6b4400; }
+.committee-overview-panel { padding: 5px 0 2px; }
+.committee-overview-panel:not(.sso-hero) { display: flex; flex-direction: column; }
+.committee-overview-panel > .committee-label { display: inline-block; margin-bottom: 4px; color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .09em; }
+.committee-overview-panel h2 { margin: 4px 0; color: #172033; font-size: 1.5rem; letter-spacing: -.02em; }
+.committee-overview-panel > p { margin: 0; color: var(--text-muted); font-size: .96rem; }
+.president-dashboard-section .stat-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: center; column-gap: 12px; row-gap: 0; }
+.president-dashboard-section .stat-box > span { grid-column: 1; grid-row: 1; min-width: 0; }
+.president-dashboard-section .stat-box > strong { grid-column: 2; grid-row: 1; justify-self: end; }
+.committee-sidebar-link:focus-visible { outline: 3px solid #9a2630; outline-offset: 2px; }
+.committee-requests-section { min-height: 180px; }
+.committee-dashboard-layout > #committee-overview { align-self: stretch; min-height: 0; margin-bottom: 0; box-sizing: border-box; padding: 20px 24px; border-radius: 16px; }
+.committee-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--border-color, #e2e7ed); }
+.committee-top .committee-label:not(.admin-eyebrow) { color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
+.committee-top h2:not(.miu-ref-hero-title) { margin: 3px 0 0; color: var(--text-main, #172033); font-size: 1.4rem; }
+.committee-top .top-actions { align-items: center; margin-left: auto; }
+.committee-top .top-actions > a, .committee-top .top-actions > button { font-size: .84rem; }
+.president-club-status-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); align-items: center; gap: 18px; margin: 14px 0; padding: 15px 17px; border: 1px solid var(--border-color); border-radius: 15px; background: var(--bg-soft); }
+.president-club-status-copy h3 { margin: 3px 0; color: var(--text-main); font-size: 1rem; }
+.president-club-status-copy p { margin: 0; color: var(--text-muted); font-size: .84rem; }
+.president-club-status-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.president-club-status-form label { display: grid; min-width: 0; gap: 5px; color: var(--text-muted); font-size: .78rem; font-weight: 700; }
+.president-club-status-form select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-panel); color: var(--text-main); font: inherit; }
+.president-club-status-form button { min-height: 42px; padding: 8px 13px; white-space: nowrap; }
+.president-club-status-form > p { grid-column: 1 / -1; min-height: 1.2em; margin: 0; color: var(--text-muted); font-size: .78rem; }
+.committee-dashboard-layout #requestsList, .committee-dashboard-layout #committee-overview { scroll-margin-top: 20px; }
+.sso-content { min-width: 0; }
+.attendance-review-panel { margin-top: 28px; padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-panel); }
+.attendance-review-dialog { width: min(1040px, calc(100% - 28px)); max-height: 88vh; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
+.attendance-review-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(4px); }
+.attendance-review-dialog .attendance-review-panel { box-sizing: border-box; max-height: min(88vh, 88dvh); margin: 0; overflow: auto; overscroll-behavior: contain; border: 0; }
+.attendance-review-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.attendance-review-panel h2 { margin: 3px 0; }
+.attendance-review-panel header p { margin: 0; color: var(--text-muted); }
+.attendance-review-message { color: var(--text-muted); }
+.attendance-all-students-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-soft); line-height: 1.4; }
+.attendance-all-students-option input { width: auto; min-width: 18px; margin-top: 3px; }
+.attendance-review-message.is-error { color: #b91c1c; }
+.attendance-review-card { margin-top: 14px; }
+.attendance-review-heading { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 12px; }
+.attendance-review-club-avatar { display: grid; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid rgba(185, 27, 31, .24); border-radius: 50%; background: linear-gradient(145deg, #fff, #fff1f1); box-shadow: 0 5px 13px rgba(35, 42, 54, .12), 0 0 0 3px #fff, 0 0 0 5px rgba(185, 27, 31, .15); color: #a51d26; font-weight: 800; }
+.attendance-review-club-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.attendance-review-heading-copy { min-width: 0; text-align: right; }
+.attendance-review-heading-copy h3 { margin: 0 0 5px; overflow-wrap: anywhere; }
+.attendance-review-meta { margin: 0; color: var(--text-muted); font-size: .9rem; overflow-wrap: anywhere; }
+.attendance-review-processing { display: inline-flex; margin-top: 6px; padding: 4px 9px; border-radius: 999px; background: #eaf2ff; color: #2456a6; font-size: .78rem; font-weight: 750; }
+.attendance-review-people { display: grid; gap: 8px; margin: 12px 0; }
+.attendance-review-person { padding: 9px 11px; border-radius: 10px; background: var(--bg-soft); overflow-wrap: anywhere; }
+.attendance-review-person small { display: block; color: var(--text-muted); }
+.attendance-review-sheet { width: 100%; margin: 10px 0 14px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--primary-700); font-weight: 700; text-align: start; cursor: pointer; }
+.attendance-review-sheet:hover { background: var(--bg-soft); }
+.attendance-activity-sheet.attendance-review-sheet { margin: 0; }
+:root[data-theme="dark"] .attendance-review-sheet { color: var(--miu-dark-accent); }
+
+.miu-list-dialog {
+  box-sizing: border-box;
+  width: min(540px, calc(100% - 24px));
+  max-height: min(560px, 80dvh);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: var(--shadow-xl);
+}
+.miu-list-dialog[open] { display: flex; flex-direction: column; }
+.miu-list-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-color); }
+.miu-list-dialog-header h2 { margin: 0; font-size: 1.15rem; }
+.miu-list-dialog-header p { margin: 3px 0 0; color: var(--text-muted); font-size: .86rem; }
+.miu-list-dismiss {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.miu-list-dialog-body { min-height: 0; padding: 12px; overflow: auto; overscroll-behavior: contain; }
+.miu-list-dialog-body .attendance-review-people { margin: 0; }
+.attendance-review-notes { display: grid; gap: 6px; }
+.attendance-review-notes p { margin: 4px 0; padding: 9px 12px; border-left: 3px solid #d97706; border-radius: 6px; background: #fffbeb; color: #78350f; }
+.attendance-review-card-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 9px; }
+.attendance-review-note-field { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-panel); color: var(--text-main); font: inherit; resize: vertical; }
+.attendance-review-approve, .attendance-review-reject, .attendance-review-note { min-height: 42px; padding: 8px 14px; border: 1px solid transparent; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+.attendance-review-approve { background: var(--primary-700); color: #fff; }
+.attendance-review-reject { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
+.attendance-review-note { border-color: var(--border-color); background: var(--bg-soft); color: var(--text-main); }
+.attendance-review-approve:disabled, .attendance-review-reject:disabled, .attendance-review-note:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 700px) {
+  .attendance-review-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .attendance-review-note-field,
+  .attendance-review-approve { grid-column: 1 / -1; }
+  .attendance-review-card-actions button { box-sizing: border-box; width: 100%; min-width: 0; }
+  .attendance-review-approve { min-height: 48px; padding-inline: 12px; font-size: .92rem; }
+  .attendance-review-reject,
+  .attendance-review-note { padding-inline: 10px; }
+}
+@media (max-width: 600px) {
+  .committee-attendance-records .attendance-activity-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .committee-attendance-records .attendance-activity-avatar { width: 64px; height: 64px; }
+  .committee-attendance-records .attendance-activity-content { width: 100%; }
+  .committee-attendance-records .attendance-activity-meta { font-size: .875rem; line-height: 1.7; overflow-wrap: normal; word-break: normal; }
+  .attendance-review-panel { padding: 15px; }
+  .attendance-review-panel > header { position: relative; display: block; padding-right: 50px; }
+  .attendance-review-panel > header > div:first-child { min-width: 0; }
+  .attendance-review-panel > header [data-close-attendance-reviews] { position: absolute !important; top: 0 !important; right: 0 !important; margin: 0 !important; }
+  .request-details-hero { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; }
+  .request-details-head { padding-right: 0; }
+  .request-detail-image { width: 58px; height: 58px; }
+  .attendance-review-card { box-sizing: border-box; min-width: 0; }
+  .attendance-review-heading { grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 12px; }
+  .attendance-review-club-avatar { width: 56px; height: 56px; box-shadow: none; }
+  .attendance-review-heading-copy { min-width: 0; text-align: left; }
+  .attendance-review-heading-copy h3 { overflow-wrap: break-word; word-break: normal; }
+  .attendance-review-meta { line-height: 1.45; overflow-wrap: break-word; word-break: normal; }
+  .attendance-review-processing { max-width: 100%; white-space: normal; overflow-wrap: break-word; word-break: normal; }
+  .attendance-review-sheet { min-width: 0; }
+  .attendance-review-sheet { overflow-wrap: break-word; word-break: normal; }
+  .attendance-review-notes { min-width: 0; }
+  .attendance-review-notes p { overflow-wrap: anywhere; }
+}
+@media (max-width: 820px) {
+  .committee-sidebar { position: sticky !important; top: 10px !important; align-self: start; max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 12px; }
+  .committee-sidebar h2, .committee-sidebar h3 { grid-column: 1 / -1; }
+  .committee-sidebar h3 { margin-top: 6px; }
+  .committee-sidebar-link { padding: 11px 12px; }
+}
+@media (max-width: 640px) {
+  .committee-top { flex-wrap: wrap; }
+  .committee-top .top-actions { margin-left: 0; }
+  .committee-sidebar {
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .committee-sidebar h2,
+  .committee-sidebar h3 { grid-column: 1; }
+  .committee-sidebar h3 { margin-top: 7px; padding: 10px 10px 6px; }
+  .committee-sidebar-link { min-height: 46px; padding: 10px 12px; line-height: 1.35; }
+}
+
+@media (max-width: 560px) {
+  .status-overview-dialog { border-radius: 18px; }
+  .status-overview-dialog .status-overview-inner { padding: 18px 14px; }
+  .status-overview-dialog .status-overview-list { gap: 10px; margin-top: 14px; }
+  .status-overview-dialog .status-overview-list .req-card > img,
+  .status-overview-dialog .status-overview-list .req-card.no-image::before {
+    flex: 0 0 64px;
+  }
+  .status-overview-dialog .status-overview-list .req-card > div:not(.req-actions) { min-width: 0; }
+  .status-overview-dialog .status-overview-list .req-card > div:not(.req-actions) > strong { display: block; overflow-wrap: anywhere; }
+  .status-overview-dialog .status-overview-meta { overflow-wrap: break-word; word-break: normal; }
+  .status-overview-dialog .status-overview-pill { max-width: 100%; white-space: normal; line-height: 1.3; }
+  .status-overview-dialog .status-overview-list .req-card .req-actions {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .status-overview-dialog .req-actions input,
+  .status-overview-dialog .req-actions .reopen-review { grid-column: 1 / -1; }
+  .status-overview-dialog .req-actions input,
+  .status-overview-dialog .req-actions button { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; }
+  .status-overview-dialog .req-actions button { padding: 8px 10px; white-space: normal; }
+}
+
+.attendance-qr-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px; margin: 20px 0; }
+.attendance-qr-form label { display: grid; gap: 7px; font-weight: 700; }
+/* The "all students" option is a checkbox row: the box sits left of its text, not above it. */
+.attendance-qr-form .attendance-all-students-option { display: flex; align-items: flex-start; gap: 12px; text-align: start; font-weight: 650; cursor: pointer; }
+.attendance-qr-form .attendance-all-students-option input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-width: 20px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--primary-800, #8e1b2c); cursor: pointer; }
+.attendance-qr-form select { min-width: 0; width: 100%; padding: 11px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); }
+.attendance-self-checkin-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: end; gap: 14px; margin: 20px 0; padding: 18px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-soft); }
+.attendance-self-checkin-heading { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
+.attendance-self-checkin-heading strong { color: var(--text-main); font-size: 1.05rem; }
+.attendance-self-checkin-heading span { color: var(--text-muted); font-size: .88rem; }
+.attendance-self-checkin-form label { display: grid; min-width: 0; gap: 7px; font-weight: 700; }
+.attendance-self-checkin-form input, .attendance-self-checkin-form select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); }
+.attendance-self-checkin-form .admin-feedback { grid-column: 1 / -1; margin: 0; }
+.attendance-self-checkin-who { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; overflow-wrap: anywhere; }
+.attendance-self-checkin-who[hidden] { display: none; }
+.attendance-self-checkin-form .admin-feedback.is-error { color: var(--danger); }
+.member-manager-dialog { overflow: hidden; }
+.member-manager-dialog .member-dialog-inner { box-sizing: border-box; max-height: min(88vh, 88dvh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.member-roster-list { max-height: none; overflow: visible; }
+.member-directory-dialog { overflow: hidden; }
+.member-directory-inner { box-sizing: border-box; display: flex; max-height: min(88vh, 88dvh); flex-direction: column; overflow: hidden; }
+.member-directory-dialog .member-directory-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; }
+.status-overview-dialog:not(.committee-inline-panel), .review-history-dialog { overflow: hidden; }
+.status-overview-dialog .status-overview-inner, .review-history-dialog .review-history-inner { box-sizing: border-box; display: flex; max-height: inherit; flex-direction: column; overflow: hidden; }
+.status-overview-dialog .status-overview-list, .review-history-dialog .review-history-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.attendance-qr-result { margin: 18px auto 26px; padding: 20px; max-width: 420px; text-align: center; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-soft); }
+
+/* Keep modal close controls reachable while their content scrolls. */
+:is(button[aria-label^="Close"], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close) {
+  background-color: rgba(15, 23, 42, .2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.event-modal-panel > .event-modal-close {
+  position: sticky;
+  top: 8px;
+  grid-column: 1 / -1;
+  justify-self: end;
+  align-self: start;
+  margin: -10px -10px -42px 0;
+  background: rgba(255, 255, 255, .18);
+}
+
+.calendar-panel > .calendar-head,
+.member-dialog-inner > .member-dialog-header,
+.member-directory-inner > .member-directory-header,
+.approval-checkpoint-more-header,
+.request-dialog .request-dialog-head:not(.request-details-head):has(.request-dialog-close),
+#reviewModal .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.calendar-panel > .calendar-head { margin-top: -16px; padding: 12px 0 10px; }
+.member-dialog-inner > .member-dialog-header { margin: -24px 0 0; padding: 12px 0; }
+.request-dialog .request-dialog-head:has(.request-dialog-close) { margin: -24px -24px 14px; padding: 14px 24px 10px; }
+.club-detail-card > .club-detail-close,
+#applicationView .app-form-card > .application-exit {
+  position: sticky;
+  top: 10px;
+  float: right;
+  margin: -6px 0 -44px 8px;
+  background: rgba(15, 23, 42, .2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {
+  background: rgba(255, 255, 255, .16) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.15) !important;
+  backdrop-filter: blur(12px) saturate(1.15) !important;
+  border-color: rgba(255, 255, 255, .62);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+}
+
+:root[data-theme="dark"] body .attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {
+  border-color: transparent !important;
+}
+
+:root[data-theme="dark"] body :is(.club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close) {
+  border-color: color-mix(in srgb, var(--text-main) 24%, transparent) !important;
+}
+
+/* Keep every close control reachable while its dialog content scrolls. */
+:root { --sticky-site-header-height: 72px; }
+@media (min-width: 1121px) { :root { --sticky-site-header-height: 79px; } }
+@media (max-width: 1120px) { :root { --sticky-site-header-height: 70px; } }
+@media (max-width: 520px) { :root { --sticky-site-header-height: 66px; } }
+
+body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close) {
+  position: sticky !important;
+  top: 8px !important;
+  z-index: 20;
+  align-self: flex-start;
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  color: var(--primary-700, #9f2028) !important;
+  background: color-mix(in srgb, var(--bg-panel) 88%, var(--text-main) 12%) !important;
+  border: 1px solid color-mix(in srgb, var(--text-main) 24%, transparent) !important;
+  box-shadow: 0 6px 20px rgba(2, 6, 23, .2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--bg-panel) 70%, transparent);
+}
+
+body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close):hover {
+  background: color-mix(in srgb, var(--bg-panel) 72%, var(--primary-700, #9f2028) 28%) !important;
+  color: var(--primary-700, #9f2028) !important;
+  border-color: var(--primary-700, #9f2028) !important;
+}
+
+body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary-700, #9f2028) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.club-rating-dialog > .club-detail-close {
+  margin: -52px -10px 12px auto;
+}
+
+#clubView .club-detail-card > .club-detail-close,
+#applicationView .app-form-card > .application-exit {
+  top: calc(var(--sticky-site-header-height, 72px) + 8px) !important;
+}
+
+.attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {
+  justify-self: end;
+  margin: 0 0 -40px auto;
+}
+
+:is(.attendance-review-panel > header, .review-history-head, .club-feedback-dialog-heading) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.attendance-qr-result h3 { margin: 0 0 14px; }
+.attendance-qr-result p { color: var(--text-muted); }
+.attendance-qr-canvas { display: grid; place-items: center; width: 220px; min-height: 0; max-width: 100%; margin: 0 auto; padding: 0; background: transparent; border-radius: 0; }
+.attendance-qr-canvas canvas, .attendance-qr-canvas img { display: block; max-width: 100%; }
+.attendance-qr-canvas .attendance-qr-art { width: min(220px, 100%); max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
+.attendance-records-table { width: 100%; min-width: 2080px; table-layout: fixed; border-collapse: collapse; text-align: left; }
+.attendance-records-table th, .attendance-records-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; word-break: normal; overflow-wrap: break-word; }
+.attendance-records-table th { color: var(--text-muted); font-size: .82rem; line-height: 1.35; white-space: nowrap; }
+.attendance-records-table th:nth-child(1), .attendance-records-table td:nth-child(1) { width: 130px; }
+.attendance-records-table th:nth-child(2), .attendance-records-table td:nth-child(2) { width: 190px; }
+.attendance-records-table th:nth-child(3), .attendance-records-table td:nth-child(3) { width: 110px; }
+.attendance-records-table th:nth-child(4), .attendance-records-table td:nth-child(4) { width: 110px; }
+.attendance-records-table th:nth-child(5), .attendance-records-table td:nth-child(5) { width: 140px; }
+.attendance-records-table th:nth-child(6), .attendance-records-table td:nth-child(6) { width: 190px; }
+.attendance-records-table th:nth-child(7), .attendance-records-table td:nth-child(7) { width: 115px; white-space: nowrap; }
+.attendance-records-table th:nth-child(8), .attendance-records-table td:nth-child(8) { width: 105px; white-space: nowrap; }
+.attendance-records-table th:nth-child(9), .attendance-records-table td:nth-child(9) { width: 140px; }
+.attendance-records-table th:nth-child(10), .attendance-records-table td:nth-child(10) { width: 115px; white-space: nowrap; }
+.attendance-records-table th:nth-child(11), .attendance-records-table td:nth-child(11) { width: 115px; white-space: nowrap; }
+.attendance-records-table th:nth-child(12), .attendance-records-table td:nth-child(12) { width: 115px; white-space: nowrap; }
+.attendance-records-table th:nth-child(13), .attendance-records-table td:nth-child(13) { width: 120px; white-space: nowrap; }
+.attendance-records-table th:nth-child(14), .attendance-records-table td:nth-child(14) { width: 205px; }
+.attendance-records-table th:nth-child(15), .attendance-records-table td:nth-child(15) { width: 180px; }
+.attendance-records-table td:nth-child(2) { overflow-wrap: anywhere; }
+.attendance-approval-status { display: inline-flex; align-items: center; max-width: 100%; padding: 4px 10px; border-radius: 999px; background: var(--bg-soft); color: var(--text-main); font-size: .78rem; font-weight: 700; line-height: 1.3; white-space: normal; }
+.attendance-delegation-panel, .member-assignment-panel { margin-top: 22px; padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-soft); }
+.attendance-delegation-panel.attendance-delegation-details { margin-top: 18px; padding: 0; overflow: hidden; }
+.attendance-delegation-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 14px 18px; color: var(--primary-700); cursor: pointer; list-style: none; }
+.attendance-delegation-details > summary::-webkit-details-marker { display: none; }
+.attendance-delegation-summary-copy { display: grid; gap: 3px; }
+.attendance-delegation-summary-copy strong { font-size: 1rem; }
+.attendance-delegation-summary-copy small { color: var(--text-muted); font-size: .88rem; font-weight: 500; }
+.attendance-delegation-tag { flex: 0 0 auto; padding: 5px 9px; border: 1px solid var(--border-color); border-radius: 999px; color: var(--text-muted); font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.attendance-delegation-details > summary::after { content: ''; width: 9px; height: 9px; margin-left: 3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .18s ease; }
+.attendance-delegation-details[open] > summary { border-bottom: 1px solid var(--border-color); }
+.attendance-delegation-details[open] > summary::after { transform: rotate(225deg) translate(-2px, -1px); }
+.attendance-delegation-content { padding: 16px 18px 18px; }
+.attendance-delegation-content > p:first-child { max-width: 76ch; margin: 0; color: var(--text-muted); line-height: 1.55; }
+.attendance-delegation-content > .admin-feedback { margin: 12px 0 0; }
+.attendance-delegation-details[open] .attendance-delegation-form { margin-top: 14px; }
+.attendance-delegation-panel > div > h3, .member-assignment-heading h3 { margin: 4px 0; }
+.attendance-delegation-panel > div > p, .member-assignment-heading p { margin: 0; color: var(--text-muted); }
+.attendance-delegation-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 12px; margin-top: 16px; }
+.attendance-delegation-form label { display: grid; min-width: 0; gap: 6px; font-weight: 700; }
+.attendance-delegation-form select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); font: inherit; }
+.member-assignment-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.member-assignment-list { display: grid; gap: 12px; }
+.member-assignment-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 18px; padding: 16px; border: 1px solid var(--border-color); border-left: 4px solid var(--primary-700); border-radius: var(--radius-lg); background: var(--bg-panel); }
+.member-assignment-card h4 { margin: 0; font-size: 1.05rem; }
+.member-assignment-card p { margin: 5px 0 0; color: var(--text-muted); }
+.member-assignment-meta { font-size: .88rem; }
+.member-assignment-status { padding: 6px 10px; border-radius: var(--radius-full); background: #dcfce7; color: #166534; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.member-assignment-status.is-new { background: #fef3c7; color: #92400e; }
+.member-assignment-actions { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.member-assignment-actions .is-error { color: var(--danger); }
+.member-assignment-empty { margin: 0; padding: 16px; border: 1px dashed var(--border-color); border-radius: var(--radius-md); color: var(--text-muted); }
+.member-assignment-empty.is-error { color: var(--danger); }
+.member-assignment-qr { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; padding: 16px; border-radius: var(--radius-md); background: var(--bg-soft); text-align: center; }
+.member-assignment-qr img, .member-assignment-qr canvas { max-width: 100%; padding: 8px; background: #fff; }
+.member-assignment-qr p { margin: 0; }
+@media (max-width: 640px) {
+  .attendance-qr-form { grid-template-columns: 1fr; }
+  .attendance-qr-form button { width: 100%; }
+  .attendance-self-checkin-form { grid-template-columns: 1fr; }
+  .attendance-self-checkin-heading, .attendance-self-checkin-form .admin-feedback { grid-column: auto; }
+  .attendance-self-checkin-form button { width: 100%; }
+  .attendance-delegation-form { grid-template-columns: 1fr; }
+  .attendance-delegation-form button { width: 100%; }
+  .attendance-delegation-details > summary { align-items: flex-start; padding: 14px; }
+  .attendance-delegation-tag { display: none; }
+  .attendance-delegation-content { padding: 14px; }
+  .member-assignment-heading { align-items: flex-start; flex-direction: column; }
+  .member-assignment-card { grid-template-columns: 1fr; }
+  .member-assignment-status { justify-self: start; }
+  .member-assignment-actions > button { width: 100%; }
+  .attendance-records-toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
+  .attendance-record-filter { grid-template-columns: 1fr; }
+  .attendance-records-toolbar > button { width: 100%; }
+  .attendance-records-table { min-width: 2080px; }
+  .committee-attendance-inner { padding: 16px; }
+  .attendance-activity-card { grid-template-columns: 76px minmax(0, 1fr); gap: 10px 12px; padding: 12px; border-radius: 16px; }
+  .attendance-activity-avatar { width: 76px; height: 76px; border-radius: 12px; }
+  .attendance-activity-content h3 { font-size: 1.05rem; }
+  .attendance-activity-actions { grid-template-columns: 1fr 1fr; }
+  .attendance-activity-note-input, .attendance-activity-waiting { grid-column: 1 / -1; }
+  .attendance-activity-actions button { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px 6px; font-size: .84rem; line-height: 1.2; white-space: normal; }
+  .attendance-activity-actions .attendance-activity-note { grid-column: 1 / -1; }
+}
+@media print {
+  body:has(#attendanceQrDialog[open]) * { visibility: hidden !important; }
+  #attendanceQrDialog[open], #attendanceQrDialog[open] * { visibility: visible !important; }
+  #attendanceQrDialog[open] { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; box-shadow: none; overflow: visible; }
+  #attendanceQrDialog[open] .member-dialog-header, #attendanceQrDialog[open] .attendance-qr-form, #attendanceQrDialog[open] #attendanceDelegationPanel, #attendanceQrDialog[open] #attendanceManagerFeedback, #attendanceQrDialog[open] .attendance-records-details, #attendanceQrDialog[open] #closeAttendanceQrBtn { display: none !important; }
+  #attendanceQrDialog[open] .attendance-qr-result { display: block !important; margin: 8vh auto; border: 0; }
+}
+@media (max-width: 600px) {
+  .committee-attendance-toolbar { align-items: stretch; flex-direction: column; gap: 0; }
+  .committee-attendance-toolbar > :is(button, a.secondary-btn) { margin: 0 0 10px; white-space: normal; }
+  .committee-approval-row { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 6px; }
+  .committee-approval-row > strong { justify-self: start; text-align: left; }
+  .entry-permit-table-wrap { overflow: visible; border: 0; }
+  .entry-permit-table { min-width: 0; table-layout: auto; border-collapse: separate; border-spacing: 0; }
+  .entry-permit-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .entry-permit-table tbody { display: grid; gap: 8px; }
+  .entry-permit-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-soft); }
+  .content-card-permit-items .entry-permit-table tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .request-dialog .entry-permit-table th:nth-child(1), .request-dialog .entry-permit-table td:nth-child(1), .request-dialog .entry-permit-table th:nth-child(2), .request-dialog .entry-permit-table td:nth-child(2) { width: auto; }
+  .entry-permit-table tbody td { display: grid; min-width: 0; gap: 4px; padding: 9px 10px; border-bottom: 1px solid var(--border-color); overflow-wrap: break-word; word-break: normal; }
+  .entry-permit-table tbody td::before { content: attr(data-label); color: var(--text-muted); font-size: .7rem; font-weight: 750; line-height: 1.25; text-transform: uppercase; }
+  .entry-permit-table tbody td:nth-child(3), .entry-permit-table tbody td:last-child { grid-column: 1 / -1; }
+  .content-card-permit-items .entry-permit-table tbody td { grid-column: auto; padding: 9px 8px; }
+  .content-card-permit-items .entry-permit-table tbody td:nth-child(2)::before { content: "Number / ID"; }
+  .content-card-permit-items .entry-permit-table tbody td:nth-child(3) { grid-column: 1 / -1; }
+  .entry-permit-table tbody tr td:last-child { border-bottom: 0; }
+}
+

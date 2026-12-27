@@ -27,7 +27,7 @@
 .event-reports :is(#downloadFeedback, #reportFeedback):empty { display: none; }
 .report-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }
 .report-filters > label { color: var(--text-muted); font-size: .78rem; font-weight: 750; }
-.report-filters > button { min-height: 46px; }
+.report-filters > button { min-height: 46px; padding-inline: 14px; white-space: nowrap; }
 .event-reports .report-filters :is(input, select) { box-sizing: border-box; height: 46px; min-height: 0; margin: 0; background: var(--bg-panel); color: var(--text-main); font-size: .92rem; font-weight: 600; }
 .event-reports label { display: grid; gap: .4rem; flex: 1 1 180px; }
 .event-reports input, .event-reports select, .event-reports textarea { width: 100%; padding: .7rem; color: inherit; background: var(--bg-card, transparent); border: 1px solid var(--border-color, #aaa); border-radius: .6rem; font: inherit; box-sizing: border-box; }

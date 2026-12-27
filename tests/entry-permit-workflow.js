@@ -70,7 +70,7 @@ assert.equal(validEntryPermitItems([]), false);
 assert.ok(modelsSource.includes('permitItems: [{') && modelsSource.includes('details: { type: String, trim: true, maxlength: 1000 }'), 'Structured permit quantities, numbers, and details are persisted.');
 const dashboardForm = fs.readFileSync(path.join(root, 'client/components/club-dashboard/entry-permit-dialog.jsx'), 'utf8');
 assert.ok(dashboardForm.includes("fetch('/api/club/content/entry_permit'") && dashboardForm.includes('permitItems'), 'Club dashboard form submits structured Entry Permit requests.');
-const reviewDialog = fs.readFileSync(path.join(root, 'client/components/staff/committee-review.jsx'), 'utf8');
+const reviewDialog = fs.readFileSync(path.join(root, 'client/components/staff/committee-review-parts.jsx'), 'utf8');
 assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewers see permit rows in the request details.');
 
 const securityPage = pageHtml('/dashboards/security-dashboard.html');

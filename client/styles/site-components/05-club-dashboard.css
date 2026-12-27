@@ -1,0 +1,161 @@
+/* ===== Club dashboard (shared by every club): sidebar, header, overview ===== */
+.president-dashboard-layout.is-president { grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start; }
+.president-sidebar { top: calc(var(--sticky-site-header-height, 72px) + 12px); max-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px); overflow-y: auto; overscroll-behavior: contain; gap: 2px; padding: 12px 10px; background: var(--bg-panel); box-shadow: var(--shadow-sm); }
+.president-sidebar .president-sidebar-title { padding: 4px 10px 8px; color: var(--text-main); font-size: .8rem; letter-spacing: .06em; }
+.president-sidebar .president-sidebar-group-title { margin-top: 6px; padding: 10px 10px 4px; border-top: 0; font-size: .66rem; }
+.president-sidebar :is(a, .president-sidebar-action) { position: relative; justify-content: flex-start; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text-main); font-size: .88rem; font-weight: 600; text-decoration: none; }
+.president-sidebar .sidebar-icon { flex: none; width: 18px; height: 18px; color: var(--text-muted); }
+.president-sidebar .sidebar-label { flex: 1; min-width: 0; }
+.president-sidebar .sidebar-unread-badge { margin-left: auto; }
+.president-sidebar :is(a, .president-sidebar-action):hover { background: var(--bg-soft); color: var(--primary-700); }
+.president-sidebar :is(a, .president-sidebar-action):hover .sidebar-icon { color: var(--primary-700); }
+.president-sidebar :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"]) { background: var(--primary-50); color: var(--primary-800); font-weight: 700; }
+.president-sidebar :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"]) .sidebar-icon { color: var(--primary-700); }
+.president-sidebar :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"])::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--primary-700); }
+.president-sidebar :is(a, .president-sidebar-action):focus-visible { outline: 3px solid var(--primary-700); outline-offset: 1px; }
+
+/* Header: Back first, then requests, then the main Content Studio action. */
+#headDashboardView .committee-top { align-items: center; gap: 14px; }
+#headDashboardView .top-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+#headDashboardView #backHomeBtn { order: -1; }
+#headDashboardView #openContentStudioBtn { order: 10; border-color: var(--primary-700); background: var(--primary-700); color: #fff; }
+#headDashboardView #openContentStudioBtn:hover { background: var(--primary-800); }
+
+/* Overview */
+.president-dashboard-section .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.president-dashboard-section .stat-box { min-height: 0; padding: 14px 16px; }
+.president-quick-title { margin: 0 0 10px; font-size: 1rem; }
+.president-quick-grid { display: grid; gap: 10px; }
+.president-quick-card { padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-panel); color: var(--text-main); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+.president-quick-card strong { color: var(--primary-800); font-size: .95rem; }
+.president-quick-card span { color: var(--text-muted); font-size: .82rem; line-height: 1.4; }
+.president-quick-card:hover { border-color: var(--primary-700); box-shadow: var(--shadow-sm); }
+.president-quick-card:focus-visible { outline: 3px solid var(--primary-700); outline-offset: 2px; }
+@media (max-width: 1100px) {
+  .president-dashboard-layout.is-president { grid-template-columns: 210px minmax(0, 1fr); gap: 18px; }
+  .president-dashboard-section .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .president-dashboard-layout.is-president { grid-template-columns: minmax(0, 1fr); }
+  #headDashboardView .committee-top { flex-direction: column; align-items: stretch; }
+  #headDashboardView .top-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #headDashboardView .top-actions > * { width: 100%; justify-content: center; }
+  #headDashboardView #openContentStudioBtn { grid-column: 1 / -1; }
+  .president-dashboard-section .stats-row { gap: 8px; }
+  .president-dashboard-section .stat-box { padding: 12px; }
+  .mobile-dashboard-drawer .president-sidebar-group-title { margin-top: 10px; }
+}
+.president-sidebar { scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+.president-sidebar::-webkit-scrollbar { width: 4px; }
+.president-sidebar::-webkit-scrollbar-track { background: transparent; }
+.president-sidebar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+
+/* Phone drawer: same left-aligned rows as the desktop sidebar. */
+@media (max-width: 760px) {
+  #presidentSidebar.mobile-dashboard-drawer > :is(a, .president-sidebar-action) { justify-content: flex-start !important; min-height: 46px; padding: 10px 12px !important; border: 0 !important; border-radius: 10px !important; background: transparent; box-shadow: none !important; text-align: left !important; font-size: .95rem; }
+  #presidentSidebar.mobile-dashboard-drawer > :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"]) { background: var(--primary-50); }
+  #presidentSidebar.mobile-dashboard-drawer.mobile-dashboard-drawer > :is(.president-sidebar-title, .president-sidebar-group-title) { display: block !important; width: 100% !important; text-align: left !important; border-top: 0 !important; padding-inline: 12px !important; }
+}
+#presidentSidebar :is(a, .president-sidebar-action), #presidentSidebar .sidebar-label { text-align: left !important; justify-content: flex-start !important; }
+
+/* ===== Club dashboard sections: one frame, one heading style, one empty state ===== */
+.president-dashboard-main > :is(section, div):not(.hidden):not([hidden]) { box-sizing: border-box; margin: 0 0 18px; padding: 22px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-panel); box-shadow: var(--shadow-sm); }
+.president-dashboard-main > #presidentClubStatusPanel { display: grid; }
+.president-dashboard-main .admin-section-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; margin: 0 0 12px; }
+.president-dashboard-main .admin-section-heading h3, .president-dashboard-main .president-club-status-copy h3 { margin: 4px 0 0; font-size: 1.2rem; line-height: 1.25; }
+.president-dashboard-main .admin-eyebrow { font-size: .7rem; letter-spacing: .08em; }
+.president-dashboard-main > :is(section, div) > p:first-of-type:not([class]) { margin-top: 0; color: var(--text-muted); }
+#clubRegistrationsMessage { margin: 0 0 12px; text-align: left; color: var(--text-muted); }
+.president-dashboard-main :is(.club-registration-empty, .committee-head-empty, .president-recent-empty, .application-filter-empty) {
+  margin: 8px 0; padding: 18px; border: 1px dashed var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); color: var(--text-muted); text-align: center; font-size: .9rem;
+}
+@media (max-width: 760px) {
+  .president-dashboard-main > :is(section, div):not(.hidden):not([hidden]) { padding: 16px; border-radius: var(--radius-md); }
+  .president-dashboard-main .admin-section-heading h3 { font-size: 1.08rem; }
+}
+@media (max-width: 760px) {
+  .president-dashboard-main .committee-head-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .president-dashboard-main .committee-head-actions > * { width: 100% !important; margin: 0 !important; }
+}
+
+/* ===== Club dashboard: full-height sidebar (no inner scrolling) ===== */
+.president-dashboard-layout.is-president .president-sidebar { position: static; max-height: none; overflow: visible; }
+.president-sidebar :is(a, .president-sidebar-action) { min-height: 38px; padding-block: 7px; }
+
+/* Overview statistics: label above the number, colour shows meaning. */
+.president-dashboard-section .stats-row .stat-box { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; min-height: 0; padding: 14px 16px; border: 1px solid var(--border-color); border-top-width: 1px; border-left: 4px solid var(--stat-accent, var(--text-muted)); border-radius: var(--radius-md); box-shadow: none; }
+.president-dashboard-section .stats-row .stat-box span { max-width: none; font-size: .72rem; letter-spacing: .05em; }
+.president-dashboard-section .stats-row .stat-box strong { color: var(--text-main); font-size: clamp(1.6rem, 2.2vw, 2rem); }
+.president-dashboard-section .stats-row .stat-box:nth-child(1) { --stat-accent: var(--primary-700); }
+.president-dashboard-section .stats-row .stat-box:nth-child(2) { --stat-accent: #16a34a; }
+.president-dashboard-section .stats-row .stat-box:nth-child(3) { --stat-accent: #dc2626; }
+.president-dashboard-section .stats-row .stat-box:nth-child(4) { --stat-accent: #d97706; }
+.president-dashboard-section .stats-row .stat-box.has-items { background: #fffbeb; }
+:root[data-theme="dark"] .president-dashboard-section .stats-row .stat-box.has-items { background: rgba(217, 119, 6, .12); }
+:root[data-theme="dark"] .president-dashboard-section .stats-row .stat-box strong { color: var(--text-main); }
+
+/* Application status pills, the same everywhere on the dashboard. */
+.president-dashboard-main .badge { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid transparent; font-size: .74rem; font-weight: 700; line-height: 1.4; text-transform: capitalize; white-space: nowrap; }
+.president-dashboard-main .badge.pending { background: #fef3c7; color: #92400e; }
+.president-dashboard-main .badge.processing { background: #e8f0fe; color: #1e4fa3; }
+.president-dashboard-main .badge.accepted { background: #dcfce7; color: #166534; }
+.president-dashboard-main .badge.rejected { background: #fee2e2; color: #b91c1c; }
+.president-dashboard-main .badge.removed { background: var(--bg-soft); color: var(--text-muted); border-color: var(--border-color); }
+
+/* Recent applicants rows */
+.president-recent-applicant { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.president-recent-applicant > div { display: grid; gap: 2px; min-width: 0; }
+.president-recent-applicant > div > span { color: var(--text-muted); font-size: .84rem; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .president-dashboard-section .stats-row .stat-box { padding: 12px; }
+  .president-dashboard-section .stats-row .stat-box strong { font-size: 1.5rem; }
+  .president-quick-card strong { font-size: .9rem; }
+  .president-quick-card span { font-size: .78rem; }
+  .president-recent-heading { flex-wrap: wrap; gap: 10px; }
+  .president-recent-heading .secondary-btn { width: 100%; }
+  .president-recent-applicant { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who badge" "action action"; row-gap: 10px; }
+  .president-recent-applicant > div { grid-area: who; }
+  .president-recent-applicant > .badge { grid-area: badge; }
+  .president-recent-applicant > button { grid-area: action; width: 100%; }
+}
+@media (max-width: 760px) {
+  .president-recent-applicant > div > :is(span, strong) { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+  .president-dashboard-main #presidentRecentApplicants { padding: 14px; }
+  .president-recent-applicant { padding: 12px; }
+}
+
+/* ===== Overview: "Needs your attention" ===== */
+.president-todo { margin: 18px 0 0; }
+.president-todo-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.president-todo-loading { color: var(--text-muted); font-size: .88rem; }
+.president-todo-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-color); border-left: 4px solid var(--todo-accent, var(--text-muted)); border-radius: var(--radius-md); background: var(--bg-panel); }
+.president-todo-item > div { display: grid; gap: 2px; min-width: 0; }
+.president-todo-item strong { font-size: .93rem; }
+.president-todo-item span { color: var(--text-muted); font-size: .82rem; line-height: 1.4; }
+.president-todo-item.is-warning { --todo-accent: #d97706; background: #fffbeb; }
+.president-todo-item.is-danger { --todo-accent: #dc2626; background: #fef2f2; }
+.president-todo-item.is-info { --todo-accent: #2563eb; }
+.president-todo-item.is-done { --todo-accent: #16a34a; }
+:root[data-theme="dark"] .president-todo-item:is(.is-warning, .is-danger) { background: var(--bg-soft); }
+.president-todo-action { flex: none; min-height: 38px; white-space: nowrap; }
+
+/* ===== Quick actions: icon, title and hint ===== */
+.president-quick-actions { margin: 18px 0; }
+.president-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.president-quick-card { display: flex; align-items: flex-start; gap: 12px; }
+.president-quick-icon { flex: none; width: 38px; height: 38px; padding: 8px; box-sizing: border-box; border-radius: 10px; background: var(--primary-50); color: var(--primary-700); }
+.president-quick-text { display: grid; gap: 3px; min-width: 0; }
+.president-quick-card:hover .president-quick-icon { background: var(--primary-700); color: #fff; }
+
+@media (max-width: 1100px) { .president-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .president-todo-item { flex-wrap: wrap; }
+  .president-todo-action { width: 100%; justify-content: center; }
+  /* Phones: one tappable row per action, with an arrow. */
+  .president-quick-grid { grid-template-columns: 1fr; gap: 8px; }
+  .president-quick-card { align-items: center; padding: 12px 14px; }
+  .president-quick-card::after { content: "›"; margin-left: auto; color: var(--text-muted); font-size: 1.4rem; line-height: 1; }
+  .president-quick-icon { width: 34px; height: 34px; padding: 7px; }
+}
+

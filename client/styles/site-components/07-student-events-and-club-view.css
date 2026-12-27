@@ -1,0 +1,132 @@
+/* Student dashboard: My clubs */
+.student-clubs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.student-club-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-panel); color: var(--text-main); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.student-club-card:hover { border-color: var(--primary-200, #f3c3c6); box-shadow: 0 6px 18px rgba(15, 23, 42, .08); transform: translateY(-1px); }
+.student-club-card:focus-visible { outline: 3px solid var(--primary-700); outline-offset: 2px; }
+.student-club-card img { flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover; background: var(--bg-soft); }
+.student-club-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.student-club-copy strong { overflow: hidden; font-size: .98rem; white-space: nowrap; text-overflow: ellipsis; }
+.student-club-copy > span:not(.student-club-tag) { overflow: hidden; color: var(--text-muted); font-size: .82rem; white-space: nowrap; text-overflow: ellipsis; }
+.student-club-tag { align-self: flex-start; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: var(--primary-50); color: var(--primary-800); font-size: .68rem; font-weight: 700; }
+.student-club-open { flex: none; color: var(--text-muted); font-size: 1.4rem; line-height: 1; }
+@media (max-width: 640px) { .student-clubs-list { grid-template-columns: 1fr; gap: 8px; } }
+/* Student dashboard: My Events */
+.student-attendance-list { display: grid; gap: 10px; }
+/* Slider dots keep their small look but get a 32px tap area. */
+.events-slideshow-dots { gap: 14px; }
+.events-slideshow-dots button { position: relative; }
+.events-slideshow-dots button::after { content: ""; position: absolute; inset: -12px; }
+/* Student dashboard: check-in banner that appears by itself when an event's attendance opens. */
+.student-checkin-banner { display: grid; gap: 10px; margin: 0 0 16px; }
+.student-checkin-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--primary-700) 30%, transparent); border-left: 4px solid var(--primary-700); border-radius: 16px; background: var(--primary-50, #fdeced); }
+.student-checkin-row > div { display: grid; gap: 2px; min-width: 0; }
+.student-checkin-row strong { color: var(--text-main); font-size: 1.05rem; overflow-wrap: anywhere; }
+.student-checkin-row span:not(.admin-eyebrow) { color: var(--text-muted); font-size: .88rem; }
+/* The QR button keeps one line on the right, however long the event title is. */
+.student-checkin-row .primary-btn { min-height: 44px; white-space: nowrap; justify-self: end; }
+@media (max-width: 520px) { .student-checkin-row { grid-template-columns: minmax(0, 1fr); } .student-checkin-row .primary-btn { width: 100%; justify-content: center; justify-self: stretch; } }
+
+/* Club view: small social icons to the right of the club name. */
+.detail-title-row { justify-content: space-between; }
+.detail-title-row .detail-title { min-width: 0; }
+.club-social-link { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-color, #e2e8f0); background: var(--bg-panel, #fff); color: var(--text-muted, #475569); transition: color .15s, border-color .15s, background-color .15s; }
+.club-social-link:hover, .club-social-link:focus-visible { color: var(--primary-700, #8b1a1a); border-color: var(--primary-200, #fecaca); background: var(--primary-50, #fef2f2); }
+.club-social-link:focus-visible { outline: 3px solid var(--primary-500, #b91c1c); outline-offset: 2px; }
+
+/* Club view header (every club): name with small social icons, one quiet info line, logo beside the text. */
+.club-detail-hero .detail-title-row { justify-content: flex-start; gap: 8px 12px; margin: 0 0 8px; }
+.club-detail-hero .detail-title-row .detail-title { margin: 0; }
+.club-detail-hero .detail-chip-row { gap: 8px; }
+.club-detail-hero .detail-meta { color: var(--text-muted, #64748b); font-size: .86rem; font-weight: 500; }
+.club-detail-hero .detail-tagline { margin-top: 8px; }
+@media (max-width: 560px) {
+  .club-detail-hero { grid-template-columns: 76px minmax(0, 1fr); align-items: start; text-align: left; }
+  .club-detail-hero .detail-logo-frame { justify-self: start; border-radius: 18px; }
+  .club-detail-hero .detail-hero-copy { display: contents; }
+  .club-detail-hero .detail-logo-frame { grid-row: 1 / span 3; }
+  .club-detail-hero .detail-title-row, .club-detail-hero .detail-chip-row, .club-detail-hero .detail-tagline { grid-column: 2; }
+  .club-detail-hero .detail-title-row { gap: 6px 10px; }
+  .club-detail-hero .club-social-link { width: 28px; height: 28px; }
+  .club-detail-hero .club-social-link svg { width: 14px; height: 14px; }
+  .club-detail-hero .club-detail-actions { grid-column: 1 / -1; width: 100%; }
+}
+
+/* Staff dashboards on phones: title and the Home button share one row (the bottom bar already has Back). */
+@media (max-width: 640px) {
+  .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) { flex-wrap: nowrap; align-items: center; }
+  /* !important (with this rule's higher specificity) beats the generic two-column button grid in modal-controls.css,
+     which otherwise left Home alone in the first of two columns. */
+  .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) .top-actions { display: flex !important; width: auto !important; flex: 0 0 auto; margin-left: auto; }
+  .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) > :first-child { flex: 1 1 0; min-width: 0; }
+  .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) .top-actions { max-width: 50%; flex-wrap: wrap; justify-content: flex-end; }
+  .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) .top-actions > * { flex: 0 0 auto; width: auto !important; min-height: 40px; padding: 8px 14px; }
+}
+/* Small phones: one overview card per row (title and hint on the left, number on the right), so words never break. */
+
+/* Club view: status as a small coloured dot with text (home cards keep their pill). */
+.detail-status-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--text-main, #172033); font-size: .82rem; font-weight: 700; text-transform: capitalize; }
+.detail-status-dot > span { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; box-shadow: 0 0 0 3px rgba(148, 163, 184, .2); }
+.detail-status-dot.status-open > span { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .18); }
+.detail-status-dot.status-closed > span { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .16); }
+.detail-status-dot:is(.status-full, .status-opening-soon, .status-paused) > span { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .18); }
+.club-detail-hero .detail-meta::before { content: "·"; margin-right: 8px; color: var(--text-muted, #94a3b8); }
+.club-profile-back { display: inline-flex !important; }
+.club-detail-hero .detail-status-dot { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; min-height: 0; }
+@media (max-width: 560px) { .club-detail-hero .detail-meta { flex-basis: 100%; } .club-detail-hero .detail-meta::before { content: none; } }
+.club-detail-hero .detail-chip-row { align-items: baseline; }
+
+/* Club view: numbers as one tidy strip (number on top, label below), requirement tags, capitalised description. */
+.detail-description::first-letter { text-transform: uppercase; }
+.detail-info.detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 16px; border: 1px solid var(--border-color, #e2e8f0); background: var(--bg-soft, #f8fafc); }
+.detail-stats .detail-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; border: 0 !important; border-radius: 0 !important; background: none !important; text-align: center; }
+.detail-stats .detail-box + .detail-box { border-left: 1px solid var(--border-color, #e2e8f0) !important; }
+.detail-stats .detail-box strong { margin: 0; color: var(--text-main, #172033); font-weight: 800; line-height: 1.2; }
+.detail-stats .detail-box p { margin: 0 !important; color: var(--text-muted, #64748b); font-weight: 600; }
+.detail-stats .detail-box { box-shadow: none !important; outline: 0; }
+.detail-stats .detail-box strong { white-space: nowrap; }
+
+/* Club view "About": compact on every screen. */
+.detail-section .detail-description { margin-bottom: 0; }
+.detail-info.detail-stats { margin-bottom: 12px; padding: 8px 2px; border-radius: 12px; }
+.detail-stats .detail-box { padding: 2px 4px !important; gap: 0; }
+.detail-stats .detail-box strong { font-size: clamp(.95rem, 4.2vw, 1.1rem) !important; }
+.detail-stats .detail-box p { font-size: .7rem !important; }
+
+/* Club view: short layout. Description shows 3 lines first; phones get one row of actions and tighter spacing. */
+.detail-description.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.detail-read-more { margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--primary-700, #9f1d24); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.detail-read-more[hidden] { display: none; }
+@media (max-width: 560px) {
+  .club-profile-back { min-height: 32px !important; margin-bottom: 10px !important; padding: 4px 12px !important; font-size: .78rem; }
+  .club-detail-hero { gap: 4px 12px; padding-bottom: 12px !important; }
+  .club-detail-hero .detail-logo-frame { width: 64px; height: 64px; }
+  .club-detail-hero .detail-title { font-size: 1.3rem; }
+  .club-detail-hero .detail-meta { font-size: .76rem; }
+  .club-detail-hero .detail-tagline { margin-top: 2px !important; font-size: .84rem; line-height: 1.35; }
+  .club-detail-hero .club-detail-actions { display: grid !important; grid-template-columns: 1.15fr 1fr 1fr !important; gap: 6px !important; margin-top: 10px !important; }
+  .club-detail-hero .club-detail-actions .club-detail-apply { grid-column: auto !important; }
+  .club-detail-hero .club-detail-actions > * { min-height: 38px !important; padding: 6px 6px !important; font-size: .72rem !important; gap: 4px !important; white-space: nowrap; }
+  .club-detail-hero .club-detail-actions svg { width: 14px; height: 14px; }
+  .detail-section { margin: 12px 0 8px !important; }
+  .detail-section h3 { margin-bottom: 6px; font-size: 1.02rem; }
+  .detail-section .detail-description { font-size: .88rem; line-height: 1.5; }
+}
+@media (max-width: 560px) {
+  .club-detail-hero .detail-label-extra { display: none; }
+  .club-detail-hero .detail-chip-row, .club-detail-hero .detail-title-row { margin-top: 0 !important; margin-bottom: 0 !important; }
+  .club-detail-hero .detail-meta { margin: 0; line-height: 1.35; }
+}
+
+/* President "Club QR code" preview. */
+.club-qr-dialog { width: min(440px, calc(100% - 24px)); }
+.club-qr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.club-qr-help { margin: 8px 0 12px; color: var(--text-muted, #64748b); font-size: .88rem; line-height: 1.45; }
+.club-qr-preview { display: grid; place-items: center; min-height: 200px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; background: #fff; }
+.club-qr-preview img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.club-qr-note { margin: 8px 0 0; color: var(--text-muted, #64748b); font-size: .78rem; overflow-wrap: anywhere; }
+.club-qr-actions { display: flex; gap: 8px; margin-top: 12px; }
+.club-qr-actions > * { flex: 1 1 0; }
+
+/* Standard square QR inside dashboards (booth and organizer codes): no circle crop. */
+.attendance-qr-art.is-standard-qr { border-radius: 14px !important; width: min(240px, 100%); height: auto; aspect-ratio: 1; background: #fff; }
+
