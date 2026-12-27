@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { countdown } from '../../client/components/attendance/student-qr.jsx';
 import { Scanner } from '../../client/components/attendance/scanner.jsx';
+import { scannerAddress } from '../../client/components/attendance/attendance-manager.jsx';
 
 afterEach(cleanup);
 
@@ -41,6 +42,17 @@ test('the upload-image / paste-code fallback is gone; the camera scanner and rin
   expect($('[data-ra-camera]')).not.toBeNull();
   expect($('.ra-circle-reticle')).not.toBeNull();
   expect($('.ra-scanner-idle').textContent).toMatch(/Fit the pass inside the ring/);
+});
+
+test('Open scanner in the club dashboard opens the event that was chosen there, not the first one', async () => {
+  const first = { ...event, eventIndex: 0, eventRequestId: 1, title: 'First' };
+  const otherClub = { ...event, clubId: 9, title: 'Other club' };
+  history.replaceState(null, '', scannerAddress({ clubId: '1', eventRequestId: '2' }));
+  await page(async url =>
+    reply(url.endsWith('/managed-events') ? { items: [first, otherClub, event] } : { state: 'open', serverNow: Date.now(), settings: {} })
+  );
+  expect(JSON.parse($('#scannerEvent').value)).toMatchObject({ clubId: 1, eventRequestId: 2 });
+  history.replaceState(null, '', '/');
 });
 
 test('with no assigned event nothing is sent to the scan endpoint', async () => {

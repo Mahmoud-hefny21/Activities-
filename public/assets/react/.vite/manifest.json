@@ -194,7 +194,7 @@
     "isEntry": true,
     "imports": [
       "_slot-BvRk9kiK.js",
-      "_student-qr-DLxo6b2T.js",
+      "_student-qr-DWqEx73d.js",
       "_page-head-DmYC135_.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-BdTJ6ZAA.js"
@@ -209,7 +209,7 @@
       "_slot-BvRk9kiK.js",
       "_helpers-C5m4qNbG.js",
       "_jsx-runtime-DU-12f7g.js",
-      "_student-qr-DLxo6b2T.js",
+      "_student-qr-DWqEx73d.js",
       "_page-head-DmYC135_.js",
       "_mount-BdTJ6ZAA.js"
     ]
@@ -645,8 +645,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_student-qr-DLxo6b2T.js": {
-    "file": "chunks/student-qr-DLxo6b2T.js",
+  "_student-qr-DWqEx73d.js": {
+    "file": "chunks/student-qr-DWqEx73d.js",
     "name": "student-qr",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",

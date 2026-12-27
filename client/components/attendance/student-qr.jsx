@@ -126,7 +126,7 @@ export function useAttendanceEvents({ student, onChange }) {
       setGroups(nextGroups);
       const matching =
         options.find(option => option.value === previous) ||
-        (params.has('eventIndex') &&
+        (params.has('source') &&
           options.find(option => {
             const event = JSON.parse(option.value);
             return (

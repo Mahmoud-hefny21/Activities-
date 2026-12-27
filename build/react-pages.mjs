@@ -12,11 +12,11 @@ export const bundles = {
   "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=03cc232810",
   "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=5a2a2af790",
   "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=d68749248c",
-  "index": "/assets/react/index.js?v=d2eda6be49",
+  "index": "/assets/react/index.js?v=91300c9e48",
   "pages/admin-login": "/assets/react/pages/admin-login.js?v=1f26c52606",
   "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=70fbd7b007",
-  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=c86c2b3c7d",
-  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=424c37f326",
+  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=c502923c9d",
+  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=d3e738eb89",
   "pages/event-reports": "/assets/react/pages/event-reports.js?v=0f0f95a1bc",
   "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=f5b7dce04c",
   "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=4123a34f5f",
@@ -1823,7 +1823,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261226evening6">
-        <script type="module" src="/assets/react/index.js?v=d2eda6be49"></script>
+        <script type="module" src="/assets/react/index.js?v=91300c9e48"></script>
       </head>
       <body class="home-page">
         <div class="page-shell">
@@ -3639,7 +3639,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-qr.js?v=c86c2b3c7d"></script>
+        <script type="module" src="/assets/react/pages/attendance-qr.js?v=c502923c9d"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3676,7 +3676,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=424c37f326"></script>
+        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=d3e738eb89"></script>
       </head>
       <body>
         <div id="site-header"></div>

@@ -29,6 +29,9 @@ const activityKey = activity => `${activity.clubId}:${activity.itemType || 'even
 const optionValue = activity => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
 // This club's own activities, and the events it runs together with other clubs.
 const isOurs = (activity, clubId) => activity.shared || String(activity.clubId) === String(clubId);
+// The scanner page opens on the event chosen here.
+export const scannerAddress = ({ clubId, eventRequestId }) =>
+  `/pages/attendance-scanner.html?${new URLSearchParams({ source: 'club', clubId, eventRequestId })}`;
 const kindOf = activity => (activity.itemType === 'booth' ? 'Booth' : 'Event');
 let client;
 const apiJson = (...args) => {
@@ -611,7 +614,7 @@ export function AttendanceManager() {
       const option = eventSelect.selectedOptions[0];
       if (!option?.dataset.clubId) return;
       if (option.dataset.itemType === 'event') {
-        window.location.href = '/pages/attendance-scanner.html';
+        window.location.href = scannerAddress(option.dataset);
         return;
       }
       const audience = el('attendanceAllStudents');
