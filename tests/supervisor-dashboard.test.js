@@ -271,23 +271,16 @@ test('existing club middleware denies supervisor access but preserves president 
 });
 
 test('private speaker downloads verify current club assignments before issuing signed URLs', async () => {
-  const fs = require('node:fs'); const vm = require('node:vm');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.get('/api/speaker-requests/:id/cv'");
-  const end = source.indexOf("app.get('/api/dean/speaker-requests'", start);
   let handler; let clubId = 2; let signed = 0; let status; let body;
-  const context = {
-    app: { get: (path, callback) => { handler = callback; } },
-    require: () => ({ assignedIds }),
+  const skip = () => {};
+  const app = { post: skip, patch: skip, get: (path, callback) => { if (path === '/api/speaker-requests/:id/cv') handler = callback; } };
+  require('../services/speakers/speaker-request-routes').registerSpeakerRequests(app, {
     requireLiveDatabase: () => true, cloudinaryConfigured: true,
-    getSpeakerRequester: async () => null,
     getClubAccountFromRequest: async () => ({ role: 'supervisor', assignedClubIds: [1] }),
     persistence: { isValidObjectId: () => true },
     SpeakerRequest: { findById: () => query({ clubId, cvPublicId: 'private/material', cvFormat: 'pdf' }) },
-    cloudinary: { utils: { private_download_url: () => { signed++; return 'https://example.test/signed'; } } },
-    console
-  };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+    cloudinary: { utils: { private_download_url: () => { signed++; return 'https://example.test/signed'; } } }
+  });
   const res = { status(code) { status = code; return this; }, json(value) { body = value; } };
   await handler({ params: { id: 'a'.repeat(24) }, query: {} }, res);
   assert.equal(status, 403); assert.equal(signed, 0);

@@ -87,7 +87,7 @@ test('event registration status accepts the existing Google multi-role cookie wi
   const state = sessionFixture({ ...identity, role: 'head', roleAssignments: [{ role: 'head' }, { role: 'pr' }] });
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   const start = source.indexOf('async function requireStudentAuth');
-  const end = source.indexOf('async function getSpeakerRequester', start);
+  const end = source.indexOf('// Staff and signed-in tools', start);
   const context = { dbReady: true, getStudentAccountFromRequest: state.get, reverseAttendanceService: { bindDevice: async () => {} }, console,
     getClubAccountFromRequest: async req => (req.headers.cookie || '').includes('miu_club=password-staff') ? { email: 'staff@miuegypt.edu.eg' } : null };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);

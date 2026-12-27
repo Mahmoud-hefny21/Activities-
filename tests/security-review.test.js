@@ -61,13 +61,14 @@ test('IDOR-03: GET /api/club/:id/applications refuses a club id that is not the 
   assert.equal((await fetch(base + '/api/club/2/applications')).status, 403);
 });
 
-const staticRoute = (start) => { const a = server.indexOf(start); assert.ok(a >= 0, start); return server.slice(a, server.indexOf('\n});\n', a)); };
+const speakerRoutes = fs.readFileSync(require.resolve('../services/speakers/speaker-request-routes'), 'utf8').replace(/\r\n/g, '\n');
+const staticRoute = (start, source = server, end = '\n});\n') => { const a = source.indexOf(start); assert.ok(a >= 0, start); return source.slice(a, source.indexOf(end, a)); };
 
 test('IDOR-04..07: club content, speaker request and assignment routes look records up with the SESSION club id', () => {
   for (const route of ["app.put('/api/club/content/:id'", "app.delete('/api/club/content/:id'", "app.patch('/api/club/content/:id/assignment'"]) {
     assert.match(staticRoute(route), /ContentRequest\.findOne\(\{ id: Number\(req\.params\.id\), clubId: req\.clubAccount\.clubId \}\)/, route);
   }
-  assert.match(staticRoute("app.post('/api/club/speaker-requests/:id/decision'"), /Number\(existing\.clubId\) !== Number\(req\.clubAccount\.clubId\)/);
+  assert.match(staticRoute("app.post('/api/club/speaker-requests/:id/decision'", speakerRoutes, '\n  });\n'), /Number\(existing\.clubId\) !== Number\(req\.clubAccount\.clubId\)/);
 });
 
 test('IDOR-08: member attendance task acceptance is bound to the signed-in student', () => {

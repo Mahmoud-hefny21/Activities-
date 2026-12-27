@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const crypto = require('node:crypto');
 const { createSpeakerManagerGuard, speakerManagerIdentity } = require('../services/speakers/speaker-manager-access');
 const rules = require('../services/speakers/speaker-requests');
+const { registerSpeakerRequests } = require('../services/speakers/speaker-request-routes');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 const payload = { speakerName: 'Dr Example', jobTitleCompany: 'Researcher at MIU', proposedTopic: 'Responsible AI', speakerSelectionReason: 'Relevant research experience', expectedStudentBenefit: 'Practical examples for students' };
 const query = value => ({ select() { return this; }, sort() { return this; }, lean: async () => value });
@@ -31,26 +31,19 @@ async function fixture(t) {
     async create(value) { writes.push(value); record = { ...value, _id: 'request-id' }; return { toObject: () => record }; },
     findOneAndUpdate(filter, update) { writes.push({ filter, update }); Object.assign(record, update.$set); return query(record); }
   };
-  const context = {
-    app, Club, SpeakerRequest, requireSpeakerManager: guard, ...rules, crypto,
+  registerSpeakerRequests(app, {
+    Club, SpeakerRequest, requireSpeakerManager: guard, requireClubAuth: guard, getClubAccountFromRequest: async req => account(req),
     requireLiveDatabase, isSameOriginRequest: () => true, cloudinaryConfigured: true,
-    getSpeakerRequester: async req => req.speakerRequester,
-    publicSpeakerRequest: value => value,
     verifySpeakerRequestAttachments: async () => ({ attachments: [{ publicId: 'existing-private.pdf', name: 'CV.pdf', format: 'pdf' }] }),
-    notifySpeakerWorkflow: async () => {}, speakerUploadAttempts: new Map(), allowAttempt: require('../services/security/attempt-limit').allowAttempt,
+    notifySpeakerWorkflow: async () => {}, workflowEngine: { createNew: (kind, value) => SpeakerRequest.create(value) },
     uploadSpeakerCv: async (_buffer, publicId) => { uploads.push(publicId); return { public_id: publicId, format: 'pdf', bytes: 20 }; },
     SpeakerCvUpload: { create: async value => { grants.push(value); } },
     cloudinary: { uploader: { destroy: async () => {} } },
-    persistence: { isValidObjectId: () => true }, console
-  };
-  const start = source.indexOf("app.get('/api/speaker-requests/context'");
-  const end = source.indexOf("app.post('/api/club/speaker-requests/:id/decision'", start);
-  vm.runInNewContext(source.slice(start, end), context);
-  const resubmitStart = source.indexOf("app.patch('/api/speaker-requests/:id/resubmit'");
-  vm.runInNewContext(source.slice(resubmitStart, source.indexOf("app.get('/api/speaker-requests/:id/cv'", resubmitStart)), context);
+    persistence: { isValidObjectId: () => true }
+  });
   // Use the actual legacy page handler, behind the same real guard.
   const pageStart = source.indexOf("app.get('/speaker-request.html'");
-  vm.runInNewContext(source.slice(pageStart, source.indexOf('function publicSpeakerRequest(', pageStart)), { app, requireSpeakerManager: guard });
+  vm.runInNewContext(source.slice(pageStart, source.indexOf('const { verifySpeakerRequestAttachments', pageStart)), { app, requireSpeakerManager: guard });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -89,7 +82,8 @@ test('authorized requests preserve fields, private attachment and supervisor app
     assert.equal((await h.call('/api/speaker-requests/context?as=club', role)).status, 200);
     const result = await h.call('/api/speaker-requests', role, 'POST', { ...payload, clubId: 7 });
     assert.equal(result.status, 201);
-    const record = JSON.parse(result.body);
+    assert.equal(JSON.parse(result.body).attachments[0].name, 'CV.pdf');
+    const record = h.writes.at(-1);
     assert.equal(record.clubId, 7); assert.equal(record.status, 'pending_supervisor');
     assert.equal(record.requesterRole, role); assert.equal(record.speakerSelectionReason, payload.speakerSelectionReason);
     assert.equal(record.speakerAttachments[0].name, 'CV.pdf');

@@ -67,7 +67,7 @@ function harness() {
   vm.runInContext(slice('function createClubSession(account', 'function setClubSessionCookie'), context);
   vm.runInContext(slice('function setClubSessionCookie(', 'function createStudentSession'), context);
   vm.runInContext(slice('async function getStudentCookieAccount(', 'async function requireStudentAuth'), context);
-  vm.runInContext(slice('async function requireStudentAuth', 'async function getSpeakerRequester'), context);
+  vm.runInContext(slice('async function requireStudentAuth', '// Staff and signed-in tools'), context);
   let switchHandler;
   context.app = { post: (_path, handler) => { switchHandler = handler; } };
   vm.runInContext(slice("app.post('/api/club-auth/switch-dashboard',", '// Logout ends the session'), context);
