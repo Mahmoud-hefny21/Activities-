@@ -174,6 +174,22 @@ test('it starts anywhere on the page as the only swipe, but not on a slider, wit
   expect(document.documentElement.classList.contains('swipe-back-ready')).toBe(false);
 });
 
+test('the iPhone keeps its own swipe, also in the installed app: with a second one a swipe went back two pages', () => {
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('iPhone');
+  const { container, back } = mountGesture();
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({ matches: true }))
+  );
+  render(<SwipeBack />);
+  const target = container.querySelector('#homeView');
+  touch(target, 'touchstart', 10, 80);
+  touch(target, 'touchmove', 250, 85);
+  touch(target, 'touchend', 250, 85);
+  expect(back).not.toHaveBeenCalled();
+  expect(document.documentElement.classList.contains('swipe-back-ready')).toBe(false);
+});
+
 test('a touch the browser already scrolls with is left alone', () => {
   const { container, back } = mountGesture();
   const target = container.querySelector('#homeView');

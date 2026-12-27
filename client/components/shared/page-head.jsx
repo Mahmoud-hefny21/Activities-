@@ -54,7 +54,7 @@ const VERSIONS = {
   '/assets/js/feed-media.js': '20261120done1',
   '/assets/js/google-signin-button.js': '20261226google2',
   '/assets/js/inline-actions.js': '20261226clean1',
-  '/assets/js/layout.js': '20261227quiz1',
+  '/assets/js/layout.js': '20261227step1',
   '/assets/js/offline-theme.js': '20261226still1',
   '/assets/js/public-live-data.js': '20261226popups4',
   '/assets/js/pwa-register.js': '20261223tidy1',

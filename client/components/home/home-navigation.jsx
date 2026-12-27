@@ -77,7 +77,7 @@ export function setStudentDashboardSection(sectionName, { updateUrl = true } = {
     if (section === 'profile') url.searchParams.delete('section');
     else url.searchParams.set('section', section === 'applications' ? 'forms' : section);
     url.hash = '';
-    window.history.replaceState({}, '', url);
+    window.history.replaceState(window.history.state, '', url);
   }
   persistCurrentViewState();
 }
@@ -127,20 +127,40 @@ const clubOverList = () =>
   Boolean(views.club?.classList.contains('active')) &&
   appViewBackStack.at(-1) === 'home' &&
   !new URLSearchParams(window.location.search).has('club');
+// The application form opened from a club or the list, not by its own link.
+const formOverPage = () => Boolean(views.application?.classList.contains('active') && window.history.state?.miuStep !== undefined);
+function closeApplicationForm() {
+  state.editingMyForm = null;
+  const returnView =
+    views[state.applicationReturnView] && state.applicationReturnView !== 'application' ? state.applicationReturnView : 'home';
+  returningToAppView = appViewBackStack.at(-1) === returnView;
+  if (returningToAppView) appViewBackStack.pop();
+  showView(returnView);
+  returningToAppView = false;
+}
 if (typeof window !== 'undefined') {
-  window.miuViewCanGoBack = clubOverList;
+  window.miuViewCanGoBack = () => clubOverList() || formOverPage();
   window.miuViewGoBack = () => {
+    if (formOverPage()) {
+      closeApplicationForm();
+      return true;
+    }
     if (!clubOverList()) return false;
     returnToPreviousAppView();
     window.requestAnimationFrame(() => window.scrollTo({ top: listScroll, left: 0, behavior: 'instant' }));
     return true;
   };
 }
+let started = false;
 export function showView(viewName) {
   const current = Object.entries(views).find(([, view]) => view.classList.contains('active'))?.[0];
   if (!returningToAppView && current && current !== viewName && current !== 'authLoading') appViewBackStack.push(current);
   if (current === 'home') listScroll = window.scrollY;
-  if (!returningToAppView && current && current !== viewName && viewName === 'club') window.miuKeepPage?.();
+  // A step the visitor takes in the page, not what the address or a refresh opens (init).
+  if (started && !returningToAppView && current !== viewName && ['club', 'application'].includes(viewName)) {
+    if (viewName === 'club') window.miuKeepPage?.();
+    window.miuAddStep?.();
+  }
   Object.entries(views).forEach(([key, view]) => {
     view.classList.toggle('active', key === viewName);
   });
@@ -280,7 +300,9 @@ async function init() {
 async function initWithRetry() {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await init();
+      await init();
+      started = true;
+      return;
     } catch (error) {
       if (attempt >= 2 || navigator.onLine === false) throw error;
       await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)));
@@ -305,10 +327,8 @@ export function initializeHomeNavigation() {
     button.addEventListener('click', () => setStudentDashboardSection(button.dataset.studentSection));
   });
   document.getElementById('applicationBackHomeBtn')?.addEventListener('click', () => {
-    state.editingMyForm = null;
-    const returnView =
-      views[state.applicationReturnView] && state.applicationReturnView !== 'application' ? state.applicationReturnView : 'home';
-    showView(returnView);
+    if (window.history.state?.miuStep) window.miuGoBack();
+    else closeApplicationForm();
   });
   // Coming back to this page with the browser's Back/Forward button should never land on the
   // application form again: if the page is restored from the back/forward cache with the form open, close it.

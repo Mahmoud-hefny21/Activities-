@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const floatingBackRouteChanged = initFloatingBack();
 
   const navigationScript = document.createElement('script');
-  navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back5';
+  navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261227step1';
   document.head.append(navigationScript);
   const drawerStyles = document.createElement('link');
   drawerStyles.rel = 'stylesheet';
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
   const swipeBackScript = document.createElement('script');
   swipeBackScript.type = 'module';
-  swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back7';
+  swipeBackScript.src = '/assets/react/swipe-back.js?v=20261227step1';
   const startBottomBar = () => {
     if (barStarted) return;
     barStarted = true;

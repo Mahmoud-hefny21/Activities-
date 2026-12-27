@@ -46,11 +46,7 @@ test('mounts the regular attendance sheet controls and restores sidebar state on
   expect(mount).toHaveBeenCalledOnce();
   expect(panel.querySelector('.report-preloaded-controls').hidden).toBe(false);
 
-  const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
   fireEvent.click(panel.querySelector('button'));
-  expect(back).toHaveBeenCalledOnce();
   expect(panel.hidden).toBe(true);
   expect(link.hasAttribute('aria-current')).toBe(false);
 });
@@ -82,19 +78,11 @@ test('retains the Back button and can retry when the React attendance bundle can
   expect(panel.textContent).toContain('Retried attendance');
 });
 
-test('a report closed from the sidebar leaves no extra step: the browser goes on past its entry', async () => {
+test('Back closes an open report when no earlier section is recorded, and says when there is none to close', async () => {
   vi.stubGlobal('mountReportDownloads', () => Promise.resolve());
   const { panel } = openAttendance();
   await waitFor(() => expect(panel.querySelector('.report-preloaded-controls')).not.toBeNull());
-  expect(window.history.state?.miuDashboardInline).toBe(true);
-  const entries = window.history.length;
-  fireEvent.click(document.querySelector('[data-dashboard-panel]'));
+  expect(window.miuPanelGoBack()).toBe(true);
   expect(panel.hidden).toBe(true);
-
-  const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
-  window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
-  expect(back).toHaveBeenCalledOnce();
-  window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
-  expect(back).toHaveBeenCalledOnce();
-  expect(window.history.length).toBe(entries);
+  expect(window.miuPanelGoBack()).toBe(false);
 });

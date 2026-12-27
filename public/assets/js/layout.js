@@ -128,10 +128,44 @@
     }
   };
   const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
+  // Every step inside a page (a section of a dashboard, a club opened from the list, one open report) has a history entry of
+  // its own, so the phone's own Back, swipe or button, undoes one step like the site's Back instead of leaving the page.
+  const stepBack = () => {
+    if (window.miuInnerView) {
+      window.miuInnerView.back();
+      return true;
+    }
+    return Boolean(window.miuDashboardGoBack?.() || window.miuViewGoBack?.() || window.miuPanelGoBack?.());
+  };
+  const stepNow = () => window.history?.state?.miuStep;
+  let step = stepNow() || 0;
+  window.miuAddStep = () => {
+    if (stepNow() === undefined) history.replaceState({ ...history.state, miuStep: 0 }, '');
+    step = stepNow() + 1;
+    history.pushState({ ...history.state, miuStep: step }, '');
+  };
+  window.addEventListener?.('popstate', () => {
+    const now = stepNow();
+    if (now === undefined || now === step) return;
+    // Forward: what was closed is not opened again.
+    if (now > step) {
+      history.go(step - now);
+      return;
+    }
+    const back = step - now;
+    step = now;
+    // An entry with nothing left to undo is no step the visitor sees, so Back goes on.
+    for (let done = 0; done < back; done++)
+      if (!stepBack()) {
+        if (!done) history.back();
+        return;
+      }
+  });
   // True only when Back leads to a real earlier page (or dashboard section), never to a fallback page.
   // miuInnerView: something opened inside the page or section (one report of the list). Back closes it first.
   // { url: the name its swipe picture is kept under, back() }
-  window.miuCanGoBack = () => Boolean(window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
+  window.miuCanGoBack = () =>
+    Boolean(stepNow() || window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
   window.miuPreviousPage = () =>
     window.miuInnerView
       ? window.miuInnerView.url
@@ -141,17 +175,14 @@
           ? location.pathname + location.search + location.hash
           : previous;
   window.miuGoBack = (fallback = '/') => {
-    if (window.miuInnerView) {
-      window.miuInnerView.back();
+    if (stepNow()) {
+      history.back();
       return;
     }
-    if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
+    if (stepBack()) return;
     if (previous) {
-      // A report closed from the sidebar leaves one entry of its own (client/lib/report-dashboard-panels.mjs).
-      if (previousIsHistoryEntry && history.length > 1) {
-        if (history.state?.miuDashboardInline) history.go(-2);
-        else history.back();
-      } else {
+      if (previousIsHistoryEntry && history.length > 1) history.back();
+      else {
         // Opened as a new page, but it is still a step back: without this the two pages would lead to each other for ever.
         returning = previous;
         try {
@@ -339,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const floatingBackRouteChanged = initFloatingBack();
 
   const navigationScript = document.createElement('script');
-  navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back5';
+  navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261227step1';
   document.head.append(navigationScript);
   const drawerStyles = document.createElement('link');
   drawerStyles.rel = 'stylesheet';
@@ -355,7 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
   const swipeBackScript = document.createElement('script');
   swipeBackScript.type = 'module';
-  swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back7';
+  swipeBackScript.src = '/assets/react/swipe-back.js?v=20261227step1';
   const startBottomBar = () => {
     if (barStarted) return;
     barStarted = true;

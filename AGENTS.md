@@ -134,6 +134,8 @@ anything users see or do. Read all of this before changing code.
 - Everyone signs in with Google; only the administrator in `.env` has an email and password, on `/admin/login`. The sign-in page also has an email and password on localhost only. There is no password reset.
 - The one campus photo of the banners is `--campus-photo` in `27-shared-page-parts.css`, with its sky colours, size and fade; every banner, the dashboards' too, reads those names.
 - The student sign-in page pairs the Google button with MIU's main gate photograph and a row of club badges (`client/components/student/club-badges.jsx`). It shows the first four open clubs in the home page's order (any club while none is open); tap a badge to open the club.
+- Back: one swipe or press is one step. A step inside a page (a dashboard section, a club over the list, one open report) calls `miuAddStep()`, which gives it a history entry;
+  `stepBack` in `client/scripts/layout/01-back-and-session.js` undoes it. The site's own swipe is for Android only: the iPhone has one, and two at once went back two pages.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.

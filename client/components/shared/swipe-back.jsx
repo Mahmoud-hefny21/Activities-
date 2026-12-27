@@ -89,10 +89,9 @@ const RETURN = 'miu:swipe-return';
 function connectSwipeBack() {
   const touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   if (!touch || !window.miuGoBack || !window.miuCanGoBack) return;
-  // iOS Safari (outside the installed app) already has its own native swipe back; adding ours would go back twice.
-  const iOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (iOS && !installed) return;
+  // The iPhone and iPad have a swipe back of their own, in the browser and in the installed app: with this one too, one swipe
+  // would go back two pages. Every step inside a page has its history entry (layout.js), so theirs goes back one step.
+  if (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
   const controller = new AbortController();
   const signal = controller.signal;
 
@@ -102,8 +101,7 @@ function connectSwipeBack() {
   const page = document.body;
   const root = document.documentElement;
   // One gesture only: Chrome's own swipe back would show its dimmed picture instead of this one. It starts anywhere on the
-  // page, so this one does too (Android keeps the edge for itself); the installed iPhone app starts at the edge.
-  const start = iOS ? EDGE : Infinity;
+  // page, so this one does too (Android keeps the edge for itself).
   root.classList.add('swipe-back-ready');
   if (NEVER.test(location.pathname)) return () => root.classList.remove('swipe-back-ready'); // No going back from a sign-in page.
 
@@ -231,7 +229,8 @@ function connectSwipeBack() {
     });
   // The still copy stays on top until the real page is there.
   const leave = () => {
-    const inPage = window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.();
+    const step = history.state?.miuStep;
+    const inPage = step || window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.();
     const kept = under && keptPage();
     const arrived = () => {
       const settleAt = kept && window.siteStartup?.settleAt;
@@ -250,8 +249,10 @@ function connectSwipeBack() {
     if (under) under.classList.add('is-shown');
     showLive();
     if (inPage) {
+      // layout.js undoes the step when the browser is on the entry before it.
+      if (step) window.addEventListener('popstate', arrived, { once: true, signal });
       window.miuGoBack(location.pathname);
-      arrived();
+      if (!step) arrived();
       return;
     }
     if (kept)
@@ -299,7 +300,7 @@ function connectSwipeBack() {
     event => {
       if (state !== 'idle' || event.touches.length !== 1 || !small.matches) return;
       const point = event.touches[0];
-      if (point.clientX > start || !window.miuCanGoBack() || blocked(event.target)) return;
+      if (!window.miuCanGoBack() || blocked(event.target)) return;
       startX = lastX = point.clientX;
       startY = point.clientY;
       lastTime = event.timeStamp;

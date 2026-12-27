@@ -34,7 +34,9 @@
     if (element.tagName === 'BUTTON' && element.id) return { attribute: 'id', value: element.id };
     for (const attribute of attributes) if (element.hasAttribute(attribute)) return { attribute, value: element.getAttribute(attribute) };
     if (
-      element.matches('a[href*="/pages/report-downloads.html"], a[href="/pages/post-event-reports.html"], a[href="/pages/workflow.html"]')
+      element.matches(
+        'a[href*="/pages/report-downloads.html"], a[href="/pages/post-event-reports.html"], a[href="/pages/workflow.html"], a[href="/pages/miu-attendance.html"]'
+      )
     )
       return { attribute: 'href', value: element.getAttribute('href') };
     return null;
@@ -93,6 +95,7 @@
         if (saved.current) {
           window.miuKeepPage?.(section(saved.current));
           saved.stack.push(saved.current);
+          window.miuAddStep?.(); // The phone's own Back undoes it too (layout.js).
         }
         saved.stack = saved.stack.slice(-40);
         saved.current = next;

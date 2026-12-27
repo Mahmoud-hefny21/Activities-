@@ -883,8 +883,10 @@ export function App({ standalone = true } = {}) {
 
   function openDetail(clubId, eventKey) {
     window.miuKeepPage?.(listAddress());
-    if (!standalone) remember([clubId, eventKey]);
-    if (standalone) {
+    if (!standalone) {
+      remember([clubId, eventKey]);
+      window.miuAddStep?.();
+    } else {
       const url = new URL(location.href);
       url.searchParams.set('club', clubId);
       url.searchParams.set('event', eventKey);

@@ -254,38 +254,14 @@ export function connectReportDashboardPanels() {
     activeInlineLink?.removeAttribute('aria-current');
     activeInlineLink = null;
   }
-  // The browser's Back closes an open report through one history entry. When a sidebar tool closed the report first, that
-  // entry is left over: reaching it is not a step the visitor sees, so Back goes on.
-  let leftOver = Boolean(history.state?.miuDashboardInline);
-  back.addEventListener(
-    'click',
-    () => {
-      if (history.state?.miuDashboardInline) history.back();
-      else deactivate();
-    },
-    listenerOptions
-  );
-  window.addEventListener(
-    'popstate',
-    event => {
-      const passed = leftOver && !event.state?.miuDashboardInline;
-      if (passed) leftOver = false;
-      if (passed && panel.hidden) {
-        if (!window.miuDashboardGoBack?.()) history.back();
-        return;
-      }
-      // The phone's own Back with one report open goes to the list of reports.
-      if (!panel.hidden && window.miuInnerView) {
-        history.pushState({ miuDashboardInline: true }, '');
-        window.miuInnerView.back();
-        return;
-      }
-      // One recorded step back, so a refresh or the next Back does not find this section still open.
-      if (!panel.hidden && window.miuDashboardGoBack?.()) return;
-      if (event.state?.miuDashboardInline || !panel.hidden) deactivate();
-    },
-    listenerOptions
-  );
+  // Back with no earlier section to open (layout.js asks): the dashboard as it was under this one.
+  const goBack = () => {
+    if (panel.hidden) return false;
+    deactivate();
+    return true;
+  };
+  window.miuPanelGoBack = goBack;
+  back.addEventListener('click', deactivate, listenerOptions);
   document.addEventListener(
     'click',
     async event => {
@@ -293,7 +269,6 @@ export function connectReportDashboardPanels() {
       if (president && activeInlineLink && sidebar.contains(event.target) && event.target.closest('[data-dashboard-section]')) {
         previousPresidentSection = '';
         deactivate();
-        leftOver = Boolean(history.state?.miuDashboardInline);
         return;
       }
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -306,7 +281,6 @@ export function connectReportDashboardPanels() {
           event.target.closest('[data-panel], [data-tab], [data-dashboard-section], [data-dashboard-panel]')
         ) {
           deactivate();
-          leftOver = Boolean(history.state?.miuDashboardInline);
         }
         return;
       }
@@ -338,8 +312,6 @@ export function connectReportDashboardPanels() {
       }
       if (adminTabs && !previousAdminTab)
         previousAdminTab = { panel: host.querySelector('.tab-panel.active'), button: sidebar.querySelector('.tab-btn.active') };
-      if (!history.state?.miuDashboardInline) history.pushState({ miuDashboardInline: true }, '', `${location.pathname}${location.search}`);
-      leftOver = false;
       saveReportMode(mode);
       // After a refresh the page itself opens this section again, with the report that was open in it.
       if (event.isTrusted || !isPostEventReports) closeInnerView();
@@ -464,6 +436,7 @@ export function connectReportDashboardPanels() {
   return () => {
     revision++;
     controller.abort();
+    if (window.miuPanelGoBack === goBack) delete window.miuPanelGoBack;
     preloadObserver.disconnect();
   };
 }

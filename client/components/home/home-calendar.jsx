@@ -300,7 +300,7 @@ export function initializeHomeCalendar() {
   });
   if (location.hash === '#calendar') {
     openCalendar();
-    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    history.replaceState(history.state, '', `${location.pathname}${location.search}`);
   }
   if (calendarClose) calendarClose.addEventListener('click', () => window.MiuUI.modals.close(calendarModal));
   if (calendarModal)
