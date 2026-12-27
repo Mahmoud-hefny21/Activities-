@@ -20,6 +20,10 @@ function store(rows = []) {
     rows,
     find: filter => query(() => find(filter)),
     findOne: filter => query(() => find(filter)[0] || null),
+    deleteOne: async (filter, { session }) => {
+      assert.equal(session, 'session');
+      for (const row of find(filter)) rows.splice(rows.indexOf(row), 1);
+    },
     updateOne: async (filter, { $set }, { session }) => {
       assert.equal(session, 'session');
       Object.assign(find(filter)[0], $set);
@@ -30,7 +34,12 @@ function store(rows = []) {
     }
   };
 }
-const database = designs => ({ CertificateFile: store(), CertificateTemplate: store(designs), session: 'session' });
+const database = designs => ({
+  CertificateFile: store(),
+  CertificateTemplate: store(designs),
+  GraduateCertificate: store(),
+  session: 'session'
+});
 
 test('a new database gets the signed certificate, active and ready to print', async () => {
   const models = database();
@@ -84,4 +93,29 @@ test('a design in use stays in use, and a signed one that is already there is no
   );
   assert.deepEqual((await addSignedCertificate(there)).fixed, [], 'only once');
   assert.equal(there.CertificateFile.rows.length, 0);
+});
+
+test("the Dean's new signature replaces the first one in the designs, and never on issued certificates", async () => {
+  const FIRST = 'dea25167a7043e0000000001',
+    signature = { type: 'image', title: 'Signature', fileId: FIRST, x: 0.3, y: 482 / 595, width: 0.2, ratio: 0.58 },
+    fields = { layers: [{ type: 'name', x: 0.2 }, signature] };
+  for (const issued of [false, true]) {
+    const models = database([{ _id: 'd', fileName: NAME, active: true, fields, original: fields }]);
+    models.CertificateFile.rows.push({ _id: FIRST, data: 'first' });
+    if (issued) models.GraduateCertificate.rows.push({ _id: 'c', fields });
+    assert.match((await addSignedCertificate({ ...models, keep: true })).fixed[0], /new signature/);
+    const [design] = models.CertificateTemplate.rows,
+      [name, changed] = design.fields.layers;
+    assert.deepEqual(design.original, design.fields);
+    assert.deepEqual(name, fields.layers[0], 'nothing else moves');
+    assert.ok(Math.abs(changed.x - (0.3 - 5 / 842)) < 1e-9, 'it stays where staff had moved it');
+    assert.ok(models.CertificateFile.rows.some(row => row._id === changed.fileId && row.data !== 'first'));
+    assert.equal(
+      models.CertificateFile.rows.some(row => row._id === FIRST),
+      issued,
+      'the first one stays only for issued certificates'
+    );
+    assert.deepEqual(models.GraduateCertificate.rows, issued ? [{ _id: 'c', fields }] : []);
+    assert.deepEqual((await addSignedCertificate({ ...models, keep: true })).fixed, [], 'only once');
+  }
 });

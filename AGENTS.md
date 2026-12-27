@@ -127,7 +127,8 @@ anything users see or do. Read all of this before changing code.
   Everything on a template is a layer in its `fields.layers` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it; `layersOf` reads older layouts).
   `services/graduates/miu-certificate-design.js` is the site's own design; adding it copies it into the database. Deleting a design only takes it off the list;
   its files stay for the certificates issued with it. The owner decided on 2026-12-24 that the Dean's signature
-  comes with the database script (`changed database script/add-signed-certificate.cjs`): keep it out of `public/`.
+  comes with the database script (`changed database script/add-signed-certificate.cjs`): keep it out of `public/`. On 2026-12-27 that
+  script got his new signature, which also replaces the first one in designs that are there already; issued certificates keep theirs.
 - A list with several filters: give their box the class `filter-fold` and put `FilterButton` (`client/components/shared/filter-button.jsx`) in it;
   on a phone they then wait behind one button, and the search stays.
 - Everyone signs in with Google; only the administrator in `.env` has an email and password, on `/admin/login`. The sign-in page also has an email and password on localhost only. There is no password reset.

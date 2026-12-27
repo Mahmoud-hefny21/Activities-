@@ -622,7 +622,7 @@ async function main() {
   const { StudentFeedback } = require('../services/content/student-feedback');
   const { CirclePass } = require('../services/attendance/circle-pass-model');
   const { WorkflowNotification } = require('../services/workflow/workflow-models');
-  const { Graduate, CertificateFile, CertificateTemplate } = require('../services/graduates/graduate-models');
+  const { Graduate, CertificateFile, CertificateTemplate, GraduateCertificate } = require('../services/graduates/graduate-models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(),
     clubs = allClubs.filter(club => !club.archivedAt);
@@ -689,7 +689,11 @@ async function main() {
       'Saved majors',
       session => fixSavedMajors({ models: { applications: Application, 'check-ins': AttendanceRecord, graduates: Graduate }, session })
     ],
-    ['Certificate', session => addSignedCertificate({ CertificateFile, CertificateTemplate, session, keep: auto }), true],
+    [
+      'Certificate',
+      session => addSignedCertificate({ CertificateFile, CertificateTemplate, GraduateCertificate, session, keep: auto }),
+      true
+    ],
     [
       'Test events',
       session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })

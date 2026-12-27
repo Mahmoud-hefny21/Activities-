@@ -137,7 +137,7 @@ and a second run does nothing. Photos kept on Cloudinary are not affected (the d
 2026-12-25, because the university works in its own database). There it only fills in missing names, IDs, majors and phone
 numbers, adds a president, vice president, head or co-head who is missing from their club's members list
 (`add-leaders-to-members.cjs`), corrects the saved number of members, links check-ins to their student and role, approves attendance that waited for the
-Dean, and adds the signed certificate when it was never there. It also removes staff
+Dean, adds the signed certificate when it was never there, and puts the Dean's new signature in place of the first one. It also removes staff
 passwords and expired rows (below). Everything else in the list below is printed as "LEFT AS IT IS" and
 saved only by the full command, `--apply --database <name>`. Nothing copies records from one database to another.
 
@@ -176,7 +176,8 @@ It does this:
 - a member with the badge "Board" is moved from their committee to the Board
 - MIU Choir: the co-head whose badge says media and marketing leads Marketing & Media, not Vocalist (`LEADS_BY_BADGE`)
 - the certificate with Dr. Mohamed EL Sawy's signature is added once, and is the active design when no other one is
-  (`add-signed-certificate.cjs`, `dean-signature.png`). Where it is there already, its icons, numbers and labels are put under each other
+  (`add-signed-certificate.cjs`, `dean-signature.png`). A design with his first signature gets the new one (asked by the owner on
+  2026-12-27); the first one is deleted, unless an issued certificate prints it. Where it is there already, its icons, numbers and labels are put under each other
 
 It only lists: clubs without a president, vice president or Faculty Advisor, and accounts with a role that leads nowhere.
 
