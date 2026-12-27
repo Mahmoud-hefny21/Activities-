@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
-import { cairoToday } from '../../lib/helpers.js';
+import { attendancePage, cairoToday } from '../../lib/helpers.js';
 
 let client;
 const apiJson = (...args) => {
@@ -28,8 +28,8 @@ if (typeof window !== 'undefined') {
           waiting.push([force, resolve]);
         });
 }
-const toScanner = () => {
-  location.href = '/pages/attendance-scanner.html';
+const toScanner = event => {
+  location.href = attendancePage('attendance-scanner', event);
 };
 const Message = ({ message }) =>
   message ? (
@@ -131,7 +131,12 @@ function UsherCard({ task, reload }) {
                 </button>
               </>
             )}
-            <button type="button" className={task.attendanceAsUsher ? 'primary-btn' : 'secondary-btn'} disabled={busy} onClick={toScanner}>
+            <button
+              type="button"
+              className={task.attendanceAsUsher ? 'primary-btn' : 'secondary-btn'}
+              disabled={busy}
+              onClick={() => toScanner({ clubId: 0, eventRequestId: task.eventRequestId })}
+            >
               Open attendance scanner
             </button>
             {task.attendanceAsUsher && !task.checkedOut && (
@@ -241,7 +246,7 @@ function AssignmentCard({ assignment, qrApi, reload }) {
                 type="button"
                 className={assignment.attendanceRecorded ? 'primary-btn' : 'secondary-btn'}
                 disabled={busy}
-                onClick={toScanner}
+                onClick={() => toScanner(assignment)}
               >
                 Open attendance scanner
               </button>

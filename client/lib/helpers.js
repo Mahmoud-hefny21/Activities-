@@ -1,4 +1,7 @@
 // Small helpers several components use.
+// The attendance scanner, or the student's own QR page, open on this event (club 0: an MIU event).
+export const attendancePage = (page, { clubId, eventRequestId }) =>
+  `/pages/${page}.html?${new URLSearchParams({ source: Number(clubId) ? 'club' : 'miu', clubId, eventRequestId })}`;
 export const el = id => document.getElementById(id);
 export const text = value => String(value ?? '');
 // "changes_requested" -> "changes requested" (shared.js has the full wording).

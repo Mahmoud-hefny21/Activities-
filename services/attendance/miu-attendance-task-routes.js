@@ -65,6 +65,7 @@ function registerMiuAttendanceTask(app) {
       res.json({
         task: session
           ? {
+              eventRequestId: session.eventRequestId,
               eventTitle: session.eventTitle,
               eventDate: session.eventDate,
               eventTime: session.eventTime,

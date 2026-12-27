@@ -2,7 +2,7 @@
 import { confirmAction } from '../../components/shared/site-dialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ToolHead } from '../../components/shared/page-head.jsx';
-import { cairoToday } from '../../lib/helpers.js';
+import { attendancePage, cairoToday } from '../../lib/helpers.js';
 export const htmlProps = { lang: 'en' };
 export const bodyProps = { className: 'miu-attendance-page' };
 
@@ -133,7 +133,10 @@ export function App({ standalone, onReady }) {
         </a>
       )}
       <h1>MIU event attendance</h1>
-      <a className="secondary-btn" href="/pages/attendance-scanner.html">
+      <a
+        className="secondary-btn"
+        href={eventId ? attendancePage('attendance-scanner', { clubId: 0, eventRequestId: eventId }) : '/pages/attendance-scanner.html'}
+      >
         Open attendance scanner
       </a>
       <p className="miu-attendance-lead">Advisors approve, ushers scan.</p>

@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { countdown } from '../../client/components/attendance/student-qr.jsx';
 import { Scanner } from '../../client/components/attendance/scanner.jsx';
-import { scannerAddress } from '../../client/components/attendance/attendance-manager.jsx';
+import { attendancePage } from '../../client/lib/helpers.js';
 
 afterEach(cleanup);
 
@@ -44,14 +44,21 @@ test('the upload-image / paste-code fallback is gone; the camera scanner and rin
   expect($('.ra-scanner-idle').textContent).toMatch(/Fit the pass inside the ring/);
 });
 
-test('Open scanner in the club dashboard opens the event that was chosen there, not the first one', async () => {
+test('the scanner opens on the event its link names, a club’s or MIU’s, not on the first one', async () => {
   const first = { ...event, eventIndex: 0, eventRequestId: 1, title: 'First' };
   const otherClub = { ...event, clubId: 9, title: 'Other club' };
-  history.replaceState(null, '', scannerAddress({ clubId: '1', eventRequestId: '2' }));
+  history.replaceState(null, '', attendancePage('attendance-scanner', { clubId: '1', eventRequestId: '2' }));
   await page(async url =>
     reply(url.endsWith('/managed-events') ? { items: [first, otherClub, event] } : { state: 'open', serverNow: Date.now(), settings: {} })
   );
   expect(JSON.parse($('#scannerEvent').value)).toMatchObject({ clubId: 1, eventRequestId: 2 });
+  cleanup();
+  const university = { ...event, source: 'miu', clubId: 0, eventIndex: 7, eventRequestId: 7 };
+  history.replaceState(null, '', attendancePage('attendance-scanner', { clubId: 0, eventRequestId: 7 }));
+  await page(async url =>
+    reply(url.endsWith('/managed-events') ? { items: [first, event, university] } : { state: 'open', serverNow: Date.now(), settings: {} })
+  );
+  expect(JSON.parse($('#scannerEvent').value)).toMatchObject({ source: 'miu', eventRequestId: 7 });
   history.replaceState(null, '', '/');
 });
 

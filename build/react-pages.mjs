@@ -4,38 +4,38 @@ const html = ({ raw }) => raw[0].replace(/\n */g, '').replace(/\\(n|.)/g, (_, ch
 
 export const bundles = {
   "attendance": "/assets/react/attendance.js?v=8d81404850",
-  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=50987e7da9",
-  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=2104868419",
-  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=03cc232810",
-  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=b97df98686",
-  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=cb485dce27",
-  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=03cc232810",
-  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=5a2a2af790",
-  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=d68749248c",
-  "index": "/assets/react/index.js?v=91300c9e48",
+  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=d560dca6b5",
+  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=2b90980dc1",
+  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=d4b373333b",
+  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=b1709eba63",
+  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=2c123cac33",
+  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=d4b373333b",
+  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=fd4ba28721",
+  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=89298e2445",
+  "index": "/assets/react/index.js?v=9615e98118",
   "pages/admin-login": "/assets/react/pages/admin-login.js?v=1f26c52606",
   "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=70fbd7b007",
-  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=c502923c9d",
-  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=d3e738eb89",
-  "pages/event-reports": "/assets/react/pages/event-reports.js?v=0f0f95a1bc",
-  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=f5b7dce04c",
-  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=4123a34f5f",
-  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=bd444ee6dd",
-  "pages/workflow": "/assets/react/pages/workflow.js?v=9d61ca8b0c",
-  "speaker-intake": "/assets/react/speaker-intake.js?v=f85d2a5054",
+  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=7c660f2306",
+  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=c2e4eba8e5",
+  "pages/event-reports": "/assets/react/pages/event-reports.js?v=0482d44324",
+  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=2afb782d7e",
+  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=75ef5e88c2",
+  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=e09597a852",
+  "pages/workflow": "/assets/react/pages/workflow.js?v=0e01452721",
+  "speaker-intake": "/assets/react/speaker-intake.js?v=8ff71d0450",
   "speaker-request": "/assets/react/speaker-request.js?v=e48703bda3",
   "admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=91728ca28a",
-  "admin-dashboard": "/assets/react/admin-dashboard.js?v=4fb9866821",
+  "admin-dashboard": "/assets/react/admin-dashboard.js?v=e3589185d7",
   "bottom-bar": "/assets/react/bottom-bar.js?v=c4a024ce2e",
-  "calendar-popup": "/assets/react/calendar-popup.js?v=41eaae689a",
-  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=f36845fbf9",
-  "event-modal": "/assets/react/event-modal.js?v=22e4ab3856",
-  "home-page": "/assets/react/home-page.js?v=71e73a3f13",
+  "calendar-popup": "/assets/react/calendar-popup.js?v=9f78bc5c1b",
+  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=90a7d3a959",
+  "event-modal": "/assets/react/event-modal.js?v=52c87ca131",
+  "home-page": "/assets/react/home-page.js?v=500ae858c3",
   "mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
   "quiz": "/assets/react/quiz.js?v=4852f6536c",
   "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=e7c6168a4e",
-  "staff-overview-card": "/assets/react/staff-overview-card.js?v=763aa4637c",
-  "student-feedback": "/assets/react/student-feedback.js?v=ac485dc3a0",
+  "staff-overview-card": "/assets/react/staff-overview-card.js?v=13895af6af",
+  "student-feedback": "/assets/react/student-feedback.js?v=4a4787e9ab",
   "swipe-back": "/assets/react/swipe-back.js?v=9232a91a92"
 };
 
@@ -392,7 +392,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/custom-role.js?v=50987e7da9"></script>
+        <script type="module" src="/assets/react/dashboards/custom-role.js?v=d560dca6b5"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -508,7 +508,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=2104868419"></script>
+        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=2b90980dc1"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -813,7 +813,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=03cc232810"></script>
+        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=d4b373333b"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -980,7 +980,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=b97df98686"></script>
+        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=b1709eba63"></script>
       </head>
       <body class="miu-events-dashboard-page staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1106,7 +1106,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=cb485dce27"></script>
+        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=2c123cac33"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1393,7 +1393,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=03cc232810"></script>
+        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=d4b373333b"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1549,7 +1549,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=5a2a2af790"></script>
+        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=fd4ba28721"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1694,7 +1694,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=d68749248c"></script>
+        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=89298e2445"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1823,7 +1823,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261226evening6">
-        <script type="module" src="/assets/react/index.js?v=91300c9e48"></script>
+        <script type="module" src="/assets/react/index.js?v=9615e98118"></script>
       </head>
       <body class="home-page">
         <div class="page-shell">
@@ -3639,7 +3639,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-qr.js?v=c502923c9d"></script>
+        <script type="module" src="/assets/react/pages/attendance-qr.js?v=7c660f2306"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3676,7 +3676,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=d3e738eb89"></script>
+        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=c2e4eba8e5"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3717,19 +3717,19 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booth-form-Bb37UuyN.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booth-form-BMj9d0Bz.js">
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
@@ -3777,14 +3777,14 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booths-DbvlVe_m.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booths-BwdEuoRT.js">
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -3829,19 +3829,19 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/club-content-r74GSGcR.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/club-content-D_IujKgx.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
@@ -3885,19 +3885,19 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-BgqvVnz2.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-BfaW1ffk.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
@@ -3942,19 +3942,19 @@ export const pages = {
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-form-3l6TJ5ht.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-form-5U3DZ44e.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
@@ -3990,7 +3990,7 @@ export const pages = {
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227quiz1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4031,18 +4031,18 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-BzfzCMly.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-C1lmAvbw.js">
         <link rel="modulepreload" href="/assets/react/chunks/event-registration-BPC7QjSl.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/saved-toast-CcWRKZ-Q.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body class="dedicated-event-body">
         <div class="page-shell">
@@ -4093,14 +4093,14 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/events-CM0y-dkl.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/events-D4lkGdrv.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4149,20 +4149,20 @@ export const pages = {
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-form-CDPrRrOa.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-form-iORiI9dn.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/story-share-panel-959-kJHZ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/story-share-panel-BmLvEfPA.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
@@ -4215,14 +4215,14 @@ export const pages = {
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-xhw_M4Nq.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-CVLIPurg.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4266,14 +4266,14 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/help-CTGCuwth.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/help-DQaxGQ4a.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-BHblQHSI.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-Cn9LA4eB.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4432,7 +4432,7 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227quiz1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
       </head>
       <body class="miu-attendance-page">
         <div id="site-header"></div>
@@ -4479,13 +4479,13 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-9fq_JLfP.js">
+        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-DGOUwZKk.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4524,9 +4524,10 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227quiz1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-L0Xqjeb_.js">
+        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-Dlp9eew6.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
       </head>
       <body>
@@ -4566,7 +4567,7 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/pages/post-event-reports.js?v=4123a34f5f"></script>
+        <script type="module" src="/assets/react/pages/post-event-reports.js?v=75ef5e88c2"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4609,13 +4610,13 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-BHblQHSI.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-Cn9LA4eB.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4769,7 +4770,7 @@ export const pages = {
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227quiz1" defer=""></script>
-        <script type="module" src="/assets/react/pages/report-downloads.js?v=bd444ee6dd"></script>
+        <script type="module" src="/assets/react/pages/report-downloads.js?v=e09597a852"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4809,13 +4810,13 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261223saved1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/saved-TRiOKNgG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/saved-D4zbOGpt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4861,19 +4862,19 @@ export const pages = {
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-D452m_CT.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-x4GFLAvM.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
@@ -4921,14 +4922,14 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsors-Q0jCkdjE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsors-DrSydBPh.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4967,7 +4968,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <script type="module" src="/assets/react/pages/workflow.js?v=9d61ca8b0c"></script>
+        <script type="module" src="/assets/react/pages/workflow.js?v=0e01452721"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -5008,20 +5009,20 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=2840f1f9c1"></script>
+        <script type="module" src="/assets/react/app.js?v=cd6588d3e3"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-ClWF0XYG.js">
-        <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-CK-pIL2r.js">
+        <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
         <link rel="modulepreload" href="/assets/react/chunks/page-head-DmYC135_.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
-        <link rel="modulepreload" href="/assets/react/chunks/year-plan-Cava9a7s.js">
+        <link rel="modulepreload" href="/assets/react/chunks/year-plan-CUzpGARz.js">
       </head>
       <body>
         <div id="site-header"></div>
@@ -5060,7 +5061,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
-        <script type="module" src="/assets/react/speaker-intake.js?v=f85d2a5054"></script>
+        <script type="module" src="/assets/react/speaker-intake.js?v=8ff71d0450"></script>
       </head>
       <body>
         <header class="topbar-nav speaker-public-header">

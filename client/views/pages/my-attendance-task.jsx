@@ -1,6 +1,7 @@
 // The page at /pages/my-attendance-task.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { ToolHead } from '../../components/shared/page-head.jsx';
+import { attendancePage } from '../../lib/helpers.js';
 export const htmlProps = { lang: 'en' };
 
 export const Head = () => (
@@ -179,7 +180,7 @@ export function App() {
             type="button"
             hidden={!task?.accepted}
             onClick={() => {
-              location.href = '/pages/attendance-scanner.html';
+              location.href = attendancePage('attendance-scanner', { clubId: 0, eventRequestId: task.eventRequestId });
             }}
           >
             Open attendance scanner
