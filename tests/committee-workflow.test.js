@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { shapeCommitteeWorkflowRequest } = require('../services/workflow/committee-workflow');
+const { departmentApproved, shapeCommitteeWorkflowRequest } = require('../services/workflow/committee-workflow');
 
 function record(stageId, status = 'pending_pr') {
   const stages = [
@@ -56,6 +56,16 @@ test('committee dashboard exposes managed requests only to an authorized current
     shapeCommitteeWorkflowRequest(record('pr'), { email: 'english@example.edu', role: 'english' }, 'english', { activeOnly: true }),
     null
   );
+});
+
+test('a request counts as approved by an office only after that office approved it', () => {
+  const managed = history => ({ workflow: { history } });
+  assert.equal(departmentApproved(managed([{ action: 'approve', actorRole: 'pr' }]), 'english'), false);
+  assert.equal(departmentApproved(managed([{ action: 'comment', actorRole: 'english' }]), 'english'), false);
+  assert.equal(departmentApproved(managed([{ action: 'approve', actorRole: 'english' }]), 'english'), true);
+  assert.equal(departmentApproved(managed([{ action: 'approve', actorRole: 'admin', onBehalfOfRole: 'english' }]), 'english'), true);
+  assert.equal(departmentApproved({ workflowHistory: [{ action: 'approve', role: 'english' }] }, 'english'), true);
+  assert.equal(departmentApproved({}, 'english'), false);
 });
 
 test('committee workflow actions respect assignment emails regardless of email casing', () => {

@@ -7,6 +7,13 @@ function canCommitteeAccess(role, type) {
   return ['pr', 'dean'].includes(role);
 }
 
+// Whether this office approved the request itself, or the administrator did in its name.
+function departmentApproved(record, role) {
+  return (record.workflow?.history || record.workflowHistory || []).some(
+    event => event.action === 'approve' && (event.role || event.onBehalfOfRole || event.actorRole) === role
+  );
+}
+
 function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = false, clubImage = '' } = {}) {
   const flow = record?.workflow;
   if (!flow || !canCommitteeAccess(role, record.type)) return null;
@@ -65,6 +72,7 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
     type: record.type,
     title: record.title || record.sponsorName || record.boothName || '',
     status: record.status,
+    departmentApproved: departmentApproved(record, role),
     workflow: true,
     workflowRevision: flow.revision,
     canDelete: Policy.mayDelete(actor, record),
@@ -117,4 +125,4 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
   return result;
 }
 
-module.exports = { canCommitteeAccess, shapeCommitteeWorkflowRequest };
+module.exports = { canCommitteeAccess, departmentApproved, shapeCommitteeWorkflowRequest };

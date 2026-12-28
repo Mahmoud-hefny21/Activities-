@@ -21,6 +21,7 @@ import {
   jsonResponse,
   post,
   canRestartFor,
+  isRestartable,
   QueueCard,
   StatusCard,
   RequestDetails,
@@ -186,6 +187,7 @@ export function CommitteeReview() {
   async function syncBadges(sharedPending) {
     sync('requests', 'loading');
     sync('allRequests', 'loading');
+    sync('restarts', 'loading');
     try {
       const [pendingResponse, statusResponse] = await Promise.all([
         sharedPending || fetch('/api/committee/requests', { cache: 'no-store', siteStartupNonBlocking: true }),
@@ -211,16 +213,14 @@ export function CommitteeReview() {
       sync('allRequests', 'success');
       if (['pr', 'security'].includes(st.role))
         window.dashboardUnread?.update('entryPermits', keysOf(statuses.filter(item => item.type === 'entry_permit' && isPending(item))));
-      const relevant = ['pr', 'security'].includes(st.role)
-        ? statuses.filter(isActive)
-        : st.role === 'english'
-          ? statuses.filter(item => !['draft', 'changes_requested', 'pending_english'].includes(item.status))
-          : statuses;
-      window.dashboardUnread?.update('allRequests', keysOf(relevant));
+      window.dashboardUnread?.update('allRequests', keysOf(['pr', 'security'].includes(st.role) ? statuses.filter(isActive) : statuses));
+      sync('restarts', 'success');
+      window.dashboardUnread?.update('restarts', keysOf(statuses.filter(item => isRestartable(item, st.role))));
       st.unreadAt = Date.now();
     } catch (error) {
       sync('requests', 'error', error.message);
       sync('allRequests', 'error', error.message);
+      sync('restarts', 'error', error.message);
     }
   }
 
@@ -275,12 +275,7 @@ export function CommitteeReview() {
       );
       const mode = st.statusMode,
         role = st.role;
-      if (mode === 'restartable')
-        items = items.filter(
-          item =>
-            !['draft', 'changes_requested', 'pending_english', 'pending_security'].includes(item.status) &&
-            (role !== 'security' || item.type === 'entry_permit')
-        );
+      if (mode === 'restartable') items = items.filter(item => isRestartable(item, role));
       if (mode === 'entry_permits')
         items = items.filter(item => item.type === 'entry_permit' && (!['pr', 'security'].includes(role) || isPending(item)));
       if (mode === 'all')

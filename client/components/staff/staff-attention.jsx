@@ -23,7 +23,7 @@ export function StaffAttention() {
             value: card.querySelector('strong')?.textContent.trim() || '',
             note: card.querySelector('small')?.textContent.trim() || ''
           }))
-          .filter(tile => /pending|awaiting|to review|reviews|restart|post-event/i.test(tile.label));
+          .filter(tile => /pending|awaiting|to review|reviews|post-event/i.test(tile.label));
         const loaded = tiles.every(tile => /^\d/.test(tile.value));
         const waiting = tiles.filter(tile => Number(tile.value.replace(/[^0-9]/g, '')) > 0);
         section.hidden = !tiles.length;

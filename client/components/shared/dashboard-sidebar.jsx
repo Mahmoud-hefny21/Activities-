@@ -20,8 +20,8 @@ function connectDashboardSidebar() {
   const syncSucceeded = new Set();
   const actionableSections = new Set(['requests', 'attendanceApprovals', 'applicants']);
   if (scope === 'supervisor') ['speakerRequests', 'miuAttendance', 'addedPeople'].forEach(section => actionableSections.add(section));
-  if (['english', 'pr', 'security'].includes(scope)) actionableSections.add('allRequests');
-  if (['pr', 'security'].includes(scope)) actionableSections.add('entryPermits');
+  if (scope === 'english') actionableSections.add('restarts');
+  if (['pr', 'security'].includes(scope)) ['allRequests', 'entryPermits'].forEach(section => actionableSections.add(section));
   let activeSection = '';
 
   try {
@@ -148,7 +148,8 @@ function connectDashboardSidebar() {
     report(section, state, detail) {
       const labels = {
         requests: 'Requests',
-        allRequests: 'Review restarts',
+        allRequests: 'All requests',
+        restarts: 'Review restarts',
         clubMembers: 'Members',
         eventAttendance: 'Attendance',
         attendanceApprovals: 'Reviews'

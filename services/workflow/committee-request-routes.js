@@ -2,7 +2,11 @@
 const persistence = require('../../database');
 const { cleanText } = require('../platform/helpers');
 const { Club, ContentRequest } = require('../../database/app-models');
-const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./committee-workflow');
+const {
+  canCommitteeAccess: committeeCanAccessRequest,
+  departmentApproved,
+  shapeCommitteeWorkflowRequest
+} = require('./committee-workflow');
 const { contentSingularLabel, missingRequiredPublicContentImage } = require('../content/request-fields');
 const { SCHEDULABLE_CONTENT } = require('../content/content-schedule');
 const { requireClubAuth } = require('../accounts/club-session');
@@ -107,16 +111,20 @@ function registerCommitteeRequests(app) {
       filter.workflow = { $exists: false };
       const records = await ContentRequest.find(filter)
         .select(
-          'id clubId clubName type title date time status image submittedAt publishedAt clubNotice editRequestedBy comments commentHistory hiddenCommentRoles createdAt sponsorName sponsorCompany sponsorContact sponsorEmail sponsorPhone sponsorType sponsorAmount sponsorBenefits sponsorDescription sponsorLogo sponsorAttachment sponsorNotes boothName boothPurpose boothDescription boothLocation boothSize boothEquipment boothSetupDate boothOpenDate boothCloseDate boothContact boothNotes'
+          'id clubId clubName type title date time status image submittedAt publishedAt clubNotice editRequestedBy comments commentHistory hiddenCommentRoles createdAt sponsorName sponsorCompany sponsorContact sponsorEmail sponsorPhone sponsorType sponsorAmount sponsorBenefits sponsorDescription sponsorLogo sponsorAttachment sponsorNotes boothName boothPurpose boothDescription boothLocation boothSize boothEquipment boothSetupDate boothOpenDate boothCloseDate boothContact boothNotes workflowHistory'
         )
         .sort({ id: -1 })
         .lean();
+      const shapeOlder = ({ workflowHistory, ...record }) => ({
+        ...addCommitteeClubImage(record),
+        departmentApproved: departmentApproved({ workflowHistory }, req.clubAccount.role)
+      });
       const managed = await ContentRequest.find({ workflow: { $exists: true }, ...(filter.type ? { type: filter.type } : {}) })
         .sort({ updatedAt: -1 })
         .lean();
       const shapeManaged = shapeCommitteeWorkflowRequest;
       res.json([
-        ...records.map(addCommitteeClubImage),
+        ...records.map(shapeOlder),
         ...managed
           .map(record =>
             shapeManaged(record, req.clubAccount, req.clubAccount.role, {
@@ -314,22 +322,17 @@ function registerCommitteeRequests(app) {
       const action = ['approve', 'reject', 'request_edit', 'comment', 'delete'].includes(req.body.action) ? req.body.action : null;
       if (!action) return res.status(400).json({ message: 'Choose approve, reject, request edit, comment, or delete.' });
       if (action === 'approve' && req.clubAccount.role === 'dean' && missingRequiredPublicContentImage(record.type, record)) {
-        return res
-          .status(400)
-          .json({
-            message:
-              record.type === 'sponsor'
-                ? 'This sponsor cannot be published without a company logo.'
-                : 'This content cannot be published without an image.'
-          });
+        return res.status(400).json({
+          message:
+            record.type === 'sponsor'
+              ? 'This sponsor cannot be published without a company logo.'
+              : 'This content cannot be published without an image.'
+        });
       }
       if (record.type === 'entry_permit' && req.clubAccount.role === 'dean') {
-        return res
-          .status(403)
-          .json({
-            message:
-              'The Dean of Student Life can view Entry Permits but cannot approve or change them. Public Relations has final approval.'
-          });
+        return res.status(403).json({
+          message: 'The Dean of Student Life can view Entry Permits but cannot approve or change them. Public Relations has final approval.'
+        });
       }
       if (action === 'delete' && !['pr', 'dean'].includes(req.clubAccount.role))
         return res.status(403).json({ message: 'Only Public Relations or the Dean of Student Life can delete a request.' });

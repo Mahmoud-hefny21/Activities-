@@ -32,7 +32,7 @@
     "imports": [
       "_attendance-approvals-B-bdEa7C.js",
       "_staff-ui-CHyvJzpb.js",
-      "_committee-review-dialogs-DLGvwH15.js",
+      "_committee-review-dialogs-CM09jutU.js",
       "_speaker-invitations-AxXoa1MB.js",
       "_jsx-runtime-DU-12f7g.js",
       "_helpers-P_1jRI2o.js",
@@ -47,7 +47,7 @@
     "src": ".tmp-react-entries/dashboards/english-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_committee-review-dialogs-DLGvwH15.js",
+      "_committee-review-dialogs-CM09jutU.js",
       "_staff-dashboard-CSS1zcfY.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-BdTJ6ZAA.js"
@@ -78,7 +78,7 @@
     "imports": [
       "_attendance-approvals-B-bdEa7C.js",
       "_staff-ui-CHyvJzpb.js",
-      "_committee-review-dialogs-DLGvwH15.js",
+      "_committee-review-dialogs-CM09jutU.js",
       "_jsx-runtime-DU-12f7g.js",
       "_member-roster-a2q88yWU.js",
       "_when-ready-BJ12tVp0.js",
@@ -95,7 +95,7 @@
     "src": ".tmp-react-entries/dashboards/security-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_committee-review-dialogs-DLGvwH15.js",
+      "_committee-review-dialogs-CM09jutU.js",
       "_staff-dashboard-CSS1zcfY.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-BdTJ6ZAA.js"
@@ -123,7 +123,7 @@
       "_public-content-CGDFbUTc.js",
       "_collaboration-CYSib_3P.js",
       "_details-prompt-D95el1Va.js",
-      "_staff-attention-Dq_vZ0VW.js",
+      "_staff-attention-C9wF16x8.js",
       "_speaker-invitations-AxXoa1MB.js",
       "_member-roster-a2q88yWU.js",
       "_member-list-gN9AeRxW.js",
@@ -363,8 +363,8 @@
       "_helpers-P_1jRI2o.js"
     ]
   },
-  "_committee-review-dialogs-DLGvwH15.js": {
-    "file": "chunks/committee-review-dialogs-DLGvwH15.js",
+  "_committee-review-dialogs-CM09jutU.js": {
+    "file": "chunks/committee-review-dialogs-CM09jutU.js",
     "name": "committee-review-dialogs",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -610,8 +610,8 @@
       "_helpers-P_1jRI2o.js"
     ]
   },
-  "_staff-attention-Dq_vZ0VW.js": {
-    "file": "chunks/staff-attention-Dq_vZ0VW.js",
+  "_staff-attention-C9wF16x8.js": {
+    "file": "chunks/staff-attention-C9wF16x8.js",
     "name": "staff-attention",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -1042,7 +1042,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js",
-      "_staff-attention-Dq_vZ0VW.js"
+      "_staff-attention-C9wF16x8.js"
     ]
   },
   "client/entries/student-feedback.jsx": {

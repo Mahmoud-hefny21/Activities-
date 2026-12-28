@@ -5,13 +5,13 @@ const html = ({ raw }) => raw[0].replace(/\n */g, '').replace(/\\(n|.)/g, (_, ch
 export const bundles = {
   "attendance": "/assets/react/attendance.js?v=f9f4a89ccf",
   "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=44108c8cfc",
-  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=bbfea7380e",
-  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=4866229715",
+  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=45ade82802",
+  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=c088e85c0f",
   "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=63a19ed7bc",
-  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=4b6b6e6e16",
-  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=4866229715",
+  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=61e363f906",
+  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=c088e85c0f",
   "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=4cbce2d296",
-  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=02c2a016ef",
+  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=47aa9bf7f7",
   "index": "/assets/react/index.js?v=6d2ac74114",
   "pages/admin-login": "/assets/react/pages/admin-login.js?v=4429a0a988",
   "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=e48500432b",
@@ -28,13 +28,13 @@ export const bundles = {
   "admin-dashboard": "/assets/react/admin-dashboard.js?v=be78c4f02b",
   "bottom-bar": "/assets/react/bottom-bar.js?v=c4a024ce2e",
   "calendar-popup": "/assets/react/calendar-popup.js?v=555a9594c0",
-  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=90a7d3a959",
+  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=66b0b4b553",
   "event-modal": "/assets/react/event-modal.js?v=52c87ca131",
   "home-page": "/assets/react/home-page.js?v=df64b71862",
   "mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
   "quiz": "/assets/react/quiz.js?v=4852f6536c",
   "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=3184956cd0",
-  "staff-overview-card": "/assets/react/staff-overview-card.js?v=13895af6af",
+  "staff-overview-card": "/assets/react/staff-overview-card.js?v=291f564bb8",
   "student-feedback": "/assets/react/student-feedback.js?v=4a4787e9ab",
   "swipe-back": "/assets/react/swipe-back.js?v=536b31229a"
 };
@@ -508,7 +508,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=bbfea7380e"></script>
+        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=45ade82802"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -813,7 +813,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=4866229715"></script>
+        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=c088e85c0f"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -870,8 +870,8 @@ export const pages = {
                 </button>
                 <button class="overview-stat-card" type="button" id="overviewRestartsBtn">
                   <span>Restart review</span>
-                  <strong data-overview-count="allRequests" data-attention="allRequests">—</strong>
-                  <small>Requests returned for review</small>
+                  <strong data-overview-count="restarts" data-attention="restarts">—</strong>
+                  <small>Requests you approved</small>
                 </button>
                 <button class="overview-stat-card" type="button" data-open-chats="">
                   <span>Club messages</span>
@@ -1106,7 +1106,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=4b6b6e6e16"></script>
+        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=61e363f906"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1393,7 +1393,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=4866229715"></script>
+        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=c088e85c0f"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1694,7 +1694,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=02c2a016ef"></script>
+        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=47aa9bf7f7"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>

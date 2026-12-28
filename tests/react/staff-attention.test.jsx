@@ -31,7 +31,7 @@ test('the staff attention list tracks the overview and opens the same card', asy
 
   await act(async () => {
     count.textContent = '0';
-    stats.querySelector('[data-overview-count="allRequests"]').textContent = '0';
+    stats.querySelector('[data-overview-count="restarts"]').textContent = '37'; // approved already: nothing waits
   });
   await waitFor(() => expect(list.querySelector('.is-done strong')?.textContent).toBe('All caught up'));
   expect(list.querySelector('.president-todo-action')).toBeNull();

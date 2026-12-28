@@ -154,6 +154,36 @@ test('All Requests: sort pill above the list, newest first by default', async ()
   expect($('#statusOverviewList .status-overview-pill.published').textContent).toBe('Published · Dean of Student Life approved');
 });
 
+test('Restart review lists and counts only what the English Department approved', async () => {
+  const approved = { departmentApproved: true };
+  statuses = [
+    request({ id: 3, title: 'With the Dean', status: 'pending_dean', ...approved }),
+    request({ id: 4, title: 'Published', status: 'published', ...approved }),
+    request({ id: 5, title: 'With the advisor', status: 'pending_supervisor' }),
+    request({ id: 6, title: 'With PR', status: 'pending_pr' }),
+    request({ id: 7, title: 'Rejected by PR', status: 'rejected' }),
+    request({ id: 8, title: 'Back at PR', status: 'pending_pr', ...approved }),
+    request({ id: 9, title: 'Back at English', ...approved })
+  ];
+  const counted = {};
+  window.dashboardUnread = { update: (section, keys) => (counted[section] = keys.length), setOverview() {}, activate() {} };
+  await open(English);
+  await act(async () => {
+    window.dispatchEvent(new Event('dashboard:refresh'));
+  });
+  await settle();
+  await act(async () => {
+    fireEvent.click($('#openRestartOverviewBtn'));
+  });
+  await settle();
+  delete window.dashboardUnread;
+  expect([...document.querySelectorAll('#statusOverviewList .req-card strong')].map(node => node.textContent)).toEqual([
+    'With the Dean',
+    'Published'
+  ]);
+  expect(counted.restarts).toBe(2);
+});
+
 test('Dean: deleting from All Requests reloads the real list; Review All Edits can send a request back', async () => {
   role = 'dean';
   await open(Dean);
