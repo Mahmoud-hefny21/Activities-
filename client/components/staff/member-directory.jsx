@@ -1,6 +1,6 @@
 // PR dashboard "Club member directory" (React port of member-directory.js, PR mode: the only mode a
 // page opens). The panel frame (title, club select, Excel link) stays server-rendered; React draws the
-// rosters into #memberDirectoryList. Also keeps the sidebar's "Members" unread badge in step.
+// rosters into #memberDirectoryList.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { committeePill } from '../club-dashboard/member-roster.jsx';
@@ -8,16 +8,6 @@ import { whenReady } from '../../lib/when-ready.js';
 import { el } from '../../lib/helpers.js';
 
 const FRESH = 25_000;
-
-function updateUnread(clubs) {
-  const keys = [];
-  (Array.isArray(clubs) ? clubs : []).forEach(club => {
-    (Array.isArray(club.members) ? club.members : []).forEach(member => {
-      keys.push(`${club.id}:${member.createdAt || `${member.name || ''}:${member.committee || ''}:${member.position || ''}`}`);
-    });
-  });
-  window.dashboardUnread?.update('clubMembers', keys);
-}
 
 const Empty = ({ text, error = false }) => <p className={`member-directory-empty${error ? ' is-error' : ''}`}>{text}</p>;
 
@@ -80,8 +70,6 @@ export function MemberDirectory() {
         };
       });
       s.cache = { clubs, loadedAt: Date.now() };
-      updateUnread(clubs);
-      window.dashboardSync?.report('clubMembers', 'success');
       return clubs;
     })();
     s.request = request;
@@ -111,26 +99,11 @@ export function MemberDirectory() {
     if (!(s.cache && Date.now() - s.cache.loadedAt < FRESH)) setView({ message: 'Loading club members…' });
     try {
       s.clubs = await loadData();
-      updateUnread(s.clubs);
       select.replaceChildren(new Option('Choose a club', ''), ...s.clubs.map(club => new Option(club.name, String(club.id))));
       select.value = '';
       draw();
     } catch (error) {
       setView({ message: error.message, error: true });
-    }
-  }
-
-  async function refreshUnread() {
-    window.dashboardSync?.report('clubMembers', 'loading');
-    try {
-      const response = await fetch('/api/committee/club-members', { cache: 'no-store' });
-      const clubs = await response.json();
-      if (!response.ok) throw new Error(clubs.message || 'Could not load club members.');
-      if (!Array.isArray(clubs)) throw new Error('Unexpected club members response.');
-      updateUnread(clubs);
-      window.dashboardSync?.report('clubMembers', 'success');
-    } catch (error) {
-      window.dashboardSync?.report('clubMembers', 'error', error.message);
     }
   }
 
@@ -143,31 +116,21 @@ export function MemberDirectory() {
       if (dialog.classList.contains('committee-inline-panel') && window.dashboardPanels) window.dashboardPanels.showOverview();
       else dialog.close();
     };
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void refreshUnread();
-    };
-    let timer = 0,
-      live = true;
+    let live = true;
     whenReady(() => {
       if (!live) return;
       openers.forEach(button => button.addEventListener('click', open));
       closers.forEach(button => button.addEventListener('click', onClose));
       select.addEventListener('change', draw);
-      const preload = () => loadData().catch(error => window.dashboardSync?.report('clubMembers', 'error', error.message));
+      const preload = () => loadData().catch(() => {}); // opening the panel tries again and shows the error
       if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(preload);
       else preload();
-      window.addEventListener('dashboard:refresh', refreshUnread);
-      timer = window.setInterval(onVisible, 30000);
-      document.addEventListener('visibilitychange', onVisible);
     });
     return () => {
       live = false;
       openers.forEach(button => button.removeEventListener('click', open));
       closers.forEach(button => button.removeEventListener('click', onClose));
       select.removeEventListener('change', draw);
-      window.removeEventListener('dashboard:refresh', refreshUnread);
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 

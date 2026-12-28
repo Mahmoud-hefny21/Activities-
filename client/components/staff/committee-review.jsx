@@ -12,7 +12,6 @@ import { whenReady } from '../../lib/when-ready.js';
 import { el } from '../../lib/helpers.js';
 import {
   FRESH_MS,
-  isActive,
   isPending,
   typeLabel,
   itemLabel,
@@ -116,7 +115,6 @@ export function CommitteeReview() {
     const fail = (message, detail) => {
       session.textContent = message;
       sync('requests', 'error', detail);
-      sync('allRequests', 'error', detail);
       return false;
     };
     try {
@@ -186,7 +184,6 @@ export function CommitteeReview() {
   }
   async function syncBadges(sharedPending) {
     sync('requests', 'loading');
-    sync('allRequests', 'loading');
     sync('restarts', 'loading');
     try {
       const [pendingResponse, statusResponse] = await Promise.all([
@@ -210,16 +207,13 @@ export function CommitteeReview() {
       sync('requests', 'success');
       window.dashboardUnread?.update('requests', keysOf(pending));
       window.dashboardUnread?.setOverview('requests', pending.length);
-      sync('allRequests', 'success');
-      if (['pr', 'security'].includes(st.role))
+      if (st.role === 'pr')
         window.dashboardUnread?.update('entryPermits', keysOf(statuses.filter(item => item.type === 'entry_permit' && isPending(item))));
-      window.dashboardUnread?.update('allRequests', keysOf(['pr', 'security'].includes(st.role) ? statuses.filter(isActive) : statuses));
       sync('restarts', 'success');
       window.dashboardUnread?.update('restarts', keysOf(statuses.filter(item => isRestartable(item, st.role))));
       st.unreadAt = Date.now();
     } catch (error) {
       sync('requests', 'error', error.message);
-      sync('allRequests', 'error', error.message);
       sync('restarts', 'error', error.message);
     }
   }
@@ -278,9 +272,7 @@ export function CommitteeReview() {
       if (mode === 'restartable') items = items.filter(item => isRestartable(item, role));
       if (mode === 'entry_permits')
         items = items.filter(item => item.type === 'entry_permit' && (!['pr', 'security'].includes(role) || isPending(item)));
-      if (mode === 'all')
-        window.dashboardUnread?.update('allRequests', keysOf(['pr', 'security'].includes(role) ? items.filter(isActive) : items));
-      if (mode === 'entry_permits' || (role === 'security' && mode === 'all'))
+      if (mode === 'entry_permits')
         window.dashboardUnread?.update('entryPermits', keysOf(items.filter(item => item.type === 'entry_permit' && isPending(item))));
       showStatus(
         items.length
@@ -675,10 +667,7 @@ export function CommitteeReview() {
     on(el('returnToEnglishBtn'), 'click', event => returnToCommittee('english', event.currentTarget));
     on(el('returnToSecurityBtn'), 'click', event => returnToCommittee('security', event.currentTarget));
     on(el('deleteRequestBtn'), 'click', deleteDeanContent);
-    on(el('openStatusOverviewBtn'), 'click', () => {
-      if (st.role === 'security') window.dashboardUnread?.activate('entryPermits');
-      return openOverview('all', 'All requests', 'Loading request statuses…');
-    });
+    on(el('openStatusOverviewBtn'), 'click', () => openOverview('all', 'All requests', 'Loading request statuses…'));
     on(el('openRestartOverviewBtn'), 'click', () => openOverview('restartable', 'Restart review', 'Loading requests…'));
     document.querySelectorAll('[data-entry-permit-overview]').forEach(button =>
       on(button, 'click', () => {

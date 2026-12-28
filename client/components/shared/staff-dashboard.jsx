@@ -138,6 +138,11 @@ export function NumberCard({ label, note, count, panel, ...rest }) {
   );
 }
 
+// What this office approved and may take back: a plain number, because nothing in it waits.
+export const RestartCard = ({ note = 'Requests you approved' }) => (
+  <NumberCard label="Restart review" note={note} count={{ 'data-overview-count': 'restarts' }} id="overviewRestartsBtn" />
+);
+
 export const ChatsCard = props => (
   <NumberCard
     label="Club messages"

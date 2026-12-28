@@ -17,6 +17,7 @@ import {
   NumberCard,
   OverviewPanel,
   RequestsPanel,
+  RestartCard,
   ReviewCard,
   StudentFeedbackPanel
 } from '../../components/shared/staff-dashboard.jsx';
@@ -37,7 +38,7 @@ export function Body() {
           <MenuStart requests="Pending requests" />
           <h3>CLUB OPERATIONS</h3>
           <MenuItem panel="addClubPanel">Add a club</MenuItem>
-          <MenuItem id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden panel="memberDirectoryDialog" badge="clubMembers">
+          <MenuItem id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden panel="memberDirectoryDialog">
             Club members
           </MenuItem>
           <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">
@@ -65,7 +66,7 @@ export function Body() {
           >
             Entry permits
           </MenuItem>
-          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">
+          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog">
             All requests
           </MenuItem>
           <MenuItem id="openRestartOverviewBtn" panel="statusOverviewDialog">
@@ -122,7 +123,7 @@ export function Body() {
             count={{ 'data-entry-permit-count': '', 'data-attention': 'entryPermits' }}
             data-entry-permit-overview=""
           />
-          <NumberCard label="Restart review" note="Requests you approved" count="restarts" id="overviewRestartsBtn" />
+          <RestartCard />
           <NumberCard label="Event attendance" note="Check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
           <NumberCard label="Attendance reviews" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
           <NumberCard

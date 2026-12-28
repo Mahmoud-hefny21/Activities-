@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { StaffSidebar } from '../../client/components/staff/staff-sidebar.jsx';
 import { Body } from '../../client/views/dashboards/english-dashboard.jsx';
+import { Body as PublicRelationsBody } from '../../client/views/dashboards/pr-dashboard.jsx';
 import { Body as EventsBody } from '../../client/views/dashboards/miu-events-dashboard.jsx';
 
 afterEach(cleanup);
@@ -34,7 +35,7 @@ test('staff sidebar groups existing controls and preserves their clicks and badg
 });
 
 test('approval dashboards merge related tools into one entry with tabs and a summed badge', async () => {
-  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<PublicRelationsBody />) }} />);
   const sidebar = container.querySelector('.committee-sidebar');
   const pending = sidebar.querySelector('[data-dashboard-panel="pendingRequestsSection"]');
   const all = sidebar.querySelector('#openStatusOverviewBtn');
@@ -44,7 +45,7 @@ test('approval dashboards merge related tools into one entry with tabs and a sum
   expect(pending.classList.contains('is-in-section') && all.classList.contains('is-in-section')).toBe(true);
   expect(container.querySelector('.staff-tabs')).toBeNull();
 
-  // "All requests" repeats what Pending requests counts, so only the pending number is shown.
+  // "Entry permits" repeats what Pending requests counts, so only the pending number is shown.
   const setBadge = (item, count) => {
     const badge = item.querySelector('[data-unread-badge]');
     badge.hidden = false;
@@ -52,7 +53,7 @@ test('approval dashboards merge related tools into one entry with tabs and a sum
   };
   await act(async () => {
     setBadge(pending, '2');
-    setBadge(all, '9');
+    setBadge(sidebar.querySelector('#openEntryPermitStatusBtn'), '9');
   });
   await waitFor(() => expect(section.querySelector('[data-unread-badge]').textContent).toBe('2'));
 

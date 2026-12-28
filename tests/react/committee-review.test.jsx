@@ -205,6 +205,9 @@ test.each([
           request({ id: 4, title: 'Permit not seen yet', type: 'entry_permit', status: 'pending_pr' })
         ];
   await open(page);
+  // Only what waits for a decision has a notification number.
+  expect($('#openRestartOverviewBtn [data-unread-badge], #openStatusOverviewBtn [data-unread-badge]')).toBeNull();
+  expect($('#overviewRestartsBtn [data-attention]')).toBeNull();
   await act(async () => {
     fireEvent.click($('#overviewRestartsBtn'));
   });

@@ -63,7 +63,7 @@ export function Body() {
           >
             Entry permits
           </MenuItem>
-          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">
+          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog">
             All requests
           </MenuItem>
           <h3>SPEAKERS</h3>

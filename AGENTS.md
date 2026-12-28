@@ -140,6 +140,7 @@ anything users see or do. Read all of this before changing code.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.
+- A notification number in an approval dashboard's menu is only for what waits for that office: never on "All requests", "Restart review" (what the office approved itself) or "Club members".
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
   and the panels they share are there too) and `public/assets/css/staff-dashboard.css`, and `number-cards.css` for the number cards. Change those files, not the

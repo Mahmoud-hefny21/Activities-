@@ -5,11 +5,11 @@ const html = ({ raw }) => raw[0].replace(/\n */g, '').replace(/\\(n|.)/g, (_, ch
 export const bundles = {
   "attendance": "/assets/react/attendance.js?v=f9f4a89ccf",
   "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=44108c8cfc",
-  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=d816823aa0",
-  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=eed081af8e",
+  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=05fd25d33e",
+  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=f09e2a3068",
   "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=63a19ed7bc",
-  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=21a3369c6f",
-  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=eed081af8e",
+  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=711055574b",
+  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=f09e2a3068",
   "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=4cbce2d296",
   "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=47aa9bf7f7",
   "index": "/assets/react/index.js?v=6d2ac74114",
@@ -28,13 +28,13 @@ export const bundles = {
   "admin-dashboard": "/assets/react/admin-dashboard.js?v=be78c4f02b",
   "bottom-bar": "/assets/react/bottom-bar.js?v=c4a024ce2e",
   "calendar-popup": "/assets/react/calendar-popup.js?v=555a9594c0",
-  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=f418c58213",
+  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=bd13abe5da",
   "event-modal": "/assets/react/event-modal.js?v=52c87ca131",
   "home-page": "/assets/react/home-page.js?v=df64b71862",
   "mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
   "quiz": "/assets/react/quiz.js?v=4852f6536c",
   "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=3184956cd0",
-  "staff-overview-card": "/assets/react/staff-overview-card.js?v=291f564bb8",
+  "staff-overview-card": "/assets/react/staff-overview-card.js?v=b1c7a2c366",
   "student-feedback": "/assets/react/student-feedback.js?v=4a4787e9ab",
   "swipe-back": "/assets/react/swipe-back.js?v=536b31229a"
 };
@@ -508,7 +508,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=d816823aa0"></script>
+        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=05fd25d33e"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -542,9 +542,7 @@ export const pages = {
             </button>
             <h3>REQUESTS</h3>
             <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="">Entry permits</button>
-            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests 
-              <span class="sidebar-unread-badge" data-unread-badge="allRequests" hidden=""></span>
-            </button>
+            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests</button>
             <h3>SPEAKERS</h3>
             <button class="committee-sidebar-link" data-dashboard-panel="speakerReviewPanel" type="button">External speaker requests</button>
             <a class="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
@@ -813,7 +811,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=eed081af8e"></script>
+        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=f09e2a3068"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -833,9 +831,7 @@ export const pages = {
               <span class="sidebar-unread-badge" data-unread-badge="requests" hidden=""></span>
             </a>
             <h3>REVIEWS</h3>
-            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests 
-              <span class="sidebar-unread-badge" data-unread-badge="allRequests" hidden=""></span>
-            </button>
+            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests</button>
             <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openRestartOverviewBtn">Restart review</button>
             <a class="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
             <button class="committee-sidebar-link" type="button" data-open-chats="">Club messages 
@@ -870,7 +866,7 @@ export const pages = {
                 </button>
                 <button class="overview-stat-card" type="button" id="overviewRestartsBtn">
                   <span>Restart review</span>
-                  <strong data-overview-count="restarts" data-attention="restarts">—</strong>
+                  <strong data-overview-count="restarts">—</strong>
                   <small>Requests you approved</small>
                 </button>
                 <button class="overview-stat-card" type="button" data-open-chats="">
@@ -1106,7 +1102,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=21a3369c6f"></script>
+        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=711055574b"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1127,9 +1123,7 @@ export const pages = {
             </a>
             <h3>CLUB OPERATIONS</h3>
             <button class="committee-sidebar-link" data-dashboard-panel="addClubPanel" type="button">Add a club</button>
-            <button class="committee-sidebar-link" data-dashboard-panel="memberDirectoryDialog" type="button" id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden="">Club members 
-              <span class="sidebar-unread-badge" data-unread-badge="clubMembers" hidden=""></span>
-            </button>
+            <button class="committee-sidebar-link" data-dashboard-panel="memberDirectoryDialog" type="button" id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden="">Club members</button>
             <button class="committee-sidebar-link" data-dashboard-panel="committeeAttendanceDialog" type="button" id="openCommitteeAttendanceBtn">Event attendance 
               <span class="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden=""></span>
             </button>
@@ -1145,9 +1139,7 @@ export const pages = {
             <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="">Entry permits 
               <span class="sidebar-unread-badge" data-unread-badge="entryPermits" hidden=""></span>
             </button>
-            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests 
-              <span class="sidebar-unread-badge" data-unread-badge="allRequests" hidden=""></span>
-            </button>
+            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests</button>
             <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openRestartOverviewBtn">Restart review</button>
             <a class="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
             <button class="committee-sidebar-link" type="button" data-open-chats="">Club messages 
@@ -1187,7 +1179,7 @@ export const pages = {
                 </button>
                 <button class="overview-stat-card" type="button" id="overviewRestartsBtn">
                   <span>Restart review</span>
-                  <strong data-overview-count="restarts" data-attention="restarts">—</strong>
+                  <strong data-overview-count="restarts">—</strong>
                   <small>Requests you approved</small>
                 </button>
                 <button class="overview-stat-card" type="button" id="overviewAttendanceBtn">
@@ -1399,7 +1391,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=eed081af8e"></script>
+        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=f09e2a3068"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1419,9 +1411,7 @@ export const pages = {
               <span class="sidebar-unread-badge" data-unread-badge="requests" hidden=""></span>
             </a>
             <h3>REVIEWS</h3>
-            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests 
-              <span class="sidebar-unread-badge" data-unread-badge="entryPermits" hidden=""></span>
-            </button>
+            <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openStatusOverviewBtn">All requests</button>
             <button class="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button" id="openRestartOverviewBtn">Restart review</button>
             <button class="committee-sidebar-link" type="button" data-open-chats="">Club messages 
               <span class="sidebar-unread-badge" data-chat-badge="club" hidden=""></span>
@@ -1455,7 +1445,7 @@ export const pages = {
                 </button>
                 <button class="overview-stat-card" type="button" id="overviewRestartsBtn">
                   <span>Restart review</span>
-                  <strong data-overview-count="restarts" data-attention="restarts">—</strong>
+                  <strong data-overview-count="restarts">—</strong>
                   <small>Permits you approved</small>
                 </button>
                 <button class="overview-stat-card" type="button" data-open-chats="">

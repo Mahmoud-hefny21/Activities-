@@ -50,7 +50,7 @@ const SECTIONS = [
 // The tool that opens first is the one with work to decide on.
 const FIRST_TOOL = /^(pending requests|club requests|attendance (approvals|lists))/i;
 // Tracking lists repeat items already counted by the tool above, so they do not add to the section's number.
-const TRACKING = /^(all requests|entry permits|event attendance|all attendance history)/i;
+const TRACKING = /^(entry permits|event attendance|all attendance history)/i;
 const labelOf = item =>
   (item.querySelector('.sidebar-label')?.textContent || item.childNodes[0]?.textContent || item.textContent).replace(/\s+/g, ' ').trim();
 const toolsOf = sidebar =>

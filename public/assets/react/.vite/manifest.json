@@ -32,7 +32,7 @@
     "imports": [
       "_attendance-approvals-B-bdEa7C.js",
       "_staff-ui-CHyvJzpb.js",
-      "_committee-review-dialogs-b6RXdgA7.js",
+      "_committee-review-dialogs-D9QkNPhT.js",
       "_speaker-invitations-AxXoa1MB.js",
       "_jsx-runtime-DU-12f7g.js",
       "_helpers-P_1jRI2o.js",
@@ -47,7 +47,7 @@
     "src": ".tmp-react-entries/dashboards/english-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_committee-review-dialogs-b6RXdgA7.js",
+      "_committee-review-dialogs-D9QkNPhT.js",
       "_staff-dashboard-CSS1zcfY.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-BdTJ6ZAA.js"
@@ -78,7 +78,7 @@
     "imports": [
       "_attendance-approvals-B-bdEa7C.js",
       "_staff-ui-CHyvJzpb.js",
-      "_committee-review-dialogs-b6RXdgA7.js",
+      "_committee-review-dialogs-D9QkNPhT.js",
       "_jsx-runtime-DU-12f7g.js",
       "_member-roster-a2q88yWU.js",
       "_when-ready-BJ12tVp0.js",
@@ -95,7 +95,7 @@
     "src": ".tmp-react-entries/dashboards/security-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_committee-review-dialogs-b6RXdgA7.js",
+      "_committee-review-dialogs-D9QkNPhT.js",
       "_staff-dashboard-CSS1zcfY.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-BdTJ6ZAA.js"
@@ -363,8 +363,8 @@
       "_helpers-P_1jRI2o.js"
     ]
   },
-  "_committee-review-dialogs-b6RXdgA7.js": {
-    "file": "chunks/committee-review-dialogs-b6RXdgA7.js",
+  "_committee-review-dialogs-D9QkNPhT.js": {
+    "file": "chunks/committee-review-dialogs-D9QkNPhT.js",
     "name": "committee-review-dialogs",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",

@@ -22,7 +22,6 @@ const ITEM_LABELS = {
   entry_permit: 'Entry Permit',
   year_plan: 'year plan'
 };
-const CLOSED = new Set(['draft', 'approved', 'rejected', 'published', 'scheduled', 'deleted']);
 const STAGE_OF = { pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
 export const FRESH_MS = 25_000;
 const STATUS_LABELS = {
@@ -66,7 +65,6 @@ const ACTIONS = {
   comment_deleted: 'Deleted a comment',
   deleted: 'Deleted the request'
 };
-export const isActive = item => !CLOSED.has(item?.status);
 export const isPending = item => /^pending_/.test(item?.status || '');
 export const typeLabel = type => TYPE_LABELS[type] || type || 'Content';
 export const itemLabel = item => ITEM_LABELS[item?.type] || 'request';

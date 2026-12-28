@@ -10,6 +10,7 @@ import {
   NumberCard,
   OverviewPanel,
   RequestsPanel,
+  RestartCard,
   ReviewCard
 } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { lang: 'en' };
@@ -28,7 +29,7 @@ export function Body() {
         <>
           <MenuStart requests="Pending requests" />
           <h3>REVIEWS</h3>
-          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">
+          <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog">
             All requests
           </MenuItem>
           <MenuItem id="openRestartOverviewBtn" panel="statusOverviewDialog">
@@ -48,7 +49,7 @@ export function Body() {
       <ReviewCard title="English Department" note="Language review">
         <OverviewPanel columns="2">
           <NumberCard label="Requests to review" note="Open English review queue" count="requests" panel="pendingRequestsSection" />
-          <NumberCard label="Restart review" note="Requests you approved" count="restarts" id="overviewRestartsBtn" />
+          <RestartCard />
         </OverviewPanel>
         <RequestsPanel />
       </ReviewCard>
