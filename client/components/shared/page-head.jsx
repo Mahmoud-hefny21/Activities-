@@ -24,7 +24,7 @@ const VERSIONS = {
   '/assets/css/pages/content-form.css': '20261228forms3',
   '/assets/css/pages/dashboard-hero.css': '20261226evening6',
   '/assets/css/pages/error-page.css': '20261227list1',
-  '/assets/css/pages/event-reports.css': '20261228panels1',
+  '/assets/css/pages/event-reports.css': '20261228head1',
   '/assets/css/pages/events.css': '20261227list1',
   '/assets/css/pages/feed.css': '20261227list1',
   '/assets/css/pages/help.css': '20261224help1',

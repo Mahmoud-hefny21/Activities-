@@ -126,7 +126,9 @@ body:not(.has-bottom-bar):has(.floating-back-control:not([hidden])) main { paddi
 
 /* MIU event attendance: three-step guide and role labels for each team. */
 .miu-attendance-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.miu-attendance-head h1 { min-width: 0; margin: 0; }
+html body .miu-attendance-card .miu-attendance-head h1 { min-width: 0; margin: 0 !important; }
+/* Inside a dashboard the panel is already the card. */
+html body #reportInlinePanel .miu-attendance-card { padding: 0; border: 0; background: none; box-shadow: none; }
 .miu-attendance-head > a { flex: none; min-height: 36px; padding: 6px 15px; font-size: .8rem; }
 .miu-role-badge { display: inline-block; justify-self: start; width: max-content; margin-right: 6px; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .02em; vertical-align: 1px; }
 .miu-role-badge.is-supervisor { background: #eef2ff; color: #3730a3; }
