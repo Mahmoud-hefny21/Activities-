@@ -7,3 +7,6 @@
 :root body .help-page .about-goals a:is(:hover, :focus-visible) { background: #fbe9ea; }
 .help-page .privacy-sections a { color: var(--primary-700); font-weight: 650; }
 @media (min-width: 1025px) { .help-page .privacy-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { :root body .help-page .about-goals a { justify-self: stretch; justify-content: center; } }
+/* The buttons of the two cards stand on one line, however long the text above them is. */
+.help-page .about-goals > div { grid-template-rows: auto 1fr auto; align-content: stretch; }

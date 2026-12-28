@@ -46,17 +46,12 @@ const Content = ({ clubs, started }) => (
     </div>
     <article className="privacy-content" id="policy" aria-labelledby="policyTitle">
       <header>
-        <div>
-          <h2 id="policyTitle">Privacy Policy</h2>
-          <p>
-            Misr International University respects your privacy and is committed to protecting your information. We may update this policy
-            from time to time.
-          </p>
-          <p className="privacy-date">Effective {UPDATED}</p>
-        </div>
-        <a className="primary-btn" href="tel:19648">
-          Call 19648
-        </a>
+        <h2 id="policyTitle">Privacy Policy</h2>
+        <p>
+          Misr International University respects your privacy and is committed to protecting your information. We may update this policy
+          from time to time.
+        </p>
+        <p className="privacy-date">Effective {UPDATED}</p>
       </header>
       <div className="privacy-sections">
         {SECTIONS.map(([title, text]) => (
@@ -65,6 +60,12 @@ const Content = ({ clubs, started }) => (
             <p>{text}</p>
           </section>
         ))}
+      </div>
+      <div className="privacy-contact">
+        <strong>Questions about your information?</strong>
+        <a className="primary-btn" href="tel:19648">
+          Call 19648
+        </a>
       </div>
     </article>
   </>
