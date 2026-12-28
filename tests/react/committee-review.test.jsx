@@ -217,6 +217,36 @@ test.each([
   expect(cards.every(card => card.querySelector('.reopen-review'))).toBe(true);
 });
 
+test('Dean: a request another office wants back shows Accept and Decline, and sends the answer', async () => {
+  role = 'dean';
+  const pending = { kind: 'restart', by: 'pr', role: 'pr', comment: 'Wrong hall', waitingFor: ['dean'], canAnswer: true };
+  const managed = { workflow: true, workflowRevision: 4, workflowActions: [], workflowEditableFields: [] };
+  statuses = [
+    request({ id: 'a1', status: 'pending_dean', ...managed, returns: { pending, restartAs: '', sendBackTo: [] } }),
+    request({ id: 'a2', title: 'Mine', status: 'published', ...managed, returns: { pending: null, restartAs: 'dean', sendBackTo: [] } })
+  ];
+  await open(Dean);
+  await act(async () => fireEvent.click($('#openStatusOverviewBtn')));
+  await settle();
+  const box = $('#statusOverviewList .return-request');
+  expect(box.textContent).toContain('Public Relations wants this request back');
+  expect(box.textContent).toContain('Wrong hall');
+  await act(async () => fireEvent.click([...box.querySelectorAll('button')].find(node => node.textContent === 'Accept')));
+  await settle();
+  expect(sent[0]).toEqual({
+    path: '/api/workflow/requests/content/a1/return/answer',
+    method: 'POST',
+    body: { revision: 4, comment: '', accept: true }
+  });
+  await act(async () => fireEvent.click($('#openRestartOverviewBtn')));
+  await settle();
+  expect([...document.querySelectorAll('#statusOverviewList .req-card strong')].map(node => node.textContent)).toEqual(['Mine']);
+  await act(async () => fireEvent.click($('#statusOverviewList .reopen-review')));
+  await act(async () => fireEvent.click($('#statusOverviewList .return-request .primary-btn')));
+  expect($('#statusOverviewList .return-request [role="alert"]').textContent).toBe('Add a comment.');
+  expect(sent).toHaveLength(1);
+});
+
 test('Dean: deleting from All Requests reloads the real list; Review All Edits can send a request back', async () => {
   role = 'dean';
   await open(Dean);

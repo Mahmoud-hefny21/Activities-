@@ -140,6 +140,10 @@ anything users see or do. Read all of this before changing code.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.
+- A request goes back to an office that approved it only with a comment and a yes from the other side (`services/workflow/workflow-returns.js`; the page part is `staff/return-request.jsx`, for every dashboard):
+  "Restart review" is agreed by whoever has the request now (after publication: the office of the last approval, which takes back its own without asking), "Send back" by the office it goes to. Until then nothing moves.
+  It then passes every later stage again, and a published one leaves the website (a year plan stays until it is approved again). The club never sees the question or a refusal (`withoutReturns`).
+  Requests older than the workflow keep their own Restart button, without the question.
 - A notification number in an approval dashboard's menu is only for what waits for that office: never on "All requests", "Restart review" (what the office approved itself) or "Club members".
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner

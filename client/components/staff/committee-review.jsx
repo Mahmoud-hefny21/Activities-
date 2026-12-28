@@ -460,6 +460,14 @@ export function CommitteeReview() {
       busy(false);
     }
   }
+  async function reloadAll() {
+    await loadRequests();
+    if (statusDialog()?.open) {
+      st.statusLoadedAt = 0;
+      await loadStatusOverview();
+    }
+    await refreshBadges();
+  }
   async function restartReview(item = st.active, typed = '', fromDialog = true, button = el('reopenRequestBtn')) {
     if (!item) return;
     const comment = fromDialog ? el('dialogComment')?.value.trim() : typed.trim();
@@ -628,6 +636,7 @@ export function CommitteeReview() {
     act,
     openDetails,
     restartReview,
+    reloadAll,
     loadStatusDetails,
     loadReviewHistory,
     deleteFromStatus,

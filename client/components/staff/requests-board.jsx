@@ -8,6 +8,7 @@ import { toWebp } from '../../lib/webp.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { plainWords, dateTime } from '../../lib/helpers.js';
 import { FilterButton } from '../shared/filter-button.jsx';
+import { hasReturns, ReturnRequest } from './return-request.jsx';
 import { isEmpty, NotFilledIn, readableDate } from './request-facts.jsx';
 
 export async function request(url, options = {}) {
@@ -88,6 +89,10 @@ const historyLabels = {
   request_changes: 'Corrections requested',
   resubmit: 'Corrections resubmitted',
   resubmitted: 'Corrections resubmitted',
+  restarted_review: 'Review restarted',
+  sent_back: 'Sent back',
+  return_asked: 'Asked to return the request',
+  return_declined: 'Return declined',
   comment: 'Comment added',
   forward: 'Escalated',
   assign: 'Reviewers assigned',
@@ -1093,15 +1098,20 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
           )}
           <Feedback value={feedback} />
         </form>
-        {data.canDelete && (
+        {(data.canDelete || hasReturns(data.returns)) && (
           <div className="workflow-actions workflow-delete-row">
-            <button type="button" className="secondary-btn workflow-delete" data-workflow-delete="" onClick={remove}>
-              Delete request
-            </button>
+            <ReturnRequest id={id} revision={flow.revision} returns={data.returns} onDone={reload} />
+            {data.canDelete && (
+              <button type="button" className="secondary-btn workflow-delete" data-workflow-delete="" onClick={remove}>
+                Delete request
+              </button>
+            )}
           </div>
         )}
       </section>
-      {reviewing && <Decision data={data} flow={flow} stage={stage} base={base} reload={reload} />}
+      {reviewing && data.returns?.pending?.kind !== 'restart' && (
+        <Decision data={data} flow={flow} stage={stage} base={base} reload={reload} />
+      )}
       <section className="workflow-panel workflow-request">
         <h2>History</h2>
         <ol className="workflow-history">

@@ -18,6 +18,7 @@ import {
   NumberCard,
   OverviewPanel,
   RequestsPanel,
+  RestartCard,
   ReviewCard,
   StudentFeedbackPanel
 } from '../../components/shared/staff-dashboard.jsx';
@@ -65,6 +66,9 @@ export function Body() {
           </MenuItem>
           <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog">
             All requests
+          </MenuItem>
+          <MenuItem id="openRestartOverviewBtn" panel="statusOverviewDialog">
+            Restart review
           </MenuItem>
           <h3>SPEAKERS</h3>
           <MenuItem panel="speakerReviewPanel">External speaker requests</MenuItem>
@@ -131,6 +135,7 @@ export function Body() {
         <OverviewPanel columns="4">
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="View only" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
+          <RestartCard />
           <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
           <NumberCard label="Attendance lists" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
         </OverviewPanel>

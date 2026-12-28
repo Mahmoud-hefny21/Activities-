@@ -4,6 +4,7 @@ const { Club, ContentRequest, AuditLog } = require('../../database/app-models');
 const { contentSingularLabel } = require('./request-fields');
 const collaboration = require('./collaboration');
 const { site } = require('../platform/site-state');
+const { withoutReturns } = require('../workflow/workflow-returns');
 
 const committeeStage = {
   supervisor: 'pending_supervisor',
@@ -131,6 +132,7 @@ function contentNotice(roleLabel, action, type, comment) {
 
 function shapeClubContentRecord(record) {
   const { _id, __v, ...rest } = record;
+  if (rest.workflow) rest.workflow = withoutReturns(rest.workflow);
   const privateReturnEvents = (rest.workflowHistory || []).filter(
     event => event.role === 'dean' && ['returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action)
   );

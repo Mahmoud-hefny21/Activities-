@@ -1,6 +1,7 @@
 // What an office sees of a club request: the cards, the details, the decisions and the review history (committee-review.jsx).
 import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { confirmAction } from '../shared/site-dialog.jsx';
+import { ReturnRequest } from './return-request.jsx';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useRef, useState } from 'react';
 import { isEmpty, NotFilledIn, readableDate } from './request-facts.jsx';
@@ -117,10 +118,12 @@ export const canRestartFor = (item, role) =>
 
 // "Restart review" lists only what this office approved and has since moved past it (a permit goes from Security back to PR).
 export const isRestartable = (item, role) =>
-  item.departmentApproved &&
-  canRestartFor(item, role) &&
-  item.status !== 'pending_supervisor' &&
-  !(role === 'english' && item.status === 'pending_pr');
+  item.workflow
+    ? Boolean(item.returns?.restartAs) || (item.returns?.pending?.kind === 'restart' && item.returns.pending.by === role)
+    : item.departmentApproved &&
+      canRestartFor(item, role) &&
+      item.status !== 'pending_supervisor' &&
+      !(role === 'english' && item.status === 'pending_pr');
 
 const EYE = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -185,6 +188,9 @@ function Decisions({ role, busy, run }) {
   );
 }
 
+const Returns = ({ item, r }) =>
+  item.workflow ? <ReturnRequest id={item.id} revision={item.workflowRevision} returns={item.returns} onDone={r.reloadAll} /> : null;
+
 export function QueueCard({ item, r }) {
   const [busy, setBusy] = useState(false);
   const comment = useRef(null);
@@ -247,6 +253,7 @@ export function QueueCard({ item, r }) {
           {EYE}
           <span>View details</span>
         </button>
+        <Returns item={item} r={r} />
         {!item.workflow && (role === 'dean' || role === 'pr') && (
           <button
             type="button"
@@ -307,20 +314,17 @@ export function StatusCard({ item, r }) {
             r={{ ...r, act: (it, action, options) => r.act(it, action, { ...options, setBusy }) }}
           />
         ) : (
-          (canReview || canRestart) && (
+          canReview && (
             <>
               <input placeholder="Comment (optional)" data-comment={item.id} ref={comment} />
-              {canReview ? (
-                <Decisions role={role} busy={busy} run={run} />
-              ) : (
-                <button
-                  type="button"
-                  className="reopen-review"
-                  onClick={event => r.restartReview(item, comment.current.value, false, event.currentTarget)}
-                >{`Restart ${ROLE_NAMES[role] || ''} review`}</button>
-              )}
+              <Decisions role={role} busy={busy} run={run} />
             </>
           )
+        )}
+        {item.workflow ? (
+          <Returns item={item} r={r} />
+        ) : (
+          !canReview && canRestart && <ReturnRequest returns={{ restartAs: role }} restart={text => r.restartReview(item, text, false)} />
         )}
         <button
           type="button"

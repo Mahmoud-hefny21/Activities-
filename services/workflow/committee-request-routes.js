@@ -2,11 +2,7 @@
 const persistence = require('../../database');
 const { cleanText } = require('../platform/helpers');
 const { Club, ContentRequest } = require('../../database/app-models');
-const {
-  canCommitteeAccess: committeeCanAccessRequest,
-  departmentApproved,
-  shapeCommitteeWorkflowRequest
-} = require('./committee-workflow');
+const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./committee-workflow');
 const { contentSingularLabel, missingRequiredPublicContentImage } = require('../content/request-fields');
 const { SCHEDULABLE_CONTENT } = require('../content/content-schedule');
 const { requireClubAuth } = require('../accounts/club-session');
@@ -78,7 +74,10 @@ function registerCommitteeRequests(app) {
             : { status: stage };
       filter.workflow = { $exists: false };
       const records = await ContentRequest.find(filter).sort({ id: -1 }).lean();
-      const managed = await ContentRequest.find({ 'workflow.state': 'review', workflow: { $exists: true } })
+      const managed = await ContentRequest.find({
+        workflow: { $exists: true },
+        $or: [{ 'workflow.state': 'review' }, { 'workflow.returnRequest': { $exists: true } }]
+      })
         .sort({ updatedAt: -1 })
         .lean();
       const shapeManaged = shapeCommitteeWorkflowRequest;
@@ -117,7 +116,7 @@ function registerCommitteeRequests(app) {
         .lean();
       const shapeOlder = ({ workflowHistory, ...record }) => ({
         ...addCommitteeClubImage(record),
-        departmentApproved: departmentApproved({ workflowHistory }, req.clubAccount.role)
+        departmentApproved: (workflowHistory || []).some(event => event.action === 'approve' && event.role === req.clubAccount.role)
       });
       const managed = await ContentRequest.find({ workflow: { $exists: true }, ...(filter.type ? { type: filter.type } : {}) })
         .sort({ updatedAt: -1 })

@@ -3,6 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/content/public-content.jsx';
 import { CollaboratorStatuses } from '../../components/content/collaboration.jsx';
+import { hasReturns, ReturnRequest } from '../../components/staff/return-request.jsx';
 import { DetailsPrompt } from '../../components/student/details-prompt.jsx';
 import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
@@ -49,6 +50,7 @@ export function Body() {
           <MenuItem data-panel="requests" data-unread-section="requests" badge="requests">
             Club requests
           </MenuItem>
+          <MenuItem data-panel="restarts">Restart review</MenuItem>
           <h3>SPEAKERS</h3>
           <MenuItem data-panel="speakers" data-unread-section="speakerRequests" badge="speakerRequests">
             External speaker requests
@@ -479,7 +481,7 @@ function Registrations({ club, ctl }) {
   );
 }
 
-function ClubRequest({ item, ctl }) {
+function ClubRequest({ item, ctl, isRestart = false }) {
   const type = TYPES[item.type] || plain(item.type);
   return (
     <article className="supervisor-record req-card supervisor-request-card">
@@ -497,7 +499,14 @@ function ClubRequest({ item, ctl }) {
           <p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p>
         </details>
       )}
-      <DecisionForm type="content" id={item.id} status={item.status} workflow={workflowOf(item)} ctl={ctl} />
+      {!isRestart && !item.returns?.pending?.canAnswer && (
+        <DecisionForm type="content" id={item.id} status={item.status} workflow={workflowOf(item)} ctl={ctl} />
+      )}
+      {hasReturns(item.returns) && (
+        <div className="req-actions">
+          <ReturnRequest id={item.id} revision={item.workflowRevision} returns={item.returns} onDone={ctl.loadClub} />
+        </div>
+      )}
     </article>
   );
 }
@@ -596,7 +605,7 @@ function PanelContent({ panel, ctl }) {
   }
   const data = ctl.data();
   if (!data) return null;
-  const { club, requests, speakers, attendance } = data;
+  const { club, requests, restarts = [], speakers, attendance } = data;
   if (panel === 'members') return <ClubMembers clubId={club.id} api={ctl.api} />;
   if (panel === 'overview') {
     const open = id => {
@@ -629,6 +638,7 @@ function PanelContent({ panel, ctl }) {
         <div className="supervisor-summary number-cards">
           {stat('events', 'Events', club.events.length, 'Open club events')}
           {stat('requests', 'Pending club requests', pendingRequests, 'Review club submissions')}
+          {stat('restarts', 'Restart review', restarts.length, 'Requests you approved')}
           {stat('speakers', 'Speaker requests', pendingSpeakers, 'Review speaker proposals')}
           {stat(
             'reports',
@@ -687,6 +697,17 @@ function PanelContent({ panel, ctl }) {
       </>
     );
   }
+  if (panel === 'restarts')
+    return (
+      <>
+        <h2>Restart review</h2>
+        {restarts.length ? (
+          restarts.map(item => <ClubRequest key={item.id} item={item} ctl={ctl} isRestart />)
+        ) : (
+          <Empty>No requests to restart.</Empty>
+        )}
+      </>
+    );
   if (panel === 'speakers')
     return (
       <>
@@ -838,6 +859,10 @@ const HISTORY_ROLES = { ...ROLE_NAMES, club: 'Club', system: 'Workflow' };
 const HISTORY_ACTIONS = {
   submitted: 'Submitted',
   resubmitted: 'Resubmitted',
+  restarted_review: 'Restarted review',
+  sent_back: 'Sent back',
+  return_asked: 'Asked to return the request',
+  return_declined: 'Return declined',
   approve: 'Approved',
   reject: 'Rejected',
   request_edit: 'Requested changes',

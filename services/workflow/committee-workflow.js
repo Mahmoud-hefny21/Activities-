@@ -1,4 +1,5 @@
 const Policy = require('./workflow-policy');
+const { returnsFor } = require('./workflow-returns');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 
 function canCommitteeAccess(role, type) {
@@ -7,18 +8,13 @@ function canCommitteeAccess(role, type) {
   return ['pr', 'dean'].includes(role);
 }
 
-// Whether this office approved the request itself, or the administrator did in its name.
-function departmentApproved(record, role) {
-  return (record.workflow?.history || record.workflowHistory || []).some(
-    event => event.action === 'approve' && (event.role || event.onBehalfOfRole || event.actorRole) === role
-  );
-}
-
 function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = false, clubImage = '' } = {}) {
   const flow = record?.workflow;
   if (!flow || !canCommitteeAccess(role, record.type)) return null;
   const actor = { email: String(account?.email || '').toLowerCase(), assignments: staffRoleAssignments(account) };
-  if (!Policy.mayView(actor, record)) return null;
+  const returns = returnsFor(actor, record, role);
+  const mustAnswer = Boolean(returns.pending?.canAnswer);
+  if (!mustAnswer && !Policy.mayView(actor, record)) return null;
   const current = flow.definition?.stages?.find(stage => stage.id === flow.stageId);
   const assigned =
     !flow.assignedEmails?.length ||
@@ -29,22 +25,25 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
           .toLowerCase() === actor.email
     );
   const canReviewCurrentStage = flow.state === 'review' && current?.roles.includes(role) && assigned && Policy.scoped(actor, role, record);
-  const workflowActions = canReviewCurrentStage
-    ? (current.permissions?.[role] || []).filter(
-        action =>
-          ['approve', 'reject', 'request_changes'].includes(action) &&
-          Policy.permitted(actor, role, action) &&
-          (action !== 'approve' ||
-            !(flow.approvals || []).some(
-              approval =>
-                String(approval.email || '')
-                  .trim()
-                  .toLowerCase() === actor.email
-            ))
-      )
-    : [];
+  // Whoever has a request another office wants back answers that first.
+  const workflowActions =
+    canReviewCurrentStage && returns.pending?.kind !== 'restart'
+      ? (current.permissions?.[role] || []).filter(
+          action =>
+            ['approve', 'reject', 'request_changes'].includes(action) &&
+            Policy.permitted(actor, role, action) &&
+            (action !== 'approve' ||
+              !(flow.approvals || []).some(
+                approval =>
+                  String(approval.email || '')
+                    .trim()
+                    .toLowerCase() === actor.email
+              ))
+        )
+      : [];
   if (
     activeOnly &&
+    !mustAnswer &&
     (flow.state !== 'review' ||
       !current?.roles.includes(role) ||
       !current.permissions?.[role]?.some(action => ['approve', 'reject', 'request_changes', 'comment'].includes(action)) ||
@@ -52,16 +51,18 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
       !Policy.scoped(actor, role, record))
   )
     return null;
-  const viewerStage = activeOnly
-    ? current
-    : flow.definition.stages.find(stage =>
-        stage.roles.some(
-          stageRole =>
-            Policy.scoped(actor, stageRole, record) &&
-            (stage.id === flow.stageId ||
-              (stage.permissions[stageRole]?.includes('view_all') && Policy.permitted(actor, stageRole, 'view_all')))
-        )
-      );
+  const viewerStage =
+    activeOnly && canReviewCurrentStage
+      ? current
+      : flow.definition.stages.find(stage =>
+          stage.roles.some(
+            stageRole =>
+              Policy.scoped(actor, stageRole, record) &&
+              (mustAnswer ||
+                stage.id === flow.stageId ||
+                (stage.permissions[stageRole]?.includes('view_all') && Policy.permitted(actor, stageRole, 'view_all')))
+          )
+        );
   if (!viewerStage) return null;
   const visible = new Set(Policy.withEndTime(record.type, viewerStage.reviewFields || []));
   const result = {
@@ -72,7 +73,7 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
     type: record.type,
     title: record.title || record.sponsorName || record.boothName || '',
     status: record.status,
-    departmentApproved: departmentApproved(record, role),
+    returns,
     workflow: true,
     workflowRevision: flow.revision,
     canDelete: Policy.mayDelete(actor, record),
@@ -125,4 +126,4 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
   return result;
 }
 
-module.exports = { canCommitteeAccess, departmentApproved, shapeCommitteeWorkflowRequest };
+module.exports = { canCommitteeAccess, shapeCommitteeWorkflowRequest };

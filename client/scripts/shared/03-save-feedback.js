@@ -162,6 +162,8 @@
           (Array.isArray(result) && result.length > 0 && result.every(hasRecordIdentity))));
     if (!confirmed) return null;
 
+    if (/\/return\/answer$/.test(cleanPath)) return body?.accept ? 'Accepted' : 'Declined';
+    if (/\/requests\/content\/[^/]+\/return$/.test(cleanPath)) return result?.waiting ? 'Sent' : 'Review restarted';
     if (/\/archive(?:\/|$)/.test(cleanPath)) return 'Archived';
     if (/\/restore(?:\/|$)/.test(cleanPath)) return 'Restored';
     if (/\/settings(?:\/|$)/.test(cleanPath) || /\/homepage(?:\/|$)/.test(cleanPath) || /\/club-order(?:\/|$)/.test(cleanPath))

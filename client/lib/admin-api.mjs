@@ -137,6 +137,10 @@ const EVENTS = {
   workflow_resubmitted: 'Sent a request again',
   workflow_approve: 'Approved a request',
   workflow_reject: 'Rejected a request',
+  workflow_restarted_review: 'Restarted the review of a request',
+  workflow_sent_back: 'Sent a request back',
+  workflow_return_asked: 'Asked to return a request',
+  workflow_return_declined: 'Declined to return a request',
   graduation_undone: 'Undid a graduation',
   reviewer_availability_updated: 'Found reviewers for a request'
 };

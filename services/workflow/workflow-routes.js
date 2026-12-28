@@ -1,4 +1,5 @@
 const P = require('./workflow-policy');
+const { returnsFor, withoutReturns } = require('./workflow-returns');
 const { isCustomRole } = require('../staff/staff-role-keys');
 const displayStages = (stages, type) =>
   stages.map(stage => ({
@@ -99,13 +100,13 @@ function registerWorkflowRoutes(
   const reviewsRecord = (actor, record) =>
     actor.admin || record.workflow.definition.stages.some(stage => stage.roles.some(role => P.scoped(actor, role, record)));
   function hideReviewers(flow, actor) {
-    const { blocked, ...rest } = flow;
+    const { blocked, ...rest } = withoutReturns(flow);
     return {
       ...rest,
       ...(blocked ? { blocked: { ...blocked, assignedEmails: [] } } : {}),
       assignedEmails: [],
       approvals: (flow.approvals || []).map(({ email, ...approval }) => approval),
-      history: flow.history.map(({ assignedEmails, ...event }) =>
+      history: rest.history.map(({ assignedEmails, ...event }) =>
         event.actorEmail && event.actorEmail !== actor.email ? { ...event, actorEmail: '' } : event
       )
     };
@@ -179,6 +180,7 @@ function registerWorkflowRoutes(
         ])
       ],
       canDelete: P.mayDelete(actor, record),
+      returns: reviewsRecord(actor, record) ? returnsFor(actor, record) : null,
       canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles:
         actor.admin && stage && flow.state === 'review'
@@ -404,6 +406,19 @@ function registerWorkflowRoutes(
       res.json(await shape(req.params.kind, await engine.resubmit(req.params.kind, req.params.id, actor, req.body), actor));
     })
   );
+  // Restart review or send back (`target`), and the answer of the office that has to agree.
+  for (const [path, action] of [
+    ['return', 'ask'],
+    ['return/answer', 'answer']
+  ])
+    app.post(
+      `/api/workflow/requests/content/:id/${path}`,
+      safe(async (req, res, actor) => {
+        validRef({ params: { kind: 'content', id: req.params.id } });
+        const saved = await engine.returns[action](req.params.id, actor, req.body || {});
+        res.json({ id: String(saved.id), status: saved.status, waiting: Boolean(saved.workflow.returnRequest) });
+      })
+    );
   app.post(
     '/api/workflow/requests/:kind/:id/upload',
     safe(async (req, res, actor) => {
@@ -596,12 +611,10 @@ function registerWorkflowRoutes(
         return next();
       const actor = await actorFor(req, res);
       if (!P.mayView(actor, row)) return res.status(404).json({ message: 'Request not found.' });
-      res
-        .status(409)
-        .json({
-          message: 'Open the workflow request to review or edit only the authorized fields.',
-          workflowUrl: `/pages/workflow.html?kind=${kind}&id=${id}`
-        });
+      res.status(409).json({
+        message: 'Open the workflow request to review or edit only the authorized fields.',
+        workflowUrl: `/pages/workflow.html?kind=${kind}&id=${id}`
+      });
     } catch {
       res.status(503).json({ message: 'Request access could not be verified.' });
     }

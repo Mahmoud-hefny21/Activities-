@@ -1,4 +1,5 @@
 const express = require('express');
+const { returnsFor } = require('../workflow/workflow-returns');
 const WorkflowPolicy = require('../workflow/workflow-policy');
 const { sharedEvents, mayShow } = require('../content/collaboration');
 const { clubActivity } = require('../attendance/student-attendance');
@@ -230,23 +231,21 @@ function registerSupervisorDashboard(app, deps) {
             attendanceEndedAt: closureMap.get(attendanceActivityKey(record))?.endedAt || null,
             records: []
           });
-        groups
-          .get(key)
-          .records.push({
-            id: String(record._id),
-            addedBy: record.reverseAttendance?.addedBy,
-            decision: record.reverseAttendance?.decision,
-            name: record.name,
-            email: record.email,
-            membershipStatus: record.membershipStatus,
-            memberClubNames: record.memberClubNames || [],
-            eventParticipation: record.eventParticipation,
-            attendedAt: record.attendedAt,
-            note: record.note || '',
-            checkedOutAt: record.checkedOutAt || null,
-            checkoutStatus: record.checkoutStatus,
-            timeStayed: record.timeStayed
-          });
+        groups.get(key).records.push({
+          id: String(record._id),
+          addedBy: record.reverseAttendance?.addedBy,
+          decision: record.reverseAttendance?.decision,
+          name: record.name,
+          email: record.email,
+          membershipStatus: record.membershipStatus,
+          memberClubNames: record.memberClubNames || [],
+          eventParticipation: record.eventParticipation,
+          attendedAt: record.attendedAt,
+          note: record.note || '',
+          checkedOutAt: record.checkedOutAt || null,
+          checkoutStatus: record.checkoutStatus,
+          timeStayed: record.timeStayed
+        });
       }
       res.json({ reviews: [...groups.values()] });
     } catch {
@@ -438,13 +437,22 @@ function registerSupervisorDashboard(app, deps) {
         ]),
         ownsNotes(req.supervisor) ? Review.find({ clubId, supervisorId: req.supervisor._id }).sort({ updatedAt: -1 }).lean() : []
       ]);
-      const managedRecords = await ContentRequest.find({ clubId, 'workflow.state': 'review', workflow: { $exists: true } })
+      const managedRecords = await ContentRequest.find({
+        clubId,
+        workflow: { $exists: true },
+        $or: [{ 'workflow.state': 'review' }, { 'workflow.returnRequest': { $exists: true } }]
+      })
         .sort({ updatedAt: -1 })
         .lean();
+      const advisor = { email: req.supervisor.email, assignments: [{ role: 'supervisor', assignedClubIds: [clubId] }] };
       const managedRequests = managedRecords.flatMap(record => {
         const flow = record.workflow;
-        const stage = stageFor(flow, req.supervisor.email);
+        const own = stageFor(flow, req.supervisor.email);
+        const returns = returnsFor(advisor, record, 'supervisor');
+        const mustAnswer = Boolean(returns.pending?.canAnswer);
+        const stage = own || (mustAnswer && flow.definition.stages.find(item => item.roles.includes('supervisor')));
         if (!stage) return [];
+        const actions = own && returns.pending?.kind !== 'restart' ? stage.permissions?.supervisor || [] : [];
         const visibleFields = stage.reviewFields || [];
         const values = Object.fromEntries(
           visibleFields.filter(key => Object.hasOwn(WorkflowPolicy.fields[record.type] || {}, key)).map(key => [key, record[key]])
@@ -464,9 +472,8 @@ function registerSupervisorDashboard(app, deps) {
             workflowRevision: flow.revision,
             collaborators: record.collaborators || [],
             publishAt: record.publishAt || null,
-            workflowActions: (stage.permissions?.supervisor || []).filter(action =>
-              ['approve', 'reject', 'request_changes'].includes(action)
-            ),
+            returns,
+            workflowActions: actions.filter(action => ['approve', 'reject', 'request_changes'].includes(action)),
             workflowEditableFields: (stage.editableFields || [])
               .filter(key => Object.hasOwn(WorkflowPolicy.fields[record.type] || {}, key))
               .map(key => ({ id: key, label: WorkflowPolicy.fields[record.type][key][0] })),
@@ -481,6 +488,17 @@ function registerSupervisorDashboard(app, deps) {
             }))
           }
         ];
+      });
+      // "Restart review": what this advisor approved and may ask to have back.
+      const approvedRecords = await ContentRequest.find({ clubId, 'workflow.state': { $in: ['review', 'approved'] } })
+        .select('id clubId type title sponsorName boothName date status workflow updatedAt')
+        .sort({ updatedAt: -1 })
+        .lean();
+      const restarts = approvedRecords.flatMap(({ workflow, ...record }) => {
+        const returns = returnsFor(advisor, { ...record, workflow }, 'supervisor');
+        if (!returns.restartAs && !(returns.pending?.kind === 'restart' && returns.pending.by === 'supervisor')) return [];
+        const title = record.title || record.sponsorName || record.boothName;
+        return [{ ...record, title, clubName: club.name, clubImage: club.image, workflowRevision: workflow.revision, returns }];
       });
       const managedSpeakerRecords = await SpeakerRequest.find({ clubId, 'workflow.state': 'review', workflow: { $exists: true } })
         .sort({ submittedAt: -1 })
@@ -533,6 +551,7 @@ function registerSupervisorDashboard(app, deps) {
       res.json({
         club,
         requests: [...requests.map(request => ({ ...request, clubName: club.name, clubImage: club.image })), ...managedRequests],
+        restarts,
         speakers: [...speakers.map(publicSpeakerRequest), ...managedSpeakers],
         attendance,
         reviews: reviews.map(({ targetType, targetId, note, updatedAt }) => ({ targetType, targetId, note, updatedAt }))

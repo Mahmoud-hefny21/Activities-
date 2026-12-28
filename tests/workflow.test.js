@@ -1418,3 +1418,81 @@ test('the speaker request labels read as normal text', () => {
     ['Speaker name', 'Job title company', 'LinkedIn profile', 'Speaker attachments']
   );
 });
+
+test('restart review: a comment and the yes of whoever has the request, then every later stage again', async () => {
+  const f = fixture();
+  let row = await f.create();
+  for (const role of ['supervisor', 'pr', 'english']) row = await f.decision(row, role);
+  const ask = (role, body) => f.engine.returns.ask(row.id, actor(role), { revision: row.workflow.revision, role, ...body });
+  const answer = (role, accept) => f.engine.returns.answer(row.id, actor(role), { revision: row.workflow.revision, accept });
+  await assert.rejects(ask('pr', { comment: ' ' }), /comment/);
+  await assert.rejects(ask('security', { comment: 'Mine' }), /not found/);
+  await assert.rejects(ask('dean', { comment: 'Mine' }), /Only an office that approved/);
+  await assert.rejects(f.engine.returns.ask(row.id, actor('pr'), { revision: 1, role: 'pr', comment: 'Old page' }), /changed/);
+  const before = f.notifications.rows.length;
+  row = await ask('pr', { comment: 'Wrong hall' });
+  assert.equal(row.workflow.stageId, 'dean', 'nothing moves before the answer');
+  assert.deepEqual(
+    f.notifications.rows.slice(before).map(item => item.recipientEmail),
+    ['dean@example.test']
+  );
+  await assert.rejects(f.decision(row, 'dean'), /Accept or decline/);
+  await assert.rejects(answer('english', true), /does not wait for your answer/);
+  await assert.rejects(answer('pr', true), /does not wait for your answer/);
+  row = await answer('dean', false);
+  assert.equal(row.workflow.stageId, 'dean');
+  assert.equal(row.workflow.returnRequest, undefined);
+  assert.equal(f.notifications.rows.at(-1).recipientEmail, 'pr@example.test');
+  row = await ask('pr', { comment: 'Wrong hall, really' });
+  row = await answer('dean', true);
+  assert.equal(row.workflow.stageId, 'pr');
+  assert.equal(row.status, 'pending_pr');
+  for (const role of ['pr', 'english', 'dean']) row = await f.decision(row, role);
+  assert.equal(row.status, 'published');
+});
+
+test('restart review of a published request: it stays on the website until the last office agrees', async () => {
+  const f = fixture();
+  let row = await f.create();
+  for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
+  const ask = role => f.engine.returns.ask(row.id, actor(role), { revision: row.workflow.revision, role, comment: 'Wrong date' });
+  const publishedAt = String(row.publishedAt);
+  row = await ask('english');
+  assert.deepEqual(f.published, [row.id], 'neither taken off nor published twice');
+  assert.equal(String(row.publishedAt), publishedAt);
+  row = await f.engine.returns.answer(row.id, actor('dean'), { revision: row.workflow.revision, accept: true });
+  assert.equal(row.status, 'pending_english');
+  assert.deepEqual(f.published, []);
+  assert.ok(f.notifications.rows.some(item => item.recipientEmail === owner.email && /off the website/.test(JSON.stringify(item))));
+  for (const role of ['english', 'dean']) row = await f.decision(row, role);
+  assert.deepEqual(f.published, [row.id]);
+  row = await ask('dean');
+  assert.equal(row.status, 'pending_dean', 'the last office has nobody else to ask');
+  assert.deepEqual(f.published, []);
+});
+
+test('send back: the earlier office agrees first, and a decision of the reviewer cancels the question', async () => {
+  const f = fixture();
+  let row = await f.create();
+  for (const role of ['supervisor', 'pr', 'english']) row = await f.decision(row, role);
+  const ask = (role, target) =>
+    f.engine.returns.ask(row.id, actor(role), { revision: row.workflow.revision, target, comment: 'Check the budget' });
+  await assert.rejects(ask('dean', 'security'), /cannot be sent back/);
+  await assert.rejects(ask('english', 'pr'), /cannot be sent back/);
+  row = await ask('dean', 'pr');
+  await assert.rejects(ask('dean', 'english'), /already waits/);
+  await assert.rejects(
+    f.engine.returns.answer(row.id, actor('dean'), { revision: row.workflow.revision, accept: true }),
+    /does not wait for your answer/
+  );
+  const accepted = await f.engine.returns.answer(row.id, actor('pr'), { revision: row.workflow.revision, accept: true });
+  assert.equal(accepted.workflow.stageId, 'pr');
+  row = accepted;
+  for (const role of ['pr', 'english']) row = await f.decision(row, role);
+  row = await ask('dean', 'pr');
+  row = await f.decision(row, 'dean');
+  assert.equal(row.status, 'published');
+  assert.equal(row.workflow.returnRequest, undefined);
+  const { withoutReturns } = require('../services/workflow/workflow-returns');
+  assert.ok(withoutReturns(row.workflow).history.every(event => event.action !== 'return_asked' && !event.askedBy));
+});

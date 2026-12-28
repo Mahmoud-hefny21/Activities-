@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { departmentApproved, shapeCommitteeWorkflowRequest } = require('../services/workflow/committee-workflow');
+const { shapeCommitteeWorkflowRequest } = require('../services/workflow/committee-workflow');
 
 function record(stageId, status = 'pending_pr') {
   const stages = [
@@ -58,14 +58,22 @@ test('committee dashboard exposes managed requests only to an authorized current
   );
 });
 
-test('a request counts as approved by an office only after that office approved it', () => {
-  const managed = history => ({ workflow: { history } });
-  assert.equal(departmentApproved(managed([{ action: 'approve', actorRole: 'pr' }]), 'english'), false);
-  assert.equal(departmentApproved(managed([{ action: 'comment', actorRole: 'english' }]), 'english'), false);
-  assert.equal(departmentApproved(managed([{ action: 'approve', actorRole: 'english' }]), 'english'), true);
-  assert.equal(departmentApproved(managed([{ action: 'approve', actorRole: 'admin', onBehalfOfRole: 'english' }]), 'english'), true);
-  assert.equal(departmentApproved({ workflowHistory: [{ action: 'approve', role: 'english' }] }, 'english'), true);
-  assert.equal(departmentApproved({}, 'english'), false);
+test('an office may restart only what it approved itself, and may not while the request is with it', () => {
+  const restartAs = (history, stageId = 'dean') => {
+    const request = record(stageId);
+    Object.assign(request.workflow, { history });
+    request.workflow.definition.start = 'supervisor';
+    request.workflow.definition.stages.forEach((stage, index, all) =>
+      Object.assign(stage, { enabled: true, next: all[index + 1]?.id || '' })
+    );
+    return shapeCommitteeWorkflowRequest(request, { email: 'english@example.edu', role: 'english' }, 'english').returns.restartAs;
+  };
+  const by = (action, actorRole, more) => ({ action, actorRole, stageId: 'english', ...more });
+  assert.equal(restartAs([by('approve', 'pr', { stageId: 'pr' })]), '');
+  assert.equal(restartAs([by('comment', 'english')]), '');
+  assert.equal(restartAs([by('approve', 'english')]), 'english');
+  assert.equal(restartAs([by('approve', 'admin', { onBehalfOfRole: 'english' })]), 'english');
+  assert.equal(restartAs([by('approve', 'english')], 'english'), '');
 });
 
 test('committee workflow actions respect assignment emails regardless of email casing', () => {

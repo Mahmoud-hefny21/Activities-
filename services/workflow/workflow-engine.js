@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const P = require('./workflow-policy');
+const { answeringRole, createReturns, isPrivate, returnMessage } = require('./workflow-returns');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
 const { emailInTemplate } = require('../platform/admin-emails');
@@ -18,6 +19,8 @@ const ACTION_WORDS = {
   assign: 'Reviewers assigned',
   remove_media: 'Photo or video removed',
   resubmitted: 'Sent again with corrections',
+  restarted_review: 'Review restarted',
+  sent_back: 'Sent back to an earlier office',
   reviewer_availability_updated: 'Reviewers updated'
 };
 // The formal words of a request's email; the site and the push keep the short ones.
@@ -320,14 +323,23 @@ function createWorkflowEngine({
       email === record.workflow.ownerEmail &&
       (record.workflow.state === 'rejected' || (!accounts.has(email) && ['approved', 'changes_requested'].includes(record.workflow.state)));
     const stage = record.workflow.definition.stages.find(item => item.id === record.workflow.stageId);
-    const recipients = new Set([record.workflow.ownerEmail]);
-    if (record.workflow.state === 'review' && stage)
-      for (const actor of await eligible(record, stage, session)) recipients.add(actor.email);
+    const recipients = new Set(event.askedBy ? [event.askedBy] : []);
+    if (event.action === 'return_asked') {
+      const answering = (await actors(session)).filter(actor => answeringRole(actor, record));
+      const office = answering.filter(actor => !actor.admin);
+      for (const actor of office.length ? office : answering) recipients.add(actor.email);
+    } else if (event.action !== 'return_declined') {
+      recipients.add(record.workflow.ownerEmail);
+      if (record.workflow.state === 'review' && stage)
+        for (const actor of await eligible(record, stage, session)) recipients.add(actor.email);
+    }
     const ref = String(kind === 'content' ? record.id : record._id);
     const selected = record.workflow.revisionFields?.map(id => P.fields[record.type || 'speaker'][id]?.[0] || id).join(', ');
     const title = `${record.clubName || 'MIU'}: ${record.title || record.speakerName}`,
       link = `/pages/workflow.html?kind=${kind}&id=${encodeURIComponent(ref)}`;
-    const summary = `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${P.stageName(stage)}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}`;
+    const summary = isPrivate(event)
+      ? returnMessage(record, event)
+      : `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${P.stageName(stage)}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}${event.takenOffWebsite ? ' It is off the website until it is approved again.' : ''}`;
     const pushTo = [...recipients].filter(email => email && email !== by);
     // Without the reviewer's comment: that is private, and a push shows on a locked phone.
     if (pushTo.length)
@@ -479,13 +491,10 @@ function createWorkflowEngine({
     record.workflow.lastActivityAt = new Date().toISOString();
     record.workflow.history.push({ ...event, actorEmail: actor.email, at: record.workflow.lastActivityAt });
     const update = { ...patch, workflow: record.workflow, status: record.status };
-    if (
-      kind === 'content' &&
-      record.workflow.state === 'approved' &&
-      record.type !== 'entry_permit' &&
-      !['scheduled', 'approved'].includes(record.status)
-    )
-      update.publishedAt = new Date();
+    // Asking for an approved request back, or refusing, leaves it as it is on the website.
+    const goesLive =
+      kind === 'content' && record.workflow.state === 'approved' && !['scheduled', 'approved'].includes(record.status) && !isPrivate(event);
+    if (goesLive && record.type !== 'entry_permit') update.publishedAt = new Date();
     if (kind === 'speaker' && ['approved', 'rejected'].includes(record.workflow.state))
       Object.assign(update, {
         decidedAt: new Date(),
@@ -506,8 +515,7 @@ function createWorkflowEngine({
       .session(session)
       .lean();
     if (!saved) P.fail(409, 'The request changed. Refresh before deciding or resubmitting.');
-    if (record.workflow.state === 'approved' && kind === 'content' && !['scheduled', 'approved'].includes(saved.status))
-      await publish(saved, session);
+    if (goesLive) await publish(saved, session);
     await audit(actor, event.action, kind, record, { ...event, revision: revision + 1 }, session);
     await enqueue(record, kind, event, session, actor.email);
     return saved;
@@ -533,6 +541,10 @@ function createWorkflowEngine({
         if (!['assign', 'forward'].includes(action) && !stage.permissions[role]?.includes(permission))
           P.fail(403, 'This action is not enabled for the selected review role.');
       } else ({ stage, role } = P.authorize(actor, record, permission));
+      if (flow.returnRequest && ['approve', 'reject', 'request_changes', 'forward'].includes(action)) {
+        if (flow.returnRequest.kind === 'restart') P.fail(409, 'Accept or decline the office that wants this request back first.');
+        delete flow.returnRequest; // the reviewer decided after all, so nothing goes back
+      }
       if (
         (['reject', 'request_changes', 'forward', 'assign'].includes(action) && !comment) ||
         (action === 'approve' && stage.commentOnApprove && !comment) ||
@@ -774,6 +786,7 @@ function createWorkflowEngine({
     });
     return result;
   }
+  const returns = createReturns({ transaction, request, advance, commit, unpublish, deliver });
   let reconciling;
   async function reconcile() {
     if (reconciling) return reconciling;
@@ -1059,6 +1072,7 @@ function createWorkflowEngine({
     createNew,
     decide,
     resubmit,
+    returns,
     remove,
     saveDefinition,
     deliver,
