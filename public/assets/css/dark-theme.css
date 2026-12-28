@@ -94,7 +94,7 @@
   .committee-sidebar, .committee-sidebar-link.is-active, .president-sidebar,
   .president-sidebar-action.is-active, .sso-hero, .attendance-review-panel,
   .request-dialog-inner, .member-directory-inner, .member-directory-card, .panel,
-  .content-card, .module-card, .module-nav a, #adminDataStatusSections > *,
+  .content-card, .module-card, #adminDataStatusSections > *,
   .committee-head-manager, .committee-head-row, .committee-head-edit-form,
   .qb-card, .qb-section, .modal-interview-section,
   .approval-checkpoint-request, .approval-checkpoint-more-row, .calendar-panel,
@@ -215,7 +215,6 @@
 :root[data-theme="dark"] body :is(.status-changes_requested, .status-rejected, .type-booth) { background: rgba(220, 38, 38, .16) !important; color: #ffabb1 !important; }
 :root[data-theme="dark"] body :is(.status-published, .type-feed) { background: rgba(22, 163, 74, .18) !important; color: #72e2a8 !important; }
 :root[data-theme="dark"] body .type-event { background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
-:root[data-theme="dark"] body .module-nav a.is-active { background: #a92531 !important; color: #fff !important; border-color: #a92531 !important; }
 :root[data-theme="dark"] body :is(.feed-timeline-title, .post-tile-label, .post-detail h4, .detail-section h3, .event-page-copy h1, .committee-top h2, .committee-timeline-description) { color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.event-timeline-location, .post-detail p, .event-slide-copy p, .event-slide-meta, .calendar-day-event-copy span, .committee-timeline-date, .committee-timeline-empty) { color: var(--text-muted) !important; }
 :root[data-theme="dark"] body :is(.calendar-day) { border-color: var(--border-color) !important; }
@@ -263,7 +262,7 @@
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }
-:root[data-theme="dark"] body :is(.mini-btn, .content-task-assignment select, .module-nav a:not(.is-active)) {
+:root[data-theme="dark"] body :is(.mini-btn, .content-task-assignment select) {
   background-color: var(--bg-soft) !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;

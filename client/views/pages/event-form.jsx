@@ -62,7 +62,6 @@ export function App() {
     <ContentStudio
       type="event"
       pageTitle="Event Studio"
-      label="EVENT MODULE"
       formTitle="New event"
       listTitle="Your events"
       collect={collect}

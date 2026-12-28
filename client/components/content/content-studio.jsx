@@ -36,7 +36,7 @@ const MODULES = [
   ['feed', 'feed-form', 'Feed'],
   ['sponsor', 'sponsor-form', 'Sponsors'],
   ['booth', 'booth-form', 'Booths'],
-  [null, 'club-content', 'All content']
+  [null, 'club-content', 'All']
 ];
 const GROUPS = [
   { key: 'action', label: 'Needs your action', test: (status, item) => EDITABLE.includes(status) || (item ? needsNewTime(item) : false) },
@@ -300,7 +300,6 @@ export const StudioHead = ({ title, styles = ['pages/content-form'], scripts = [
 export function ContentStudio({
   type = null,
   pageTitle,
-  label,
   formTitle,
   listTitle,
   collect,
@@ -739,10 +738,7 @@ export function ContentStudio({
       <h1 className="visually-hidden">{pageTitle}</h1>
       <section className="committee-card">
         <div className="committee-top">
-          <div>
-            <div className="committee-label">{label}</div>
-            <h2 id="studioTitle">{studioTitle}</h2>
-          </div>
+          <h2 id="studioTitle">{studioTitle}</h2>
           <div className="top-actions">
             <a className="secondary-btn page-back-control" href="/" data-history-back="">
               Back
@@ -752,7 +748,7 @@ export function ContentStudio({
         {type && (
           <nav className={'module-nav' + (role === 'head' ? ' hidden' : '')} aria-label="Content modules">
             {MODULES.filter(([key]) => !key || !session.types || session.types.includes(key)).map(([key, file, text]) => (
-              <a key={file} href={`/pages/${file}.html`} className={key === type ? 'is-active' : undefined}>
+              <a key={file} href={`/pages/${file}.html`} aria-current={key === type ? 'page' : undefined}>
                 {text}
               </a>
             ))}

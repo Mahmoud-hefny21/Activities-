@@ -45,9 +45,11 @@
     const left = Math.max(8, Math.min(rect.left, vw - width - 8));
     const spaceBelow = vh - rect.bottom - 10;
     const spaceAbove = rect.top - 10;
-    const flipUp = spaceBelow < 200 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(120, Math.min(264, flipUp ? spaceAbove - 6 : spaceBelow - 6));
     menu.style.width = `${Math.round(width)}px`;
+    // Down whenever the list fits there; up only when it does not and there is more room above.
+    const needed = Math.min(264, menu.scrollHeight + 8);
+    const flipUp = spaceBelow < needed && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(120, Math.min(264, flipUp ? spaceAbove - 6 : spaceBelow - 6));
     menu.style.left = `${Math.round(left)}px`;
     menu.style.maxHeight = `${Math.round(maxHeight)}px`;
     if (flipUp) {

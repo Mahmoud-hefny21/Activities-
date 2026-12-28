@@ -49,7 +49,6 @@ export function App() {
     <ContentStudio
       type="sponsor"
       pageTitle="Sponsor Studio"
-      label="SPONSOR MODULE"
       formTitle="New sponsor request"
       listTitle="Your sponsors"
       collect={collect}

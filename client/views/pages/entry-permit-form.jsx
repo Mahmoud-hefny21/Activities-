@@ -54,7 +54,6 @@ export function App() {
     <ContentStudio
       type="entry_permit"
       pageTitle="Entry Permit"
-      label="ENTRY PERMIT"
       formTitle="New entry permit"
       listTitle="Your entry permits"
       formNote={

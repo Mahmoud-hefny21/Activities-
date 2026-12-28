@@ -128,7 +128,6 @@ export function App() {
     <ContentStudio
       type="feed"
       pageTitle="Feed Studio"
-      label="FEED MODULE"
       formTitle="New feed post"
       listTitle="Your feed"
       collect={collect}

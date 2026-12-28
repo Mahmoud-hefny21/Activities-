@@ -29,17 +29,17 @@ html body .per-page .committee-top::after {
   display: none !important;
   content: none !important;
 }
-html body .per-page .committee-top .committee-label {
-  color: var(--primary-700, #8e1b2c) !important;
-  font-size: 0.72rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.08em !important;
-  margin-bottom: 3px !important;
-}
-html[data-theme="dark"] body .per-page .committee-top .committee-label {
-  color: var(--miu-dark-accent, #f48a97) !important;
+html body .per-page .per-title::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--primary-700, #8e1b2c);
 }
 html body .per-page .per-title {
+  position: relative;
+  padding-left: 12px;
   overflow-wrap: anywhere;
   margin: 0 !important;
   color: var(--text-main) !important;

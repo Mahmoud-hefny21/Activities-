@@ -28,7 +28,6 @@ export function App() {
     <ContentStudio
       type="booth"
       pageTitle="Booth Studio"
-      label="BOOTH MODULE"
       formTitle="New booth request"
       listTitle="Your booths"
       collect={form => readFields(form, FIELDS)}

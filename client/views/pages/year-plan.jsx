@@ -13,10 +13,7 @@ export function App() {
   return (
     <section className="committee-card">
       <div className="committee-top">
-        <div>
-          <div className="committee-label">CLUB CALENDAR</div>
-          <h2>Year plan</h2>
-        </div>
+        <h2>Year plan</h2>
         <div className="top-actions">
           <a className="secondary-btn page-back-control" href="/" data-history-back="">
             Back

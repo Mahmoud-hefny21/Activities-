@@ -925,7 +925,6 @@ export function App({ standalone = true } = {}) {
       <section className="committee-card">
         <div className="committee-top">
           <div>
-            <div className="committee-label">AFTER THE EVENT</div>{' '}
             <h1 id="perTitle" className="per-title">
               {title}
             </h1>

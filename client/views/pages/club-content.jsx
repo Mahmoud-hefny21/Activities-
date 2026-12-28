@@ -54,7 +54,6 @@ export function App() {
   return (
     <ContentStudio
       pageTitle="Content Studio"
-      label="CLUB CONTENT"
       listTitle="Your content"
       summary
       panels={(role, { types, permissions }) => (
