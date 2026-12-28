@@ -151,7 +151,7 @@ function registerCollaboration(app, { requireClubAuth, contentTypesFor, Club, Co
       const clubs = rows
         .filter(club => !q || String(club.name).toLowerCase().includes(q))
         .map(club => ({ id: club.id, name: club.name, image: /^data:/.test(club.image || '') ? '' : club.image || '' }));
-      res.json(clubs.slice(0, 50));
+      res.json(clubs);
     })
   );
 

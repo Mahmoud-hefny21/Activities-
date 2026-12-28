@@ -1,11 +1,16 @@
 // Club dashboard, Interview questions.
 
+import { ReadyQuestionsBox } from '../club-dashboard/question-builders.jsx';
+
 export const InterviewQuestionsPanel = () => (
   <section id="interviewFormManager" className="committee-head-manager interview-form-panel hidden">
     <div className="admin-section-heading">
       <div>
         <h3 id="interviewFormHeading">Manage interview questions</h3>
       </div>
+      <button id="showInterviewFormBtn" className="secondary-btn" type="button">
+        Current form
+      </button>
     </div>{' '}
     <div className="field-group">
       <label htmlFor="interviewQuestionScope">Questions for</label>
@@ -18,10 +23,8 @@ export const InterviewQuestionsPanel = () => (
       <button id="addInterviewSectionBtn" className="secondary-btn qb-add-btn" type="button">
         + Add section
       </button>
-      <button id="useInterviewTemplateBtn" className="secondary-btn" type="button">
-        Use the standard template
-      </button>
     </div>
+    <ReadyQuestionsBox id="interviewReadyQuestions" />
     <div className="president-form-actions">
       <button id="reloadInterviewQuestionsBtn" className="secondary-btn" type="button">
         Reload

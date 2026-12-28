@@ -1,3 +1,4 @@
+import { SiteDialog } from '../shared/site-dialog.jsx';
 import { text } from '../../lib/helpers.js';
 
 const paths = {
@@ -171,4 +172,100 @@ export function InterviewSectionList({ sections, questionLimit, optionLimit }) {
       </section>
     );
   });
+}
+
+// "Ready questions" under a form: closed until pressed. Each line adds its question, which is then edited like any other.
+export const ReadyQuestionsBox = ({ id }) => (
+  <details className="qb-ready">
+    <summary>Ready questions</summary>
+    <div id={id}></div>
+  </details>
+);
+
+const typeName = question => types.find(([value]) => value === question.type)?.[1] || question.type;
+const wordsOf = label => text(label).trim().toLowerCase();
+
+// groups: [{ title, questions }]; questions: what the form has now; onAdd(group, picked questions).
+export function ReadyQuestions({ groups, questions, isFull, onAdd }) {
+  const used = new Set(questions.map(question => wordsOf(question.label)));
+  return groups.map(group => {
+    const left = group.questions.filter(question => !used.has(wordsOf(question.label)));
+    return (
+      <section key={group.title} className="qb-ready-group">
+        <header>
+          <h4>{group.title}</h4>
+          <button type="button" disabled={!left.length || isFull(group)} onClick={() => onAdd(group, left)}>
+            Add all
+          </button>
+        </header>
+        <ul>
+          {group.questions.map(question => {
+            const added = !left.includes(question);
+            return (
+              <li key={question.label}>
+                <button
+                  type="button"
+                  className={added ? 'is-added' : undefined}
+                  disabled={added || isFull(group)}
+                  onClick={() => onAdd(group, [question])}
+                >
+                  <span>
+                    {question.label}
+                    <small>{typeName(question) + (question.required ? ' · Required' : '')}</small>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  });
+}
+
+// What every application asks (client/components/home-page/application-view.jsx).
+const EVERY_FORM = [
+  ['First and last name', true],
+  ['University ID', true],
+  ['Faculty', true],
+  ['University email', true],
+  ['Phone number', true],
+  ['Your photo', true],
+  ['Committee', true],
+  ['Interview time, one of the available times', true],
+  ['Why do you want to join this?', false],
+  ['Notes', false]
+].map(([label, required]) => ({ label, required }));
+
+// The questions of an application, or of an interview, as they are saved now. groups: [{ title, questions }].
+export function CurrentFormDialog({ application, groups, onClose }) {
+  const shown = [...(application ? [{ title: 'On every form', questions: EVERY_FORM }] : []), ...groups].filter(
+    group => group.questions.length
+  );
+  return (
+    <SiteDialog eyebrow="SAVED NOW" title={application ? 'Application form' : 'Interview form'} onClose={onClose}>
+      <div className="site-dialog-body qb-current">
+        {shown.length ? (
+          shown.map(group => (
+            <section key={group.title}>
+              <h5>{group.title}</h5>
+              <ol>
+                {group.questions.map((question, index) => (
+                  <li key={index}>
+                    <strong>{question.label}</strong>
+                    <small>
+                      {[question.type && typeName(question), question.required ? 'Required' : 'Optional'].filter(Boolean).join(' · ')}
+                    </small>
+                    {question.type === 'select' && <p>{question.options.join(' / ')}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        ) : (
+          <p className="qb-empty">No interview questions yet.</p>
+        )}
+      </div>
+    </SiteDialog>
+  );
 }

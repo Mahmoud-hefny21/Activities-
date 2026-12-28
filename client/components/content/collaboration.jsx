@@ -24,7 +24,9 @@ export function CollaboratorPicker({ value, onChange }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   const search = useRef(null);
+  // Asked again each time the list opens, so a club added a minute ago is in it.
   useEffect(() => {
+    if (!open) return;
     let live = true;
     const timer = setTimeout(async () => {
       try {
@@ -43,7 +45,7 @@ export function CollaboratorPicker({ value, onChange }) {
       live = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, open]);
   useEffect(() => {
     const close = event => {
       if (box.current && !box.current.contains(event.target)) setOpen(false);
@@ -53,6 +55,12 @@ export function CollaboratorPicker({ value, onChange }) {
   }, []);
   const chosen = new Set(value.map(club => club.id));
   const choices = clubs.filter(club => !chosen.has(club.id));
+  const pick = (club, byKeyboard) => {
+    onChange([...value, club]);
+    setQuery('');
+    // The pressed line is gone; on a phone the field keeps its keyboard closed.
+    if (byKeyboard) search.current?.focus();
+  };
   return (
     <fieldset className="collab-picker" ref={box}>
       <legend>
@@ -74,40 +82,43 @@ export function CollaboratorPicker({ value, onChange }) {
           </li>
         ))}
       </ul>
-      <input
-        id="collaboratorSearch"
-        ref={search}
-        type="search"
-        value={query}
-        autoComplete="off"
-        placeholder="Search clubs by name"
-        aria-label="Search clubs to add as collaborators"
-        onFocus={() => setOpen(true)}
-        onChange={event => {
-          setQuery(event.target.value);
-          setOpen(true);
-        }}
-      />
+      <div className={'collab-search' + (open ? ' is-open' : '')}>
+        <input
+          id="collaboratorSearch"
+          ref={search}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls="collaboratorResults"
+          type="search"
+          value={query}
+          autoComplete="off"
+          placeholder="Search clubs"
+          aria-label="Search clubs to add as collaborators"
+          onClick={() => setOpen(!open)}
+          onChange={event => {
+            setQuery(event.target.value);
+            setOpen(true);
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Escape') setOpen(false);
+            if (event.key === 'ArrowDown') setOpen(true);
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            if (open && query && choices[0]) pick(choices[0], true);
+          }}
+        />
+      </div>
       {error && (
         <p className="collab-help" role="alert">
           {error}
         </p>
       )}
       {open && (
-        <ul className="collab-results" role="listbox" aria-label="Clubs you can add">
+        <ul className="collab-results" id="collaboratorResults" role="listbox" aria-label="Clubs you can add">
           {choices.length ? (
             choices.map(club => (
               <li key={club.id}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected="false"
-                  onClick={() => {
-                    onChange([...value, club]);
-                    setQuery('');
-                    search.current?.focus();
-                  }}
-                >
+                <button type="button" role="option" aria-selected="false" onClick={event => pick(club, !event.detail)}>
                   <ClubMark club={club} />
                 </button>
               </li>

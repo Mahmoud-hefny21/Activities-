@@ -3,7 +3,11 @@
 .collab-picker legend { font-weight: 800; padding: 0 6px; }
 .collab-optional { font-weight: 600; color: var(--text-light); font-size: .85em; }
 .collab-help { margin: 4px 0 8px; font-size: .85rem; color: var(--text-muted); }
-.collab-picker input[type="search"] { width: 100%; box-sizing: border-box; }
+.collab-search { position: relative; }
+.collab-picker input[type="search"] { width: 100%; box-sizing: border-box; padding-right: 42px; cursor: pointer; }
+.collab-picker input[type="search"]::-webkit-search-cancel-button { display: none; }
+.collab-search::after { content: ""; position: absolute; top: 50%; right: 18px; width: 7px; height: 7px; margin-top: -6px; border: solid var(--primary-700); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.collab-search.is-open::after { margin-top: -2px; transform: rotate(225deg); }
 .collab-chosen, .collab-results { list-style: none; margin: 0; padding: 0; }
 .collab-chosen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .collab-chosen li { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 4px 6px 4px 8px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-soft); }
@@ -12,9 +16,12 @@
 .collab-mark span { overflow-wrap: anywhere; }
 .collab-remove { border: 0; background: transparent; color: var(--text-muted); font-size: 1.2rem; line-height: 1; min-width: 28px; min-height: 28px; cursor: pointer; border-radius: 50%; }
 .collab-remove:hover, .collab-remove:focus-visible { background: var(--primary-100); color: var(--primary-800); }
-.collab-results { position: absolute; left: 14px; right: 14px; z-index: 20; max-height: 260px; overflow: auto; margin-top: 4px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); box-shadow: 0 12px 28px rgba(15, 23, 42, .18); }
-.collab-results button { width: 100%; display: flex; text-align: left; padding: 8px 12px; border: 0; background: transparent; cursor: pointer; color: inherit; min-height: 44px; }
-.collab-results button:hover, .collab-results button:focus-visible { background: var(--bg-soft); }
+/* Opens inside the box, so it never covers the fields and buttons below it. */
+.collab-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px; max-height: 232px; margin-top: 8px; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border-radius: 12px; background: var(--bg-soft); scrollbar-width: thin; }
+.collab-results button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 10px; background: var(--bg-panel); color: inherit; font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
+.collab-results button::after { content: "+"; flex: none; color: var(--primary-700); font-size: 1.1rem; font-weight: 700; }
+.collab-results button:is(:hover, :focus-visible) { background: var(--primary-100); color: var(--primary-800); }
+:root[data-theme="dark"] .collab-results button:is(:hover, :focus-visible) { background: var(--bg-strong); color: var(--text-main); }
 .collab-empty { padding: 10px 12px; color: var(--text-muted); }
 .collab-answer { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; background: var(--bg-strong); color: var(--text-main); }
 .collab-answer.is-accepted { background: var(--success-bg, #dcfce7); color: #047857; }
@@ -30,9 +37,6 @@ html body .collab-names, html body .collab-names > span { display: inline; margi
 html body .collab-name { color: inherit; font: inherit; text-decoration: none; }
 html body .collab-name:hover, html body .collab-name:focus-visible { text-decoration: underline; }
 .collab-by a { font-weight: 800; color: var(--primary-700); }
-@media (max-width: 640px) {
-  .collab-results { left: 8px; right: 8px; }
-}
 /* Check-in delegated to members of collaborating clubs: today's assignments with a Revoke button. */
 .attendance-delegation-assignments { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .attendance-delegation-assignments li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 12px; }

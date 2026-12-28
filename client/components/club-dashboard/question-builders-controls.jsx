@@ -1,7 +1,7 @@
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { mountInHost } from '../../lib/mount.jsx';
 import { ownCommitteeOnly } from '../../lib/club-access.js';
-import { ApplicationQuestionList, InterviewSectionList } from './question-builders.jsx';
+import { ApplicationQuestionList, CurrentFormDialog, InterviewSectionList, ReadyQuestions } from './question-builders.jsx';
 
 export function initializeQuestionBuilders() {
   const QUESTION_LIMIT = 12;
@@ -12,21 +12,39 @@ export function initializeQuestionBuilders() {
   // Ready questions for the application form (the standard fields such as motivation are already on every form).
   const APPLICATION_QUESTION_TEMPLATES = [
     {
-      label: 'Which year are you in?',
-      type: 'select',
-      required: true,
-      options: ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year']
+      title: 'Study and time',
+      questions: [
+        {
+          label: 'Which year are you in?',
+          type: 'select',
+          required: true,
+          options: ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year']
+        },
+        { label: 'How many hours per week can you give to the club?', type: 'select', required: true, options: HOURS },
+        { label: 'Which days are you usually free?', type: 'text', required: false }
+      ]
     },
-    { label: 'How many hours per week can you give to the club?', type: 'select', required: true, options: HOURS },
-    { label: 'Have you been a member of a student club before?', type: 'select', required: false, options: ['Yes', 'No'] },
-    { label: 'Tell us about any experience related to this committee', type: 'textarea', required: false },
-    { label: 'What skills would you bring to the team?', type: 'textarea', required: false },
-    { label: 'Link to your LinkedIn or portfolio', type: 'text', required: false },
     {
-      label: 'How did you hear about us?',
-      type: 'select',
-      required: false,
-      options: ['Instagram', 'Facebook', 'A friend', 'Club booth', 'Other']
+      title: 'Experience',
+      questions: [
+        { label: 'Have you been a member of a student club before?', type: 'select', required: false, options: ['Yes', 'No'] },
+        { label: 'Are you in another club now?', type: 'select', required: false, options: ['Yes', 'No'] },
+        { label: 'Tell us about any experience related to this committee', type: 'textarea', required: false },
+        { label: 'Tell us about a project or event you worked on', type: 'textarea', required: false },
+        { label: 'What skills would you bring to the team?', type: 'textarea', required: false },
+        { label: 'Link to your LinkedIn or portfolio', type: 'text', required: false }
+      ]
+    },
+    {
+      title: 'Other',
+      questions: [
+        {
+          label: 'How did you hear about us?',
+          type: 'select',
+          required: false,
+          options: ['Instagram', 'Facebook', 'A friend', 'Club booth', 'Other']
+        }
+      ]
     }
   ];
   // The standard interview evaluation used by clubs.
@@ -161,6 +179,12 @@ export function initializeQuestionBuilders() {
     document.getElementById(kind === 'application' ? 'presidentFormUnsaved' : 'interviewFormUnsaved')?.toggleAttribute('hidden', !dirty);
   }
 
+  // Both forms belong to one club record with one version. Saving one moves it, so the other, opened from the same version, moves too.
+  function keepVersions(saved, other, version) {
+    if (state[other] === state[saved]) state[other] = version;
+    state[saved] = version;
+  }
+
   function setQuestionFeedback(id, message, isError = false) {
     const feedback = document.getElementById(id);
     feedback.textContent = message;
@@ -169,6 +193,47 @@ export function initializeQuestionBuilders() {
 
   document.getElementById('reloadApplicationQuestionsBtn').addEventListener('click', () => loadPresidentApplicationForm().catch(() => {}));
   document.getElementById('reloadInterviewQuestionsBtn').addEventListener('click', () => loadInterviewForm().catch(() => {}));
+  // "Current form": what is saved now, with the questions every form has.
+  async function showCurrentForm(kind) {
+    const application = kind === 'application',
+      feedback = application ? 'presidentFormFeedback' : 'interviewFormFeedback';
+    try {
+      const response = await fetch(
+        application
+          ? `/api/clubs/${state.clubAccount.id}/application-form`
+          : '/api/club/interview-form?committee=' + encodeURIComponent(questionEditorScope(kind).value || ''),
+        { cache: 'no-store' }
+      );
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not load the form.');
+      let groups = result.sections;
+      if (application) {
+        const names = [...new Set(result.applicationFields.map(field => field.committee || ''))].sort();
+        groups = names.map(name => ({
+          title: name || 'Whole club',
+          questions: result.applicationFields.filter(field => (field.committee || '') === name)
+        }));
+      }
+      const host = document.body.appendChild(document.createElement('div'));
+      const { root } = mountInHost(
+        host,
+        <CurrentFormDialog
+          application={application}
+          groups={groups}
+          onClose={() =>
+            setTimeout(() => {
+              root.unmount();
+              host.remove();
+            })
+          }
+        />
+      );
+    } catch (error) {
+      setQuestionFeedback(feedback, error.message, true);
+    }
+  }
+  document.getElementById('showApplicationFormBtn').addEventListener('click', () => showCurrentForm('application'));
+  document.getElementById('showInterviewFormBtn').addEventListener('click', () => showCurrentForm('interview'));
   function questionEditorScope(kind) {
     return document.getElementById(kind === 'application' ? 'applicationQuestionScope' : 'interviewQuestionScope');
   }
@@ -231,18 +296,20 @@ export function initializeQuestionBuilders() {
     mountInHost(list, <ApplicationQuestionList fields={fields} optionLimit={OPTION_LIMIT} />);
     document.getElementById('presidentQuestionCount').textContent = `${fields.length} of ${QUESTION_LIMIT} questions`;
     document.getElementById('addPresidentApplicationFieldBtn').disabled = fields.length >= QUESTION_LIMIT;
-    const templates = document.getElementById('presidentQuestionTemplate');
-    const used = new Set(
-      fields.map(field =>
-        String(field.label || '')
-          .trim()
-          .toLowerCase()
-      )
+    mountInHost(
+      document.getElementById('applicationReadyQuestions'),
+      <ReadyQuestions
+        groups={APPLICATION_QUESTION_TEMPLATES}
+        questions={fields}
+        isFull={() => fields.length >= QUESTION_LIMIT}
+        onAdd={(group, picked) => {
+          fields.push(...picked.slice(0, QUESTION_LIMIT - fields.length).map(newQuestion));
+          markQuestionFormDirty('application');
+          renderPresidentApplicationFields();
+          setQuestionFeedback('presidentFormFeedback', 'Added. Edit it above, then save.');
+        }}
+      />
     );
-    templates.disabled = fields.length >= QUESTION_LIMIT;
-    [...templates.options].slice(1).forEach(option => {
-      option.disabled = used.has(APPLICATION_QUESTION_TEMPLATES[Number(option.value)].label.toLowerCase());
-    });
     focusAfterRender(list, focus);
   }
 
@@ -266,20 +333,10 @@ export function initializeQuestionBuilders() {
   }
   presidentApplicationFieldList.addEventListener('keydown', questionListKeydown);
 
-  function addApplicationQuestion(template) {
-    if (state.presidentApplicationFields.length >= QUESTION_LIMIT) {
-      setQuestionFeedback('presidentFormFeedback', `A form can have up to ${QUESTION_LIMIT} extra questions.`, true);
-      return;
-    }
-    state.presidentApplicationFields.push(newQuestion(template));
+  document.getElementById('addPresidentApplicationFieldBtn').addEventListener('click', () => {
+    state.presidentApplicationFields.push(newQuestion());
     markQuestionFormDirty('application');
     renderPresidentApplicationFields({ q: state.presidentApplicationFields.length - 1, scroll: true });
-  }
-  document.getElementById('addPresidentApplicationFieldBtn').addEventListener('click', () => addApplicationQuestion());
-  document.getElementById('presidentQuestionTemplate').addEventListener('change', event => {
-    const template = APPLICATION_QUESTION_TEMPLATES[Number(event.target.value)];
-    event.target.value = '';
-    if (template) addApplicationQuestion(template);
   });
 
   document.getElementById('presidentFormEditor').addEventListener('submit', async event => {
@@ -309,7 +366,7 @@ export function initializeQuestionBuilders() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not save your application form.');
-      state.applicationQuestionVersion = result.version;
+      keepVersions('applicationQuestionVersion', 'interviewQuestionVersion', result.version);
       state.presidentApplicationFields = (result.applicationFields || []).map(cloneQuestion);
       renderPresidentApplicationFields();
       markQuestionFormDirty('application', false);
@@ -366,9 +423,24 @@ export function initializeQuestionBuilders() {
     const sections = state.interviewSections;
     mountInHost(list, <InterviewSectionList sections={sections} questionLimit={QUESTION_LIMIT} optionLimit={OPTION_LIMIT} />);
     document.getElementById('addInterviewSectionBtn').disabled = sections.length >= SECTION_LIMIT;
-    const template = document.getElementById('useInterviewTemplateBtn');
-    template.disabled = sections.length + INTERVIEW_TEMPLATE.length > SECTION_LIMIT;
-    template.textContent = sections.length ? 'Add the standard template' : 'Use the standard template';
+    // A ready question goes into the section of its name, which is added when the form does not have it.
+    const sectionOf = group => sections.find(section => section.title.trim().toLowerCase() === group.title.toLowerCase());
+    mountInHost(
+      document.getElementById('interviewReadyQuestions'),
+      <ReadyQuestions
+        groups={INTERVIEW_TEMPLATE}
+        questions={sections.flatMap(section => section.questions)}
+        isFull={group => (sectionOf(group) ? sectionOf(group).questions.length >= QUESTION_LIMIT : sections.length >= SECTION_LIMIT)}
+        onAdd={(group, picked) => {
+          let section = sectionOf(group);
+          if (!section) sections.push((section = { key: newKey('s'), title: group.title, questions: [] }));
+          section.questions.push(...picked.slice(0, QUESTION_LIMIT - section.questions.length).map(newQuestion));
+          markQuestionFormDirty('interview');
+          renderInterviewSections();
+          setInterviewFeedback('Added. Edit it above, then save.');
+        }}
+      />
+    );
     if (!focus) return;
     const sectionElement = list.querySelector(`[data-s="${focus.s}"]`);
     if (focus.title) {
@@ -408,7 +480,7 @@ export function initializeQuestionBuilders() {
           if (
             section.questions.length &&
             !(await confirmAction(
-              `Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? You can undo with “Reload questions” before saving.`
+              `Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? “Reload” brings it back until you save.`
             ))
           )
             return;
@@ -449,18 +521,6 @@ export function initializeQuestionBuilders() {
     markQuestionFormDirty('interview');
     renderInterviewSections({ s: state.interviewSections.length - 1, title: true, scroll: true });
   });
-  document.getElementById('useInterviewTemplateBtn').addEventListener('click', () => {
-    if (state.interviewSections.length + INTERVIEW_TEMPLATE.length > SECTION_LIMIT)
-      return setInterviewFeedback(`An interview form can have up to ${SECTION_LIMIT} sections.`, true);
-    const first = state.interviewSections.length;
-    state.interviewSections.push(
-      ...INTERVIEW_TEMPLATE.map(section => ({ key: newKey('s'), title: section.title, questions: section.questions.map(newQuestion) }))
-    );
-    markQuestionFormDirty('interview');
-    renderInterviewSections({ s: first, title: true, scroll: true });
-    setInterviewFeedback('Template added. Save when ready.');
-  });
-
   document.getElementById('saveInterviewFormBtn').addEventListener('click', async () => {
     const button = document.getElementById('saveInterviewFormBtn');
     if (button.disabled) return;
@@ -500,7 +560,7 @@ export function initializeQuestionBuilders() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not save interview questions.');
-      state.interviewQuestionVersion = result.version;
+      keepVersions('interviewQuestionVersion', 'applicationQuestionVersion', result.version);
       state.interviewSections = (result.sections || []).map(section => ({
         ...section,
         questions: (section.questions || []).map(cloneQuestion)

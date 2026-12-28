@@ -35,6 +35,8 @@ body.embed .page-shell { padding: 0; }
 .module-nav a { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; min-height: 38px; padding: 0 15px; border-radius: 999px; color: var(--text-main); font-size: .84rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
 .module-nav a:hover { background: var(--bg-panel); }
 .module-nav a[aria-current] { background: var(--primary-700); color: #fff; }
+:root[data-theme="dark"] body .module-nav a { color: var(--text-main); }
+:root[data-theme="dark"] body .module-nav a[aria-current] { background: #8e1b2c; color: #fff; }
 .module-nav a:focus-visible { outline-offset: -3px; }
 @media (max-width: 760px) {
   .module-nav { width: 100%; gap: 2px; }

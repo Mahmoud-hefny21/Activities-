@@ -23,17 +23,19 @@
 .per-card-main { display: grid; gap: 3px; min-width: 0; }
 .per-card-club { color: var(--primary-700); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
 .per-card-title { overflow-wrap: anywhere; }
-.per-card-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.per-card-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
 .per-awaiting { color: var(--primary-700); font-size: .8rem; font-weight: 700; }
 .per-blocked { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
 
-.per-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-soft); color: var(--text-main); font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.per-pill { display: inline-flex; align-items: center; min-height: 28px; box-sizing: border-box; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-soft); color: var(--text-main); font-size: .74rem; font-weight: 700; white-space: nowrap; }
 .per-pill.is-required { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
 .per-pill.is-changes { border-color: #f97316; background: #fff7ed; color: #9a3412; }
 .per-pill.is-pending { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
 .per-pill.is-approved { border-color: #86efac; background: #f0fdf4; color: #166534; }
-:root[data-theme="dark"] .per-pill.is-required, :root[data-theme="dark"] .per-pill.is-changes,
-:root[data-theme="dark"] .per-pill.is-pending, :root[data-theme="dark"] .per-pill.is-approved { background: transparent; color: var(--text-main); }
+:root[data-theme="dark"] .per-pill.is-required { border-color: transparent; background: rgba(251, 191, 36, .14); color: #fcd34d; }
+:root[data-theme="dark"] .per-pill.is-changes { border-color: transparent; background: rgba(251, 146, 60, .14); color: #fdba74; }
+:root[data-theme="dark"] .per-pill.is-pending { border-color: transparent; background: rgba(147, 197, 253, .14); color: #93c5fd; }
+:root[data-theme="dark"] .per-pill.is-approved { border-color: transparent; background: rgba(134, 239, 172, .14); color: #86efac; }
 
 .per-stages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: stage; }
 .per-stages li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); color: var(--text-muted); font-size: .82rem; font-weight: 600; }

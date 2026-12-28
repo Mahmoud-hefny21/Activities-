@@ -1,11 +1,16 @@
 // Club dashboard, Application form: the questions students answer.
 
+import { ReadyQuestionsBox } from '../club-dashboard/question-builders.jsx';
+
 export const ApplicationFormPanel = () => (
   <section id="presidentFormManager" className="committee-head-manager president-form-manager hidden">
     <div className="admin-section-heading">
       <div>
         <h3>Application form</h3>
       </div>
+      <button id="showApplicationFormBtn" className="secondary-btn" type="button">
+        Current form
+      </button>
     </div>
     <div className="field-group">
       <label htmlFor="applicationQuestionScope">Questions for</label>
@@ -31,20 +36,8 @@ export const ApplicationFormPanel = () => (
         <button id="addPresidentApplicationFieldBtn" className="secondary-btn qb-add-btn" type="button">
           + Add question
         </button>
-        <label className="qb-template-picker">
-          <span className="visually-hidden">Add a ready question</span>
-          <select id="presidentQuestionTemplate">
-            <option value="">Add a ready question…</option>
-            <option value="0">Which year are you in?</option>
-            <option value="1">How many hours per week can you give?</option>
-            <option value="2">Member of a student club before?</option>
-            <option value="3">Experience related to this committee</option>
-            <option value="4">Skills you would bring</option>
-            <option value="5">LinkedIn or portfolio link</option>
-            <option value="6">How did you hear about us?</option>
-          </select>
-        </label>
       </div>
+      <ReadyQuestionsBox id="applicationReadyQuestions" />
       <div className="president-form-actions">
         <button id="reloadApplicationQuestionsBtn" className="secondary-btn" type="button">
           Reload

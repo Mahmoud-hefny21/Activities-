@@ -10264,7 +10264,7 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 16px;
+  margin: 16px 0 10px;
 }
 #presidentFormManager .qb-heading > div {
   display: flex;
@@ -10302,14 +10302,37 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   gap: 10px;
   margin: 12px 0 16px;
 }
-#presidentFormManager .qb-template-picker {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-#presidentFormManager .qb-template-picker select {
-  width: 100%;
-  min-height: 44px;
-}
+/* "Current form": the saved questions in a popup. */
+#presidentFormManager .admin-section-heading > button, #interviewFormManager .admin-section-heading > button { flex: none; width: auto; min-height: 36px; padding: 6px 15px; font-size: .8rem; }
+.qb-current { display: grid; gap: 18px; }
+.qb-current h5 { margin: 0 0 8px; color: var(--primary-700); font-size: .84rem; font-weight: 800; }
+.qb-current ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.qb-current li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
+.qb-current strong { flex: 1 1 160px; min-width: 0; color: var(--text-main); font-size: .88rem; overflow-wrap: anywhere; }
+.qb-current small { color: var(--text-muted); font-size: .76rem; font-weight: 650; }
+.qb-current li p { flex: 1 0 100%; margin: 2px 0 0; color: var(--text-muted); font-size: .8rem; }
+:root[data-theme="dark"] .qb-current h5 { color: #f48a97; }
+/* Ready questions: a row that opens the list, each line adds its question. */
+.qb-ready { margin: 0 0 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-soft); }
+.qb-ready > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 6px 14px; color: var(--text-main); font-size: .92rem; font-weight: 800; cursor: pointer; list-style: none; user-select: none; }
+.qb-ready > summary::-webkit-details-marker { display: none; }
+.qb-ready > summary::after { content: "Show"; }
+/* One pill for both, one under the other. */
+.qb-ready > summary::after, .qb-ready-group header > button { box-sizing: border-box; min-width: 72px; padding: 5px 12px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-panel); color: var(--primary-700); font-family: inherit; font-size: .78rem; font-weight: 750; line-height: 1.35; text-align: center; cursor: pointer; }
+.qb-ready-group header > button:disabled { opacity: .55; cursor: default; }
+:root[data-theme="dark"] body .qb-ready > summary::after, :root[data-theme="dark"] body .qb-ready-group header > button, :root[data-theme="dark"] body .qb-ready-group li > button:not(.is-added)::after { color: #f48a97; }
+.qb-ready[open] > summary::after { content: "Hide"; }
+.qb-ready > div { display: grid; gap: 14px; padding: 4px 12px 12px; }
+.qb-ready-group header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 0 2px; }
+.qb-ready-group h4 { margin: 0; color: var(--text-muted); font-size: .84rem; font-weight: 750; }
+.qb-ready-group ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.qb-ready-group li > button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 100%; min-height: 54px; padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer; }
+.qb-ready-group li small { display: block; margin-top: 2px; color: var(--text-muted); font-size: .76rem; font-weight: 600; }
+.qb-ready-group li > button::after { content: "+"; flex: none; color: var(--primary-700); font-size: 1.2rem; }
+.qb-ready-group li > button.is-added::after { content: "✓"; color: #15803d; font-size: 1rem; }
+.qb-ready-group li > button:hover:not(:disabled) { border-color: var(--primary-700); }
+.qb-ready-group li > button:disabled { opacity: .7; cursor: default; }
+:root[data-theme="dark"] .qb-ready-group li > button.is-added::after { color: #86efac; }
 #presidentFormManager .president-form-actions,
 #interviewFormManager .president-form-actions {
   display: flex;

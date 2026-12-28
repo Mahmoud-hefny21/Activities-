@@ -1,9 +1,10 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
   CollabAttribution,
   CollabLogos,
   CollaborationsDialog,
+  CollaboratorPicker,
   CollaboratorStatuses
 } from '../../client/components/content/collaboration.jsx';
 
@@ -92,4 +93,32 @@ test('accepting an invitation posts the answer and reloads the list', async () =
   expect(post[0]).toBe('/api/club/collaboration/invitations/8');
   expect(JSON.parse(post[1].body)).toEqual({ response: 'accept' });
   expect(fetch.mock.calls.filter(([url, options]) => url === '/api/club/collaboration/invitations' && !options?.method).length).toBe(2);
+});
+
+test('pressing the field opens and closes the clubs list, and a pick adds the club', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async url => ({
+      ok: true,
+      json: async () =>
+        [
+          { id: 2, name: 'Tuners', image: '/t.png' },
+          { id: 3, name: 'Utopia', image: '/u.png' }
+        ].filter(club => club.name.toLowerCase().includes(new URL(url, 'http://x').searchParams.get('q')))
+    }))
+  );
+  const onChange = vi.fn();
+  const { container } = render(<CollaboratorPicker value={[]} onChange={onChange} />);
+  const toggle = container.querySelector('#collaboratorSearch');
+  const names = () => [...container.querySelectorAll('.collab-results button')].map(item => item.textContent);
+  expect(container.querySelector('.collab-results')).toBeNull();
+  fireEvent.click(toggle);
+  await waitFor(() => expect(names()).toEqual(['Tuners', 'Utopia']));
+  expect(container.querySelector('.collab-results img').getAttribute('src')).toBe('/t.png');
+  fireEvent.click(toggle);
+  expect(container.querySelector('.collab-results')).toBeNull();
+  fireEvent.change(container.querySelector('#collaboratorSearch'), { target: { value: 'uto' } });
+  await waitFor(() => expect(names()).toEqual(['Utopia']));
+  fireEvent.click(container.querySelector('.collab-results button'));
+  expect(onChange).toHaveBeenCalledWith([{ id: 3, name: 'Utopia', image: '/u.png' }]);
 });

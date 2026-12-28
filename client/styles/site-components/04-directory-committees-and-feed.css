@@ -196,6 +196,8 @@
 .post-event-block-banner a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); color: var(--text-main); font-size: .88rem; font-weight: 700; }
 .post-event-block-banner a span { flex: none; color: var(--primary-700); font-size: .78rem; }
 .post-event-block-banner a span::after { content: " →"; }
-:root[data-theme="dark"] .post-event-block-banner { border-color: rgba(251, 191, 36, .28); background: rgba(245, 158, 11, .12); }
+:root[data-theme="dark"] .post-event-block-banner { border-color: rgba(251, 191, 36, .3); background: var(--bg-soft); }
 :root[data-theme="dark"] .post-event-block-banner::before { background: rgba(251, 191, 36, .18); color: #fbbf24; }
-:root[data-theme="dark"] .post-event-block-banner strong { color: #fde68a; }
+:root[data-theme="dark"] .post-event-block-banner strong { color: #fcd34d; }
+:root[data-theme="dark"] body .post-event-block-banner a { color: var(--text-main); }
+:root[data-theme="dark"] .post-event-block-banner a span { color: #fcd34d; }
