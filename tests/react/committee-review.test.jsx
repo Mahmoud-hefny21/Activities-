@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import * as English from '../../client/views/dashboards/english-dashboard.jsx';
 import * as Dean from '../../client/views/dashboards/dean-dashboard.jsx';
+import * as PublicRelations from '../../client/views/dashboards/pr-dashboard.jsx';
+import * as Security from '../../client/views/dashboards/security-dashboard.jsx';
 
 let role, sent, alerts, pending, statuses;
 const reply = (body, status = 200) => ({
@@ -182,6 +184,34 @@ test('Restart review lists and counts only what the English Department approved'
     'Published'
   ]);
   expect(counted.restarts).toBe(2);
+});
+
+test.each([
+  ['pr', PublicRelations, ['With English', 'Permit with Security']],
+  ['security', Security, ['Permit back at PR']]
+])('Restart review on the %s dashboard lists what that office approved', async (office, page, expected) => {
+  role = office;
+  const approved = { departmentApproved: true };
+  statuses =
+    office === 'pr'
+      ? [
+          request({ id: 3, title: 'With English', ...approved }),
+          request({ id: 4, title: 'Permit with Security', type: 'entry_permit', status: 'pending_security', ...approved }),
+          request({ id: 5, title: 'Waiting for PR', status: 'pending_pr' }),
+          request({ id: 6, title: 'With the advisor', status: 'pending_supervisor' })
+        ]
+      : [
+          request({ id: 3, title: 'Permit back at PR', type: 'entry_permit', status: 'pending_pr', ...approved }),
+          request({ id: 4, title: 'Permit not seen yet', type: 'entry_permit', status: 'pending_pr' })
+        ];
+  await open(page);
+  await act(async () => {
+    fireEvent.click($('#overviewRestartsBtn'));
+  });
+  await settle();
+  const cards = [...document.querySelectorAll('#statusOverviewList .req-card')];
+  expect(cards.map(card => card.querySelector('strong').textContent)).toEqual(expected);
+  expect(cards.every(card => card.querySelector('.reopen-review'))).toBe(true);
 });
 
 test('Dean: deleting from All Requests reloads the real list; Review All Edits can send a request back', async () => {

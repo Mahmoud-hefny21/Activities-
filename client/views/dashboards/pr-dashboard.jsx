@@ -68,6 +68,9 @@ export function Body() {
           <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">
             All requests
           </MenuItem>
+          <MenuItem id="openRestartOverviewBtn" panel="statusOverviewDialog">
+            Restart review
+          </MenuItem>
           <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
         </>
       }
@@ -119,6 +122,7 @@ export function Body() {
             count={{ 'data-entry-permit-count': '', 'data-attention': 'entryPermits' }}
             data-entry-permit-overview=""
           />
+          <NumberCard label="Restart review" note="Requests you approved" count="restarts" id="overviewRestartsBtn" />
           <NumberCard label="Event attendance" note="Check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
           <NumberCard label="Attendance reviews" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
           <NumberCard

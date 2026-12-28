@@ -20,7 +20,7 @@ function connectDashboardSidebar() {
   const syncSucceeded = new Set();
   const actionableSections = new Set(['requests', 'attendanceApprovals', 'applicants']);
   if (scope === 'supervisor') ['speakerRequests', 'miuAttendance', 'addedPeople'].forEach(section => actionableSections.add(section));
-  if (scope === 'english') actionableSections.add('restarts');
+  if (['english', 'pr', 'security'].includes(scope)) actionableSections.add('restarts');
   if (['pr', 'security'].includes(scope)) ['allRequests', 'entryPermits'].forEach(section => actionableSections.add(section));
   let activeSection = '';
 

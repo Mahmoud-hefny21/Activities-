@@ -31,6 +31,9 @@ export function Body() {
           <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="entryPermits">
             All requests
           </MenuItem>
+          <MenuItem id="openRestartOverviewBtn" panel="statusOverviewDialog">
+            Restart review
+          </MenuItem>
         </>
       }
       dialogs={
@@ -54,6 +57,7 @@ export function Body() {
             count="requests"
             panel="pendingRequestsSection"
           />
+          <NumberCard label="Restart review" note="Permits you approved" count="restarts" id="overviewRestartsBtn" />
         </OverviewPanel>
         <RequestsPanel title="Entry permits" />
       </ReviewCard>

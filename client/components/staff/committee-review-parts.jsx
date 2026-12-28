@@ -117,9 +117,12 @@ export const canRestartFor = (item, role) =>
   ) &&
   (role !== 'security' || item.type === 'entry_permit');
 
-// "Restart review" lists only what this office approved and has since moved past it.
+// "Restart review" lists only what this office approved and has since moved past it (a permit goes from Security back to PR).
 export const isRestartable = (item, role) =>
-  item.departmentApproved && canRestartFor(item, role) && !['pending_supervisor', 'pending_pr'].includes(item.status);
+  item.departmentApproved &&
+  canRestartFor(item, role) &&
+  item.status !== 'pending_supervisor' &&
+  !(role === 'english' && item.status === 'pending_pr');
 
 const EYE = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
