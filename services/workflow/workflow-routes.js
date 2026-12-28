@@ -1,5 +1,5 @@
 const P = require('./workflow-policy');
-const { returnsFor, withoutReturns } = require('./workflow-returns');
+const { answeringRole, question, returnsFor, withoutReturns } = require('./workflow-returns');
 const { isCustomRole } = require('../staff/staff-role-keys');
 const displayStages = (stages, type) =>
   stages.map(stage => ({
@@ -530,6 +530,37 @@ function registerWorkflowRoutes(
           visible.push(publicItem);
         }
       res.json(visible);
+    })
+  );
+  // "Needs your attention" on the dashboards: the returns that wait for this person's answer, and the refusals not opened yet.
+  app.get(
+    '/api/workflow/returns',
+    safe(async (req, res, actor) => {
+      const asked = await engine
+        .modelFor('content')
+        .find({ 'workflow.returnRequest': { $exists: true } })
+        .sort({ updatedAt: -1 })
+        .lean();
+      const waiting = asked
+        .filter(record => answeringRole(actor, record))
+        .map(record => ({
+          label: question(record.workflow.returnRequest),
+          title: `${record.clubName || 'MIU'}: ${record.title}`,
+          link: `/pages/workflow.html?kind=content&id=${record.id}`
+        }));
+      const refused = await engine.notifications
+        .find({ recipientEmail: actor.email, readAt: null, 'delivery.declinedBy': { $exists: true } })
+        .sort({ createdAt: -1 })
+        .lean();
+      for (const item of refused)
+        if (await notificationVisible(item, actor))
+          waiting.push({
+            id: String(item._id),
+            label: `${item.delivery.declinedBy} declined your request`,
+            title: item.title,
+            link: item.link
+          });
+      res.json(waiting);
     })
   );
   app.post(

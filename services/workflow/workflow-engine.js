@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const P = require('./workflow-policy');
-const { answeringRole, createReturns, isPrivate, returnMessage } = require('./workflow-returns');
+const { answeringRole, createReturns, declinedBy, isPrivate, returnMessage } = require('./workflow-returns');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
 const { emailInTemplate } = require('../platform/admin-emails');
@@ -365,7 +365,9 @@ function createWorkflowEngine({
               title,
               link,
               message: summary + (event.comment ? '\n' + event.comment : ''),
-              delivery: byEmail(email) ? { email: requestEmail(record, event.comment, selected) } : { channel: 'notification' },
+              delivery: byEmail(email)
+                ? { email: requestEmail(record, event.comment, selected) }
+                : { channel: 'notification', ...(event.action === 'return_declined' ? { declinedBy: declinedBy(event) } : {}) },
               emailStatus: !byEmail(email)
                 ? null
                 : transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL)

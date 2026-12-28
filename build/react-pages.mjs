@@ -11,7 +11,7 @@ export const bundles = {
   "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=722dda8056",
   "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=0b623914e4",
   "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=45f3515fde",
-  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=c985926bce",
+  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=a1deba1d04",
   "index": "/assets/react/index.js?v=8e8496dd74",
   "pages/admin-login": "/assets/react/pages/admin-login.js?v=6e36bda424",
   "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=87540c22bb",
@@ -34,7 +34,7 @@ export const bundles = {
   "mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
   "quiz": "/assets/react/quiz.js?v=4852f6536c",
   "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=3184956cd0",
-  "staff-overview-card": "/assets/react/staff-overview-card.js?v=b1c7a2c366",
+  "staff-overview-card": "/assets/react/staff-overview-card.js?v=bd090e9ffb",
   "student-feedback": "/assets/react/student-feedback.js?v=4a4787e9ab",
   "swipe-back": "/assets/react/swipe-back.js?v=536b31229a"
 };
@@ -1702,7 +1702,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=c985926bce"></script>
+        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=a1deba1d04"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>

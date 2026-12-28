@@ -124,7 +124,7 @@
       "_collaboration-CYSib_3P.js",
       "_request-facts-C2j_GSqV.js",
       "_details-prompt-D95el1Va.js",
-      "_staff-attention-C9wF16x8.js",
+      "_staff-attention-CqdLDFk6.js",
       "_speaker-invitations-AxXoa1MB.js",
       "_member-roster-a2q88yWU.js",
       "_member-list-gN9AeRxW.js",
@@ -614,8 +614,8 @@
       "_helpers-P_1jRI2o.js"
     ]
   },
-  "_staff-attention-C9wF16x8.js": {
-    "file": "chunks/staff-attention-C9wF16x8.js",
+  "_staff-attention-CqdLDFk6.js": {
+    "file": "chunks/staff-attention-CqdLDFk6.js",
     "name": "staff-attention",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -1046,7 +1046,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js",
-      "_staff-attention-C9wF16x8.js"
+      "_staff-attention-CqdLDFk6.js"
     ]
   },
   "client/entries/student-feedback.jsx": {

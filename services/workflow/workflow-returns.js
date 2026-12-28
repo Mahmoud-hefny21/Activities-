@@ -93,10 +93,12 @@ function withoutReturns({ returnRequest, ...flow }) {
   return { ...flow, history: (flow.history || []).filter(event => !isPrivate(event)).map(({ askedBy, ...event }) => event) };
 }
 
+const question = ({ kind, by, role }) =>
+  `${nameOf(by)} asks to ${kind === 'restart' ? 'take this request back' : `send this request back to ${nameOf(role)}`}`;
+const declinedBy = event => nameOf(roleOf(event));
 function returnMessage(record, event) {
-  if (event.action === 'return_declined') return `${nameOf(roleOf(event))} declined. The request stays where it is.`;
-  const { kind, by, role } = record.workflow.returnRequest;
-  return `${nameOf(by)} asks to ${kind === 'restart' ? 'take this request back' : `send this request back to ${nameOf(role)}`}. Accept or decline.`;
+  if (event.action === 'return_declined') return `${declinedBy(event)} declined. The request stays where it is.`;
+  return `${question(record.workflow.returnRequest)}. Accept or decline.`;
 }
 
 // The two actions, on the engine's own steps.
@@ -183,4 +185,15 @@ function createReturns({ transaction, request, advance, commit, unpublish, deliv
   return { ask, answer };
 }
 
-module.exports = { restartStage, sendBackTargets, answeringRole, returnsFor, isPrivate, withoutReturns, returnMessage, createReturns };
+module.exports = {
+  restartStage,
+  sendBackTargets,
+  answeringRole,
+  returnsFor,
+  isPrivate,
+  withoutReturns,
+  question,
+  declinedBy,
+  returnMessage,
+  createReturns
+};

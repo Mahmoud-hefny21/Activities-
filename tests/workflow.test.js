@@ -1496,3 +1496,30 @@ test('send back: the earlier office agrees first, and a decision of the reviewer
   const { withoutReturns } = require('../services/workflow/workflow-returns');
   assert.ok(withoutReturns(row.workflow).history.every(event => event.action !== 'return_asked' && !event.askedBy));
 });
+
+test('the dashboards ask who wants a request back and who refused, each person only their own', async t => {
+  const f = fixture(),
+    app = express();
+  registerWorkflowRoutes(app, {
+    engine: f.engine,
+    actorFor: req => actor(req.get('x-test-role')),
+    ready: async () => true,
+    sameOrigin: () => true,
+    requireAdmin: (req, res) => res.status(403).end()
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const seenBy = async role =>
+    (
+      await (await fetch(`http://127.0.0.1:${server.address().port}/api/workflow/returns`, { headers: { 'x-test-role': role } })).json()
+    ).map(item => item.label);
+  let row = await f.create();
+  for (const role of ['supervisor', 'pr', 'english']) row = await f.decision(row, role);
+  row = await f.engine.returns.ask(row.id, actor('pr'), { revision: row.workflow.revision, role: 'pr', comment: 'Wrong hall' });
+  assert.match((await seenBy('dean'))[0], /asks to take this request back$/);
+  assert.deepEqual([await seenBy('pr'), await seenBy('english')], [[], []]);
+  await f.engine.returns.answer(row.id, actor('dean'), { revision: row.workflow.revision, accept: false });
+  assert.deepEqual(await seenBy('dean'), []);
+  assert.match((await seenBy('pr'))[0], /declined your request$/);
+});
