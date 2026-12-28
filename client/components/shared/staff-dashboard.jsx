@@ -110,10 +110,10 @@ const ChatsMenuItem = props => (
 );
 
 // The first lines of every menu.
-export function MenuStart({ title = 'DASHBOARD', overview = 'committeeOverviewPanel', requests }) {
+export function MenuStart({ overview = 'committeeOverviewPanel', requests }) {
   return (
     <>
-      <h2>{title}</h2>
+      <h2>DASHBOARD</h2>
       <MenuItem href={'#' + overview} panel={overview} active>
         Overview
       </MenuItem>

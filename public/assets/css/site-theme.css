@@ -2032,7 +2032,7 @@ html body #clubView #clubDetail .club-ref-event-thumb img, html body #clubView #
 }
 
 @media (min-width:741px) {
-  body main.app-container.catalog-page:has(.events-page) {
+  body main.app-container.catalog-page:is(.saved-page, :has(.events-page)) {
     box-sizing: border-box;
     width: 100% !important;
     max-width: 100% !important;
@@ -10346,8 +10346,11 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 #presidentFormManager .president-form-actions button,
 #interviewFormManager .president-form-actions button {
   min-height: 44px;
+  font-size: .84rem;
   white-space: nowrap;
 }
+/* The main button first, "Reload" at the far end, like the Content Studio's forms. */
+:is(#presidentFormManager, #interviewFormManager) .president-form-actions .secondary-btn { order: 1; margin-inline-start: auto; }
 @media (max-width: 560px) {
   #presidentFormManager .qb-add-row,
   #interviewFormManager .qb-add-row {
@@ -10366,6 +10369,7 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   }
   #presidentFormManager .president-form-actions > :is(.qb-unsaved, .admin-feedback),
   #interviewFormManager .president-form-actions > :is(.qb-unsaved, .admin-feedback) {
+    order: 2;
     grid-column: 1 / -1;
     margin: 0;
   }
@@ -13594,7 +13598,7 @@ html[data-theme="dark"] body .head-permission-group > header > button {
 }
 
 /* Committee Heads segmented workspace tabs, collapsible Add Head drawer, search bar & compact committee cards */
-html body #presidentHeadManager .team-tabs {
+html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs {
   display: flex;
   gap: 4px;
   box-sizing: border-box;
@@ -13609,8 +13613,8 @@ html body #presidentHeadManager .team-tabs {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
-html body #presidentHeadManager .team-tabs::-webkit-scrollbar { display: none; }
-html body #presidentHeadManager .team-tabs > button {
+html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs::-webkit-scrollbar { display: none; }
+html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13629,11 +13633,11 @@ html body #presidentHeadManager .team-tabs > button {
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-html body #presidentHeadManager .team-tabs > button:hover {
+html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs > button:hover {
   background: var(--cd-blush, #fbe9eb);
   color: var(--primary-700, #8e1b2c);
 }
-html body #presidentHeadManager .team-tabs > button[aria-current="page"] {
+html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs > button[aria-current="page"] {
   background: var(--primary-700, #8e1b2c);
   color: #ffffff;
 }
@@ -13648,7 +13652,7 @@ html body #presidentHeadManager .team-tab-count {
   line-height: 1.35;
   text-align: center;
 }
-html body #presidentHeadManager .team-tabs > button[aria-current="page"] .team-tab-count {
+html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs > button[aria-current="page"] .team-tab-count {
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
@@ -13824,7 +13828,7 @@ html body #presidentHeadManager .committee-leaders-peek > ul > li > span {
   font-size: 0.68rem !important;
   font-weight: 800;
 }
-html[data-theme="dark"] body #presidentHeadManager .team-tabs,
+html[data-theme="dark"] body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs,
 html[data-theme="dark"] body #presidentHeadManager .team-add-drawer,
 html[data-theme="dark"] body #presidentHeadManager .team-filter-bar:not(.team-filter-single),
 html[data-theme="dark"] body #presidentHeadManager .committee-leaders-peek > ul {
@@ -13840,18 +13844,18 @@ html[data-theme="dark"] body #presidentHeadManager .team-add-drawer > summary::a
 html[data-theme="dark"] body #presidentHeadManager .team-filter-bar :is(input, select) {
   border-color: var(--border-color);
 }
-html[data-theme="dark"] body #presidentHeadManager .team-tabs > button:not([aria-current="page"]) .team-tab-count,
+html[data-theme="dark"] body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs > button:not([aria-current="page"]) .team-tab-count,
 html[data-theme="dark"] body #presidentHeadManager .committee-leaders-peek > ul > li > span {
   background: rgba(244, 138, 151, 0.16);
   color: #f48a97;
 }
 @media (max-width: 640px) {
-  html body #presidentHeadManager .team-tabs {
+  html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs {
     width: 100%;
     gap: 3px;
     border-radius: 14px;
   }
-  html body #presidentHeadManager .team-tabs > button {
+  html body :is(#presidentHeadManager, #reportInlinePanel) .team-tabs > button {
     flex: 1 1 auto;
     min-height: 36px;
     padding: 0 10px;
@@ -14195,6 +14199,10 @@ html body :is(.club-past-registrations, .event-report > details, details.modal-i
 @media (max-width: 720px) {
   html body .filter-fold:has(.filter-fold-btn[aria-expanded="false"]) > :is(label:not(:has(input[type="search"])), select, .miu-select-ui) { display: none !important; }
   html body .filter-fold.filter-fold :is(.filter-fold-btn, label:has(input[type="search"])) { grid-column: 1 / -1; }
+  /* Closed: no box around one button. The button and what stands beside it (Download Excel) share the whole line. */
+  html body .filter-fold:not(.ad-toolbar):has(.filter-fold-btn[aria-expanded="false"]) { display: flex !important; flex-wrap: wrap; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  html body .filter-fold:not(.ad-toolbar):has(.filter-fold-btn[aria-expanded="false"]) > label { flex: 1 0 100%; }
+  html body .filter-fold:not(.ad-toolbar) :is(.filter-fold-btn, .sa-download) { flex: 1 1 0; justify-self: stretch; min-height: 44px; white-space: nowrap; }
   html body .filter-fold .filter-fold-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; min-height: 40px; margin: 0; padding: 0 16px;
     border: 1px solid var(--miu-line, var(--border-color)); border-radius: 999px; background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer;
@@ -14246,7 +14254,6 @@ html body #clubDetail .detail-chip-row > .detail-status-dot { margin-block: 0 !i
 @media (min-width: 961px) { #clubDetail .detail-meta { padding-right: 26px; } }
 #clubDetail .detail-tagline { text-wrap: pretty; } /* no last word alone on a line */
 /* Buttons that stand together have one text size. */
-html body #interviewFormManager .president-form-actions > button { font-size: .84rem !important; }
 html body.staff-dashboard:not(#_a) .sa-filters .sa-download { font-size: .88rem !important; }
 
 /* Account menu: Change photo and Delete photo are two equal buttons on one line. */

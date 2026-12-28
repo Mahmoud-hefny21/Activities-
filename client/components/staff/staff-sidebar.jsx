@@ -23,7 +23,7 @@ const ICONS = {
 // Icon by the link's label.
 const RULES = [
   [/^overview/i, 'overview'],
-  [/pending requests|club requests|approval requests|all requests/i, 'requests'],
+  [/pending requests|approval requests|all requests/i, 'requests'],
   [/attendance approvals/i, 'approve'],
   [/entry permit/i, 'permit'],
   [/post-event/i, 'photo'],
@@ -34,8 +34,8 @@ const RULES = [
   [/registrations/i, 'sheet'],
   [/^notifications/i, 'bell'],
   [/feedback|club messages/i, 'feedback'],
-  [/open event attendance|miu event attendance/i, 'globe'],
-  [/attendance sheets|download attendance/i, 'sheet'],
+  [/open-event attendance|miu event attendance/i, 'globe'],
+  [/attendance sheets/i, 'sheet'],
   [/attendance/i, 'attendance'],
   [/report/i, 'report'],
   [/speaker link/i, 'link'],
@@ -43,15 +43,15 @@ const RULES = [
 ];
 // Tools that belong together share one sidebar entry, and tabs above the page switch between them.
 const SECTIONS = [
-  ['Requests', 'requests', /pending requests|club requests|entry permit|all requests|restart review|approval requests/i],
+  ['Requests', 'requests', /pending requests|entry permit|all requests|restart review|approval requests/i],
   ['Attendance', 'attendance', /attendance/i],
-  ['Events', 'events', /^events$|^miu events & posts|^stories$|registrations/i],
+  ['Events', 'events', /^events$|^events & posts|^stories$|registrations/i],
   ['Reports', 'report', /report/i]
 ];
 // The tool that opens first is the one with work to decide on.
-const FIRST_TOOL = /^(pending requests|club requests|attendance (approvals|lists))/i;
+const FIRST_TOOL = /^(pending requests|attendance approvals)/i;
 // Tracking lists repeat items already counted by the tool above, so they do not add to the section's number.
-const TRACKING = /^(entry permits|event attendance|all attendance history)/i;
+const TRACKING = /^(entry permits|event attendance|attendance history)/i;
 const labelOf = item =>
   (item.querySelector('.sidebar-label')?.textContent || item.childNodes[0]?.textContent || item.textContent).replace(/\s+/g, ' ').trim();
 const toolsOf = sidebar =>

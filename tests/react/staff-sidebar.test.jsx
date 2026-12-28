@@ -27,11 +27,11 @@ test('staff sidebar groups existing controls and preserves their clicks and badg
   const reports = document.createElement('a');
   reports.href = '/pages/report-downloads.html?type=reports';
   reports.className = 'committee-sidebar-link';
-  reports.textContent = 'Event reports';
+  reports.textContent = 'Report downloads';
   await act(async () => {
     sidebar.append(reports);
   });
-  await waitFor(() => expect(reports.querySelector('.sidebar-label')?.textContent).toBe('Event reports'));
+  await waitFor(() => expect(reports.querySelector('.sidebar-label')?.textContent).toBe('Report downloads'));
 });
 
 test('approval dashboards merge related tools into one entry with tabs and a summed badge', async () => {
@@ -87,7 +87,7 @@ test('the MIU Events sidebar uses the same merged sections as the approval dashb
   const events = [...container.querySelectorAll('.staff-section-link')].find(item => item.textContent.startsWith('Events'));
   expect(events.hidden).toBe(false);
   expect([...container.querySelectorAll('.is-in-section')].map(item => item.textContent.trim())).toEqual([
-    'MIU events & posts',
+    'Events & posts',
     'Stories',
     'Registrations'
   ]);

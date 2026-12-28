@@ -323,6 +323,10 @@ html body :is(.club-past-registrations, .event-report > details, details.modal-i
 @media (max-width: 720px) {
   html body .filter-fold:has(.filter-fold-btn[aria-expanded="false"]) > :is(label:not(:has(input[type="search"])), select, .miu-select-ui) { display: none !important; }
   html body .filter-fold.filter-fold :is(.filter-fold-btn, label:has(input[type="search"])) { grid-column: 1 / -1; }
+  /* Closed: no box around one button. The button and what stands beside it (Download Excel) share the whole line. */
+  html body .filter-fold:not(.ad-toolbar):has(.filter-fold-btn[aria-expanded="false"]) { display: flex !important; flex-wrap: wrap; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  html body .filter-fold:not(.ad-toolbar):has(.filter-fold-btn[aria-expanded="false"]) > label { flex: 1 0 100%; }
+  html body .filter-fold:not(.ad-toolbar) :is(.filter-fold-btn, .sa-download) { flex: 1 1 0; justify-self: stretch; min-height: 44px; white-space: nowrap; }
   html body .filter-fold .filter-fold-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; min-height: 40px; margin: 0; padding: 0 16px;
     border: 1px solid var(--miu-line, var(--border-color)); border-radius: 999px; background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer;
@@ -374,7 +378,6 @@ html body #clubDetail .detail-chip-row > .detail-status-dot { margin-block: 0 !i
 @media (min-width: 961px) { #clubDetail .detail-meta { padding-right: 26px; } }
 #clubDetail .detail-tagline { text-wrap: pretty; } /* no last word alone on a line */
 /* Buttons that stand together have one text size. */
-html body #interviewFormManager .president-form-actions > button { font-size: .84rem !important; }
 html body.staff-dashboard:not(#_a) .sa-filters .sa-download { font-size: .88rem !important; }
 
 /* Account menu: Change photo and Delete photo are two equal buttons on one line. */

@@ -523,7 +523,7 @@ html body #clubView #clubDetail .club-ref-event-thumb img, html body #clubView #
 }
 
 @media (min-width:741px) {
-  body main.app-container.catalog-page:has(.events-page) {
+  body main.app-container.catalog-page:is(.saved-page, :has(.events-page)) {
     box-sizing: border-box;
     width: 100% !important;
     max-width: 100% !important;

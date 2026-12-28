@@ -18,7 +18,7 @@ function connectDashboardSidebar() {
   const seen = new Map();
   const current = new Map();
   const syncSucceeded = new Set();
-  const actionableSections = new Set(['requests', 'restarts', 'attendanceApprovals', 'applicants']);
+  const actionableSections = new Set(['requests', 'restarts', 'attendanceApprovals', 'applicants', 'committeeHeads', 'clubMembers']);
   if (scope === 'supervisor') ['speakerRequests', 'miuAttendance', 'addedPeople'].forEach(section => actionableSections.add(section));
   if (scope === 'pr') actionableSections.add('entryPermits');
   let activeSection = '';
@@ -48,7 +48,7 @@ function connectDashboardSidebar() {
       node.dataset.badgeState = unseenCount ? 'new' : count ? 'pending' : '';
     });
     document.querySelectorAll(`[data-overview-count="${section}"]`).forEach(node => {
-      node.textContent = String(isActionable ? keys.length : unseenCount);
+      node.textContent = String(keys.length);
     });
   }
 

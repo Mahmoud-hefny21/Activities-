@@ -162,8 +162,8 @@ function showClubAccess(club) {
   // Entry permits are owned by the club president; a committee head creates them only when given that permission.
   document.getElementById('openEntryPermitDialogBtn')?.classList.toggle('hidden', !clubCan(club, 'entry_permits'));
   document.getElementById('interviewFormHeading').textContent = !ownCommitteeOnly(club, 'recruitment')
-    ? 'Club interview questions'
-    : `${club.committee} interview questions`;
+    ? 'Interview form'
+    : `${club.committee} interview form`;
 }
 
 function allowedSections(club) {
@@ -237,7 +237,7 @@ export async function openClubPortal(initialSession = null) {
     interviewFormManager.classList.add('hidden');
     toggleInterviewFormBtn.classList.remove('hidden');
     toggleInterviewFormBtn.setAttribute('aria-expanded', 'false');
-    toggleInterviewFormBtn.textContent = 'Manage interview questions';
+    toggleInterviewFormBtn.textContent = 'Interview form';
     const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
     const isReloadNavigation =
       ['reload', 'back_forward'].includes(navigationEntry?.type) || (!navigationEntry && window.performance?.navigation?.type === 1);
@@ -270,7 +270,7 @@ export async function openClubPortal(initialSession = null) {
         if (results[0].status === 'rejected') {
           const feedback = document.getElementById('interviewFormFeedback');
           if (feedback) {
-            feedback.textContent = results[0].reason?.message || 'Interview questions could not be loaded.';
+            feedback.textContent = results[0].reason?.message || 'The interview form could not be loaded.';
             feedback.classList.add('is-error');
           }
         }

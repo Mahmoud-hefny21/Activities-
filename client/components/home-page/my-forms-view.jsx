@@ -59,7 +59,7 @@ export const MyFormsView = () => (
                 <circle cx="12" cy="12" r="9"></circle>
                 <path d="M12 7v5l3 2"></path>
               </svg>
-              <span>Attendance</span>
+              <span>Attendance tasks</span>
               <span className="student-nav-count" id="studentSidebarAttendanceCount">
                 —
               </span>

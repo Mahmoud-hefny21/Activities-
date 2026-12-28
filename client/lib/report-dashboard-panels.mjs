@@ -1,4 +1,7 @@
 import { scrollToPageStart } from './page-scroll.mjs';
+const NAMES = { reports: 'Report downloads', attendance: 'Attendance sheets', open_attendance: 'Open-event attendance' };
+// On the club dashboard the two kinds of attendance sheets share one menu line, with a tab for each.
+const SHEET_TABS = { attendance: 'Member events', open_attendance: 'Open events' };
 const pendingPanelScripts = new Map();
 const panelScriptFailures = new Map();
 
@@ -43,8 +46,28 @@ export function connectReportDashboardPanels() {
   back.type = 'button';
   back.className = 'secondary-btn report-panel-back';
   back.textContent = '← Back to dashboard';
-  panel.append(back);
+  const top = document.createElement('div');
+  top.className = 'report-panel-top';
+  top.append(back);
+  panel.append(top);
   const links = {};
+  function showTabs(mode) {
+    top.replaceChildren(back);
+    if (!president || !(mode in SHEET_TABS)) return links[mode];
+    const tabs = document.createElement('nav');
+    tabs.className = 'team-tabs';
+    tabs.setAttribute('aria-label', NAMES.attendance);
+    for (const [name, label] of Object.entries(SHEET_TABS)) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.textContent = label;
+      if (name === mode) tab.setAttribute('aria-current', 'page');
+      tab.addEventListener('click', () => links[name].click());
+      tabs.append(tab);
+    }
+    top.append(tabs);
+    return links.attendance;
+  }
   const hasReportEditor = Boolean(president || supervisor);
   const canManageMiuAttendance = scope !== 'miu_events' || location.pathname === '/dashboards/miu-events-dashboard.html';
   sidebar.querySelectorAll('a[href="/pages/event-reports.html"]').forEach(link => link.remove());
@@ -58,8 +81,7 @@ export function connectReportDashboardPanels() {
     if (!link) {
       link = document.createElement('a');
       link.href = href;
-      link.textContent =
-        mode === 'reports' ? 'All event reports' : mode === 'open_attendance' ? 'Open event attendance' : 'Attendance sheets';
+      link.textContent = NAMES[mode];
       link.className = president ? 'president-sidebar-action' : 'committee-sidebar-link';
       if (president) link.setAttribute('data-president-only', '');
       sidebar.append(link);
@@ -67,9 +89,7 @@ export function connectReportDashboardPanels() {
     link.dataset.reportMode = mode;
     // Sidebars with icons keep the icon and only rename the label.
     const label = link.querySelector('.sidebar-label') || link;
-    if (mode === 'reports') label.textContent = 'Event reports';
-    if (mode === 'attendance') label.textContent = 'Attendance sheets';
-    if (mode === 'open_attendance') label.textContent = 'Open event attendance';
+    label.textContent = NAMES[mode];
     links[mode] = link;
   }
   let miuAttendancePromise,
@@ -331,13 +351,13 @@ export function connectReportDashboardPanels() {
       sidebar.querySelectorAll('.is-active').forEach(item => item.classList.remove('is-active'));
       sidebar.querySelectorAll('[aria-current="page"]').forEach(item => item.removeAttribute('aria-current'));
       Object.values(links).forEach(item => item.removeAttribute('aria-current'));
-      activeInlineLink = links[mode] || sidebar.querySelector(`a[href="${url.pathname}"]`) || link;
+      activeInlineLink = showTabs(mode) || sidebar.querySelector(`a[href="${url.pathname}"]`) || link;
       activeInlineLink.classList.add('is-active');
       activeInlineLink.setAttribute('aria-current', 'page');
-      panel.replaceChildren(back, document.createTextNode('Loading…'));
+      panel.replaceChildren(top, document.createTextNode('Loading…'));
       try {
         if (isPostEventReports) {
-          ensureStyle('/assets/css/pages/post-event-reports.css?v=20261228ready1', 'inlinePostEventStyle');
+          ensureStyle('/assets/css/pages/post-event-reports.css?v=20261228menus1', 'inlinePostEventStyle');
           if (!window.MiuCloudinaryUpload) {
             await new Promise(resolve => {
               const script = document.createElement('script');
@@ -356,7 +376,7 @@ export function connectReportDashboardPanels() {
           if (current !== revision) return;
           const root = document.createElement('div');
           root.className = 'per-page';
-          panel.replaceChildren(back, root);
+          panel.replaceChildren(top, root);
           window.mountPostEventReports(root);
           return;
         }
@@ -366,7 +386,7 @@ export function connectReportDashboardPanels() {
           if (current !== revision) return;
           const root = document.createElement('div');
           root.className = 'workflow-page';
-          panel.replaceChildren(back, root);
+          panel.replaceChildren(top, root);
           window.mountWorkflowBoard(root);
           return;
         }
@@ -374,14 +394,14 @@ export function connectReportDashboardPanels() {
           const preloaded = await preloadMiuAttendancePanel();
           if (current !== revision) return;
           preloaded.root.hidden = false;
-          panel.replaceChildren(back, preloaded.root);
+          panel.replaceChildren(top, preloaded.root);
           return;
         }
         if (mode === 'attendance' || mode === 'open_attendance') {
           const preloaded = await preloadDownloadPanel(mode);
           if (current !== revision) return;
           preloaded.root.hidden = false;
-          panel.replaceChildren(back, preloaded.root);
+          panel.replaceChildren(top, preloaded.root);
           return;
         }
         await loadReportDownloads();
@@ -390,7 +410,7 @@ export function connectReportDashboardPanels() {
         const controls = document.createElement('div'),
           root = document.createElement('div');
         controls.append(root);
-        panel.replaceChildren(back, controls);
+        panel.replaceChildren(top, controls);
         window.mountReportDownloads(
           root,
           mode === 'open_attendance' ? 'attendance' : mode,
@@ -409,7 +429,7 @@ export function connectReportDashboardPanels() {
           }
         }
       } catch (error) {
-        if (current === revision) panel.replaceChildren(back, document.createTextNode(error.message));
+        if (current === revision) panel.replaceChildren(top, document.createTextNode(error.message));
       }
     },
     listenerOptions

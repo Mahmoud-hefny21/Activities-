@@ -278,7 +278,9 @@
     if (!domReady || startupReleased) return;
     // Reveal the page after its first paint; API work continues behind it and
     // is reported by the small loading indicator instead of blocking the view.
+    // A refresh shows the page once, with its data: it waits for the requests, until the deadline below.
     startupReleaseTimer = window.setTimeout(() => {
+      if (navigationEntry?.type === 'reload' && pendingRequests) return;
       window.requestAnimationFrame(() =>
         window.requestAnimationFrame(() => {
           if (domReady) releaseStartupScreen();

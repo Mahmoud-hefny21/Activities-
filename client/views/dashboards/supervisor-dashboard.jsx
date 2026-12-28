@@ -41,25 +41,25 @@ export function Body() {
           <MenuItem active data-panel="overview" aria-current="page">
             Overview
           </MenuItem>
-          <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
+          <MenuItem href="/pages/report-downloads.html?type=reports">Report downloads</MenuItem>
           <h3>CLUB</h3>
           <MenuItem data-panel="events">Events</MenuItem>
           <MenuItem data-panel="registrations">Registrations</MenuItem>
           <MenuItem data-panel="members">Club members</MenuItem>
           <h3>REQUESTS</h3>
           <MenuItem data-panel="requests" data-unread-section="requests" badge="requests">
-            Club requests
+            Pending requests
           </MenuItem>
           <MenuItem data-panel="restarts">Restart review</MenuItem>
           <h3>SPEAKERS</h3>
           <MenuItem data-panel="speakers" data-unread-section="speakerRequests" badge="speakerRequests">
-            External speaker requests
+            Speaker requests
           </MenuItem>
           <h3>REPORTS</h3>
           <MenuItem data-panel="reports" badge="addedPeople">
             Attendance approvals
           </MenuItem>
-          <MenuItem href="/pages/report-downloads.html?type=attendance">Download attendance</MenuItem>
+          <MenuItem href="/pages/report-downloads.html?type=attendance">Attendance sheets</MenuItem>
           <MenuItem data-panel="miuAttendance" data-unread-section="miuAttendance" badge="miuAttendance">
             MIU event attendance
           </MenuItem>
@@ -620,10 +620,10 @@ function PanelContent({ panel, ctl }) {
     const waiting = [
       ['reports', count(pendingLists), 'Added without a check-in', 'Accept or decline'],
       ['miuAttendance', count(ctl.miuReviews()), 'Added without a check-in to MIU events', 'Accept or decline'],
-      ['requests', pendingRequests, 'Pending club requests', 'Review club submissions'],
-      ['speakers', pendingSpeakers, 'Speaker requests', 'Review speaker proposals'],
-      ['reports', pendingLists.length, 'Attendance approvals', 'Approve club attendance'],
-      ['miuAttendance', ctl.miuReviews().length, 'MIU event attendance', 'Approve check-ins']
+      ['requests', pendingRequests, 'Pending requests', 'Awaiting your review'],
+      ['speakers', pendingSpeakers, 'Speaker requests', 'Awaiting your review'],
+      ['reports', pendingLists.length, 'Attendance approvals', 'Lists to approve'],
+      ['miuAttendance', ctl.miuReviews().length, 'MIU event attendance', 'Lists to approve']
     ];
     const stat = (id, label, count, note) => (
       <button className="overview-stat-card" type="button" data-panel={id} onClick={() => open(id)}>
@@ -636,15 +636,15 @@ function PanelContent({ panel, ctl }) {
       <>
         <h2>Overview</h2>
         <div className="supervisor-summary number-cards">
-          {stat('events', 'Events', club.events.length, 'Open club events')}
-          {stat('requests', 'Pending club requests', pendingRequests, 'Review club submissions')}
+          {stat('events', 'Events', club.events.length, 'Club events')}
+          {stat('requests', 'Pending requests', pendingRequests, 'Awaiting your review')}
           {stat('restarts', 'Restart review', restarts.length, 'Requests you approved')}
-          {stat('speakers', 'Speaker requests', pendingSpeakers, 'Review speaker proposals')}
+          {stat('speakers', 'Speaker requests', pendingSpeakers, 'Awaiting your review')}
           {stat(
             'reports',
             'Check-ins',
             attendance.reduce((sum, item) => sum + item.count, 0),
-            'Open club attendance'
+            'Club attendance records'
           )}
           <ChatsCard />
         </div>
@@ -692,7 +692,7 @@ function PanelContent({ panel, ctl }) {
     const pending = requests.filter(item => item.status === 'pending_supervisor');
     return (
       <>
-        <h2>{`Club requests awaiting review (${pending.length})`}</h2>
+        <h2>{`Pending requests (${pending.length})`}</h2>
         {pending.length ? pending.map(item => <ClubRequest key={item.id} item={item} ctl={ctl} />) : <Empty>Nothing waiting.</Empty>}
       </>
     );
@@ -711,7 +711,7 @@ function PanelContent({ panel, ctl }) {
   if (panel === 'speakers')
     return (
       <>
-        <h2>External speaker requests</h2>
+        <h2>Speaker requests</h2>
         {speakers.length ? speakers.map(item => <Speaker key={item.id} item={item} ctl={ctl} />) : <Empty>No speaker requests.</Empty>}
       </>
     );

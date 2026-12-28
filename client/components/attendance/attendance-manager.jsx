@@ -327,10 +327,6 @@ export function AttendanceManager() {
   async function loadRecords() {
     s.records = await apiJson('/api/club/attendance-records');
     s.recordsReady = true;
-    window.dashboardUnread?.update(
-      'eventAttendance',
-      s.records.map(record => `${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`)
-    );
     rerender();
   }
 

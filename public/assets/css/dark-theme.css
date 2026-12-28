@@ -381,7 +381,6 @@
 :root[data-theme="dark"] body .nav-profile-dropdown :is(a, button) { color: #edf2f8; }
 :root[data-theme="dark"] body .nav-profile-dropdown [aria-current="page"] { background: rgb(201 53 64 / .2); color: var(--miu-dark-accent); }
 /* Loading screen in dark mode: navy backdrop and the white MIU logo. */
-html[data-theme="dark"].site-startup-pending::before { background: #0b1220; }
 html[data-theme="dark"].site-startup-pending::after { background-image: url("/assets/img/brand/miu-logo-dark.webp?v=20261202small1"); }
 
 /* Keep burgundy for filled controls. Use the lighter accent for foregrounds. */

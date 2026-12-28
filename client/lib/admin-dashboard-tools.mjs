@@ -27,7 +27,7 @@ const pageRows = [
     [
       ['clubs', 'All clubs', 'club details logo images registration president', 'clubs'],
       ['committees', 'Committees', 'committee registration open close full', 'users'],
-      ['application-forms', 'Application questions', 'club form fields answers', 'form'],
+      ['application-forms', 'Application forms', 'club form fields answers', 'form'],
       ['archives', 'Archived clubs', 'restore archive deleted', 'archive'],
       ['excel-review', 'Import clubs', 'excel sheet upload logos presidents undo', 'upload']
     ]
@@ -45,10 +45,10 @@ const pageRows = [
   ],
   [
     'graduates',
-    'Graduate Students',
+    'Graduate students',
     'cap',
     'Manage',
-    [['graduates', 'Graduate Students', 'graduated alumni history certificate template generate']]
+    [['graduates', 'Graduate students', 'graduated alumni history certificate template generate']]
   ],
   [
     'staff',
@@ -82,7 +82,7 @@ const pageRows = [
     [
       ['secure-attendance', 'Scanner & capacity', 'scan qr check in event capacity', 'scan'],
       ['miu-attendance', 'Event teams', 'ushers university attendance teams faculty advisor', 'users'],
-      ['student-attendance', 'Students', 'student event attendance counts', 'userCheck'],
+      ['student-attendance', 'Student attendance', 'student event attendance counts', 'userCheck'],
       ['reports', 'Downloads', 'event reports attendance sheets excel open events members', 'download']
     ]
   ],

@@ -193,7 +193,7 @@ test('a committee head sees only their own tiles: president tools and Content St
     return name => tile(name).classList.contains('hidden');
   };
   let hidden = await open({ role: 'head', committee: 'IT' });
-  for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(true);
+  for (const name of ['Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(true);
   expect(hidden('Review applicants')).toBe(false); // their own committee's applicants
   // Every club names its IT committee differently; its head runs attendance and records their own at events.
   for (const [committee, runs] of [
@@ -210,22 +210,21 @@ test('a committee head sees only their own tiles: president tools and Content St
   expect(hidden('Content Studio')).toBe(false);
   // The Head of Media creates events, works in Content Studio and writes post-event reports like the president; the QR code stays the owners'.
   hidden = await open({ role: 'head', committee: 'Media & Press', canManageContent: true, name: 'Elwarshä', image: '/elwarsha.webp' });
-  for (const name of ['Create an event', 'Content Studio', 'Post-event reports']) expect(hidden(name), name).toBe(false);
+  for (const name of ['Content Studio', 'Post-event reports']) expect(hidden(name), name).toBe(false);
   expect(hidden('Club QR code')).toBe(true);
   expect(document.getElementById('openContentStudioBtn').textContent).toBe('Open Content Studio');
   // A permission opens its tiles for a head of any committee; the owners' tools stay hidden.
   hidden = await open({ role: 'head', committee: 'PR', permissions: ['events'], contentTypes: ['event'] });
-  for (const name of ['Create an event', 'Content Studio']) expect(hidden(name), name).toBe(false);
+  for (const name of ['Content Studio']) expect(hidden(name), name).toBe(false);
   expect(hidden('Club QR code')).toBe(true);
   for (const id of ['presidentHeadManager', 'vicePresidentManager'])
     expect(document.getElementById(id).classList.contains('hidden'), id).toBe(true);
   hidden = await open({ role: 'head', committee: 'PR', permissions: ['members'] });
-  expect(hidden('Create an event')).toBe(true);
+  expect(hidden('Content Studio')).toBe(true);
   // The president and the vice president get the same tiles and president tools.
   for (const role of ['president', 'vice_president']) {
     hidden = await open({ role, committee: '', canManageContent: true, image: '/' + role + '.webp' });
-    for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code'])
-      expect(hidden(name), role + ': ' + name).toBe(false);
+    for (const name of ['Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), role + ': ' + name).toBe(false);
     expect(document.getElementById('presidentHeadManager').classList.contains('hidden'), role).toBe(false);
   }
   // One design: the same Overview, in the same order, for everyone; only the committee filter is the owners'.
@@ -299,7 +298,6 @@ test("each permission opens exactly its own dashboard tools for a head, and neve
   const { KEYS, CONTENT_PERMISSION } = createRequire(import.meta.url)('../../services/clubs/head-permissions.js');
   const card = text => [...document.querySelectorAll('.president-quick-card')].find(item => item.textContent.includes(text));
   const probes = {
-    createEvent: () => card('Create an event'),
     contentStudio: () => card('Content Studio'),
     reports: () => card('Post-event reports'),
     collaborations: () => card('Collaborations'),
@@ -352,7 +350,7 @@ test("each permission opens exactly its own dashboard tools for a head, and neve
     return shown(probes);
   };
   const expected = {
-    events: ['collaborations', 'contentStudio', 'createEvent', 'registrations', 'reports'],
+    events: ['collaborations', 'contentStudio', 'registrations', 'reports'],
     media: ['collaborations', 'contentStudio'],
     sponsors: ['contentStudio'],
     booths: ['contentStudio'],

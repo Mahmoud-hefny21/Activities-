@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { mountInHost } from '../../lib/mount.jsx';
 import { ClubCommittees, CommitteeHeads, VicePresidents } from './committee-heads.jsx';
+import { countMissingHeads } from '../../lib/club-menu-counts.js';
 
 const headRoots = new WeakMap();
 let revision = 0;
@@ -19,10 +20,6 @@ export async function loadCommitteeHeads() {
   if (!response.ok) throw new Error('Could not load committee heads.');
   const heads = await response.json();
   setTabCount('teamHeadsTabCount', heads.length);
-  window.dashboardUnread?.update(
-    'committeeHeads',
-    heads.map(head => `${head.committee}:${head.email}`)
-  );
   let root = headRoots.get(committeeHeadList);
   if (!root) {
     committeeHeadList.replaceChildren();
@@ -98,6 +95,7 @@ async function loadCommitteeAvailability() {
       <ClubCommittees committees={result.committees} general={result.general} onOffer={addCommittee} onRemove={removeCommittee} />
     );
     setTabCount('teamCommitteesTabCount', result.committees.length);
+    countMissingHeads(result.committees);
     document.getElementById('committeeHeadCount').textContent =
       `${result.committees.length} ${result.committees.length === 1 ? 'committee' : 'committees'}`;
     // The committees a new head can lead, kept on the one already chosen.

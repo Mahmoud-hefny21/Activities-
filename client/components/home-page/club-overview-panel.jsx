@@ -15,28 +15,12 @@ export const ClubOverviewPanel = () => (
         aria-controls="interviewFormManager"
       >
         {' '}
-        Manage interview questions{' '}
+        Interview form{' '}
       </button>
     </div>{' '}
     {/* Quick actions first: the club's main jobs, one tap away. */}{' '}
     <section className="president-quick-actions" aria-label="Quick actions">
       <div className="president-quick-grid">
-        <a
-          className="president-quick-card"
-          href="/pages/event-form.html"
-          data-president-only=""
-          data-content-manager=""
-          data-permission="events"
-        >
-          <LineIcon className="president-quick-icon">
-            <rect x="3" y="4" width="18" height="17" rx="2"></rect>
-            <path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"></path>
-          </LineIcon>
-          <span className="president-quick-text">
-            <strong>Create an event</strong>
-            <span>Send a new event for approval</span>
-          </span>
-        </a>
         <a className="president-quick-card" href="/pages/club-content.html" data-assigned-content-only="">
           <LineIcon className="president-quick-icon">
             <path d="M12 20h9"></path>
@@ -44,7 +28,7 @@ export const ClubOverviewPanel = () => (
           </LineIcon>
           <span className="president-quick-text">
             <strong>Content Studio</strong>
-            <span>Posts, sponsors, booths</span>
+            <span>Events, posts, sponsors, booths</span>
           </span>
         </a>
         <button className="president-quick-card" type="button" data-quick-section="presidentApplicantsPanel">
@@ -72,7 +56,7 @@ export const ClubOverviewPanel = () => (
           </LineIcon>
           <span className="president-quick-text">
             <strong>Post-event reports</strong>
-            <span>Report on events that have ended</span>
+            <span>Reports on past events</span>
           </span>
         </a>
         <a
@@ -85,8 +69,8 @@ export const ClubOverviewPanel = () => (
             <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
           </LineIcon>
           <span className="president-quick-text">
-            <strong>Event reports</strong>
-            <span>Semester reports and Excel</span>
+            <strong>Report downloads</strong>
+            <span>Semester reports in Excel</span>
           </span>
         </a>
         <a className="president-quick-card" href="/pages/year-plan.html" data-president-only="" data-permission="events">
@@ -96,7 +80,7 @@ export const ClubOverviewPanel = () => (
           </LineIcon>
           <span className="president-quick-text">
             <strong>Year plan</strong>
-            <span>Your club's events of the year</span>
+            <span>Planned events for the year</span>
           </span>
         </a>
         <button className="president-quick-card" type="button" data-president-only="" data-club-qr-open="">
@@ -108,7 +92,7 @@ export const ClubOverviewPanel = () => (
           </LineIcon>
           <span className="president-quick-text">
             <strong>Club QR code</strong>
-            <span>QR for applying</span>
+            <span>For new applicants</span>
           </span>
         </button>
         <button
@@ -137,7 +121,7 @@ export const ClubOverviewPanel = () => (
             <strong>
               Messages <b className="sidebar-unread-badge" data-chat-badge="club" hidden></b>
             </strong>
-            <span>Contact the MIU offices</span>
+            <span>Contact university offices</span>
           </span>
         </button>
       </div>

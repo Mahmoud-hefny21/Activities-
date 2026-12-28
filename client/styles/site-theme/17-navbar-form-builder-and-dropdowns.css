@@ -256,8 +256,11 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 #presidentFormManager .president-form-actions button,
 #interviewFormManager .president-form-actions button {
   min-height: 44px;
+  font-size: .84rem;
   white-space: nowrap;
 }
+/* The main button first, "Reload" at the far end, like the Content Studio's forms. */
+:is(#presidentFormManager, #interviewFormManager) .president-form-actions .secondary-btn { order: 1; margin-inline-start: auto; }
 @media (max-width: 560px) {
   #presidentFormManager .qb-add-row,
   #interviewFormManager .qb-add-row {
@@ -276,6 +279,7 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   }
   #presidentFormManager .president-form-actions > :is(.qb-unsaved, .admin-feedback),
   #interviewFormManager .president-form-actions > :is(.qb-unsaved, .admin-feedback) {
+    order: 2;
     grid-column: 1 / -1;
     margin: 0;
   }

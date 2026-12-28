@@ -42,15 +42,15 @@ export function Body() {
           <MenuStart requests="Pending requests" />
           <h3>CLUB OPERATIONS</h3>
           <MenuItem panel="addClubPanel">Add a club</MenuItem>
-          <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
-          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">
+          <MenuItem href="/pages/report-downloads.html?type=reports">Report downloads</MenuItem>
+          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog">
             Event attendance
           </MenuItem>
           <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">
-            Attendance lists
+            Attendance approvals
           </MenuItem>
           <MenuItem id="graduateStudentsNav" panel="graduateStudentsPanel">
-            Graduate Students
+            Graduate students
           </MenuItem>
           <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">
             Student feedback
@@ -71,7 +71,7 @@ export function Body() {
             Restart review
           </MenuItem>
           <h3>SPEAKERS</h3>
-          <MenuItem panel="speakerReviewPanel">External speaker requests</MenuItem>
+          <MenuItem panel="speakerReviewPanel">Speaker requests</MenuItem>
           <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
         </>
       }
@@ -126,18 +126,18 @@ export function Body() {
               </section>
             </div>
           </dialog>
-          <AttendanceReviewDialog title="Attendance lists" note="Final approval: Student Support Office" />
+          <AttendanceReviewDialog title="Attendance approvals" note="Final approval: Student Support Office" />
           <CommitteeAttendancePanel />
         </>
       }
     >
-      <ReviewCard title="Dean of Student Life" note="Final decision on club requests.">
+      <ReviewCard title="Dean of Student Life" note="Final decision on club requests">
         <OverviewPanel columns="4">
-          <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
+          <NumberCard label="Pending requests" note="Awaiting your decision" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="View only" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
           <RestartCard />
-          <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
-          <NumberCard label="Attendance lists" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Event attendance" note="Check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
+          <NumberCard label="Attendance approvals" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
         </OverviewPanel>
         <RequestsPanel />
         <StudentFeedbackPanel />
@@ -153,7 +153,7 @@ export function Body() {
             <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
           </SpeakerLinkPanel>
           <div className="speaker-panel">
-            <h2 id="speakerReviewTitle">External speaker requests</h2>
+            <h2 id="speakerReviewTitle">Speaker requests</h2>
             <p id="speakerReviewMessage" className="speaker-message" role="status" aria-live="polite">
               Checking reviewer access…
             </p>

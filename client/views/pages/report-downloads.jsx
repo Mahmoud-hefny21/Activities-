@@ -53,7 +53,7 @@ export async function save(path) {
 function EventCard({ item, hidden, openAudience, params, setFeedback }) {
   const [busy, setBusy] = useState('');
   const sheets = openAudience
-    ? [['verified', 'Download open event attendance']]
+    ? [['verified', 'Download attendance sheet']]
     : [
         ['verified', 'Download attendance sheet'],
         ['registered', 'Registrations only (not attendance)']
@@ -112,7 +112,7 @@ export function App({ kind, audience, card = false, onReady }) {
   const [eventValue, setEventValue] = useState('');
   const valuesRef = useRef(values);
   const run = useRef({ generation: 0, active: null, cache: new Map() });
-  const title = attendance ? (openAudience ? 'Open event attendance sheets' : 'Club member attendance sheets') : 'Download event reports';
+  const title = attendance ? (openAudience ? 'Open-event attendance' : 'Attendance sheets') : 'Report downloads';
 
   useEffect(() => {
     if (location.pathname === '/pages/report-downloads.html') document.title = title + ' · MIU Activities';

@@ -1,4 +1,4 @@
-// Club dashboard, External speaker requests.
+// Club dashboard, Speaker requests.
 import { SpeakerLinkPanel } from '../staff/speaker-invitations.jsx';
 
 export const SpeakerRequestPanel = () => (
@@ -9,7 +9,7 @@ export const SpeakerRequestPanel = () => (
   >
     <div className="admin-section-heading">
       <div>
-        <h3 id="clubSpeakerRequestTitle">External speaker request</h3>
+        <h3 id="clubSpeakerRequestTitle">Speaker requests</h3>
       </div>
     </div>{' '}
     <p id="speakerPageMessage" className="speaker-message" role="status" aria-live="polite">

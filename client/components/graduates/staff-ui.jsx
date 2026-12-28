@@ -149,7 +149,7 @@ export const GraduatesPanel = () => (
   <section id="graduateStudentsPanel" className="committee-inline-panel" hidden aria-labelledby="graduateStudentsTitle">
     <header className="student-feedback-inline-header">
       <div>
-        <h2 id="graduateStudentsTitle">Graduate Students</h2>
+        <h2 id="graduateStudentsTitle">Graduate students</h2>
       </div>
     </header>
     <div id="graduateStudentsHost"></div>

@@ -4,7 +4,7 @@ import { Slot } from '../../lib/slot.js';
 export const ClubStatusPanel = () => (
   <section id="presidentClubStatusPanel" className="president-club-status-panel hidden" aria-labelledby="presidentClubStatusTitle">
     <div className="president-club-status-copy">
-      <h3 id="presidentClubStatusTitle">Manage club status</h3>
+      <h3 id="presidentClubStatusTitle">Club status</h3>
       <p>Controls student applications.</p>
     </div>
     <form id="presidentClubStatusForm" className="president-club-status-form">

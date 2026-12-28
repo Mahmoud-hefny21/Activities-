@@ -41,7 +41,7 @@ export function Body() {
           <MenuItem id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden panel="memberDirectoryDialog">
             Club members
           </MenuItem>
-          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">
+          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog">
             Event attendance
           </MenuItem>
           <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">
@@ -51,7 +51,7 @@ export function Body() {
             Student attendance
           </MenuItem>
           <MenuItem id="graduateStudentsNav" panel="graduateStudentsPanel">
-            Graduate Students
+            Graduate students
           </MenuItem>
           <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">
             Student feedback
@@ -109,23 +109,23 @@ export function Body() {
               <div id="memberDirectoryList" className="member-directory-list" aria-live="polite"></div>
             </div>
           </dialog>
-          <AttendanceReviewDialog title="Attendance processing" note="After attendance ends" />
+          <AttendanceReviewDialog title="Attendance approvals" note="After attendance ends" />
           <CommitteeAttendancePanel dialog note="After the event day" />
         </>
       }
     >
       <ReviewCard title="Public Relations" note="Requests and attendance">
         <OverviewPanel columns="4">
-          <NumberCard label="Pending requests" note="Open review queue" count="requests" panel="pendingRequestsSection" />
+          <NumberCard label="Pending requests" note="Awaiting your review" count="requests" panel="pendingRequestsSection" />
           <NumberCard
             label="Entry permits"
-            note="Permit reviews"
+            note="Awaiting your review"
             count={{ 'data-entry-permit-count': '', 'data-attention': 'entryPermits' }}
             data-entry-permit-overview=""
           />
           <RestartCard />
           <NumberCard label="Event attendance" note="Check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
-          <NumberCard label="Attendance reviews" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Attendance approvals" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
           <NumberCard
             label="Attendees"
             note="Events per student"

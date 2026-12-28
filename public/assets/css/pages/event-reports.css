@@ -17,6 +17,7 @@
 @media (max-width: 760px) { .report-admin-layout { grid-template-columns: minmax(0, 1fr); } #adminTabs.report-admin-sidebar { flex-direction: row; flex-wrap: wrap; } #adminTabs.report-admin-sidebar > * { width: auto; flex: 1 1 150px; } }
 .event-reports [hidden] { display: none !important; }
 .report-panel-back, .event-reports > .page-back-control { margin-bottom: 14px; }
+.report-panel-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
 .report-parts { display: grid; gap: 22px; }
 .report-parts > div + div { padding-top: 22px; border-top: 1px solid var(--border-color); }
 /* The section title of every dashboard: small, with the burgundy bar. */

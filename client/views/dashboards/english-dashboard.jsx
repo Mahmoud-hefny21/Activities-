@@ -48,7 +48,7 @@ export function Body() {
     >
       <ReviewCard title="English Department" note="Language review">
         <OverviewPanel columns="2">
-          <NumberCard label="Requests to review" note="Open English review queue" count="requests" panel="pendingRequestsSection" />
+          <NumberCard label="Pending requests" note="Awaiting your review" count="requests" panel="pendingRequestsSection" />
           <RestartCard />
         </OverviewPanel>
         <RequestsPanel />

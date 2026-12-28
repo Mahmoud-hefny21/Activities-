@@ -208,7 +208,7 @@ export function SpeakerReview() {
             ...rows.map(item => columns.map(([, value]) => (typeof value === 'string' ? item[value] : value(item))))
           ],
           'university-speaker-requests.xlsx',
-          'External speaker requests'
+          'Speaker requests'
         )
         .catch(error => window.alert(error.message));
     };

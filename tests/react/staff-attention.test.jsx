@@ -24,8 +24,8 @@ test('the staff attention list tracks the overview and opens the same card', asy
   await act(async () => {
     count.textContent = '2';
   });
-  await waitFor(() => expect(list.querySelector('.is-warning strong')?.textContent).toBe('Requests to review'));
-  expect(list.querySelector('.is-warning span').textContent).toBe('2 waiting \u00b7 Open English review queue');
+  await waitFor(() => expect(list.querySelector('.is-warning strong')?.textContent).toBe('Pending requests'));
+  expect(list.querySelector('.is-warning span').textContent).toBe('2 waiting \u00b7 Awaiting your review');
   fireEvent.click(list.querySelector('.president-todo-action'));
   expect(click).toHaveBeenCalledOnce();
 

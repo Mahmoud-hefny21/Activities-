@@ -230,7 +230,7 @@ export function App() {
       </div>
       <header className="miu-ref-section-head" id="allEventsHead">
         <h2>{searching ? 'Search results' : 'All events'}</h2>
-        {(!pager.rows || events.length > 0) && (
+        {events.length > 0 && (
           <label className="miu-events-sort">
             <span aria-hidden="true">Sort by:</span>
             <select id="eventsSort" aria-label="Sort events" value={sort} onChange={event => setSort(event.target.value)}>

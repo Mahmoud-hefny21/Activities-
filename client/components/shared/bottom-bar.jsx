@@ -209,7 +209,6 @@ export function initializeBottomBar() {
   // One short word per button so labels never get cut off on small phones.
   const SHORT = {
     'pending requests': 'Pending',
-    'club requests': 'Requests',
     'all requests': 'Requests',
     'approval requests': 'Approvals',
     'attendance approvals': 'Attendance',
@@ -220,17 +219,16 @@ export function initializeBottomBar() {
     'student feedback': 'Feedback',
     'event attendance': 'Check-ins',
     'attendance sheets': 'Sheets',
-    'open event attendance': 'Open events',
+    'open-event attendance': 'Open events',
     'miu event attendance': 'MIU events',
-    'event reports': 'Reports',
+    'report downloads': 'Downloads',
     'activity reports': 'Activity',
     'my clubs': 'My clubs',
     'explore clubs': 'Explore',
-    'all attendance history': 'History',
-    'miu events & posts': 'Posts',
-    'take miu event attendance': 'Check-in',
+    'attendance history': 'History',
+    'events & posts': 'Posts',
     registrations: 'Sign-ups',
-    'external speaker requests': 'Speakers',
+    'speaker requests': 'Speakers',
     'content studio': 'Studio',
     applications: 'Review',
     applicants: 'Review'
@@ -250,7 +248,7 @@ export function initializeBottomBar() {
     if (/permit/.test(text)) return 'shield';
     if (/applicant|application/.test(text)) return 'userPlus';
     if (/post|feed|announce/.test(text)) return 'megaphone';
-    if (/check-in|take .*attendance|event attendance/.test(text)) return 'qr';
+    if (/event attendance/.test(text)) return 'qr';
     if (/report/.test(text)) return 'report';
     if (text === 'events') return 'events';
     if (/member|head|registration|my clubs/.test(text)) return 'users';
@@ -279,15 +277,14 @@ export function initializeBottomBar() {
       /^my clubs/i,
       /^requests$/i,
       /^pending requests/i,
-      /^club requests/i,
       /^applicants/i,
       /^all requests/i,
       /^attendance( approvals)?$/i,
       /^events$/i,
       /^entry permits/i,
-      /^miu events & posts/i,
+      /^events & posts/i,
       /^registrations/i,
-      /^take miu event attendance/i,
+      /^event attendance/i,
       /^post-event reports/i
     ];
     const rank = el => {

@@ -1,4 +1,5 @@
-// The club dashboard's sidebar. dashboard-sidebar.jsx opens its sections; club-portal.jsx shows each role its links.
+// The club dashboard's sidebar. A line with "is-in-section" is not shown: it is a tab of the page above it (report-dashboard-panels.mjs).
+// dashboard-sidebar.jsx opens its sections; club-portal.jsx shows each role its links.
 import { LineIcon } from '../shared/line-icon.jsx';
 
 export const ClubSidebar = () => (
@@ -71,8 +72,9 @@ export const ClubSidebar = () => (
     <a href="#interviewFormManager" data-dashboard-section="interviewFormManager">
       <LineIcon className="sidebar-icon">
         <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"></path>
+        <path d="M10.7 10a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1 .7-1 1.4M13 16h.01"></path>
       </LineIcon>
-      <span className="sidebar-label">Interview questions</span>
+      <span className="sidebar-label">Interview form</span>
     </a>{' '}
     <a href="#presidentApplicantsPanel" data-dashboard-section="presidentApplicantsPanel" data-unread-section="applicants">
       <LineIcon className="sidebar-icon">
@@ -84,7 +86,7 @@ export const ClubSidebar = () => (
       <span className="sidebar-unread-badge" data-unread-badge="applicants" hidden></span>
     </a>{' '}
     <span className="president-sidebar-group-title">Events</span>{' '}
-    <button id="openAttendanceManagerBtn" className="president-sidebar-action hidden" data-unread-section="eventAttendance" type="button">
+    <button id="openAttendanceManagerBtn" className="president-sidebar-action hidden" type="button">
       <LineIcon className="sidebar-icon">
         <rect x="3" y="3" width="7" height="7" rx="1"></rect>
         <rect x="14" y="3" width="7" height="7" rx="1"></rect>
@@ -92,7 +94,6 @@ export const ClubSidebar = () => (
         <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>
       </LineIcon>
       <span className="sidebar-label">Event attendance</span>
-      <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
     </button>{' '}
     <a href="#clubRegistrationsPanel" data-dashboard-section="clubRegistrationsPanel" data-club-owner-only="" data-permission="events">
       <LineIcon className="sidebar-icon">
@@ -116,7 +117,7 @@ export const ClubSidebar = () => (
     </a>{' '}
     <a
       href="/pages/report-downloads.html?type=attendance&audience=all_students"
-      className="president-sidebar-action"
+      className="president-sidebar-action is-in-section"
       data-president-only=""
       data-permission="attendance"
     >
@@ -124,7 +125,7 @@ export const ClubSidebar = () => (
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
       </LineIcon>
-      <span className="sidebar-label">Open event attendance</span>
+      <span className="sidebar-label">Open-event attendance</span>
     </a>{' '}
     <a href="/pages/post-event-reports.html" data-president-only="" data-content-manager="" data-permission="events">
       <LineIcon className="sidebar-icon">
@@ -138,7 +139,7 @@ export const ClubSidebar = () => (
       <LineIcon className="sidebar-icon">
         <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
       </LineIcon>
-      <span className="sidebar-label">Event reports</span>
+      <span className="sidebar-label">Report downloads</span>
     </a>{' '}
     <span className="president-sidebar-group-title">Requests</span>{' '}
     <button id="openClubRequestHistoryBtn" className="president-sidebar-action hidden" data-president-only="" type="button">
@@ -158,7 +159,7 @@ export const ClubSidebar = () => (
         <rect x="9" y="2" width="6" height="12" rx="3"></rect>
         <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"></path>
       </LineIcon>
-      <span className="sidebar-label">External speaker requests</span>
+      <span className="sidebar-label">Speaker requests</span>
     </a>
   </nav>
 );

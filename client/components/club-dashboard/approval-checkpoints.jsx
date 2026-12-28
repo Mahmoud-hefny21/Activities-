@@ -1,5 +1,6 @@
 import { mountInHost } from '../../lib/mount.jsx';
 import ROLE_NAMES from '../../../services/staff/role-names.json';
+import { countMissingHeads, countWaitingMembers } from '../../lib/club-menu-counts.js';
 
 function ApprovalRequest({ request }) {
   const isEntryPermit = request.type === 'entry_permit';
@@ -337,9 +338,8 @@ async function refreshPresidentSidebarUnread({ onlyMembers = false } = {}) {
       ? [['memberData', '/api/club/members']]
       : [
           ['applications', '/api/club/applications'],
-          ['heads', '/api/club/heads'],
-          ['memberData', '/api/club/members'],
-          ['attendance', '/api/club/attendance-records']
+          ['team', '/api/club/committees'],
+          ['memberData', '/api/club/members']
         ];
     const results = await Promise.all(
       endpoints.map(async ([key, url]) => {
@@ -348,27 +348,14 @@ async function refreshPresidentSidebarUnread({ onlyMembers = false } = {}) {
       })
     );
     const data = Object.fromEntries(results);
-    const { applications, heads, memberData, attendance } = data;
+    const { applications, team, memberData } = data;
     if (Array.isArray(applications))
       window.dashboardUnread?.update(
         'applicants',
         applications.filter(item => item.status === 'pending').map(item => `${item.id}:${item.updatedAt || item.status || ''}`)
       );
-    if (Array.isArray(heads))
-      window.dashboardUnread?.update(
-        'committeeHeads',
-        heads.map(head => `${head.committee}:${head.email}`)
-      );
-    if (memberData && Array.isArray(memberData.members))
-      window.dashboardUnread?.update(
-        'clubMembers',
-        memberData.members.map(member => `${member.createdAt || `${member.name}:${member.committee}:${member.position}`}`)
-      );
-    if (Array.isArray(attendance))
-      window.dashboardUnread?.update(
-        'eventAttendance',
-        attendance.map(record => `${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`)
-      );
+    if (Array.isArray(team?.committees)) countMissingHeads(team.committees);
+    if (Array.isArray(memberData?.members)) countWaitingMembers(memberData.members);
   } catch {
     /* Keep the last known section counts until the database reconnects. */
   }
@@ -389,10 +376,6 @@ export async function loadClubReviewNotifications() {
     if (!Array.isArray(items) || !Array.isArray(attendanceRecords))
       throw new Error('The database returned an unexpected workflow response.');
     renderApprovalCheckpoints(items, attendanceRecords);
-    window.dashboardUnread?.update(
-      'eventAttendance',
-      attendanceRecords.map(record => `${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`)
-    );
   } catch (error) {
     const track = document.getElementById('approvalCheckpointTrack');
     const moreList = document.getElementById('approvalCheckpointMoreList');

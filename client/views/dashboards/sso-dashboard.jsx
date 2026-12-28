@@ -32,23 +32,23 @@ export function Body() {
           <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">
             Attendance approvals
           </MenuItem>
-          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">
-            All attendance history
+          <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog">
+            Attendance history
           </MenuItem>
         </>
       }
       dialogs={
         <>
-          <AttendanceReviewDialog title="Lists to approve" note="Final approval" />
+          <AttendanceReviewDialog title="Attendance approvals" note="Final approval" />
           <CommitteeAttendancePanel />
         </>
       }
     >
       <section className="committee-card sso-content">
-        <StaffBanner title="Student Support Office" note="Final attendance check" />
+        <StaffBanner title="Student Support Office" note="Final approval of attendance" />
         <OverviewPanel id="ssoOverviewPanel">
-          <NumberCard label="Lists to approve" note="Open attendance approval queue" count="attendanceApprovals" id="overviewReviewsBtn" />
-          <NumberCard label="Attendance history" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
+          <NumberCard label="Attendance approvals" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Attendance history" note="Check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
         </OverviewPanel>
       </section>
     </ApprovalPage>

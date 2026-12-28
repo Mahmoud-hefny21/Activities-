@@ -236,35 +236,50 @@ const EVERY_FORM = [
   ['Why do you want to join this?', false],
   ['Notes', false]
 ].map(([label, required]) => ({ label, required }));
+// What every interview has (client/components/home-page/applicant-review-dialog.jsx).
+const EVERY_INTERVIEW = [
+  { label: 'Applicant details and application answers' },
+  { label: 'Why do you want to join this?', required: false },
+  { label: 'Notes', required: false },
+  { label: 'Rating', type: 'select', required: true, options: ['1', '2', '3', '4', '5'] },
+  { label: 'Photo', required: false },
+  { label: 'Decision', type: 'select', required: false, options: ['Accept', 'Reject'] }
+];
 
 // The questions of an application, or of an interview, as they are saved now. groups: [{ title, questions }].
-export function CurrentFormDialog({ application, groups, onClose }) {
-  const shown = [...(application ? [{ title: 'On every form', questions: EVERY_FORM }] : []), ...groups].filter(
-    group => group.questions.length
-  );
+export function CurrentFormDialog({ application, committee, groups, onClose }) {
+  const shown = [
+    application ? { title: 'On every form', questions: EVERY_FORM } : { title: 'In every interview', questions: EVERY_INTERVIEW },
+    ...groups.filter(group => group.questions.length)
+  ];
   return (
-    <SiteDialog eyebrow="SAVED NOW" title={application ? 'Application form' : 'Interview form'} onClose={onClose}>
+    <SiteDialog
+      eyebrow="SAVED NOW"
+      title={`${committee ? committee + ' · ' : ''}${application ? 'Application form' : 'Interview form'}`}
+      onClose={onClose}
+    >
       <div className="site-dialog-body qb-current">
-        {shown.length ? (
-          shown.map(group => (
-            <section key={group.title}>
-              <h5>{group.title}</h5>
-              <ol>
-                {group.questions.map((question, index) => (
-                  <li key={index}>
-                    <strong>{question.label}</strong>
-                    <small>
-                      {[question.type && typeName(question), question.required ? 'Required' : 'Optional'].filter(Boolean).join(' · ')}
-                    </small>
-                    {question.type === 'select' && <p>{question.options.join(' / ')}</p>}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ))
-        ) : (
-          <p className="qb-empty">No interview questions yet.</p>
-        )}
+        {shown.map(group => (
+          <section key={group.title}>
+            <h5>{group.title}</h5>
+            <ol>
+              {group.questions.map((question, index) => (
+                <li key={index}>
+                  <strong>{question.label}</strong>
+                  <small>
+                    {[
+                      question.type && typeName(question),
+                      question.required === undefined ? 'Shown' : question.required ? 'Required' : 'Optional'
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                  {question.type === 'select' && <p>{question.options.join(' / ')}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
     </SiteDialog>
   );

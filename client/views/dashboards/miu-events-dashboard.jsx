@@ -40,10 +40,10 @@ export function Body() {
       brandNote="Events Dashboard"
       menu={
         <>
-          <MenuStart title="MIU EVENTS" overview="miuEventsOverview" />
+          <MenuStart overview="miuEventsOverview" />
           <h3>EVENT MANAGEMENT</h3>
           <MenuItem href="#miuEventsPanel" panel="miuEventsPanel">
-            {'MIU events & posts'}
+            {'Events & posts'}
           </MenuItem>
           <MenuItem href="#miuStoriesPanel" panel="miuStoriesPanel">
             Stories
@@ -51,23 +51,23 @@ export function Body() {
           <MenuItem href="#miuEventRegistrationsPanel" panel="miuEventRegistrationsPanel">
             Registrations
           </MenuItem>
-          <h3>DOWNLOADS</h3>
-          <MenuItem href="/pages/miu-attendance.html">Take MIU event attendance</MenuItem>
+          <h3>ATTENDANCE</h3>
+          <MenuItem href="/pages/miu-attendance.html">Event attendance</MenuItem>
         </>
       }
     >
       <section id="committee-overview" className="committee-card miu-events-dashboard-content">
-        <StaffBanner title="University Events" note="University events and announcements." />
+        <StaffBanner title="University Events" note="Events and announcements" />
         <OverviewPanel id="miuEventsOverview" columns="4">
           <NumberCard
             label="Upcoming events"
-            note="Add and edit posts"
+            note="Events and posts"
             count={{ id: 'miuUpcomingCount', children: '' }}
             panel="miuEventsPanel"
           />
           <NumberCard
             label="Registrations"
-            note="Events open to sign up"
+            note="Events open for registration"
             count={{ id: 'miuOpenCount', children: '' }}
             panel="miuEventRegistrationsPanel"
           />

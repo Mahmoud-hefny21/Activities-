@@ -194,7 +194,7 @@ export function Clubs() {
       items={[
         { label: 'Edit club', icon: 'edit', onClick: () => open(club) },
         { label: 'Committee registration', icon: 'door', href: `/admin/committees?club=${club.id}` },
-        { label: 'Application questions', icon: 'form', href: `/admin/application-forms?club=${club.id}` },
+        { label: 'Application form', icon: 'form', href: `/admin/application-forms?club=${club.id}` },
         {
           label: 'Open as President',
           icon: 'switch',

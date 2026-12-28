@@ -39,11 +39,11 @@ export const ApplicationFormPanel = () => (
       </div>
       <ReadyQuestionsBox id="applicationReadyQuestions" />
       <div className="president-form-actions">
-        <button id="reloadApplicationQuestionsBtn" className="secondary-btn" type="button">
-          Reload
-        </button>
         <button id="savePresidentApplicationFormBtn" className="primary-btn" type="submit">
           Save form
+        </button>
+        <button id="reloadApplicationQuestionsBtn" className="secondary-btn" type="button">
+          Reload
         </button>
         <span id="presidentFormUnsaved" className="qb-unsaved" hidden>
           Unsaved changes

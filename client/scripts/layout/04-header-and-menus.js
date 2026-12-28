@@ -457,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
             president: { label: 'Club President Dashboard', href: '/club-dashboard' },
             vice_president: { label: 'Club Vice President Dashboard', href: '/club-dashboard' },
             head: { label: 'Committee Head Dashboard', href: '/club-dashboard' },
-            pr: { label: 'Public Relations', href: '/dashboards/pr-dashboard.html' },
+            pr: { label: 'Public Relations Dashboard', href: '/dashboards/pr-dashboard.html' },
             english: { label: 'English Department Dashboard', href: '/dashboards/english-dashboard.html' },
             security: { label: 'Security Office Dashboard', href: '/dashboards/security-dashboard.html' },
             sso: { label: 'Student Support Office Dashboard', href: '/dashboards/sso-dashboard.html' },

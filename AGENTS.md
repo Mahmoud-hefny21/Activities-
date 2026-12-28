@@ -139,8 +139,9 @@ anything users see or do. Read all of this before changing code.
 - The ring around what is selected (`:focus-visible`) shows only for whoever moves with Tab: `theme.js` puts `data-no-ring` on `<html>` after touch or mouse, and `foundation.css` hides it. Never draw one with `:focus` or `!important`.
 - Long forms are made of `FormSection` and `Field` (`client/components/shared/form-section.jsx`): titled sections, two fields side by side; a choice of two is `.choice-cards`. The quick chips under a date or time come by themselves
   (`client/scripts/shared/08-date-and-time-fields.js`): equal, in full rows; the chosen one pressed again empties the field. A list next to a form waits closed (`.content-list-collapse`).
-- Application form and Interview questions (`question-builders.jsx`): "Ready questions" adds questions the club then edits, "Current form" shows what is saved now.
-  The questions every application has are listed there in `EVERY_FORM`: change it with `application-view.jsx`.
+- Application form and Interview form (`question-builders.jsx`): "Ready questions" adds questions the club then edits, "Current form" shows what is saved now.
+  The questions every application has are listed there in `EVERY_FORM`, what every interview has in `EVERY_INTERVIEW`: change them with `application-view.jsx` and the review dialog.
+  A committee head sees and adds questions only for their own committee.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.
@@ -148,7 +149,8 @@ anything users see or do. Read all of this before changing code.
   "Restart review" is agreed by whoever has the request now (after publication: the office of the last approval, which takes back its own without asking), "Send back" by the office it goes to. Until then nothing moves.
   It then passes every later stage again, and a published one leaves the website (a year plan stays until it is approved again). The club never sees the question or a refusal (`withoutReturns`). Both also stand under "Needs your attention" on the dashboard (`/api/workflow/returns`).
   Requests older than the workflow keep their own Restart button, without the question.
-- A notification number in an approval dashboard's menu is only for what waits for that office: never on "All requests", "Restart review" (what the office approved itself) or "Club members".
+- A notification number in an approval dashboard's menu is only for what waits for that office: never on "All requests", "Restart review" (what the office approved itself), "Club members" or "Event attendance". In the club's menu it counts only what is missing
+  (`client/lib/club-menu-counts.js`: members without a committee, committees without a head), never how many there are.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
   and the panels they share are there too) and `public/assets/css/staff-dashboard.css`, and `number-cards.css` for the number cards. Change those files, not the
@@ -159,6 +161,9 @@ anything users see or do. Read all of this before changing code.
   a copy of its sidebar kept in the browser, only for the same account. A new page of this kind adds its address there.
 - "Needs your attention" waits behind its number card on a phone, and shows three lines and "See more" on wide screens (`staff-attention.jsx`).
 - MIU events attendance: a team is one Faculty Advisor with one or more ushers; `teamAssignments` in `client/lib/helpers.js` turns it into the pairs the server saves.
+- One tool has one name: the menu, the panel's title, its card and the bottom bar say the same words. Sheets of attendance on the club dashboard are tabs of one line (`SHEET_TABS` in `report-dashboard-panels.mjs`; their other menu lines stay with `is-in-section`).
+- Buttons under a form: the main one first on the left, the others at the far end of the same line, on a phone too.
+- A refresh keeps the loading screen until the page's data is there (1.5 seconds at most, `site-loading.js`), so nothing fills in or moves in front of the person.
 - A panel starts with its title alone, Refresh as a small pill on the same line: no label above the title.
 - `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
   includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).

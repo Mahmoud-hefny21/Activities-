@@ -206,9 +206,12 @@ export function initializeQuestionBuilders() {
       );
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load the form.');
+      const committee = ownCommitteeOnly(state.clubAccount, 'recruitment') ? state.clubAccount.committee : questionEditorScope(kind).value;
       let groups = result.sections;
       if (application) {
-        const names = [...new Set(result.applicationFields.map(field => field.committee || ''))].sort();
+        // A committee's applicants answer the club's questions and their own.
+        const same = name => !committee || !name || name.trim().toLowerCase() === committee.trim().toLowerCase();
+        const names = [...new Set(result.applicationFields.map(field => field.committee || ''))].filter(same).sort();
         groups = names.map(name => ({
           title: name || 'Whole club',
           questions: result.applicationFields.filter(field => (field.committee || '') === name)
@@ -219,6 +222,7 @@ export function initializeQuestionBuilders() {
         host,
         <CurrentFormDialog
           application={application}
+          committee={committee}
           groups={groups}
           onClose={() =>
             setTimeout(() => {
@@ -401,7 +405,7 @@ export function initializeQuestionBuilders() {
         : questionEditorScope('interview').value;
       const response = await fetch('/api/club/interview-form?committee=' + encodeURIComponent(scope || ''), { cache: 'no-store' });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
+      if (!response.ok) throw new Error(result.message || 'Could not load the interview form.');
       updateQuestionScope('interview', result);
       state.interviewQuestionVersion = result.version;
       state.interviewSections = (result.sections || []).map(section => ({
@@ -559,7 +563,7 @@ export function initializeQuestionBuilders() {
         body: JSON.stringify({ sections, committee: questionEditorScope('interview').value, version: state.interviewQuestionVersion })
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Could not save interview questions.');
+      if (!response.ok) throw new Error(result.message || 'Could not save the interview form.');
       keepVersions('interviewQuestionVersion', 'applicationQuestionVersion', result.version);
       state.interviewSections = (result.sections || []).map(section => ({
         ...section,

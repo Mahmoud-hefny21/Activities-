@@ -52,12 +52,7 @@ export function Body() {
     >
       <ReviewCard title="Security Office" note="Entry permits">
         <OverviewPanel columns="1">
-          <NumberCard
-            label="Entry permits awaiting review"
-            note="Open the security review queue"
-            count="requests"
-            panel="pendingRequestsSection"
-          />
+          <NumberCard label="Entry permits" note="Awaiting your review" count="requests" panel="pendingRequestsSection" />
           <RestartCard note="Permits you approved" />
         </OverviewPanel>
         <RequestsPanel title="Entry permits" />

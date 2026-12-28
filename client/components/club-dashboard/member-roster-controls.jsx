@@ -3,6 +3,7 @@ import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js
 import { sameCommittee } from '../../../services/clubs/committee-match.js';
 import { DirectMemberQuestions } from './member-roster.jsx';
 import { applyMemberSearch, connectMemberList, drawMembers, renderRoster } from './member-list.jsx';
+import { countWaitingMembers } from '../../lib/club-menu-counts.js';
 
 let clubMembersLoadedAt = 0;
 let clubMembersRequest = null;
@@ -67,10 +68,7 @@ async function readClubMembers(force) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'Could not load club members.');
     const members = Array.isArray(data.members) ? data.members : [];
-    window.dashboardUnread?.update(
-      'clubMembers',
-      members.map(member => `${member.createdAt || `${member.name}:${member.committee}:${member.position}`}`)
-    );
+    countWaitingMembers(members);
     const committees = Array.isArray(data.committees) ? data.committees : [];
     // The club's committees and badge names, offered when adding a member or editing a badge.
     clubMemberOptions = {

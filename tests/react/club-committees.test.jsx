@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
+import { countMissingHeads, countWaitingMembers } from '../../client/lib/club-menu-counts.js';
 import {
   initializeCommitteeHeads,
   loadCommitteeHeads,
@@ -54,6 +55,17 @@ function open({ heads = [], committees = [], people = [], refuse = {} } = {}) {
 }
 const design = { committee: 'Design', status: 'full', heads: [{ email: 'head@example.test', title: 'Co-Head' }], members: 3 };
 
+test('the numbers in the menu count only what is missing', () => {
+  const update = vi.fn();
+  vi.stubGlobal('dashboardUnread', { update });
+  countMissingHeads([design, { committee: 'Media', heads: [] }]);
+  countWaitingMembers([{ email: 'in@example.test' }, { email: 'waits@example.test', unassignedFrom: 'PR' }]);
+  expect(update.mock.calls).toEqual([
+    ['committeeHeads', ['Media']],
+    ['clubMembers', ['waits@example.test']]
+  ]);
+});
+
 test('committee head editing and availability preserve requests, feedback and empty states', async () => {
   const { get, now, calls, update, button } = open({
     heads: [{ committee: 'Design', email: 'head@example.test', title: 'Co-Head' }],
@@ -63,7 +75,7 @@ test('committee head editing and availability preserve requests, feedback and em
   await act(() => loadCommitteeHeads());
   expect(list.querySelector('strong').textContent).toBe('Design Co-Head');
   expect(get('committeeHeadCount').textContent).toBe('1 committee');
-  expect(update).toHaveBeenCalledWith('committeeHeads', ['Design:head@example.test']);
+  expect(update).toHaveBeenLastCalledWith('committeeHeads', []); // nothing is missing
   const select = get('presidentCommitteeAvailability').querySelector('select');
   expect(select.value).toBe('full');
   fireEvent.change(select, { target: { value: 'closed' } });

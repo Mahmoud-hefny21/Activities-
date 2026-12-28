@@ -156,7 +156,7 @@ test('loads the assigned club: title, overview counts and the club in the addres
   // What waits for the advisor is listed under the counts, each with a button that opens it.
   const waiting = [...content().querySelectorAll('.staff-todo .president-todo-item')];
   expect(waiting.map(item => item.querySelector('strong').textContent)).toEqual([
-    'Pending club requests',
+    'Pending requests',
     'Speaker requests',
     'Attendance approvals',
     'MIU event attendance'
@@ -172,7 +172,7 @@ test('a club request: "Request changes" carries the comment into the dialog, whi
   await open();
   await panel('requests');
   expect($('.committee-sidebar [data-panel="requests"]').classList.contains('is-active')).toBe(true);
-  expect(content().querySelector('h2').textContent).toBe('Club requests awaiting review (1)');
+  expect(content().querySelector('h2').textContent).toBe('Pending requests (1)');
   const form = content().querySelector('form[data-decision-type="content"]');
   fireEvent.change(form.elements.comment, { target: { value: 'Fix the title' } });
   await act(async () => {

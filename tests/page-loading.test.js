@@ -17,7 +17,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-function loader(fetch, referrer = '', { safari = false } = {}) {
+function loader(fetch, referrer = '', { safari = false, type = 'navigate' } = {}) {
   const classes = new Set();
   const timers = new Map();
   const frames = [];
@@ -86,7 +86,7 @@ function loader(fetch, referrer = '', { safari = false } = {}) {
     MutationObserver: class {
       observe() {}
     },
-    performance: { now: () => now, getEntriesByType: () => [{ type: 'navigate' }] },
+    performance: { now: () => now, getEntriesByType: () => [{ type }] },
     location: { hash: '' },
     decodeURIComponent
   });
@@ -169,6 +169,23 @@ test('a page opened again goes to where it was left only when its content is the
   );
   for (let i = 0; i < 12; i++) await app.settle(40);
   assert.equal(done, 2);
+});
+
+test('a refresh shows the page once, with its data, and never waits for ever', async () => {
+  const body = deferred();
+  const app = loader(async () => ({ json: () => body.promise }), '', { type: 'reload' });
+  const data = app.window.fetch('/api/clubs').then(response => response.json());
+  await app.settle(300);
+  assert.equal(app.pending(), true);
+  body.resolve([]);
+  await data;
+  await app.settle(60);
+  assert.equal(app.pending(), false);
+
+  const stuck = loader(() => new Promise(() => {}), '', { type: 'reload' });
+  void stuck.window.fetch('/api/clubs');
+  await stuck.settle(1500);
+  assert.equal(stuck.pending(), false);
 });
 
 test('the page appears after first paint while JSON continues loading', async () => {

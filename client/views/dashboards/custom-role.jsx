@@ -42,10 +42,10 @@ export function Body() {
     >
       <ReviewCard title="Your dashboard" note="Loading…">
         <OverviewPanel columns="2" chats={false}>
-          <NumberCard label="Waiting for you" note="Open the requests" count="requests" panel="customRequestsPanel" hidden />
+          <NumberCard label="Pending requests" note="Awaiting your review" count="requests" panel="customRequestsPanel" hidden />
           <NumberCard
             label="All requests"
-            note="Every request you can see"
+            note="Every request you can view"
             count={{ id: 'customRequestsTotal' }}
             panel="customRequestsPanel"
             hidden
