@@ -168,34 +168,9 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 }
 
 /* --- 8. Application & Interview Form Builder Layout Polish (Ref 01) --- */
-#presidentFormManager .qb-heading,
-#interviewFormManager .qb-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 16px 0 10px;
-}
-#presidentFormManager .qb-heading > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  width: 100%;
-  gap: 6px 12px;
-}
-#presidentFormManager .qb-heading h3 {
-  margin: 0;
-}
-#presidentFormManager .qb-heading .admin-form-hint {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
 #presidentFormManager .qb-empty,
 #interviewFormManager .qb-empty {
-  margin: 10px 0 14px;
+  margin: 0;
   padding: 14px 16px;
   border: 1px dashed var(--border-color);
   border-radius: 14px;
@@ -232,6 +207,10 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 .qb-ready-group header > button:disabled { opacity: .55; cursor: default; }
 :root[data-theme="dark"] body .qb-ready > summary::after, :root[data-theme="dark"] body .qb-ready-group header > button, :root[data-theme="dark"] body .qb-ready-group li > button:not(.is-added)::after { color: #f48a97; }
 .qb-ready[open] > summary::after { content: "Hide"; }
+.qb-mine { margin-top: 16px; }
+.qb-mine > summary > small { flex: 1; white-space: nowrap; color: var(--text-muted); font-size: .8rem; font-weight: 650; text-align: right; }
+.qb-mine > .qb-list { gap: 10px; margin: 0; }
+.qb-mine > .qb-list > .qb-card { background: var(--bg-panel); }
 .qb-ready > div { display: grid; gap: 14px; padding: 4px 12px 12px; }
 .qb-ready-group header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 0 2px; }
 .qb-ready-group h4 { margin: 0; color: var(--text-muted); font-size: .84rem; font-weight: 750; }
@@ -274,26 +253,27 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   }
   #presidentFormManager .president-form-actions,
   #interviewFormManager .president-form-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
   #presidentFormManager .president-form-actions > :is(.qb-unsaved, .admin-feedback),
   #interviewFormManager .president-form-actions > :is(.qb-unsaved, .admin-feedback) {
     order: 2;
-    grid-column: 1 / -1;
+    flex: 1 0 100%;
     margin: 0;
   }
   #presidentFormManager .president-form-actions button,
   #interviewFormManager .president-form-actions button {
-    width: 100%;
+    flex: 1 1 0;
     justify-content: center;
   }
 }
 
 /* Question Builder cards (Application form & Interview questions) */
+.qb-list,
 .qb-question-list {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   margin: 12px 0;
 }
 .qb-card,
@@ -305,6 +285,20 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   border-radius: 16px;
   background: var(--miu-blush, var(--bg-soft));
 }
+/* A question is one line with "Edit"; open, it shows its fields and the buttons to move and delete it. */
+.qb-card { display: block; padding: 10px 14px; }
+.qb-card[open] { padding-block: 14px; }
+.qb-card > summary { flex-wrap: nowrap; min-height: 40px; list-style: none; cursor: pointer; }
+.qb-card > summary::-webkit-details-marker { display: none; }
+.qb-card > summary::after { content: "Edit"; flex: none; box-sizing: border-box; min-width: 60px; padding: 5px 12px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-panel); color: var(--primary-700); font-size: .8rem; font-weight: 750; text-align: center; }
+.qb-card[open] > summary::after { content: "Done"; }
+:root[data-theme="dark"] .qb-card > summary::after { color: #f48a97; }
+.qb-card:not([open]) .qb-tools { display: none; }
+.qb-card[open] .qb-tools { margin-left: auto; }
+.qb-card-line { flex: 1 1 auto; min-width: 0; }
+.qb-card-line strong { display: block; color: var(--text-main); font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+.qb-card-line small { color: var(--text-muted); font-size: .78rem; font-weight: 600; }
+.qb-card > :is(.qb-card-body, .qb-options) { margin-top: 12px; }
 .qb-section {
   background: var(--bg-panel);
   box-shadow: 0 8px 20px -18px rgba(52, 24, 36, 0.35);
@@ -542,7 +536,6 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   background: rgba(255, 255, 255, 0.2);
 }
 @media (max-width: 600px) {
-  .qb-card,
   .qb-section {
     padding: 14px;
   }

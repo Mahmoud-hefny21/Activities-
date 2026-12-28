@@ -300,17 +300,6 @@
 .calendar-panel > .calendar-head { margin-top: -16px; padding: 12px 0 10px; }
 .member-dialog-inner > .member-dialog-header { margin: -24px 0 0; padding: 12px 0; }
 .request-dialog .request-dialog-head:has(.request-dialog-close) { margin: -24px -24px 14px; padding: 14px 24px 10px; }
-.club-detail-card > .club-detail-close,
-#applicationView .app-form-card > .application-exit {
-  position: sticky;
-  top: 10px;
-  float: right;
-  margin: -6px 0 -44px 8px;
-  background: rgba(15, 23, 42, .2);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
 .attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {
   background: rgba(255, 255, 255, .16) !important;
   -webkit-backdrop-filter: blur(12px) saturate(1.15) !important;
@@ -362,11 +351,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 
 .club-rating-dialog > .club-detail-close {
   margin: -52px -10px 12px auto;
-}
-
-#clubView .club-detail-card > .club-detail-close,
-#applicationView .app-form-card > .application-exit {
-  top: calc(var(--sticky-site-header-height, 72px) + 8px) !important;
 }
 
 .attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {

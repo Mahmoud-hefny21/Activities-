@@ -650,8 +650,6 @@
 main.reverse-attendance-page[data-reverse-attendance="scanner"] { padding-inline: clamp(16px, 3vw, 28px) !important; }
 main.reverse-attendance-page > .page-back-inline { margin-bottom: 14px; }
 /* On the burgundy banner the button is light glass in both themes. */
-.ra-refresh { flex: none; min-height: 42px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; color: #fff; background: rgba(255, 255, 255, .14); font: inherit; font-weight: 700; cursor: pointer; }
-.ra-refresh:hover { background: rgba(255, 255, 255, .24); }
 /* The chosen event: when it is, and its three numbers. */
 .ra-event-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
 .ra-event-numbers > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 10px 6px; border-radius: 12px; text-align: center; background: rgba(142, 27, 44, .07); }

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { text } from '../../lib/helpers.js';
+import { wideQuestions } from '../../lib/question-layout.js';
 
 // Every member is shown by the committee they belong to (from the club's database record), not by a new/senior level.
 export const committeePill = committee => (String(committee || '').trim() ? `${String(committee).trim()} committee` : 'No committee');
@@ -587,10 +588,10 @@ export function MemberRoster({ members, options, president, base = '/api/club', 
   );
 }
 
-function DirectMemberField({ question }) {
+function DirectMemberField({ question, wide }) {
   const props = { 'data-direct-member-interview-answer': text(question.key), required: Boolean(question.required) };
   return (
-    <div className="modal-field">
+    <div className={'modal-field' + (wide ? ' is-wide' : '')}>
       <label>
         {text(question.label)}
         {question.required ? ' *' : ''}
@@ -619,9 +620,9 @@ export function DirectMemberQuestions({ sections }) {
   return sections.map((section, index) => (
     <section key={index} className="modal-interview-section">
       <h4>{text(section.title)}</h4>
-      <div className="form-row modal-interview-question-grid">
-        {(section.questions || []).map((question, position) => (
-          <DirectMemberField key={position} question={question} />
+      <div className="question-grid">
+        {(section.questions || []).map((question, position, all) => (
+          <DirectMemberField key={position} question={question} wide={wideQuestions(all)[position]} />
         ))}
       </div>
     </section>

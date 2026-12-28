@@ -6,6 +6,7 @@ import { isItCommittee } from '../../../services/clubs/committee-match.js';
 import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js';
 import { holdCheckpointSpace } from './approval-checkpoints.jsx';
 import { cairoToday } from '../../lib/helpers.js';
+import { keepFresh } from '../../lib/keep-fresh.js';
 
 // The next event first. Events that are over wait in one closed line, so the list stays short.
 function ClubRegistrationList({ events }) {
@@ -366,8 +367,8 @@ export async function loadClubEventRegistrations() {
   const list = document.getElementById('clubRegistrationsList');
   if (!message || !list) return;
   const version = ++clubRegistrationsLoadVersion;
-  message.textContent = 'Loading registrations…';
-  message.classList.remove('is-error');
+  const shown = list.childElementCount > 0;
+  if (!shown) message.textContent = 'Loading registrations…';
   try {
     const response = await fetch('/api/club/event-registrations', { credentials: 'same-origin', cache: 'no-store' });
     const data = await response.json();
@@ -375,10 +376,11 @@ export async function loadClubEventRegistrations() {
     if (version !== clubRegistrationsLoadVersion) return;
     const events = Array.isArray(data) ? data : [];
     const total = events.reduce((sum, event) => sum + (Array.isArray(event.registrations) ? event.registrations.length : 0), 0);
+    message.classList.remove('is-error');
     message.textContent = `${events.length} event${events.length === 1 ? '' : 's'} · ${total} registration${total === 1 ? '' : 's'}.`;
     mountInHost(list, <ClubRegistrationList events={events} />);
   } catch (error) {
-    if (version !== clubRegistrationsLoadVersion) return;
+    if (version !== clubRegistrationsLoadVersion || shown) return;
     message.textContent = error.message || 'Could not load registrations.';
     message.classList.add('is-error');
     mountInHost(list, null);
@@ -425,7 +427,7 @@ async function followRoleChange() {
 
 export function initializeClubPortal() {
   window.addEventListener('miu:committees-changed', () => void readCommitteesAgain());
-  document.getElementById('refreshClubRegistrationsBtn')?.addEventListener('click', loadClubEventRegistrations);
+  keepFresh('clubRegistrationsList', loadClubEventRegistrations);
 
   // Overview quick actions that open a dashboard section.
   document.querySelectorAll('[data-quick-section]').forEach(button =>

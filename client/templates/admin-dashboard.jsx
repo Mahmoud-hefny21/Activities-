@@ -63,15 +63,6 @@ export function Body() {
             <kbd>Ctrl K</kbd>
           </button>
           <div className="nav-right ad-header-actions">
-            <button
-              type="button"
-              id="adminNavRefresh"
-              className="ad-btn is-quiet is-icon"
-              aria-label="Load the latest data"
-              title="Load the latest data"
-            >
-              <Icon name="refresh" />
-            </button>
             <a href="/" className="ad-btn is-quiet is-icon" aria-label="View the website" title="View the website">
               <Icon name="external" />
             </a>

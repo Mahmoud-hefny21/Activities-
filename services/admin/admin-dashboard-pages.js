@@ -46,7 +46,7 @@ function renderDashboardPage(root, tool = '') {
     .replace('<!-- TOOL_CONTENT -->', content)
     .replace(
       '<!-- TOOL_STYLES -->',
-      assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261227clean1">`).join('\n')
+      assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261228fresh1">`).join('\n')
     )
     .replace(
       '<!-- TOOL_SCRIPTS -->',

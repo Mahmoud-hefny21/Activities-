@@ -1,0 +1,1 @@
+function e(e,t,n=3e4){let r=()=>{let n=document.getElementById(e);document.visibilityState===`visible`&&n&&(n.checkVisibility?.()??!n.closest(`[hidden], .hidden`))&&t()},i=setInterval(r,n);return document.addEventListener(`visibilitychange`,r),()=>{clearInterval(i),document.removeEventListener(`visibilitychange`,r)}}export{e as t};

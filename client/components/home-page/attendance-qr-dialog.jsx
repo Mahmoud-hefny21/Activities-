@@ -125,9 +125,6 @@ export const AttendanceQrDialog = () => (
               <option value="all">All events and booths</option>
             </select>
           </label>
-          <button id="refreshAttendanceBtn" className="secondary-btn" type="button">
-            Refresh records
-          </button>
         </div>
         <div id="attendanceRecordsList" className="attendance-records-list" aria-live="polite"></div>
       </details>

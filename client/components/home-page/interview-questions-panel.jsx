@@ -1,6 +1,6 @@
 // Club dashboard, Interview form: the questions of an interview.
 
-import { ReadyQuestionsBox } from '../club-dashboard/question-builders.jsx';
+import { FormQuestionsBox, ReadyQuestionsBox } from '../club-dashboard/question-builders.jsx';
 
 export const InterviewQuestionsPanel = () => (
   <section id="interviewFormManager" className="committee-head-manager president-form-manager hidden">
@@ -18,7 +18,7 @@ export const InterviewQuestionsPanel = () => (
         <option value="">Club interviews</option>
       </select>
     </div>
-    <div id="interviewSectionList" className="qb-list"></div>
+    <FormQuestionsBox title="Interview questions" countId="interviewQuestionCount" listId="interviewSectionList" />
     <div className="qb-add-row">
       <button id="addInterviewSectionBtn" className="secondary-btn qb-add-btn" type="button">
         + Add section
@@ -29,8 +29,8 @@ export const InterviewQuestionsPanel = () => (
       <button id="saveInterviewFormBtn" className="primary-btn" type="button">
         Save form
       </button>
-      <button id="reloadInterviewQuestionsBtn" className="secondary-btn" type="button">
-        Reload
+      <button id="reloadInterviewQuestionsBtn" className="secondary-btn" type="button" hidden>
+        Undo changes
       </button>
       <span id="interviewFormUnsaved" className="qb-unsaved" hidden>
         Unsaved changes

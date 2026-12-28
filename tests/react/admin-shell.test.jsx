@@ -87,7 +87,7 @@ test('loading the latest data keeps a moved tool on screen and tells it to read 
   const { container } = await shell('clubs');
   const reload = vi.fn();
   window.addEventListener('admin:reload', reload);
-  fireEvent.click(container.querySelector('#adminNavRefresh'));
+  void window.miuRefreshPage();
   await settle();
   window.removeEventListener('admin:reload', reload);
   expect(reload).toHaveBeenCalledOnce();
@@ -98,7 +98,7 @@ test('a chosen workbook, a running import and an edited form are never dropped w
   const { container } = await shell('excel-review', false);
   const host = container.querySelector('#toolContent');
   const asks = async () => {
-    fireEvent.click(container.querySelector('#adminNavRefresh'));
+    void window.miuRefreshPage();
     await settle();
     const question = text(document.querySelector('.ad-confirm h2'));
     if (question) fireEvent.click([...document.querySelectorAll('.ad-confirm button')].find(button => text(button) === 'Keep editing'));

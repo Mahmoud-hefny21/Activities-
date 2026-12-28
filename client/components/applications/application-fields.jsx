@@ -1,6 +1,7 @@
 import { text } from '../../lib/helpers.js';
+import { wideQuestions } from '../../lib/question-layout.js';
 
-function ApplicationField({ field }) {
+function ApplicationField({ field, wide }) {
   const name = 'club-answer-' + field.key;
   const required = Boolean(field.required);
   let input;
@@ -21,7 +22,7 @@ function ApplicationField({ field }) {
     input = <input id={name} name={name} type="text" maxLength={2000} required={required} />;
   }
   return (
-    <div className="field-group">
+    <div className={'field-group' + (wide ? ' is-wide' : '')}>
       <label htmlFor={name}>
         {text(field.label)}
         {required ? ' *' : ''}
@@ -32,5 +33,6 @@ function ApplicationField({ field }) {
 }
 
 export function ApplicationFields({ fields }) {
-  return fields.map((field, index) => <ApplicationField key={index} field={field} />);
+  const wide = wideQuestions(fields);
+  return fields.map((field, index) => <ApplicationField key={index} field={field} wide={wide[index]} />);
 }

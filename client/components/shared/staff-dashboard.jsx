@@ -188,9 +188,6 @@ export function StudentFeedbackPanel() {
         <div>
           <h2 id="studentFeedbackTitle">{'Club ratings & MIU results'}</h2>
         </div>
-        <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">
-          Refresh
-        </button>
       </header>
       <div id="studentFeedbackResults" className="feedback-results student-feedback-results" aria-live="polite">
         Loading feedback…

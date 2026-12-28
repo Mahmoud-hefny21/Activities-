@@ -649,6 +649,13 @@ export function Scanner() {
     }
   };
   useLifecycle(lifecycle);
+  // New events and the numbers of the chosen one, while nobody is scanning.
+  const follow = useRef();
+  follow.current = async () => {
+    if (document.hidden || s.stream || result) return;
+    await events.followEvents();
+    if (!s.stream && events.hasEvents) await loadOverview();
+  };
   useEffect(() => {
     void events.loadEvents();
     const onRefresh = () => {
@@ -656,7 +663,9 @@ export function Scanner() {
       else void events.loadEvents();
     };
     window.addEventListener('dashboard:refresh', onRefresh);
+    const timer = setInterval(() => void follow.current(), 30_000);
     return () => {
+      clearInterval(timer);
       window.removeEventListener('dashboard:refresh', onRefresh);
       live.current.generation++;
       clearTimeout(s.endTimer);
@@ -708,15 +717,6 @@ export function Scanner() {
           <span className="ra-hero-eyebrow">EVENT ATTENDANCE</span>
           <h1>Attendance Scanner</h1>
         </div>
-        <button
-          type="button"
-          className="ra-refresh"
-          data-ra-refresh=""
-          disabled={events.refreshing}
-          onClick={() => void events.loadEvents()}
-        >
-          Refresh
-        </button>
       </header>{' '}
       {nothing && (
         <section className="ra-scanner-capture ra-student-pass-card is-empty">

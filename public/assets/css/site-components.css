@@ -35,7 +35,6 @@
 .club-detail-card { position: relative; }
 .club-detail-apply { display: block; width: fit-content; min-height: 46px; margin-top: 18px; padding: 11px 26px; border-radius: 13px; box-shadow: 0 5px 14px rgba(185, 27, 31, .18); font-size: .98rem; font-weight: 800; }
 .club-detail-close { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-soft); color: var(--text-main); font: 500 1.8rem/1 Arial, sans-serif; cursor: pointer; transition: background .16s ease, color .16s ease, transform .16s ease; }
-.club-detail-card > .club-detail-close { z-index: 2; right: 18px; }
 .club-detail-close:hover { transform: rotate(90deg); border-color: #b91c1c; background: #b91c1c; color: #fff; }
 .club-detail-close:focus-visible { outline: 3px solid rgba(185, 27, 31, .35); outline-offset: 3px; }
 .club-detail-hero { display: grid; grid-template-columns: minmax(140px, 190px) minmax(0, 1fr); gap: 24px; }
@@ -132,7 +131,6 @@
 }
 @media (max-width: 560px) {
   .club-detail-card { padding: 16px; }
-  .club-detail-card > .club-detail-close { right: 12px; }
   .club-detail-apply { min-height: 42px; margin-top: 14px; padding: 9px 19px; }
   .club-detail-actions { gap: 8px; }
   .club-detail-actions .club-detail-apply,
@@ -649,17 +647,6 @@
 .calendar-panel > .calendar-head { margin-top: -16px; padding: 12px 0 10px; }
 .member-dialog-inner > .member-dialog-header { margin: -24px 0 0; padding: 12px 0; }
 .request-dialog .request-dialog-head:has(.request-dialog-close) { margin: -24px -24px 14px; padding: 14px 24px 10px; }
-.club-detail-card > .club-detail-close,
-#applicationView .app-form-card > .application-exit {
-  position: sticky;
-  top: 10px;
-  float: right;
-  margin: -6px 0 -44px 8px;
-  background: rgba(15, 23, 42, .2);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
 .attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {
   background: rgba(255, 255, 255, .16) !important;
   -webkit-backdrop-filter: blur(12px) saturate(1.15) !important;
@@ -711,11 +698,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 
 .club-rating-dialog > .club-detail-close {
   margin: -52px -10px 12px auto;
-}
-
-#clubView .club-detail-card > .club-detail-close,
-#applicationView .app-form-card > .application-exit {
-  top: calc(var(--sticky-site-header-height, 72px) + 8px) !important;
 }
 
 .attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {

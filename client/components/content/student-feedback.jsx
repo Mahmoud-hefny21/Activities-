@@ -6,6 +6,7 @@
 import { plural } from '../../lib/helpers.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { keepFresh } from '../../lib/keep-fresh.js';
 
 const RATINGS = ['1 — Poor', '2 — Fair', '3 — Good', '4 — Very good', '5 — Excellent'];
 export const FEEDBACK_STYLE =
@@ -262,12 +263,7 @@ function ResultsView({ kinds, version }) {
   useEffect(() => {
     let active = true;
     const refresh = version > 0;
-    if (refresh)
-      kinds.forEach(kind => {
-        rowsCache.delete(kind);
-        loadedAt.delete(kind);
-      });
-    if (!kinds.every(isWarm)) setState(previous => ({ ...previous, loading: true }));
+    if (!kinds.every(isWarm)) setState(previous => ({ ...previous, loading: !previous.sections }));
     (async () => {
       try {
         const keys = [];
@@ -282,7 +278,10 @@ function ResultsView({ kinds, version }) {
         setState({ loading: false, sections, error: '' });
         window.dashboardUnread?.update('studentFeedback', keys);
       } catch (error) {
-        if (active) setState({ loading: false, sections: null, error: error.message || 'Could not load feedback.' });
+        if (active)
+          setState(previous =>
+            previous.sections ? previous : { loading: false, sections: null, error: error.message || 'Could not load feedback.' }
+          );
       }
     })();
     return () => {
@@ -384,13 +383,10 @@ export function FeedbackReview() {
   }, [target]);
   useEffect(() => {
     if (!kinds) return undefined;
-    const button = document.getElementById('refreshStudentFeedbackBtn');
-    const refresh = () => {
+    return keepFresh('studentFeedbackResults', () => {
       setStarted(true);
       setVersion(value => value + 1);
-    };
-    button?.addEventListener('click', refresh);
-    return () => button?.removeEventListener('click', refresh);
+    });
   }, [kinds]);
   if (!kinds || !started || !target) return null;
   // The server-rendered "Loading feedback…" goes once, before React draws into the panel.

@@ -17,6 +17,7 @@ import {
 import { Field, FormSection } from '../../components/shared/form-section.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 import { cairoToday, plural } from '../../lib/helpers.js';
+import { keepFresh } from '../../lib/keep-fresh.js';
 export const htmlProps = { lang: 'en' };
 export const bodyProps = { className: 'miu-events-dashboard-page staff-dashboard approval-dashboard' };
 
@@ -607,10 +608,11 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 function RegistrationsPanel({ openRef }) {
   const [message, setMessage] = useState({ text: null });
   const [events, setEvents] = useState(null);
-  const version = useRef(0);
+  const version = useRef(0),
+    shown = useRef(false);
   async function load() {
     const current = ++version.current;
-    setMessage({ text: 'Loading event registrations…' });
+    if (!shown.current) setMessage({ text: 'Loading event registrations…' });
     try {
       const rows = await request('/api/miu-events/registrations', { cache: 'no-store' });
       if (current !== version.current) return;
@@ -618,20 +620,19 @@ function RegistrationsPanel({ openRef }) {
       const total = list.reduce((sum, event) => sum + (event.registrations?.length || 0), 0);
       setMessage({ text: list.length ? `${plural(list.length, 'event')} · ${plural(total, 'registration')}` : '' });
       setEvents(list);
+      shown.current = true;
     } catch (error) {
-      if (current !== version.current) return;
+      if (current !== version.current || shown.current) return;
       setMessage({ text: error.message, error: true });
       setEvents(null);
     }
   }
   openRef.current = load;
+  useEffect(() => keepFresh('miuRegistrationsList', load), []);
   return (
     <>
       <header className="miu-events-section-heading">
         <h2>Registrations</h2>
-        <button id="refreshMiuRegistrationsBtn" className="secondary-btn" type="button" onClick={load}>
-          Refresh
-        </button>
       </header>
       <Message id="miuRegistrationsMessage" message={message}>
         Loading registrations

@@ -399,16 +399,6 @@ export function AdminShell({ tool, native }) {
       return true;
     };
     window.addEventListener(REFRESH, () => void refresh(), { signal });
-    $('adminNavRefresh').addEventListener(
-      'click',
-      event => {
-        const button = event.currentTarget;
-        button.classList.add('is-turning');
-        setTimeout(() => button.classList.remove('is-turning'), 700);
-        void refresh();
-      },
-      { signal }
-    );
     $('applyUpdates').addEventListener('click', () => void refresh(), { signal });
     // A tool of another dashboard cannot merge new data into a form that is being edited, so it only says so.
     if (!native)

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SiteDialog } from '../shared/site-dialog.jsx';
 import { text } from '../../lib/helpers.js';
 
@@ -45,20 +46,34 @@ function Tool({ action, label, icon, disabled = false, danger = false }) {
   );
 }
 
+// One line until it is opened; a new question without text starts open. The list is drawn again after every
+// change, so whether it is open stays with the question itself.
 function Question({ question, index, total, placeholder, optionLimit }) {
   const number = index + 1;
+  const [open, setOpen] = useState(question.open ?? !text(question.label).trim());
   const isChoice = question.type === 'select';
   const options = isChoice && question.options.length ? question.options : ['', ''];
   return (
-    <article className="qb-card" data-q={index}>
-      <header className="qb-card-head">
-        <span className="qb-number">Question {number}</span>
+    <details className="qb-card" data-q={index} open={open} onToggle={event => setOpen((question.open = event.currentTarget.open))}>
+      <summary className="qb-card-head">
+        {open ? (
+          <span className="qb-number" aria-label={`Question ${number}`}>
+            {number}
+          </span>
+        ) : (
+          <span className="qb-card-line">
+            <strong>
+              {number}. {text(question.label).trim() || 'New question'}
+            </strong>
+            <small>{typeName(question) + (question.required ? ' · Required' : '')}</small>
+          </span>
+        )}
         <span className="qb-tools">
           <Tool action="up" label={`Move question ${number} up`} icon="up" disabled={index === 0} />
           <Tool action="down" label={`Move question ${number} down`} icon="down" disabled={index === total - 1} />
           <Tool action="remove" label={`Delete question ${number}`} icon="remove" danger />
         </span>
-      </header>
+      </summary>
       <div className="qb-card-body">
         <label className="qb-field qb-field-question">
           <span>Question</span>
@@ -103,7 +118,7 @@ function Question({ question, index, total, placeholder, optionLimit }) {
           </button>
         </div>
       ) : null}
-    </article>
+    </details>
   );
 }
 
@@ -173,6 +188,17 @@ export function InterviewSectionList({ sections, questionLimit, optionLimit }) {
     );
   });
 }
+
+// The questions a form has: one row with their number, which opens the list. Closed after every save.
+export const FormQuestionsBox = ({ title, countId, listId }) => (
+  <details className="qb-ready qb-mine">
+    <summary>
+      {title}
+      <small id={countId}></small>
+    </summary>
+    <div id={listId} className="qb-list"></div>
+  </details>
+);
 
 // "Ready questions" under a form: closed until pressed. Each line adds its question, which is then edited like any other.
 export const ReadyQuestionsBox = ({ id }) => (

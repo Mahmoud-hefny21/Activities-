@@ -82,7 +82,7 @@ test('StudentQr shows one part only: Check in, then Check out after check-in, th
   const refresh = async next => {
     answer = next;
     await act(async () => {
-      document.querySelector('[data-ra-refresh]').click();
+      window.dispatchEvent(new Event('dashboard:refresh'));
     });
     await settle();
   };

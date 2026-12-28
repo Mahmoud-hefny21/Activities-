@@ -3,39 +3,39 @@
 const html = ({ raw }) => raw[0].replace(/\n */g, '').replace(/\\(n|.)/g, (_, char) => (char === 'n' ? '\n' : char));
 
 export const bundles = {
-  "attendance": "/assets/react/attendance.js?v=29ff013fa1",
-  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=3f50b6a967",
-  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=5ce69ddcf8",
-  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=4710c40ac1",
-  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=4274483352",
-  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=cca66590f1",
-  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=4710c40ac1",
-  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=9c1dac42ee",
-  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=b1d1f08f0b",
-  "index": "/assets/react/index.js?v=4970846ac0",
-  "pages/admin-login": "/assets/react/pages/admin-login.js?v=1fafaad367",
-  "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=b89abe6a19",
-  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=b77118d659",
-  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=6eb77a0ff1",
-  "pages/event-reports": "/assets/react/pages/event-reports.js?v=88a41b6d07",
-  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=5b823d2b3d",
-  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=b700326cee",
-  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=a7f7d36de6",
-  "pages/workflow": "/assets/react/pages/workflow.js?v=3b2f0ac934",
-  "speaker-intake": "/assets/react/speaker-intake.js?v=5cd6e8f826",
-  "speaker-request": "/assets/react/speaker-request.js?v=6379656763",
+  "attendance": "/assets/react/attendance.js?v=818541d253",
+  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=8fdecd0249",
+  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=6c98c142bf",
+  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=63ac38e0ea",
+  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=a297b66fbe",
+  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=3cad3b993f",
+  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=63ac38e0ea",
+  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=97e03e32cd",
+  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=fe29a75116",
+  "index": "/assets/react/index.js?v=1b8b4c1649",
+  "pages/admin-login": "/assets/react/pages/admin-login.js?v=fe13f6adc9",
+  "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9e0757c77b",
+  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=8ea202749e",
+  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=ec13169b04",
+  "pages/event-reports": "/assets/react/pages/event-reports.js?v=f5b889e483",
+  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=696b4771f1",
+  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=f3b5297a8a",
+  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=ffff48e3ed",
+  "pages/workflow": "/assets/react/pages/workflow.js?v=977c002a46",
+  "speaker-intake": "/assets/react/speaker-intake.js?v=ccadc2067a",
+  "speaker-request": "/assets/react/speaker-request.js?v=4b78ab8235",
   "admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=91728ca28a",
-  "admin-dashboard": "/assets/react/admin-dashboard.js?v=304b1dc9ea",
+  "admin-dashboard": "/assets/react/admin-dashboard.js?v=09c9fd9027",
   "bottom-bar": "/assets/react/bottom-bar.js?v=66bc043144",
   "calendar-popup": "/assets/react/calendar-popup.js?v=6a01b5232e",
-  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=66020c284b",
+  "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=c8cd4224a2",
   "event-modal": "/assets/react/event-modal.js?v=3b4e6866b3",
-  "home-page": "/assets/react/home-page.js?v=42138a3b2d",
+  "home-page": "/assets/react/home-page.js?v=3c266030ae",
   "mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
   "quiz": "/assets/react/quiz.js?v=4852f6536c",
   "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=a614cdb235",
   "staff-overview-card": "/assets/react/staff-overview-card.js?v=1c068a8be5",
-  "student-feedback": "/assets/react/student-feedback.js?v=d12d441f9d",
+  "student-feedback": "/assets/react/student-feedback.js?v=2cf118e443",
   "swipe-back": "/assets/react/swipe-back.js?v=536b31229a"
 };
 
@@ -56,8 +56,8 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -105,8 +105,8 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -148,30 +148,30 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <meta name="referrer" content="no-referrer">
         <title>Event attendance · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/attendance.css?v=20261225clean1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
         <meta name="application-name" content="MIU Activities">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/attendance.js?v=29ff013fa1"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/attendance.js?v=818541d253"></script>
       </head>
       <body>
         <main class="club-login-panel attendance-checkin" data-react-root=""></main>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
       </body>
@@ -365,18 +365,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Staff Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261227facts1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -387,12 +387,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/custom-role.js?v=3f50b6a967"></script>
+        <script type="module" src="/assets/react/dashboards/custom-role.js?v=8fdecd0249"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -463,7 +463,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -480,18 +480,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Dean of Student Life Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -503,12 +503,12 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=5ce69ddcf8"></script>
+        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=6c98c142bf"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -611,7 +611,6 @@ export const pages = {
                 <div>
                   <h2 id="studentFeedbackTitle">Club ratings &amp; MIU results</h2>
                 </div>
-                <button id="refreshStudentFeedbackBtn" class="secondary-btn" type="button">Refresh</button>
               </header>
               <div id="studentFeedbackResults" class="feedback-results student-feedback-results" aria-live="polite">Loading feedback…</div>
             </section>
@@ -767,7 +766,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -784,18 +783,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>English Department Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -805,12 +804,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=4710c40ac1"></script>
+        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=63ac38e0ea"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -927,7 +926,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -944,7 +943,7 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
@@ -952,11 +951,11 @@ export const pages = {
         <meta name="theme-color" content="#101827">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/miu-events-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261225clean1">
@@ -970,12 +969,12 @@ export const pages = {
         <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer=""></script>
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=4274483352"></script>
+        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=a297b66fbe"></script>
       </head>
       <body class="miu-events-dashboard-page staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1051,7 +1050,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -1068,18 +1067,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Public Relations Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1090,12 +1089,12 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=cca66590f1"></script>
+        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=3cad3b993f"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1218,7 +1217,6 @@ export const pages = {
                 <div>
                   <h2 id="studentFeedbackTitle">Club ratings &amp; MIU results</h2>
                 </div>
-                <button id="refreshStudentFeedbackBtn" class="secondary-btn" type="button">Refresh</button>
               </header>
               <div id="studentFeedbackResults" class="feedback-results student-feedback-results" aria-live="polite">Loading feedback…</div>
             </section>
@@ -1334,7 +1332,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -1351,18 +1349,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Security Office Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1372,12 +1370,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=4710c40ac1"></script>
+        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=63ac38e0ea"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1493,7 +1491,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -1510,19 +1508,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Student Support Office · MIU Activities</title>
         <meta name="robots" content="noindex, nofollow, noarchive">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1532,12 +1530,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=9c1dac42ee"></script>
+        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=97e03e32cd"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1634,7 +1632,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -1651,18 +1649,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Faculty Advisor Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
@@ -1674,12 +1672,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261228panels1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261228menus1">
-        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=b1d1f08f0b"></script>
+        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=fe29a75116"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1758,7 +1756,7 @@ export const pages = {
         <div data-react-root="" hidden=""></div>
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
@@ -1774,7 +1772,7 @@ export const pages = {
         <script src="/assets/js/offline-theme.js?v=20261226still1"></script>
         <link rel="manifest" href="/manifest.webmanifest">
         <script src="/assets/js/student-fields.js?v=20261226senior1"></script>
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1787,29 +1785,29 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
         <meta name="application-name" content="MIU Activities">
-        <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261227tiles1">
+        <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261226happening2">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261226evening6">
-        <script type="module" src="/assets/react/index.js?v=4970846ac0"></script>
+        <script type="module" src="/assets/react/index.js?v=1b8b4c1649"></script>
       </head>
       <body class="home-page">
         <div class="page-shell">
@@ -2236,7 +2234,6 @@ export const pages = {
                           <div>
                             <h3 id="memberAssignmentsTitle">Event attendance assignments</h3>
                           </div>
-                          <button id="refreshMemberAssignmentsBtn" class="secondary-btn" type="button">Refresh</button>
                         </div>
                         <div id="memberAssignmentsList" class="member-assignment-list" aria-live="polite">
                           <p class="member-assignment-empty">Sign in to load your member assignments.</p>
@@ -2261,71 +2258,80 @@ export const pages = {
                   </div>
                 </div>
                 <form id="applicationForm">
-                  <h3 class="application-section-title">Your details</h3>
-                  <div class="field-group">
-                    <label for="applicationFirstName">First name</label>
-                    <input id="applicationFirstName" type="text" name="firstName" placeholder="Enter first name" autocomplete="given-name" required="">
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationLastName">Last name</label>
-                    <input id="applicationLastName" type="text" name="lastName" placeholder="Enter last name" autocomplete="family-name" required="">
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationUniversityId">University ID</label>
-                    <input id="applicationUniversityId" type="text" name="universityId" placeholder="e.g. 2024/06700" maxlength="12" title="MIU ID like 2024/06700 (entry year / 5-digit number)" required="">
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationMajor">Faculty</label>
-                    <select id="applicationMajor" name="major" autocomplete="organization-title" required="">
-                      <option value="">Choose your faculty</option>
-                    </select>
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationEmail">University email</label>
-                    <input id="applicationEmail" type="email" name="email" placeholder="example@miuegypt.edu.eg" autocomplete="email" required="">
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationPhone">Phone number</label>
-                    <input id="applicationPhone" type="tel" name="phone" placeholder="012XXXXXXXXX" autocomplete="tel" required="">
-                  </div>
-                  <h3 class="application-section-title">Photo &amp; committee</h3>
-                  <div class="field-group applicant-photo-field">
-                    <label for="applicantPhotoInput">Your photo 
-                      <span class="required-mark">Required</span>
-                    </label>
-                    <div class="applicant-photo-control">
-                      <input id="applicantPhotoInput" name="applicantPhoto" type="file" accept="image/png,image/jpeg,image/webp" required="">
-                      <div class="applicant-photo-preview-frame">
-                        <img id="applicantPhotoPreview" class="applicant-photo-preview hidden" alt="Applicant photo preview">
-                        <span id="applicantPhotoPlaceholder">Photo preview</span>
-                      </div>
+                  <section class="form-section" aria-label="Your details">
+                    <h3>Your details</h3>
+                    <div class="field-group">
+                      <label for="applicationFirstName">First name</label>
+                      <input id="applicationFirstName" type="text" name="firstName" placeholder="Enter first name" autocomplete="given-name" required="">
                     </div>
-                    <small>PNG, JPG, or WebP. Maximum size: 10 MB.</small>
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationCommitteeInput">Committee</label>
-                    <select id="applicationCommitteeInput" name="committee" required="">
-                      <option value="">Choose a committee</option>
-                    </select>
-                  </div>
-                  <div class="field-group" id="applicationSlotGroup" hidden="">
-                    <label for="applicationSlot">Interview time</label>
-                    <select id="applicationSlot" name="interviewSlotId">
-                      <option value="">Choose an interview time</option>
-                    </select>
-                    <div id="applicationSlotPicker" class="slot-picker"></div>
-                    <small id="applicationSlotHint" class="application-slot-hint">Available interview times.</small>
-                  </div>
-                  <h3 class="application-section-title">About you</h3>
-                  <div class="field-group">
-                    <label for="applicationMotivation">Why do you want to join this?</label>
-                    <textarea id="applicationMotivation" name="motivation" rows="4" placeholder="Write your motivation here…"></textarea>
-                  </div>
-                  <div class="field-group">
-                    <label for="applicationNotes">Notes</label>
-                    <textarea id="applicationNotes" name="notes" rows="3" placeholder="Optional notes"></textarea>
-                  </div>
-                  <div id="applicationCustomFields" class="application-custom-fields"></div>
+                    <div class="field-group">
+                      <label for="applicationLastName">Last name</label>
+                      <input id="applicationLastName" type="text" name="lastName" placeholder="Enter last name" autocomplete="family-name" required="">
+                    </div>
+                    <div class="field-group">
+                      <label for="applicationUniversityId">University ID</label>
+                      <input id="applicationUniversityId" type="text" name="universityId" placeholder="e.g. 2024/06700" maxlength="12" title="MIU ID like 2024/06700 (entry year / 5-digit number)" required="">
+                    </div>
+                    <div class="field-group">
+                      <label for="applicationMajor">Faculty</label>
+                      <select id="applicationMajor" name="major" autocomplete="organization-title" required="">
+                        <option value="">Choose your faculty</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label for="applicationEmail">University email</label>
+                      <input id="applicationEmail" type="email" name="email" placeholder="example@miuegypt.edu.eg" autocomplete="email" required="">
+                    </div>
+                    <div class="field-group">
+                      <label for="applicationPhone">Phone number</label>
+                      <input id="applicationPhone" type="tel" name="phone" placeholder="012XXXXXXXXX" autocomplete="tel" required="">
+                    </div>
+                  </section>
+                  <section class="form-section" aria-label="Photo &amp; committee">
+                    <h3>Photo &amp; committee</h3>
+                    <div class="field-group applicant-photo-field is-wide">
+                      <label for="applicantPhotoInput">Your photo 
+                        <span class="required-mark">Required</span>
+                      </label>
+                      <div class="applicant-photo-control">
+                        <input id="applicantPhotoInput" name="applicantPhoto" type="file" accept="image/png,image/jpeg,image/webp" required="">
+                        <div class="applicant-photo-preview-frame">
+                          <img id="applicantPhotoPreview" class="applicant-photo-preview hidden" alt="Applicant photo preview">
+                          <span id="applicantPhotoPlaceholder">Photo preview</span>
+                        </div>
+                      </div>
+                      <small>PNG, JPG, or WebP. Maximum size: 10 MB.</small>
+                    </div>
+                    <div class="field-group">
+                      <label for="applicationCommitteeInput">Committee</label>
+                      <select id="applicationCommitteeInput" name="committee" required="">
+                        <option value="">Choose a committee</option>
+                      </select>
+                    </div>
+                    <div class="field-group" id="applicationSlotGroup" hidden="">
+                      <label for="applicationSlot">Interview time</label>
+                      <select id="applicationSlot" name="interviewSlotId">
+                        <option value="">Choose an interview time</option>
+                      </select>
+                      <div id="applicationSlotPicker" class="slot-picker"></div>
+                      <small id="applicationSlotHint" class="application-slot-hint">Available interview times.</small>
+                    </div>
+                  </section>
+                  <section class="form-section" aria-label="About you">
+                    <h3>About you</h3>
+                    <div class="field-group is-wide">
+                      <label for="applicationMotivation">Why do you want to join this?</label>
+                      <textarea id="applicationMotivation" name="motivation" rows="4" placeholder="Write your motivation here…"></textarea>
+                    </div>
+                    <div class="field-group is-wide">
+                      <label for="applicationNotes">Notes</label>
+                      <textarea id="applicationNotes" name="notes" rows="3" placeholder="Optional notes"></textarea>
+                    </div>
+                  </section>
+                  <section class="form-section" aria-label="Club questions">
+                    <h3>Club questions</h3>
+                    <div id="applicationCustomFields" class="application-custom-fields question-grid"></div>
+                  </section>
                   <button class="submit-btn" type="submit">Submit application</button>
                   <p id="applicationFeedback" class="application-feedback" aria-live="polite"></p>
                 </form>
@@ -2668,15 +2674,12 @@ export const pages = {
                           <label for="presidentApplicationIntro">Form introduction</label>
                           <textarea id="presidentApplicationIntro" rows="3" maxlength="500" placeholder="Short intro shown to applicants (optional)"></textarea>
                         </div>
-                        <div class="qb-heading">
-                          <div>
-                            <h3>Extra questions</h3>
-                            <p class="admin-form-hint">
-                              <span id="presidentQuestionCount">0 of 12 questions</span>
-                            </p>
-                          </div>
-                        </div>
-                        <div id="presidentApplicationFieldList" class="qb-list"></div>
+                        <details class="qb-ready qb-mine">
+                          <summary>Extra questions
+                            <small id="presidentQuestionCount"></small>
+                          </summary>
+                          <div id="presidentApplicationFieldList" class="qb-list"></div>
+                        </details>
                         <div class="qb-add-row">
                           <button id="addPresidentApplicationFieldBtn" class="secondary-btn qb-add-btn" type="button">+ Add question</button>
                         </div>
@@ -2686,7 +2689,7 @@ export const pages = {
                         </details>
                         <div class="president-form-actions">
                           <button id="savePresidentApplicationFormBtn" class="primary-btn" type="submit">Save form</button>
-                          <button id="reloadApplicationQuestionsBtn" class="secondary-btn" type="button">Reload</button>
+                          <button id="reloadApplicationQuestionsBtn" class="secondary-btn" type="button" hidden="">Undo changes</button>
                           <span id="presidentFormUnsaved" class="qb-unsaved" hidden="">Unsaved changes</span>
                           <p id="presidentFormFeedback" class="admin-feedback" aria-live="polite"></p>
                         </div>
@@ -2705,7 +2708,12 @@ export const pages = {
                           <option value="">Club interviews</option>
                         </select>
                       </div>
-                      <div id="interviewSectionList" class="qb-list"></div>
+                      <details class="qb-ready qb-mine">
+                        <summary>Interview questions
+                          <small id="interviewQuestionCount"></small>
+                        </summary>
+                        <div id="interviewSectionList" class="qb-list"></div>
+                      </details>
                       <div class="qb-add-row">
                         <button id="addInterviewSectionBtn" class="secondary-btn qb-add-btn" type="button">+ Add section</button>
                       </div>
@@ -2715,7 +2723,7 @@ export const pages = {
                       </details>
                       <div class="president-form-actions">
                         <button id="saveInterviewFormBtn" class="primary-btn" type="button">Save form</button>
-                        <button id="reloadInterviewQuestionsBtn" class="secondary-btn" type="button">Reload</button>
+                        <button id="reloadInterviewQuestionsBtn" class="secondary-btn" type="button" hidden="">Undo changes</button>
                         <span id="interviewFormUnsaved" class="qb-unsaved" hidden="">Unsaved changes</span>
                         <p id="interviewFormFeedback" class="admin-feedback" aria-live="polite"></p>
                       </div>
@@ -3033,7 +3041,6 @@ export const pages = {
                         <div>
                           <h3 id="clubRegistrationsTitle">Event registrations</h3>
                         </div>
-                        <button id="refreshClubRegistrationsBtn" class="secondary-btn" type="button">Refresh</button>
                       </div> 
                       <p id="clubRegistrationsMessage" class="admin-feedback" role="status" aria-live="polite">Loading registrations…</p>
                       <div id="clubRegistrationsList" class="club-registrations-list"></div>
@@ -3244,7 +3251,6 @@ export const pages = {
                       <option value="all">All events and booths</option>
                     </select>
                   </label>
-                  <button id="refreshAttendanceBtn" class="secondary-btn" type="button">Refresh records</button>
                 </div>
                 <div id="attendanceRecordsList" class="attendance-records-list" aria-live="polite"></div>
               </details>
@@ -3354,38 +3360,34 @@ export const pages = {
         <div id="reviewModal" class="modal hidden">
           <div class="modal-card">
             <div class="modal-header">
-              <h3>Interview evaluation</h3>
-              <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close interview">×</button>
-            </div>
-            <div class="review-applicant-summary">
               <img id="modalApplicantPhoto" class="review-applicant-photo hidden" alt="Applicant photo">
               <div id="modalApplicantAvatar" class="avatar-box">A</div>
-              <div class="form-row">
-                <div class="modal-field">
-                  <label>Applicant</label>
-                  <div id="modalName" class="field-value"></div>
-                </div>
-                <div class="modal-field">
-                  <label>Email</label>
-                  <div id="modalEmail" class="field-value"></div>
-                </div>
+              <div class="review-applicant-name">
+                <span class="committee-label">Applicant interview</span>
+                <h3 id="modalName"></h3>
               </div>
+              <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close interview">×</button>
             </div>
-            <div id="modalApplicantDetails" class="head-applicant-details"></div>
+            <div class="review-applicant-facts">
+              <div>
+                <span>Email</span>
+                <strong id="modalEmail"></strong>
+              </div>
+              <div id="modalApplicantDetails"></div>
+            </div>
+            <section class="form-section" aria-label="Application">
+              <h3>Application</h3>
+              <div class="form-field is-wide">
+                <label for="modalMotivation">Why do you want to join this?</label>
+                <textarea id="modalMotivation" rows="2" readonly=""></textarea>
+              </div>
+              <div id="modalCustomAnswers" class="modal-custom-answers question-grid hidden"></div>
+            </section>
             <div id="modalInterviewQuestions" class="modal-interview-questions hidden"></div>
-            <div class="form-row">
-              <div class="modal-field">
-                <label>Why do you want to join this?</label>
-                <textarea id="modalMotivation" rows="2"></textarea>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="modal-field">
-                <label>Notes</label>
-                <textarea id="modalNotes"></textarea>
-              </div>
-              <div class="modal-field">
-                <label>Rating</label>
+            <section class="form-section" aria-label="Evaluation">
+              <h3>Evaluation</h3>
+              <div class="form-field">
+                <label for="modalRating">Rating</label>
                 <select id="modalRating">
                   <option value="1">1/5</option>
                   <option value="2">2/5</option>
@@ -3394,18 +3396,19 @@ export const pages = {
                   <option value="5">5/5</option>
                 </select>
               </div>
-            </div>
-            <div class="form-row">
-              <div class="modal-field full-width">
-                <label>Photo</label>
+              <div class="form-field">
+                <label for="modalPhoto">Photo</label>
                 <div class="photo-box">
                   <input type="file" id="modalPhoto" accept="image/png,image/jpeg,image/webp">
-                  <span id="photoName">No file chosen</span>
+                  <span id="photoName"></span>
                 </div>
               </div>
-            </div>
+              <div class="form-field is-wide">
+                <label for="modalNotes">Notes</label>
+                <textarea id="modalNotes" rows="3"></textarea>
+              </div>
+            </section>
             <p id="modalInterviewFeedback" class="application-feedback" aria-live="polite"></p>
-            <div id="modalCustomAnswers" class="modal-custom-answers hidden"></div>
             <div class="modal-actions">
               <button type="button" class="action-btn primary-btn" id="saveReviewBtn">Save</button>
               <button type="button" class="action-btn success" id="acceptReviewBtn">Accept</button>
@@ -3420,7 +3423,7 @@ export const pages = {
         <!-- BUNDLE:student-feedback -->
         <!-- BUNDLE:home-page -->
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <dialog id="clubQrDialog" class="club-qr-dialog" aria-labelledby="clubQrTitle">
@@ -3465,8 +3468,8 @@ export const pages = {
         <title>You're offline | MIU Activities</title>
         <script src="/assets/js/offline-theme.js?v=20261226still1"></script>
         <link rel="stylesheet" href="/assets/css/offline.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3493,7 +3496,7 @@ export const pages = {
       <head>
         <script src="/assets/js/offline-theme.js?v=20261226still1"></script>
         <meta charset="utf-8">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -3502,22 +3505,22 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
         <meta name="application-name" content="MIU Activities">
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/google-signin-button.js?v=20261226google2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261226contact6">
         <link rel="stylesheet" href="/assets/css/pages/admin-login.css?v=20261226google2">
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/pages/admin-login.js?v=1fafaad367"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/pages/admin-login.js?v=fe13f6adc9"></script>
       </head>
       <body>
         <div class="page-shell">
@@ -3538,18 +3541,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Sign in · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261226contact6">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3557,8 +3560,8 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/pages/applicant-login.js?v=b89abe6a19"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/pages/applicant-login.js?v=9e0757c77b"></script>
       </head>
       <body>
         <div class="page-shell login-page">
@@ -3567,7 +3570,7 @@ export const pages = {
         </div>
         <div id="site-footer"></div>
         <script src="/assets/js/google-signin-button.js?v=20261226google2"></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -3584,23 +3587,23 @@ export const pages = {
         <title>My attendance QR · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/pages/attendance-scanner.css?v=20261227clean1">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <link rel="stylesheet" href="/assets/css/pages/attendance-scanner.css?v=20261228fresh1">
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-qr.js?v=b77118d659"></script>
+        <script type="module" src="/assets/react/pages/attendance-qr.js?v=8ea202749e"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3621,23 +3624,23 @@ export const pages = {
         <title>Attendance Scanner · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/pages/attendance-scanner.css?v=20261227clean1">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <link rel="stylesheet" href="/assets/css/pages/attendance-scanner.css?v=20261228fresh1">
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=6eb77a0ff1"></script>
+        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=ec13169b04"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3656,19 +3659,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Booth Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261228forms3">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3677,27 +3680,29 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booth-form-B3F7xB2E.js">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booth-form-BiB_KBdZ.js">
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -3712,21 +3717,21 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
         <title>Booths · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -3735,17 +3740,18 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booths-BK9zNH6E.js">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booths-BYU7Ettx.js">
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -3753,7 +3759,7 @@ export const pages = {
           <main class="app-container catalog-page miu-hub-page miu-booths-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -3768,19 +3774,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Club Content Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261228forms3">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3789,27 +3795,29 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/club-content-8kl33y0n.js">
+        <link rel="modulepreload" href="/assets/react/chunks/club-content-CDJHpiMO.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -3824,19 +3832,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Entry Permit · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261228forms3">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3845,27 +3853,29 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-C8M4AO1j.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-Y0KPRj1g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -3880,19 +3890,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Event Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261228forms3">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3902,27 +3912,29 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-form-D-7utAJm.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-form-DsfabySt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -3939,19 +3951,19 @@ export const pages = {
         <title>Semester event reports · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3970,19 +3982,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
         <title>Event · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3990,20 +4002,21 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-DVWrPra-.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-DrSQk8jM.js">
         <link rel="modulepreload" href="/assets/react/chunks/event-registration-BPC7QjSl.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
         <link rel="modulepreload" href="/assets/react/chunks/saved-toast-CcWRKZ-Q.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body class="dedicated-event-body">
         <div class="page-shell">
@@ -4011,7 +4024,7 @@ export const pages = {
           <main class="app-container dedicated-event-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4026,21 +4039,21 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
         <title>Events · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4051,17 +4064,18 @@ export const pages = {
         <script src="/assets/js/event-popup-loader.js?v=20261206react1" defer=""></script>
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/events-BYEwsk00.js">
+        <link rel="modulepreload" href="/assets/react/chunks/events-BELHpkBC.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4069,7 +4083,7 @@ export const pages = {
           <main class="app-container catalog-page miu-hub-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4084,20 +4098,20 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Feed Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261228forms3">
         <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261225clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4109,28 +4123,30 @@ export const pages = {
         <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer=""></script>
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-form-BXJ3TWoA.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-form-1cOuI8hR.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/story-share-panel-gqrg_Hec.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/story-share-panel-CVJY1VEY.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4145,23 +4161,23 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
         <title>Community Feed · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/feed.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4175,15 +4191,16 @@ export const pages = {
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-J_oq6Sqz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-CJ7OikJp.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4191,7 +4208,7 @@ export const pages = {
           <main class="app-container catalog-page community-feed-page social-feed-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4206,19 +4223,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Help &amp; Contact · MIU Activities</title>
         <meta name="description" content="Help using the MIU Student Clubs website and ways to get support.">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/privacy-policy.css?v=20261228contact1">
         <link rel="stylesheet" href="/assets/css/pages/help.css?v=20261228contact2">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4226,15 +4243,16 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/help-BrfQkYfP.js">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/help-BWW-DM2G.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-xkqzND13.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-BC7s6-jv.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4363,7 +4381,7 @@ export const pages = {
           </main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4380,20 +4398,20 @@ export const pages = {
         <title>MIU event attendance · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
       </head>
       <body class="miu-attendance-page">
         <div id="site-header"></div>
@@ -4412,7 +4430,7 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
@@ -4420,13 +4438,13 @@ export const pages = {
         <meta name="description" content="Official MIU and faculty events and announcements in one place.">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4437,16 +4455,17 @@ export const pages = {
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-DBS3A3S-.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-CC2xY9vI.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4454,7 +4473,7 @@ export const pages = {
           <main class="app-container miu-hub-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4471,25 +4490,25 @@ export const pages = {
         <title>Attendance usher task · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <script src="/assets/js/student-fields.js?v=20261226senior1"></script>
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-DT9cgt5O.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-CrW8780o.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
       </head>
       <body>
         <div id="site-header"></div>
@@ -4508,18 +4527,18 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Post-event reports · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/post-event-reports.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4527,15 +4546,15 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/pages/post-event-reports.js?v=b700326cee"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/pages/post-event-reports.js?v=f3b5297a8a"></script>
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container per-page" data-react-root=""></main>
         <div id="site-footer"></div>
         <script src="/assets/js/cloudinary-upload.js" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4550,7 +4569,7 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
@@ -4558,11 +4577,11 @@ export const pages = {
         <meta name="description" content="The mission and vision of MIU’s student clubs, and the privacy policy of MIU Activities.">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/privacy-policy.css?v=20261228contact1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4570,14 +4589,15 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-xkqzND13.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-BC7s6-jv.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4703,7 +4723,7 @@ export const pages = {
           </main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4720,19 +4740,19 @@ export const pages = {
         <title>Download reports · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
-        <script type="module" src="/assets/react/pages/report-downloads.js?v=a7f7d36de6"></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
+        <script type="module" src="/assets/react/pages/report-downloads.js?v=ffff48e3ed"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4751,16 +4771,16 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Saved · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4770,15 +4790,16 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261223saved1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/saved-CY8X-IZV.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/saved-A6LM5qNJ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4786,7 +4807,7 @@ export const pages = {
           <main class="app-container catalog-page saved-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4801,19 +4822,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Sponsor Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261228forms3">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4823,27 +4844,29 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-17I1DNy0.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-Q7UFF8V5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4858,21 +4881,21 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/public-live-data.js?v=20261226popups4"></script>
         <title>Sponsors · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4881,17 +4904,18 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsors-CbPdtb5p.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsors-Dod6ftAJ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
       </head>
       <body>
         <div class="page-shell">
@@ -4899,7 +4923,7 @@ export const pages = {
           <main class="app-container catalog-page miu-hub-page miu-sponsors-page" data-react-root=""></main>
         </div> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -4914,23 +4938,23 @@ export const pages = {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
         <title>Request workflow · MIU Activities</title>
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261227facts1">
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <script type="module" src="/assets/react/pages/workflow.js?v=3b2f0ac934"></script>
+        <script type="module" src="/assets/react/pages/workflow.js?v=977c002a46"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4949,19 +4973,19 @@ export const pages = {
         <link rel="manifest" href="/manifest.webmanifest">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <title>Year plan · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261228forms3">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4970,27 +4994,29 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/app.js?v=82a77baa35"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/app.js?v=354084c46a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-7q3qirFe.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Bi_4XZqQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/form-section-B-_rEGev.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BBpsoHK5.js">
+        <link rel="modulepreload" href="/assets/react/chunks/form-section-B4UKzpcX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-CsOPBdCi.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-brTH4rZ5.js">
-        <link rel="modulepreload" href="/assets/react/chunks/public-content-D4jAIfSj.js">
+        <link rel="modulepreload" href="/assets/react/chunks/keep-fresh-CEqLBs8g.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-pih8Rnii.js">
+        <link rel="modulepreload" href="/assets/react/chunks/public-content-fKLFiSTz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-BHydJgrc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/student-feedback-cfUsMzzw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
-        <link rel="modulepreload" href="/assets/react/chunks/year-plan-BYF5UrEG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/year-plan-DlDy3t9g.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
@@ -5010,20 +5036,20 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261228forms1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
         <meta name="application-name" content="MIU Activities">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
-        <script type="module" src="/assets/react/speaker-intake.js?v=5cd6e8f826"></script>
+        <script type="module" src="/assets/react/speaker-intake.js?v=ccadc2067a"></script>
       </head>
       <body>
         <header class="topbar-nav speaker-public-header">
@@ -5071,21 +5097,21 @@ export const pages = {
         <title>Speaker requests · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
-        <script type="module" src="/assets/react/speaker-request.js?v=6379656763"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
+        <script type="module" src="/assets/react/speaker-request.js?v=4b78ab8235"></script>
       </head>
       <body>
         <div id="site-header"></div> 
         <main class="page-shell" data-react-root=""></main> 
         <div id="site-footer"></div>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -5102,26 +5128,26 @@ export const pages = {
         <title>Admin Dashboard · MIU Activities</title>
         <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <script src="/assets/js/student-fields.js?v=20261226senior1"></script>
-        <script src="/assets/js/shared.js?v=20261228list1"></script>
+        <script src="/assets/js/shared.js?v=20261228saved1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/site-loading.js?v=20261228refresh1"></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261228forms1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-components.css?v=20261228forms1">
         <!-- TOOL_STYLES -->
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <script src="/assets/js/feed-media.js?v=20261120done1"></script>
         <!-- BUNDLE:admin-dashboard-data -->
         <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
-        <script src="/assets/js/layout.js?v=20261228words1" defer=""></script>
+        <script src="/assets/js/layout.js?v=20261228fresh1" defer=""></script>
         <!-- BUNDLE:admin-dashboard -->
         <!-- TOOL_SCRIPTS -->
-        <link rel="stylesheet" href="/assets/css/pages/admin.css?v=20261228panels1">
+        <link rel="stylesheet" href="/assets/css/pages/admin.css?v=20261228fresh1">
       </head>
       <body class="admin-v2" data-tool="">
         <header id="adminWorkspaceHeader" class="ad-header">
@@ -5138,430 +5164,426 @@ export const pages = {
                   <kbd>Ctrl K</kbd>
                 </button>
                 <div class="nav-right ad-header-actions">
-                  <button type="button" id="adminNavRefresh" class="ad-btn is-quiet is-icon" aria-label="Load the latest data" title="Load the latest data">
+                  <a href="/" class="ad-btn is-quiet is-icon" aria-label="View the website" title="View the website">
                     <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg>
-                    </button>
-                    <a href="/" class="ad-btn is-quiet is-icon" aria-label="View the website" title="View the website">
+                      <path d="M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg>
+                    </a>
+                    <button type="button" id="adminOpenAs" class="ad-btn ad-open-as" aria-haspopup="dialog" aria-label="Open as">
                       <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg>
-                      </a>
-                      <button type="button" id="adminOpenAs" class="ad-btn ad-open-as" aria-haspopup="dialog" aria-label="Open as">
-                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M4 8h13l-4-4M20 16H7l4 4"/></svg>
-                          <span>Open as</span>
-                        </button>
-                        <button type="button" class="ad-account" popovertarget="adminAccountMenu" aria-label="Your account" title="Your account">
-                          <span id="accountInitial" class="ad-avatar">A</span>
-                        </button>
-                        <div id="adminAccountMenu" popover="auto" class="ad-menu-list">
-                          <p>
-                            <strong id="accountName">Administrator</strong>
-                            <small id="accountEmail"></small>
-                          </p>
-                          <a href="/admin/admin-settings">
-                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <path d="m8 5 2-2h4l2 2h4a2 2 0 0 1 2 2v12H2V7a2 2 0 0 1 2-2h4Z"/>
-                                <circle cx="12" cy="12" r="4"/></svg>
-                                <span>My account</span>
-                              </a>
-                              <button type="button" id="adminNavSignout">
-                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                  <path d="M10 4H4v16h6m4-12 4 4-4 4M8 12h12"/></svg>
-                                  <span>Sign out</span>
-                                </button>
-                              </div>
+                        <path d="M4 8h13l-4-4M20 16H7l4 4"/></svg>
+                        <span>Open as</span>
+                      </button>
+                      <button type="button" class="ad-account" popovertarget="adminAccountMenu" aria-label="Your account" title="Your account">
+                        <span id="accountInitial" class="ad-avatar">A</span>
+                      </button>
+                      <div id="adminAccountMenu" popover="auto" class="ad-menu-list">
+                        <p>
+                          <strong id="accountName">Administrator</strong>
+                          <small id="accountEmail"></small>
+                        </p>
+                        <a href="/admin/admin-settings">
+                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m8 5 2-2h4l2 2h4a2 2 0 0 1 2 2v12H2V7a2 2 0 0 1 2-2h4Z"/>
+                              <circle cx="12" cy="12" r="4"/></svg>
+                              <span>My account</span>
+                            </a>
+                            <button type="button" id="adminNavSignout">
+                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10 4H4v16h6m4-12 4 4-4 4M8 12h12"/></svg>
+                                <span>Sign out</span>
+                              </button>
                             </div>
                           </div>
-                        </header>
-                        <div class="ad-workspace">
-                          <a class="ad-skip" href="#dashboardMain">Skip to content</a>
-                          <aside class="ad-sidebar" aria-label="Dashboard navigation">
-                            <div id="dashboardNavigation">
-                              <nav aria-label="Daily work">
-                                <a href="/admin" data-nav-page="">
-                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                                      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                                          <rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                                          <span>Overview</span>
-                                        </a>
-                                        <a href="/admin/applications" data-nav-page="applications">
-                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="5" y="5" width="14" height="16" rx="2"/>
-                                              <rect x="9" y="3" width="6" height="4" rx="1"/>
-                                                <path d="M9 12h6m-6 4h6"/></svg>
-                                                <span>Applications</span>
-                                                <b data-unread-badge="" data-nav-count="applications" hidden=""></b>
-                                              </a>
-                                              <a href="/admin/blocked-requests" data-nav-page="approvals">
-                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                  <rect x="3" y="3" width="7" height="6" rx="1.5"/>
-                                                    <rect x="14" y="15" width="7" height="6" rx="1.5"/>
-                                                      <path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/></svg>
-                                                      <span>Approvals</span>
-                                                      <b data-unread-badge="" data-nav-count="blocked-requests" hidden=""></b>
-                                                    </a>
-                                                    <a href="/admin/support" data-nav-page="support">
-                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                                          <path d="m3 7 9 7 9-7"/></svg>
-                                                          <span>Help &amp; support</span>
-                                                          <b data-unread-badge="" data-nav-count="support" hidden=""></b>
-                                                        </a>
-                                                      </nav>
-                                                      <nav aria-label="Manage">
-                                                        <h3>Manage</h3>
-                                                        <a href="/admin/clubs" data-nav-page="clubs">
-                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                            <circle cx="9" cy="7" r="3"/>
-                                                              <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>
-                                                              <span>Clubs</span>
+                        </div>
+                      </header>
+                      <div class="ad-workspace">
+                        <a class="ad-skip" href="#dashboardMain">Skip to content</a>
+                        <aside class="ad-sidebar" aria-label="Dashboard navigation">
+                          <div id="dashboardNavigation">
+                            <nav aria-label="Daily work">
+                              <a href="/admin" data-nav-page="">
+                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                        <rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                                        <span>Overview</span>
+                                      </a>
+                                      <a href="/admin/applications" data-nav-page="applications">
+                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                          <rect x="5" y="5" width="14" height="16" rx="2"/>
+                                            <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                              <path d="M9 12h6m-6 4h6"/></svg>
+                                              <span>Applications</span>
+                                              <b data-unread-badge="" data-nav-count="applications" hidden=""></b>
+                                            </a>
+                                            <a href="/admin/blocked-requests" data-nav-page="approvals">
+                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="3" y="3" width="7" height="6" rx="1.5"/>
+                                                  <rect x="14" y="15" width="7" height="6" rx="1.5"/>
+                                                    <path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/></svg>
+                                                    <span>Approvals</span>
+                                                    <b data-unread-badge="" data-nav-count="blocked-requests" hidden=""></b>
+                                                  </a>
+                                                  <a href="/admin/support" data-nav-page="support">
+                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                      <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                        <path d="m3 7 9 7 9-7"/></svg>
+                                                        <span>Help &amp; support</span>
+                                                        <b data-unread-badge="" data-nav-count="support" hidden=""></b>
+                                                      </a>
+                                                    </nav>
+                                                    <nav aria-label="Manage">
+                                                      <h3>Manage</h3>
+                                                      <a href="/admin/clubs" data-nav-page="clubs">
+                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                          <circle cx="9" cy="7" r="3"/>
+                                                            <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>
+                                                            <span>Clubs</span>
+                                                          </a>
+                                                          <a href="/admin/club-order" data-nav-page="home-order">
+                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                              <path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
+                                                              <span>Home page order</span>
                                                             </a>
-                                                            <a href="/admin/club-order" data-nav-page="home-order">
+                                                            <a href="/admin/members" data-nav-page="members">
                                                               <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                <path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
-                                                                <span>Home page order</span>
-                                                              </a>
-                                                              <a href="/admin/members" data-nav-page="members">
-                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                  <rect x="5" y="3" width="16" height="18" rx="2"/>
-                                                                    <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
-                                                                      <circle cx="13" cy="10" r="2"/></svg>
-                                                                      <span>Members</span>
+                                                                <rect x="5" y="3" width="16" height="18" rx="2"/>
+                                                                  <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
+                                                                    <circle cx="13" cy="10" r="2"/></svg>
+                                                                    <span>Members</span>
+                                                                  </a>
+                                                                  <a href="/admin/graduates" data-nav-page="graduates">
+                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                      <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>
+                                                                      <span>Graduate students</span>
                                                                     </a>
-                                                                    <a href="/admin/graduates" data-nav-page="graduates">
+                                                                    <a href="/admin/staff" data-nav-page="staff">
                                                                       <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                        <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>
-                                                                        <span>Graduate students</span>
-                                                                      </a>
-                                                                      <a href="/admin/staff" data-nav-page="staff">
-                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                          <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
-                                                                            <path d="m8 12 3 3 5-6"/></svg>
-                                                                            <span>Staff &amp; roles</span>
+                                                                        <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
+                                                                          <path d="m8 12 3 3 5-6"/></svg>
+                                                                          <span>Staff &amp; roles</span>
+                                                                        </a>
+                                                                        <a href="/admin/publishing" data-nav-page="website">
+                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                            <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>
+                                                                            <span>Publishing</span>
                                                                           </a>
-                                                                          <a href="/admin/publishing" data-nav-page="website">
+                                                                          <a href="/admin/secure-attendance" data-nav-page="attendance">
                                                                             <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                              <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>
-                                                                              <span>Publishing</span>
-                                                                            </a>
-                                                                            <a href="/admin/secure-attendance" data-nav-page="attendance">
-                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                                                                  <path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/></svg>
-                                                                                  <span>Attendance</span>
+                                                                              <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                                                                <path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/></svg>
+                                                                                <span>Attendance</span>
+                                                                              </a>
+                                                                            </nav>
+                                                                            <nav aria-label="Insights">
+                                                                              <h3>Insights</h3>
+                                                                              <a href="/admin/club-analytics" data-nav-page="analytics">
+                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                  <path d="M4 3v18h17M8 16v-5m5 5V7m5 9V4"/></svg>
+                                                                                  <span>Analytics</span>
                                                                                 </a>
-                                                                              </nav>
-                                                                              <nav aria-label="Insights">
-                                                                                <h3>Insights</h3>
-                                                                                <a href="/admin/club-analytics" data-nav-page="analytics">
+                                                                                <a href="/admin/club-feedback" data-nav-page="feedback">
                                                                                   <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                    <path d="M4 3v18h17M8 16v-5m5 5V7m5 9V4"/></svg>
-                                                                                    <span>Analytics</span>
-                                                                                  </a>
-                                                                                  <a href="/admin/club-feedback" data-nav-page="feedback">
-                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                      <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
-                                                                                        <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>
-                                                                                        <span>Feedback</span>
-                                                                                      </a>
-                                                                                      <a href="/admin/all-activity-log" data-nav-page="activity">
-                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                                                                                            <path d="M3 3v5h5m4-1v5l3 2"/></svg>
-                                                                                            <span>Activity</span>
-                                                                                          </a>
-                                                                                        </nav>
-                                                                                      </div>
-                                                                                    </aside>
-                                                                                    <main id="dashboardMain" class="ad-main">
-                                                                                      <div id="adminActing"></div>
-                                                                                      <div id="overviewPage">
-                                                                                        <div id="overviewContent">
-                                                                                          <div class="ad-loading" role="status">
-                                                                                            <span class="ad-sr">Loading the overview…</span>
-                                                                                            <i></i>
-                                                                                            <i></i>
-                                                                                            <i></i>
-                                                                                            <i></i>
-                                                                                            <i></i>
-                                                                                          </div>
+                                                                                    <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
+                                                                                      <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>
+                                                                                      <span>Feedback</span>
+                                                                                    </a>
+                                                                                    <a href="/admin/all-activity-log" data-nav-page="activity">
+                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                                                                          <path d="M3 3v5h5m4-1v5l3 2"/></svg>
+                                                                                          <span>Activity</span>
+                                                                                        </a>
+                                                                                      </nav>
+                                                                                    </div>
+                                                                                  </aside>
+                                                                                  <main id="dashboardMain" class="ad-main">
+                                                                                    <div id="adminActing"></div>
+                                                                                    <div id="overviewPage">
+                                                                                      <div id="overviewContent">
+                                                                                        <div class="ad-loading" role="status">
+                                                                                          <span class="ad-sr">Loading the overview…</span>
+                                                                                          <i></i>
+                                                                                          <i></i>
+                                                                                          <i></i>
+                                                                                          <i></i>
+                                                                                          <i></i>
                                                                                         </div>
-                                                                                        <section class="ad-tools" aria-labelledby="toolsHeading">
-                                                                                          <header class="ad-section-head">
-                                                                                            <h2 id="toolsHeading">All tools</h2>
-                                                                                          </header>
-                                                                                          <div class="ad-quick">
-                                                                                            <a href="/admin/applications">
-                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                <rect x="5" y="5" width="14" height="16" rx="2"/>
-                                                                                                  <rect x="9" y="3" width="6" height="4" rx="1"/>
-                                                                                                    <path d="M9 12h6m-6 4h6"/></svg>
-                                                                                                    <strong>Applications</strong>
-                                                                                                  </a>
-                                                                                                  <a href="/admin/support">
-                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                      <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                                                                                        <path d="m3 7 9 7 9-7"/></svg>
-                                                                                                        <strong>Help &amp; support</strong>
+                                                                                      </div>
+                                                                                      <section class="ad-tools" aria-labelledby="toolsHeading">
+                                                                                        <header class="ad-section-head">
+                                                                                          <h2 id="toolsHeading">All tools</h2>
+                                                                                        </header>
+                                                                                        <div class="ad-quick">
+                                                                                          <a href="/admin/applications">
+                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                              <rect x="5" y="5" width="14" height="16" rx="2"/>
+                                                                                                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                                                                                  <path d="M9 12h6m-6 4h6"/></svg>
+                                                                                                  <strong>Applications</strong>
+                                                                                                </a>
+                                                                                                <a href="/admin/support">
+                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                                                                      <path d="m3 7 9 7 9-7"/></svg>
+                                                                                                      <strong>Help &amp; support</strong>
+                                                                                                    </a>
+                                                                                                    <a href="/admin/club-order">
+                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                        <path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
+                                                                                                        <strong>Home page order</strong>
                                                                                                       </a>
-                                                                                                      <a href="/admin/club-order">
+                                                                                                      <a href="/admin/graduates">
                                                                                                         <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                          <path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg>
-                                                                                                          <strong>Home page order</strong>
+                                                                                                          <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>
+                                                                                                          <strong>Graduate students</strong>
                                                                                                         </a>
-                                                                                                        <a href="/admin/graduates">
-                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                            <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>
-                                                                                                            <strong>Graduate students</strong>
-                                                                                                          </a>
-                                                                                                        </div>
-                                                                                                        <ul class="ad-panel ad-directory">
-                                                                                                          <li>
-                                                                                                            <h3>
-                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                <circle cx="9" cy="7" r="3"/>
-                                                                                                                  <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Clubs
-                                                                                                                </h3>
-                                                                                                                <div>
-                                                                                                                  <a href="/admin/clubs">
+                                                                                                      </div>
+                                                                                                      <ul class="ad-panel ad-directory">
+                                                                                                        <li>
+                                                                                                          <h3>
+                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                              <circle cx="9" cy="7" r="3"/>
+                                                                                                                <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Clubs
+                                                                                                              </h3>
+                                                                                                              <div>
+                                                                                                                <a href="/admin/clubs">
+                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                    <path d="m3 10 9-6 9 6M5 10v10h14V10M9 20v-6h6v6"/></svg>All clubs
+                                                                                                                  </a>
+                                                                                                                  <a href="/admin/committees">
                                                                                                                     <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                      <path d="m3 10 9-6 9 6M5 10v10h14V10M9 20v-6h6v6"/></svg>All clubs
-                                                                                                                    </a>
-                                                                                                                    <a href="/admin/committees">
-                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                        <circle cx="9" cy="7" r="3"/>
-                                                                                                                          <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Committees
-                                                                                                                        </a>
-                                                                                                                        <a href="/admin/application-forms">
-                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                            <rect x="3" y="3" width="18" height="18" rx="2"/>
-                                                                                                                              <path d="M7 7h2m4 0h4M7 12h2m4 0h4M7 17h2m4 0h4"/></svg>Application forms
-                                                                                                                            </a>
-                                                                                                                            <a href="/admin/archives">
-                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                <rect x="3" y="3" width="18" height="5" rx="1"/>
-                                                                                                                                  <path d="M5 8v13h14V8m-10 5h6"/></svg>Archived clubs
+                                                                                                                      <circle cx="9" cy="7" r="3"/>
+                                                                                                                        <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Committees
+                                                                                                                      </a>
+                                                                                                                      <a href="/admin/application-forms">
+                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                          <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                                                                                                            <path d="M7 7h2m4 0h4M7 12h2m4 0h4M7 17h2m4 0h4"/></svg>Application forms
+                                                                                                                          </a>
+                                                                                                                          <a href="/admin/archives">
+                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                              <rect x="3" y="3" width="18" height="5" rx="1"/>
+                                                                                                                                <path d="M5 8v13h14V8m-10 5h6"/></svg>Archived clubs
+                                                                                                                              </a>
+                                                                                                                              <a href="/admin/excel-review">
+                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                  <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Import clubs
                                                                                                                                 </a>
-                                                                                                                                <a href="/admin/excel-review">
-                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                    <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Import clubs
-                                                                                                                                  </a>
-                                                                                                                                </div>
-                                                                                                                              </li>
-                                                                                                                              <li>
-                                                                                                                                <h3>
-                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                    <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
-                                                                                                                                      <path d="m8 12 3 3 5-6"/></svg>Staff &amp; roles
-                                                                                                                                    </h3>
-                                                                                                                                    <div>
-                                                                                                                                      <a href="/admin/staff">
-                                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                          <circle cx="8" cy="8" r="5"/>
-                                                                                                                                            <path d="m12 12 9 9m-5-5 3-3m-6 0 3-3"/></svg>Staff accounts
+                                                                                                                              </div>
+                                                                                                                            </li>
+                                                                                                                            <li>
+                                                                                                                              <h3>
+                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                  <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
+                                                                                                                                    <path d="m8 12 3 3 5-6"/></svg>Staff &amp; roles
+                                                                                                                                  </h3>
+                                                                                                                                  <div>
+                                                                                                                                    <a href="/admin/staff">
+                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                        <circle cx="8" cy="8" r="5"/>
+                                                                                                                                          <path d="m12 12 9 9m-5-5 3-3m-6 0 3-3"/></svg>Staff accounts
+                                                                                                                                        </a>
+                                                                                                                                        <a href="/admin/club-leaders">
+                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                            <path d="m3 6 5 4 4-7 4 7 5-4-2 12H5L3 6Zm2 15h14"/></svg>Club leaders
                                                                                                                                           </a>
-                                                                                                                                          <a href="/admin/club-leaders">
+                                                                                                                                          <a href="/admin/heads">
                                                                                                                                             <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                              <path d="m3 6 5 4 4-7 4 7 5-4-2 12H5L3 6Zm2 15h14"/></svg>Club leaders
-                                                                                                                                            </a>
-                                                                                                                                            <a href="/admin/heads">
-                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                <circle cx="9" cy="7" r="4"/>
-                                                                                                                                                  <path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/></svg>Committee heads
+                                                                                                                                              <circle cx="9" cy="7" r="4"/>
+                                                                                                                                                <path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/></svg>Committee heads
+                                                                                                                                              </a>
+                                                                                                                                              <a href="/admin/supervisors">
+                                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                  <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>Faculty Advisors
                                                                                                                                                 </a>
-                                                                                                                                                <a href="/admin/supervisors">
+                                                                                                                                                <a href="/admin/custom-roles">
                                                                                                                                                   <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                    <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>Faculty Advisors
-                                                                                                                                                  </a>
-                                                                                                                                                  <a href="/admin/custom-roles">
+                                                                                                                                                    <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
+                                                                                                                                                      <path d="m8 12 3 3 5-6"/></svg>Roles
+                                                                                                                                                    </a>
+                                                                                                                                                  </div>
+                                                                                                                                                </li>
+                                                                                                                                                <li>
+                                                                                                                                                  <h3>
                                                                                                                                                     <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                      <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
-                                                                                                                                                        <path d="m8 12 3 3 5-6"/></svg>Roles
-                                                                                                                                                      </a>
-                                                                                                                                                    </div>
-                                                                                                                                                  </li>
-                                                                                                                                                  <li>
-                                                                                                                                                    <h3>
-                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                                                                                                                                          <path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/></svg>Attendance
-                                                                                                                                                        </h3>
-                                                                                                                                                        <div>
-                                                                                                                                                          <a href="/admin/secure-attendance">
+                                                                                                                                                      <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                                                                                                                                        <path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/></svg>Attendance
+                                                                                                                                                      </h3>
+                                                                                                                                                      <div>
+                                                                                                                                                        <a href="/admin/secure-attendance">
+                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                            <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm6 1v2h2"/></svg>Scanner &amp; capacity
+                                                                                                                                                          </a>
+                                                                                                                                                          <a href="/admin/miu-attendance">
                                                                                                                                                             <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                              <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm6 1v2h2"/></svg>Scanner &amp; capacity
-                                                                                                                                                            </a>
-                                                                                                                                                            <a href="/admin/miu-attendance">
-                                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                <circle cx="9" cy="7" r="3"/>
-                                                                                                                                                                  <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Event teams
-                                                                                                                                                                </a>
-                                                                                                                                                                <a href="/admin/student-attendance">
-                                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                    <circle cx="9" cy="7" r="4"/>
-                                                                                                                                                                      <path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/></svg>Student attendance
+                                                                                                                                                              <circle cx="9" cy="7" r="3"/>
+                                                                                                                                                                <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Event teams
+                                                                                                                                                              </a>
+                                                                                                                                                              <a href="/admin/student-attendance">
+                                                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                  <circle cx="9" cy="7" r="4"/>
+                                                                                                                                                                    <path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/></svg>Student attendance
+                                                                                                                                                                  </a>
+                                                                                                                                                                  <a href="/admin/reports">
+                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                      <path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Downloads
                                                                                                                                                                     </a>
-                                                                                                                                                                    <a href="/admin/reports">
-                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                        <path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Downloads
-                                                                                                                                                                      </a>
-                                                                                                                                                                    </div>
-                                                                                                                                                                  </li>
-                                                                                                                                                                  <li>
-                                                                                                                                                                    <h3>
-                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                        <path d="M4 3v18h17M8 16v-5m5 5V7m5 9V4"/></svg>Analytics
-                                                                                                                                                                      </h3>
-                                                                                                                                                                      <div>
-                                                                                                                                                                        <a href="/admin/club-analytics">
+                                                                                                                                                                  </div>
+                                                                                                                                                                </li>
+                                                                                                                                                                <li>
+                                                                                                                                                                  <h3>
+                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                      <path d="M4 3v18h17M8 16v-5m5 5V7m5 9V4"/></svg>Analytics
+                                                                                                                                                                    </h3>
+                                                                                                                                                                    <div>
+                                                                                                                                                                      <a href="/admin/club-analytics">
+                                                                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                          <path d="M3 3v18h18M6 16l5-5 4 3 6-8m-5 0h5v5"/></svg>Club performance
+                                                                                                                                                                        </a>
+                                                                                                                                                                        <a href="/admin/event-analytics">
                                                                                                                                                                           <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                            <path d="M3 3v18h18M6 16l5-5 4 3 6-8m-5 0h5v5"/></svg>Club performance
-                                                                                                                                                                          </a>
-                                                                                                                                                                          <a href="/admin/event-analytics">
-                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                              <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                                                                                                                                                                <path d="M7 3v4m10-4v4M3 10h18M7 17v-3m5 3v-5m5 5v-2"/></svg>Event performance
+                                                                                                                                                                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                                                                                                                                                              <path d="M7 3v4m10-4v4M3 10h18M7 17v-3m5 3v-5m5 5v-2"/></svg>Event performance
+                                                                                                                                                                            </a>
+                                                                                                                                                                            <a href="/admin/quiz-points">
+                                                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3Z"/></svg>Quiz points
                                                                                                                                                                               </a>
-                                                                                                                                                                              <a href="/admin/quiz-points">
+                                                                                                                                                                              <a href="/admin/analytics">
                                                                                                                                                                                 <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                  <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3Z"/></svg>Quiz points
-                                                                                                                                                                                </a>
-                                                                                                                                                                                <a href="/admin/analytics">
+                                                                                                                                                                                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                                                                                                                                                                                    <circle cx="12" cy="12" r="3"/></svg>Visitors
+                                                                                                                                                                                  </a>
+                                                                                                                                                                                </div>
+                                                                                                                                                                              </li>
+                                                                                                                                                                              <li>
+                                                                                                                                                                                <h3>
                                                                                                                                                                                   <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
-                                                                                                                                                                                      <circle cx="12" cy="12" r="3"/></svg>Visitors
-                                                                                                                                                                                    </a>
-                                                                                                                                                                                  </div>
-                                                                                                                                                                                </li>
-                                                                                                                                                                                <li>
-                                                                                                                                                                                  <h3>
-                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                      <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publishing
-                                                                                                                                                                                    </h3>
-                                                                                                                                                                                    <div>
-                                                                                                                                                                                      <a href="/admin/publishing">
+                                                                                                                                                                                    <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publishing
+                                                                                                                                                                                  </h3>
+                                                                                                                                                                                  <div>
+                                                                                                                                                                                    <a href="/admin/publishing">
+                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                        <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publish
+                                                                                                                                                                                      </a>
+                                                                                                                                                                                      <a href="/admin/website-content">
                                                                                                                                                                                         <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                          <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publish
+                                                                                                                                                                                          <path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8m-8 4h8"/></svg>Published content
                                                                                                                                                                                         </a>
-                                                                                                                                                                                        <a href="/admin/website-content">
+                                                                                                                                                                                        <a href="/admin/homepage">
                                                                                                                                                                                           <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                            <path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8m-8 4h8"/></svg>Published content
+                                                                                                                                                                                            <path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-3 3 5 5"/></svg>Welcome text
                                                                                                                                                                                           </a>
-                                                                                                                                                                                          <a href="/admin/homepage">
-                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                              <path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-3 3 5 5"/></svg>Welcome text
-                                                                                                                                                                                            </a>
-                                                                                                                                                                                          </div>
-                                                                                                                                                                                        </li>
-                                                                                                                                                                                        <li>
-                                                                                                                                                                                          <h3>
-                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                              <rect x="3" y="3" width="7" height="6" rx="1.5"/>
-                                                                                                                                                                                                <rect x="14" y="15" width="7" height="6" rx="1.5"/>
-                                                                                                                                                                                                  <path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/></svg>Approvals
-                                                                                                                                                                                                </h3>
-                                                                                                                                                                                                <div>
-                                                                                                                                                                                                  <a href="/admin/blocked-requests">
-                                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                      <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                                                                                                                                                                                        <path d="m3 7 9 7 9-7"/></svg>Requests
-                                                                                                                                                                                                      </a>
-                                                                                                                                                                                                      <a href="/admin/workflows">
-                                                                                                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                          <path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/>
-                                                                                                                                                                                                            <circle cx="15" cy="6" r="2"/>
-                                                                                                                                                                                                              <circle cx="9" cy="12" r="2"/>
-                                                                                                                                                                                                                <circle cx="15" cy="18" r="2"/></svg>Approval stages
-                                                                                                                                                                                                              </a>
-                                                                                                                                                                                                            </div>
-                                                                                                                                                                                                          </li>
-                                                                                                                                                                                                          <li>
-                                                                                                                                                                                                            <h3>
-                                                                                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                <rect x="5" y="3" width="16" height="18" rx="2"/>
-                                                                                                                                                                                                                  <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
-                                                                                                                                                                                                                    <circle cx="13" cy="10" r="2"/></svg>Members
-                                                                                                                                                                                                                  </h3>
-                                                                                                                                                                                                                  <div>
-                                                                                                                                                                                                                    <a href="/admin/members">
-                                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                        <rect x="5" y="3" width="16" height="18" rx="2"/>
-                                                                                                                                                                                                                          <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
-                                                                                                                                                                                                                            <circle cx="13" cy="10" r="2"/></svg>All members
+                                                                                                                                                                                        </div>
+                                                                                                                                                                                      </li>
+                                                                                                                                                                                      <li>
+                                                                                                                                                                                        <h3>
+                                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                            <rect x="3" y="3" width="7" height="6" rx="1.5"/>
+                                                                                                                                                                                              <rect x="14" y="15" width="7" height="6" rx="1.5"/>
+                                                                                                                                                                                                <path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/></svg>Approvals
+                                                                                                                                                                                              </h3>
+                                                                                                                                                                                              <div>
+                                                                                                                                                                                                <a href="/admin/blocked-requests">
+                                                                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                                                                                                                                                                      <path d="m3 7 9 7 9-7"/></svg>Requests
+                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                    <a href="/admin/workflows">
+                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                        <path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/>
+                                                                                                                                                                                                          <circle cx="15" cy="6" r="2"/>
+                                                                                                                                                                                                            <circle cx="9" cy="12" r="2"/>
+                                                                                                                                                                                                              <circle cx="15" cy="18" r="2"/></svg>Approval stages
+                                                                                                                                                                                                            </a>
+                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                        </li>
+                                                                                                                                                                                                        <li>
+                                                                                                                                                                                                          <h3>
+                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                              <rect x="5" y="3" width="16" height="18" rx="2"/>
+                                                                                                                                                                                                                <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
+                                                                                                                                                                                                                  <circle cx="13" cy="10" r="2"/></svg>Members
+                                                                                                                                                                                                                </h3>
+                                                                                                                                                                                                                <div>
+                                                                                                                                                                                                                  <a href="/admin/members">
+                                                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                      <rect x="5" y="3" width="16" height="18" rx="2"/>
+                                                                                                                                                                                                                        <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
+                                                                                                                                                                                                                          <circle cx="13" cy="10" r="2"/></svg>All members
+                                                                                                                                                                                                                        </a>
+                                                                                                                                                                                                                        <a href="/admin/member-import">
+                                                                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                            <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Import members
                                                                                                                                                                                                                           </a>
-                                                                                                                                                                                                                          <a href="/admin/member-import">
-                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                              <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Import members
-                                                                                                                                                                                                                            </a>
-                                                                                                                                                                                                                          </div>
-                                                                                                                                                                                                                        </li>
-                                                                                                                                                                                                                        <li>
-                                                                                                                                                                                                                          <h3>
-                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                              <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
-                                                                                                                                                                                                                                <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Feedback
-                                                                                                                                                                                                                              </h3>
-                                                                                                                                                                                                                              <div>
-                                                                                                                                                                                                                                <a href="/admin/club-feedback">
-                                                                                                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                                    <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
-                                                                                                                                                                                                                                      <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Club ratings
+                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                      </li>
+                                                                                                                                                                                                                      <li>
+                                                                                                                                                                                                                        <h3>
+                                                                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                            <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
+                                                                                                                                                                                                                              <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Feedback
+                                                                                                                                                                                                                            </h3>
+                                                                                                                                                                                                                            <div>
+                                                                                                                                                                                                                              <a href="/admin/club-feedback">
+                                                                                                                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                  <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
+                                                                                                                                                                                                                                    <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Club ratings
+                                                                                                                                                                                                                                  </a>
+                                                                                                                                                                                                                                  <a href="/admin/university-feedback">
+                                                                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                      <path d="m8 3 10 5-5 9-10-5L8 3Zm0 5 1 3 4-1M3 16v5h18v-5h-4"/></svg>Polls &amp; evaluations
                                                                                                                                                                                                                                     </a>
-                                                                                                                                                                                                                                    <a href="/admin/university-feedback">
-                                                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                                        <path d="m8 3 10 5-5 9-10-5L8 3Zm0 5 1 3 4-1M3 16v5h18v-5h-4"/></svg>Polls &amp; evaluations
-                                                                                                                                                                                                                                      </a>
-                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                  </li>
-                                                                                                                                                                                                                                  <li>
-                                                                                                                                                                                                                                    <h3>
-                                                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                                                                                                                                                                                                                                          <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity
-                                                                                                                                                                                                                                        </h3>
-                                                                                                                                                                                                                                        <div>
-                                                                                                                                                                                                                                          <a href="/admin/all-activity-log">
-                                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                                              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                                                                                                                                                                                                                                                <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity log
-                                                                                                                                                                                                                                              </a>
-                                                                                                                                                                                                                                              <a href="/admin/data">
-                                                                                                                                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                                                  <ellipse cx="12" cy="5" rx="8" ry="3"/>
-                                                                                                                                                                                                                                                    <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>System status
-                                                                                                                                                                                                                                                  </a>
-                                                                                                                                                                                                                                                </div>
-                                                                                                                                                                                                                                              </li>
-                                                                                                                                                                                                                                            </ul>
-                                                                                                                                                                                                                                          </section>
-                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                        <section id="toolPage" hidden="" aria-labelledby="toolTitle">
-                                                                                                                                                                                                                                          <header class="ad-page-head">
-                                                                                                                                                                                                                                            <h1 id="toolTitle"></h1>
-                                                                                                                                                                                                                                            <div id="toolActions" class="ad-page-actions"></div>
-                                                                                                                                                                                                                                          </header>
-                                                                                                                                                                                                                                          <!-- TOOL_TABS -->
-                                                                                                                                                                                                                                          <div id="pendingUpdates" class="ad-notice is-info" role="status" hidden="">
-                                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                                                                                                              <path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg>
-                                                                                                                                                                                                                                              <div>New data is available. Your unsaved edits have been kept.</div>
-                                                                                                                                                                                                                                              <button type="button" id="applyUpdates" class="ad-btn is-small">
-                                                                                                                                                                                                                                                <span>Load updates</span>
-                                                                                                                                                                                                                                              </button>
-                                                                                                                                                                                                                                            </div>
-                                                                                                                                                                                                                                            <div id="toolContent">
-                                                                                                                                                                                                                                              <!-- TOOL_CONTENT -->
-                                                                                                                                                                                                                                            </div>
-                                                                                                                                                                                                                                          </section>
-                                                                                                                                                                                                                                        </main>
+                                                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                                                </li>
+                                                                                                                                                                                                                                <li>
+                                                                                                                                                                                                                                  <h3>
+                                                                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                                                                                                                                                                                                                        <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity
+                                                                                                                                                                                                                                      </h3>
+                                                                                                                                                                                                                                      <div>
+                                                                                                                                                                                                                                        <a href="/admin/all-activity-log">
+                                                                                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                                                                                                                                                                                                                              <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity log
+                                                                                                                                                                                                                                            </a>
+                                                                                                                                                                                                                                            <a href="/admin/data">
+                                                                                                                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                                <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                                                                                                                                                                                                                                                  <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>System status
+                                                                                                                                                                                                                                                </a>
+                                                                                                                                                                                                                                              </div>
+                                                                                                                                                                                                                                            </li>
+                                                                                                                                                                                                                                          </ul>
+                                                                                                                                                                                                                                        </section>
                                                                                                                                                                                                                                       </div>
-                                                                                                                                                                                                                                      <div id="site-footer"></div>
-                                                                                                                                                                                                                                      <div id="adminShell"></div>
-                                                                                                                                                                                                                                    </body>
-                                                                                                                                                                                                                                  </html>\n
+                                                                                                                                                                                                                                      <section id="toolPage" hidden="" aria-labelledby="toolTitle">
+                                                                                                                                                                                                                                        <header class="ad-page-head">
+                                                                                                                                                                                                                                          <h1 id="toolTitle"></h1>
+                                                                                                                                                                                                                                          <div id="toolActions" class="ad-page-actions"></div>
+                                                                                                                                                                                                                                        </header>
+                                                                                                                                                                                                                                        <!-- TOOL_TABS -->
+                                                                                                                                                                                                                                        <div id="pendingUpdates" class="ad-notice is-info" role="status" hidden="">
+                                                                                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                            <path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg>
+                                                                                                                                                                                                                                            <div>New data is available. Your unsaved edits have been kept.</div>
+                                                                                                                                                                                                                                            <button type="button" id="applyUpdates" class="ad-btn is-small">
+                                                                                                                                                                                                                                              <span>Load updates</span>
+                                                                                                                                                                                                                                            </button>
+                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                          <div id="toolContent">
+                                                                                                                                                                                                                                            <!-- TOOL_CONTENT -->
+                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                        </section>
+                                                                                                                                                                                                                                      </main>
+                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                    <div id="site-footer"></div>
+                                                                                                                                                                                                                                    <div id="adminShell"></div>
+                                                                                                                                                                                                                                  </body>
+                                                                                                                                                                                                                                </html>\n
   `,
 
   // client/templates/error-page.jsx
@@ -5578,7 +5600,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261228menus1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228menus1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261228forms1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
       </head>
       <body>

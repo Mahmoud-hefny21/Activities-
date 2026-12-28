@@ -141,6 +141,9 @@ anything users see or do. Read all of this before changing code.
   (`client/scripts/shared/08-date-and-time-fields.js`): equal, in full rows; the chosen one pressed again empties the field. A list next to a form waits closed (`.content-list-collapse`).
 - Application form and Interview form (`question-builders.jsx`): "Ready questions" adds questions the club then edits, "Current form" shows what is saved now.
   The questions every application has are listed there in `EVERY_FORM`, what every interview has in `EVERY_INTERVIEW`: change them with `application-view.jsx` and the review dialog.
+  The questions a club adds stand in `.question-grid`: `wideQuestions` (`client/lib/question-layout.js`) puts short ones side by side, long ones on a whole line and leaves none alone beside a gap.
+  A section title has the burgundy bar, a question a small dot. "Undo changes" shows only while something is not saved.
+  The questions a form has wait behind one row (`FormQuestionsBox`), closed until it is pressed and after every save (whatever folds on the site starts closed); each question is one line until "Edit" is pressed. Saving shows the site's own message (`03-save-feedback.js`).
   A committee head sees and adds questions only for their own committee.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
@@ -164,7 +167,7 @@ anything users see or do. Read all of this before changing code.
 - One tool has one name: the menu, the panel's title, its card and the bottom bar say the same words. Sheets of attendance on the club dashboard are tabs of one line (`SHEET_TABS` in `report-dashboard-panels.mjs`; their other menu lines stay with `is-in-section`).
 - Buttons under a form: the main one first on the left, the others at the far end of the same line, on a phone too.
 - A refresh keeps the loading screen until the page's data is there (1.5 seconds at most, `site-loading.js`), so nothing fills in or moves in front of the person.
-- A panel starts with its title alone, Refresh as a small pill on the same line: no label above the title.
+- A panel starts with its title alone: no label above it. There is no Refresh button anywhere: a list reads itself again with `keepFresh` (`client/lib/keep-fresh.js`), quietly, and a failure leaves what is shown.
 - `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
   includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).
 - Page files must not touch `window` at module top level (the build loads them in Node).

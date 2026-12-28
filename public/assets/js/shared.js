@@ -614,6 +614,9 @@ document.addEventListener('click', event => {
       return null;
     }
 
+    const form = /^\/api\/club\/(application|interview)-form$/.exec(cleanPath);
+    if (form) return result?.version === undefined ? null : form[1] === 'application' ? 'Application form saved' : 'Interview form saved';
+
     const confirmed =
       status === 204 ||
       (result &&

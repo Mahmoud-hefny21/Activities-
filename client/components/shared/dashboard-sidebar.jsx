@@ -173,19 +173,6 @@ function connectDashboardSidebar() {
     }
   };
 
-  document.querySelectorAll('[data-dashboard-refresh]').forEach(button => {
-    button.addEventListener(
-      'click',
-      () => {
-        button.disabled = true;
-        window.dispatchEvent(new CustomEvent('dashboard:refresh'));
-        window.setTimeout(() => {
-          button.disabled = false;
-        }, 1200);
-      },
-      listenerOptions
-    );
-  });
   document.addEventListener(
     'click',
     event => {

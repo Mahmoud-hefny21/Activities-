@@ -75,9 +75,6 @@ export const ClubDashboardView = () => (
               <div>
                 <h3 id="clubRegistrationsTitle">Event registrations</h3>
               </div>
-              <button id="refreshClubRegistrationsBtn" className="secondary-btn" type="button">
-                Refresh
-              </button>
             </div>{' '}
             <p id="clubRegistrationsMessage" className="admin-feedback" role="status" aria-live="polite">
               Loading registrations…

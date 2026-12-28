@@ -452,13 +452,10 @@ export function MemberAssignments() {
     if (!document.getElementById('memberAssignmentsList')) return undefined;
     loader = load;
     waiting.splice(0).forEach(([force, resolve]) => resolve(load(force)));
-    const refresh = document.getElementById('refreshMemberAssignmentsBtn');
-    const onRefresh = () => load(true);
     let timer = 0,
       live = true;
     whenReady(() => {
       if (!live) return;
-      refresh?.addEventListener('click', onRefresh);
       timer = window.setInterval(() => {
         if (!state.token && document.visibilityState === 'visible' && document.getElementById('myFormsView')?.classList.contains('active'))
           load(true);
@@ -467,7 +464,6 @@ export function MemberAssignments() {
     return () => {
       live = false;
       loader = null;
-      refresh?.removeEventListener('click', onRefresh);
       window.clearInterval(timer);
     };
   }, []);

@@ -58,9 +58,6 @@
 /* Keep the club snapshot compact and visually grouped on wide screens. */
 
 #applicationView .app-form-card { position: relative; }
-#applicationView .app-form-card > .application-exit {
-  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
-}
 
 /* Keep the featured event readable and balanced across viewport sizes. */
 #homeView > .events-slideshow {
@@ -406,7 +403,26 @@
   box-shadow: 0 1px 2px rgba(110, 18, 34, .05), 0 8px 24px -10px rgba(110, 18, 34, .16);
   overflow: clip;
 }
-:root body #applicationView .app-form-card > .application-exit { margin: 14px 14px -58px 8px !important; }
+/* The round button of the popups (29-popups.css); it stays under the site's header while the form scrolls. */
+:root body #applicationView .app-form-card > .application-exit {
+  position: sticky !important;
+  top: calc(var(--sticky-site-header-height, 72px) + 12px) !important;
+  z-index: 30 !important;
+  float: right !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  margin: 14px 14px -50px 8px !important;
+  padding: 0 !important;
+  border: 1.5px solid rgba(255, 255, 255, .42) !important;
+  border-radius: 50% !important;
+  background: rgba(52, 24, 36, .88) !important;
+  color: #fff !important;
+  font-size: 1.25rem !important;
+  box-shadow: 0 4px 14px rgba(24, 10, 16, .28) !important;
+}
+:root body #applicationView .app-form-card > .application-exit:hover { background: #8e1b2c !important; }
 :root body #applicationView .application-club-heading {
   align-items: center;
   gap: 16px;
@@ -439,27 +455,15 @@
 }
 :root body #applicationView #applicationTitle { margin: 0 0 4px; color: #fff; font-size: clamp(1.4rem, 3vw, 1.75rem); font-weight: 820; }
 :root body #applicationView #applicationFormIntro { margin: 0; color: rgba(255, 255, 255, .86); }
-:root body #applicationView #applicationForm { padding: 24px clamp(16px, 4vw, 32px) 0; }
-#applicationView .application-section-title {
-  position: relative;
-  margin: 26px 0 14px;
-  padding-left: 12px;
-  color: #1b2340;
-  font-size: 1.15rem;
-  font-weight: 820;
-}
-#applicationView #applicationForm > .application-section-title:first-child { margin-top: 0; }
-#applicationView .application-section-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 4px;
-  height: 22px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #a8202f 0%, #7d1426 100%);
-  transform: translateY(-50%);
-}
+:root body #applicationView #applicationForm { padding: 24px clamp(16px, 4vw, 32px); }
+#applicationForm > .form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+#applicationForm > .form-section:has(> #applicationCustomFields.hidden) { display: none; }
+#applicationForm .field-group { margin: 0; }
+html body #applicationForm :is(input:not([type="file"]), select, .miu-select-trigger, .slot-picker-trigger) { box-sizing: border-box; height: 48px; margin: 0; }
+/* No interview times yet: the committee fills the line. */
+#applicationForm .field-group:has(+ #applicationSlotGroup[hidden]) { grid-column: 1 / -1; }
+#applicationForm .submit-btn { margin-top: 22px; }
+@media (max-width: 560px) { #applicationForm .submit-btn { width: 100%; } }
 :root body #applicationView #applicationForm .submit-btn {
   padding: 12px 24px;
   border: 0;
@@ -470,7 +474,6 @@
   font-weight: 700;
 }
 :root[data-theme="dark"] body #applicationView .app-form-card { border-color: rgba(255, 255, 255, .08) !important; }
-:root[data-theme="dark"] body #applicationView .application-section-title { color: var(--miu-dark-accent) !important; }
 :root[data-theme="dark"] body #applicationView :is(#applicationTitle, .application-club-heading .form-topline) { color: #fff !important; }
 :root[data-theme="dark"] body #applicationView #applicationFormIntro { color: rgba(255, 255, 255, .86) !important; }
 

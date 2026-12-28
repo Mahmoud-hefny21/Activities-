@@ -42,7 +42,7 @@ test('both question builders render controls that preserve edits and save the sa
   const { loadPresidentApplicationForm, loadInterviewForm } = initializeQuestionBuilders();
   await act(() => loadPresidentApplicationForm());
   await act(() => loadInterviewForm());
-  expect(get('presidentQuestionCount').textContent).toBe('1 of 12 questions');
+  expect(get('presidentQuestionCount').textContent).toBe('1 of 12');
   expect(appList.querySelector('[data-qp="type"]').value).toBe('select');
   expect(appList.querySelector('[role="switch"]').checked).toBe(true);
   expect(appList.querySelector('[data-qb="up"]').disabled).toBe(true);
@@ -68,7 +68,7 @@ test('both question builders render controls that preserve edits and save the sa
   await act(async () => {
     fireEvent.click(get('saveInterviewFormBtn'));
   });
-  expect(get('interviewFormFeedback').textContent).toBe('Interview form saved.');
+  expect(get('interviewFormFeedback').textContent).toBe('');
   expect(state.interviewQuestionVersion).toBe(21);
   expect(state.applicationQuestionVersion).toBe(10);
   expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual({

@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { arrival, checkoutLine } from '../../lib/checkout-label.js';
 import { cairoToday, plural } from '../../lib/helpers.js';
+import { keepFresh } from '../../lib/keep-fresh.js';
 
 const LABELS = {
   pending_pr: 'Waiting for Public Relations',
@@ -235,8 +236,10 @@ export function CommitteeAttendance() {
     s.request = (async () => {
       try {
         const result = await api.current('/api/committee/attendance-records?clubId=all');
-        s.records = result;
         s.loadedAt = Date.now();
+        // Nothing new: the cards stay as they are, with a note somebody is writing in them.
+        if (JSON.stringify(result) === JSON.stringify(s.records)) return;
+        s.records = result;
         window.dashboardUnread?.update(
           'eventAttendance',
           result.map(record => `${record.clubId}:${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`)
@@ -337,18 +340,6 @@ export function CommitteeAttendance() {
         window.dashboardSync?.report('eventAttendance', 'error', error.message);
       }
     };
-    const refresh = document.getElementById('refreshCommitteeAttendanceBtn');
-    const onRefresh = async () => {
-      if (s.request) return;
-      refresh.disabled = true;
-      try {
-        await loadRecords(true, true);
-      } catch {
-        /* shown in the feedback line */
-      } finally {
-        refresh.disabled = false;
-      }
-    };
     const search = document.getElementById('committeeAttendanceSearch');
     const onSearch = () => setQuery(search.value);
     const onRefreshAll = () => badge(true);
@@ -358,9 +349,9 @@ export function CommitteeAttendance() {
     const nav = document.getElementById('openCommitteeAttendanceBtn'),
       overview = document.getElementById('overviewAttendanceBtn');
     const onOverview = () => nav.click(); // the overview card opens the sidebar's own entry
+    const stopFresh = keepFresh('committeeAttendanceFeedback', onRefreshAll);
     nav?.addEventListener('click', open);
     overview?.addEventListener('click', onOverview);
-    refresh?.addEventListener('click', onRefresh);
     search?.addEventListener('input', onSearch);
     window.addEventListener('dashboard:refresh', onRefreshAll);
     document.addEventListener('visibilitychange', onVisible);
@@ -369,9 +360,9 @@ export function CommitteeAttendance() {
       else badge();
     });
     return () => {
+      stopFresh();
       nav?.removeEventListener('click', open);
       overview?.removeEventListener('click', onOverview);
-      refresh?.removeEventListener('click', onRefresh);
       search?.removeEventListener('input', onSearch);
       window.removeEventListener('dashboard:refresh', onRefreshAll);
       document.removeEventListener('visibilitychange', onVisible);

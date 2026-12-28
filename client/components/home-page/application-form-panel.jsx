@@ -1,6 +1,6 @@
 // Club dashboard, Application form: the questions students answer.
 
-import { ReadyQuestionsBox } from '../club-dashboard/question-builders.jsx';
+import { FormQuestionsBox, ReadyQuestionsBox } from '../club-dashboard/question-builders.jsx';
 
 export const ApplicationFormPanel = () => (
   <section id="presidentFormManager" className="committee-head-manager president-form-manager hidden">
@@ -23,15 +23,7 @@ export const ApplicationFormPanel = () => (
         <label htmlFor="presidentApplicationIntro">Form introduction</label>
         <textarea id="presidentApplicationIntro" rows="3" maxLength="500" placeholder="Short intro shown to applicants (optional)" />
       </div>
-      <div className="qb-heading">
-        <div>
-          <h3>Extra questions</h3>
-          <p className="admin-form-hint">
-            <span id="presidentQuestionCount">0 of 12 questions</span>
-          </p>
-        </div>
-      </div>
-      <div id="presidentApplicationFieldList" className="qb-list"></div>
+      <FormQuestionsBox title="Extra questions" countId="presidentQuestionCount" listId="presidentApplicationFieldList" />
       <div className="qb-add-row">
         <button id="addPresidentApplicationFieldBtn" className="secondary-btn qb-add-btn" type="button">
           + Add question
@@ -42,8 +34,8 @@ export const ApplicationFormPanel = () => (
         <button id="savePresidentApplicationFormBtn" className="primary-btn" type="submit">
           Save form
         </button>
-        <button id="reloadApplicationQuestionsBtn" className="secondary-btn" type="button">
-          Reload
+        <button id="reloadApplicationQuestionsBtn" className="secondary-btn" type="button" hidden>
+          Undo changes
         </button>
         <span id="presidentFormUnsaved" className="qb-unsaved" hidden>
           Unsaved changes

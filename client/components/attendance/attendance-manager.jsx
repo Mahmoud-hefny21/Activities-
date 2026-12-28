@@ -463,8 +463,7 @@ export function AttendanceManager() {
       qrForm = el('attendanceQrForm'),
       eventSelect = el('attendanceEventSelect');
     const filter = el('attendanceRecordsActivityFilter'),
-      closeButton = el('closeAttendanceQrBtn'),
-      refreshButton = el('refreshAttendanceBtn');
+      closeButton = el('closeAttendanceQrBtn');
     const delegationStale = () => !s.delegationLoaded || s.delegationDate !== cairoToday();
 
     const onOpen = () => {
@@ -665,7 +664,6 @@ export function AttendanceManager() {
       [closeButton, 'click', onClose],
       [dialog(), 'close', onDialogClose],
       [document, 'visibilitychange', onVisible],
-      [refreshButton, 'click', refreshDashboard],
       [filter, 'change', onFilter],
       [selfForm, 'submit', onSelfCheckin],
       [delegationPanel, 'toggle', onToggle],

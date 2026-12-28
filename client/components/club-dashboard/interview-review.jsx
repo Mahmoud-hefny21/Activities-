@@ -1,15 +1,17 @@
 import { text } from '../../lib/helpers.js';
+import { wideQuestions } from '../../lib/question-layout.js';
 
 export function InterviewAnswers({ answers, history = false }) {
+  const wide = wideQuestions(answers.map(({ label, value }) => ({ label, type: text(value).length > 40 ? 'textarea' : 'text' })));
   return answers.map((answer, index) => (
-    <div key={index} className="review-answer">
+    <div key={index} className={'review-answer' + (wide[index] ? ' is-wide' : '')}>
       <strong>{text(answer.label)}</strong>
       <p>{text(history ? answer.value || 'No answer' : answer.value)}</p>
     </div>
   ));
 }
 
-function ReviewQuestion({ question, value }) {
+function ReviewQuestion({ question, value, wide }) {
   const required = Boolean(question.required);
   const name = text(question.key);
   let control;
@@ -30,7 +32,7 @@ function ReviewQuestion({ question, value }) {
     control = <input type="text" data-interview-answer={name} defaultValue={text(value)} required={required} />;
   }
   return (
-    <div className="modal-field">
+    <div className={'modal-field' + (wide ? ' is-wide' : '')}>
       <label>
         {text(question.label)}
         {required ? ' *' : ''}
@@ -49,9 +51,14 @@ export function InterviewQuestions({ sections, evaluation }) {
       {sections.map((section, index) => (
         <section key={index} className="modal-interview-section">
           <h4>{text(section.title)}</h4>
-          <div className="form-row modal-interview-question-grid">
-            {section.questions.map((question, position) => (
-              <ReviewQuestion key={position} question={question} value={previous.get(question.key) || ''} />
+          <div className="question-grid">
+            {section.questions.map((question, position, all) => (
+              <ReviewQuestion
+                key={position}
+                question={question}
+                value={previous.get(question.key) || ''}
+                wide={wideQuestions(all)[position]}
+              />
             ))}
           </div>
         </section>

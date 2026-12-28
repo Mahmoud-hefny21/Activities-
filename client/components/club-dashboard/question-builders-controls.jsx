@@ -115,6 +115,13 @@ export function initializeQuestionBuilders() {
     return { questions: cleaned };
   }
 
+  // The field to correct: its question and the list may be closed.
+  function showInvalid(field) {
+    for (let box = field?.closest('details'); box; box = box.parentElement.closest('details')) box.open = true;
+    field?.classList.add('is-invalid');
+    field?.focus();
+  }
+
   // Shared editing of one question list (clicks and typing inside the cards).
   function editQuestionList(questions, event, rerender) {
     const card = event.target.closest('[data-q]');
@@ -161,6 +168,7 @@ export function initializeQuestionBuilders() {
 
   function focusAfterRender(list, focus) {
     if (!focus) return;
+    list.closest('.qb-mine').open = true;
     const card = list.querySelector(`[data-q="${focus.q}"]`) || list.querySelector('[data-q]:last-of-type');
     const target =
       focus.option !== undefined
@@ -177,6 +185,13 @@ export function initializeQuestionBuilders() {
   function markQuestionFormDirty(kind, dirty = true) {
     state[kind === 'application' ? 'applicationFormDirty' : 'interviewFormDirty'] = dirty;
     document.getElementById(kind === 'application' ? 'presidentFormUnsaved' : 'interviewFormUnsaved')?.toggleAttribute('hidden', !dirty);
+    showReload(kind, dirty && 'Undo changes');
+  }
+  // Only when it does something: edits to undo, or questions that could not be loaded.
+  function showReload(kind, label) {
+    const button = document.getElementById(kind === 'application' ? 'reloadApplicationQuestionsBtn' : 'reloadInterviewQuestionsBtn');
+    if (label) button.textContent = label;
+    button.hidden = !label;
   }
 
   // Both forms belong to one club record with one version. Saving one moves it, so the other, opened from the same version, moves too.
@@ -285,10 +300,12 @@ export function initializeQuestionBuilders() {
       document.getElementById('presidentApplicationIntro').value = result.applicationIntro || '';
       state.presidentApplicationFields = (result.applicationFields || []).map(cloneQuestion);
       renderPresidentApplicationFields();
+      presidentApplicationFieldList.closest('.qb-mine').open = false;
       markQuestionFormDirty('application', false);
       setQuestionFeedback('presidentFormFeedback', '');
       button.disabled = false;
     } catch (error) {
+      showReload('application', 'Try again');
       setQuestionFeedback('presidentFormFeedback', error.message, true);
       throw error;
     }
@@ -298,7 +315,7 @@ export function initializeQuestionBuilders() {
     const list = document.getElementById('presidentApplicationFieldList');
     const fields = state.presidentApplicationFields;
     mountInHost(list, <ApplicationQuestionList fields={fields} optionLimit={OPTION_LIMIT} />);
-    document.getElementById('presidentQuestionCount').textContent = `${fields.length} of ${QUESTION_LIMIT} questions`;
+    document.getElementById('presidentQuestionCount').textContent = `${fields.length} of ${QUESTION_LIMIT}`;
     document.getElementById('addPresidentApplicationFieldBtn').disabled = fields.length >= QUESTION_LIMIT;
     mountInHost(
       document.getElementById('applicationReadyQuestions'),
@@ -350,9 +367,7 @@ export function initializeQuestionBuilders() {
     const { questions, error, index, focus } = cleanQuestions(state.presidentApplicationFields);
     if (error) {
       setQuestionFeedback('presidentFormFeedback', error, true);
-      const field = presidentApplicationFieldList.querySelector(`[data-q="${index}"] ${focus}`);
-      field?.classList.add('is-invalid');
-      field?.focus();
+      showInvalid(presidentApplicationFieldList.querySelector(`[data-q="${index}"] ${focus}`));
       return;
     }
     button.disabled = true;
@@ -373,6 +388,7 @@ export function initializeQuestionBuilders() {
       keepVersions('applicationQuestionVersion', 'interviewQuestionVersion', result.version);
       state.presidentApplicationFields = (result.applicationFields || []).map(cloneQuestion);
       renderPresidentApplicationFields();
+      presidentApplicationFieldList.closest('.qb-mine').open = false;
       markQuestionFormDirty('application', false);
       const club = state.clubs.find(item => item.id === state.clubAccount.id);
       if (club) {
@@ -382,7 +398,7 @@ export function initializeQuestionBuilders() {
           ...result.applicationFields
         ];
       }
-      setQuestionFeedback('presidentFormFeedback', 'Application form saved.');
+      setQuestionFeedback('presidentFormFeedback', '');
     } catch (error) {
       setQuestionFeedback('presidentFormFeedback', error.message, true);
     } finally {
@@ -413,10 +429,12 @@ export function initializeQuestionBuilders() {
         questions: (section.questions || []).map(cloneQuestion)
       }));
       renderInterviewSections();
+      interviewSectionList.closest('.qb-mine').open = false;
       markQuestionFormDirty('interview', false);
       setInterviewFeedback('');
       button.disabled = false;
     } catch (error) {
+      showReload('interview', 'Try again');
       setInterviewFeedback(error.message, true);
       throw error;
     }
@@ -426,6 +444,8 @@ export function initializeQuestionBuilders() {
     const list = document.getElementById('interviewSectionList');
     const sections = state.interviewSections;
     mountInHost(list, <InterviewSectionList sections={sections} questionLimit={QUESTION_LIMIT} optionLimit={OPTION_LIMIT} />);
+    const count = sections.reduce((sum, section) => sum + section.questions.length, 0);
+    document.getElementById('interviewQuestionCount').textContent = count;
     document.getElementById('addInterviewSectionBtn').disabled = sections.length >= SECTION_LIMIT;
     // A ready question goes into the section of its name, which is added when the form does not have it.
     const sectionOf = group => sections.find(section => section.title.trim().toLowerCase() === group.title.toLowerCase());
@@ -446,6 +466,7 @@ export function initializeQuestionBuilders() {
       />
     );
     if (!focus) return;
+    list.closest('.qb-mine').open = true;
     const sectionElement = list.querySelector(`[data-s="${focus.s}"]`);
     if (focus.title) {
       const title = sectionElement?.querySelector('[data-sp="title"]');
@@ -484,7 +505,7 @@ export function initializeQuestionBuilders() {
           if (
             section.questions.length &&
             !(await confirmAction(
-              `Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? “Reload” brings it back until you save.`
+              `Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? “Undo changes” brings it back until you save.`
             ))
           )
             return;
@@ -535,17 +556,13 @@ export function initializeQuestionBuilders() {
       const title = String(section.title || '').trim();
       if (!title) {
         setInterviewFeedback(`Give section ${sectionIndex + 1} a name.`, true);
-        const input = sectionElement?.querySelector('[data-sp="title"]');
-        input?.classList.add('is-invalid');
-        input?.focus();
+        showInvalid(sectionElement?.querySelector('[data-sp="title"]'));
         return;
       }
       const { questions, error, index, focus } = cleanQuestions(section.questions, `section ${sectionIndex + 1}, `);
       if (error) {
         setInterviewFeedback(error, true);
-        const field = sectionElement?.querySelector(`[data-q="${index}"] ${focus}`);
-        field?.classList.add('is-invalid');
-        field?.focus();
+        showInvalid(sectionElement?.querySelector(`[data-q="${index}"] ${focus}`));
         return;
       }
       for (const question of questions) {
@@ -570,8 +587,9 @@ export function initializeQuestionBuilders() {
         questions: (section.questions || []).map(cloneQuestion)
       }));
       renderInterviewSections();
+      interviewSectionList.closest('.qb-mine').open = false;
       markQuestionFormDirty('interview', false);
-      setInterviewFeedback('Interview form saved.');
+      setInterviewFeedback('');
     } catch (error) {
       setInterviewFeedback(error.message, true);
     } finally {

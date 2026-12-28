@@ -384,27 +384,23 @@ dialog.member-directory-dialog:not(.committee-inline-panel) .modal-close-rail {
 dialog.member-manager-dialog .modal-close-rail > button,
 dialog#entryPermitDialog .modal-close-rail > button,
 dialog.member-directory-dialog:not(.committee-inline-panel) .modal-close-rail > button,
-dialog#clubQrDialog .club-qr-head > button,
-#reviewModal .modal-header > button {
+dialog#clubQrDialog .club-qr-head > button {
   position: relative !important;
   top: 14px !important;
   margin: 0 !important;
 }
-dialog#clubQrDialog .club-qr-head > button,
-#reviewModal .modal-header > button {
+dialog#clubQrDialog .club-qr-head > button {
   top: 0 !important;
 }
 
 dialog.member-manager-dialog .member-dialog-header,
 dialog#entryPermitDialog .committee-attendance-header,
 dialog.member-directory-dialog:not(.committee-inline-panel) .member-directory-header,
-dialog#clubQrDialog .club-qr-head,
-#reviewModal .modal-header {
+dialog#clubQrDialog .club-qr-head {
   position: relative !important;
   top: auto !important;
 }
-dialog#clubQrDialog .club-qr-head,
-#reviewModal .modal-header {
+dialog#clubQrDialog .club-qr-head {
   display: flex !important;
   align-items: center;
   justify-content: space-between;
@@ -612,7 +608,3 @@ dialog#clubQrDialog .club-qr-actions {
 #reviewModal .modal-card {
   overflow: hidden auto;
 }
-#reviewModal .modal-card > :not(.modal-header) {
-  padding-inline: 20px;
-}
-#reviewModal .modal-card > .head-applicant-details { margin: 0 0 18px; }

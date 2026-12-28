@@ -43,7 +43,7 @@ it('asks before new data replaces a chosen members file', async () => {
   await act(async () => {
     render(<AdminShell tool="member-import" native={false} />, { container: container.querySelector('#adminShell') });
   });
-  await act(async () => container.querySelector('#adminNavRefresh').click());
+  await act(async () => void window.miuRefreshPage());
   await settle();
   expect(text(document.querySelector('.ad-confirm h2'))).toBe('Load the latest data?');
 });

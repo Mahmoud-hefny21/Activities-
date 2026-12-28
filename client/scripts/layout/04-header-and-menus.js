@@ -121,22 +121,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const initHeader = () => {
-    const refreshPageButton = document.getElementById('headerRefreshBtn');
-    refreshPageButton?.addEventListener('click', async () => {
-      refreshPageButton.disabled = true;
-      refreshPageButton.setAttribute('aria-busy', 'true');
-      refreshPageButton.title = 'Refreshing page';
-      try {
-        const didRefresh = window.miuRefreshPage ? await window.miuRefreshPage() : (window.location.reload(), true);
-        if (didRefresh) return;
-      } catch (_) {
-        // Fall through and allow another refresh attempt.
-      }
-      refreshPageButton.disabled = false;
-      refreshPageButton.removeAttribute('aria-busy');
-      refreshPageButton.title = 'Refresh page';
-    });
-
     markActiveNav();
 
     // 2. Mobile Menu Toggle

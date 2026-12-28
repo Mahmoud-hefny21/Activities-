@@ -135,8 +135,9 @@ test('PR dashboard: ratings and MIU results fill the feedback panel; search, fil
   fireEvent.click(dialog.querySelector('.club-feedback-dialog-close'));
   expect(dialog.open).toBe(false);
 
+  for (let box; (box = results.closest('[hidden], .hidden')); box.classList.remove('hidden')) box.hidden = false; // the open panel
   const before = calls.filter(([url]) => url === '/api/feedback/results/club').length;
-  fireEvent.click($('#refreshStudentFeedbackBtn'));
+  fireEvent(document, new Event('visibilitychange')); // coming back to the page reads it again
   await settle();
   expect(calls.filter(([url]) => url === '/api/feedback/results/club').length).toBe(before + 1);
   delete window.dashboardUnread;

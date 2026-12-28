@@ -9,7 +9,7 @@ export async function openReviewModal(appId) {
 
   state.selectedApplication = app;
   reviewModal.dataset.reviewMode = app.interviewed ? 'preview' : 'interview';
-  reviewModal.querySelector('.modal-header h3').textContent = app.interviewed ? 'Interview preview' : 'Applicant interview';
+  reviewModal.querySelector('.modal-header .committee-label').textContent = app.interviewed ? 'Interview preview' : 'Applicant interview';
   if (state.pendingInterviewPhotoPreview) URL.revokeObjectURL(state.pendingInterviewPhotoPreview);
   state.pendingInterviewPhotoPreview = '';
   state.pendingInterviewPhoto = '';
@@ -35,7 +35,7 @@ export async function openReviewModal(appId) {
   modalNotes.value = app.notes || '';
   modalRating.value = String(app.rating || 4);
   document.getElementById('modalInterviewFeedback').textContent = '';
-  photoName.textContent = app.photo ? 'Uploaded' : 'No file chosen';
+  photoName.textContent = app.photo ? 'Uploaded' : '';
   modalApplicantPhoto.classList.toggle('hidden', !app.photo);
   modalApplicantAvatar.classList.toggle('hidden', Boolean(app.photo));
   if (app.photo) modalApplicantPhoto.src = app.photo;
@@ -182,7 +182,7 @@ export function initializeInterviewReview() {
     modalApplicantPhoto.src = state.pendingInterviewPhotoPreview;
     modalApplicantPhoto.classList.remove('hidden');
     modalApplicantAvatar.classList.add('hidden');
-    photoName.textContent = file.name;
+    photoName.textContent = ''; // the field shows the file's name itself
     document.getElementById('modalInterviewFeedback').textContent = 'New photo selected. Save the interview to upload and apply it.';
   });
 }

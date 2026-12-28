@@ -96,7 +96,6 @@
   .ad-btn[aria-pressed="true"] { background: var(--ad-hover); color: var(--ad-accent-text); }
   .ad-link { padding: 0; border: 0; background: none; color: var(--ad-accent-text); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
   .ad-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .is-turning .ad-icon { animation: ad-turn .7s ease-in-out; }
 
   /* ---------- Header ---------- */
   .ad-header { position: sticky; top: 0; z-index: 60; background: var(--ad-bar); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 20px -14px rgb(110 18 34 / .25); }

@@ -68,16 +68,6 @@ body :is(
   backdrop-filter: blur(16px) saturate(1.25) !important;
 }
 
-.club-detail-card > .club-detail-close,
-#applicationView .app-form-card > .application-exit {
-  position: sticky !important;
-  top: var(--modal-close-safe-top) !important;
-  z-index: 30 !important;
-  float: right;
-  -webkit-backdrop-filter: blur(16px) saturate(1.25) !important;
-  backdrop-filter: blur(16px) saturate(1.25) !important;
-}
-
 /* Blur and dim the page behind native dialogs and custom modal layers. */
 dialog::backdrop {
   background: rgba(5, 11, 22, .58) !important;
@@ -267,16 +257,6 @@ dialog::backdrop {
   align-self: flex-start;
   margin: 0 !important;
   margin-inline-start: auto !important;
-}
-
-/* Full-page views scroll with the window, so the close stays below the sticky site header. */
-:root body #clubView .club-detail-card > .club-detail-close,
-:root body #applicationView .app-form-card > .application-exit {
-  position: sticky !important;
-  top: calc(var(--sticky-site-header-height, 72px) + 8px) !important;
-  right: auto !important;
-  float: right !important;
-  margin: 0 0 -44px 8px !important;
 }
 
 :root body .club-rating-dialog > .club-detail-close {

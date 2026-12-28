@@ -227,7 +227,7 @@ html body #reviewModal .modal-close-rail > button,
 html body #reviewModal .modal-header > button,
 html body #reviewModal #closeModalBtn {
   position: relative !important;
-  top: 14px !important;
+  top: 25px !important;
   display: grid !important;
   place-items: center !important;
   width: 34px !important;
@@ -258,6 +258,9 @@ html body #reviewModal #closeModalBtn:hover {
   color: #ffffff !important;
 }
 html body #reviewModal .modal-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -269,6 +272,61 @@ html body #reviewModal .modal-header {
   background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(110deg, #341824, #722237) !important;
   color: #ffffff !important;
 }
+html body #reviewModal .modal-header > :is(.review-applicant-photo, .avatar-box) {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  margin-right: 14px;
+  font-size: 1.3rem;
+}
+html body #reviewModal .review-applicant-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+html body #reviewModal .review-applicant-name > .committee-label {
+  display: block;
+  margin: 0 0 3px;
+  color: rgba(255, 232, 236, 0.86);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+/* What the applicant wrote, like the details of a request: a small label over its value. */
+#reviewModal .review-applicant-facts {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 12px 18px;
+  margin: 16px 20px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-soft);
+}
+#reviewModal #modalApplicantDetails { display: contents; }
+#reviewModal .review-applicant-facts span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+#reviewModal .review-applicant-facts strong {
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  #reviewModal .review-applicant-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: 14px;
+  }
+  /* The email and the interview slot have a line of their own; the four short ones stand two by two. */
+  #reviewModal .review-applicant-facts > div:first-child,
+  #reviewModal #modalApplicantDetails > div:last-child { grid-column: 1 / -1; }
+}
 html body #reviewModal .modal-header h3 {
   margin: 0 !important;
   color: #ffffff !important;
@@ -276,62 +334,8 @@ html body #reviewModal .modal-header h3 {
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
 }
-html body #reviewModal .modal-card > .review-applicant-summary {
-  display: grid !important;
-  grid-template-columns: 58px minmax(0, 1fr) !important;
-  align-items: center !important;
-  gap: 14px !important;
-  margin: 18px 20px 14px !important;
-  padding: 14px 16px !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 16px !important;
-  background: var(--bg-soft) !important;
-}
-html body #reviewModal .review-applicant-photo,
-html body #reviewModal .avatar-box {
-  width: 58px !important;
-  height: 58px !important;
-  font-size: 1.35rem !important;
-}
-html body #reviewModal .review-applicant-summary .form-row {
-  display: grid !important;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr) !important;
-  gap: 8px 20px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-html body #reviewModal .review-applicant-summary .field-value {
-  font-size: 0.9rem !important;
-  line-height: 1.35 !important;
-  overflow-wrap: anywhere !important;
-}
-html body #reviewModal .modal-card > #modalApplicantDetails.head-applicant-details {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 10px !important;
-  margin: 0 20px 16px !important;
-  padding: 0 !important;
-}
-html body #reviewModal #modalApplicantDetails.head-applicant-details > div {
-  padding: 10px 12px !important;
-  border-radius: 12px !important;
-  border: 1px solid var(--border-color) !important;
-  background: var(--bg-soft) !important;
-}
-html body #reviewModal #modalApplicantDetails.head-applicant-details > div:last-child:nth-child(4n + 1) {
-  grid-column: 1 / -1 !important;
-}
-html body #reviewModal .modal-card > .form-row,
-html body #reviewModal .modal-card > .modal-interview-questions,
-html body #reviewModal .modal-card > .modal-custom-answers,
-html body #reviewModal .modal-card > #modalInterviewFeedback {
-  padding-inline: 20px !important;
-}
-html body #reviewModal .modal-card > .form-row:has(> .modal-field:only-child) {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-html body #reviewModal .modal-card > .form-row {
-  align-items: start !important;
+html body #reviewModal .modal-card > :is(.form-section, .modal-interview-questions, #modalInterviewFeedback) {
+  margin-inline: 20px !important;
 }
 html body #reviewModal .modal-actions {
   position: sticky !important;
@@ -401,41 +405,8 @@ html[data-theme="dark"] body #reviewModal #rejectReviewBtn {
   html body #reviewModal .modal-card > .modal-close-rail {
     padding: 0 12px !important;
   }
-  html body #reviewModal .modal-card > .review-applicant-summary {
-    grid-template-columns: 50px minmax(0, 1fr) !important;
-    gap: 12px !important;
-    margin: 14px 14px 12px !important;
-    padding: 12px 14px !important;
-  }
-  html body #reviewModal .review-applicant-photo,
-  html body #reviewModal .avatar-box {
-    width: 50px !important;
-    height: 50px !important;
-    font-size: 1.15rem !important;
-  }
-  html body #reviewModal .review-applicant-summary .form-row {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 6px !important;
-  }
-  html body #reviewModal .review-applicant-summary .field-value {
-    font-size: 0.84rem !important;
-  }
-  html body #reviewModal .modal-card > #modalApplicantDetails.head-applicant-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    margin: 0 14px 14px !important;
-  }
-  html body #reviewModal #modalApplicantDetails.head-applicant-details > div:last-child:nth-child(4n + 1) {
-    grid-column: auto !important;
-  }
-  html body #reviewModal #modalApplicantDetails.head-applicant-details > div:last-child:nth-child(odd) {
-    grid-column: 1 / -1 !important;
-  }
-  html body #reviewModal .modal-card > .form-row,
-  html body #reviewModal .modal-card > .modal-interview-questions,
-  html body #reviewModal .modal-card > .modal-custom-answers,
-  html body #reviewModal .modal-card > #modalInterviewFeedback {
-    padding-inline: 14px !important;
+  html body #reviewModal .modal-card > :is(.form-section, .modal-interview-questions, #modalInterviewFeedback) {
+    margin-inline: 14px !important;
   }
   html body #reviewModal .modal-actions {
     display: grid !important;

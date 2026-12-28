@@ -347,9 +347,6 @@ export const MyFormsView = () => (
                 <div>
                   <h3 id="memberAssignmentsTitle">Event attendance assignments</h3>
                 </div>
-                <button id="refreshMemberAssignmentsBtn" className="secondary-btn" type="button">
-                  Refresh
-                </button>
               </div>
               <div id="memberAssignmentsList" className="member-assignment-list" aria-live="polite">
                 <p className="member-assignment-empty">Sign in to load your member assignments.</p>

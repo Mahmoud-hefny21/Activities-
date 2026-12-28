@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
+import { mountInHost } from '../../client/lib/mount.jsx';
 import {
   initializeClubPortal,
   loadClubEventRegistrations,
@@ -74,7 +75,7 @@ test('club dashboard offers retry and renders registration results and errors', 
     .mockResolvedValueOnce({ ok: false })
     .mockResolvedValueOnce(ok([{ title: 'Open day', registrations: [{ name: 'Test Student', email: 'student@example.test' }] }]))
     .mockResolvedValueOnce(ok([]))
-    .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Unavailable' }) });
+    .mockResolvedValue({ ok: false, json: async () => ({ message: 'Unavailable' }) });
   const showView = vi.fn();
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('state', {});
@@ -94,6 +95,10 @@ test('club dashboard offers retry and renders registration results and errors', 
   expect(list.querySelector('a').getAttribute('href')).toBe('mailto:student@example.test');
   await act(() => loadClubEventRegistrations());
   expect(list.textContent).toBe('No club events are available yet.');
+  // It reads again by itself: a failure leaves what is on the screen, and shows only when there is nothing yet.
+  await act(() => loadClubEventRegistrations());
+  expect(notice.textContent).toBe('0 events · 0 registrations.');
+  mountInHost(list, null);
   await act(() => loadClubEventRegistrations());
   expect(notice.textContent).toBe('Unavailable');
   expect(notice.classList.contains('is-error')).toBe(true);

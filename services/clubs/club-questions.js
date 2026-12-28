@@ -153,7 +153,7 @@ function registerClubQuestions(
         const body = req.body || {},
           { club, committee, committees } = await context(req, body);
         if (body.version !== undefined && String(body.version || '') !== (club.updatedAt ? new Date(club.updatedAt).toISOString() : ''))
-          invalid('Questions changed since you opened this form. Reload before saving.', 409);
+          invalid('Questions changed since you opened this form. Press “Undo changes” before saving.', 409);
         const updates = {},
           scope = committee || '__president__';
         let result;
@@ -192,7 +192,7 @@ function registerClubQuestions(
           { $set: updates },
           { new: true, runValidators: true }
         ).lean();
-        if (!saved) invalid('Questions changed while saving. Reload before trying again.', 409);
+        if (!saved) invalid('Questions changed while saving. Press “Undo changes” before trying again.', 409);
         const cached = clubs.find(item => item.id === club.id);
         if (cached) Object.assign(cached, updates);
         res.json({ ...result, committee, committees, version: saved.updatedAt || null });

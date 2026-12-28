@@ -59,17 +59,15 @@ function groupEvents(items) {
   for (const event of sorted) {
     const name = names[rank(event)];
     if (groups.at(-1)?.name !== name) groups.push({ name, options: [] });
-    groups
-      .at(-1)
-      .options.push({
-        value: JSON.stringify({
-          source: event.source,
-          clubId: event.clubId,
-          eventIndex: event.eventIndex,
-          eventRequestId: event.eventRequestId
-        }),
-        label: attendanceLabel(event)
-      });
+    groups.at(-1).options.push({
+      value: JSON.stringify({
+        source: event.source,
+        clubId: event.clubId,
+        eventIndex: event.eventIndex,
+        eventRequestId: event.eventRequestId
+      }),
+      label: attendanceLabel(event)
+    });
   }
   return groups;
 }
@@ -80,7 +78,6 @@ export function useAttendanceEvents({ student, onChange }) {
   const [groups, setGroups] = useState(null);
   const [selected, setSelected] = useState('');
   const [selectDisabled, setSelectDisabled] = useState(!student);
-  const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [status, setStatusState] = useState({ text: student ? '' : 'Loading assigned events…', signIn: false });
   const live = useRef({ generation: 0, selected: '', refreshing: false, redirecting: false });
@@ -112,7 +109,6 @@ export function useAttendanceEvents({ student, onChange }) {
     const previous = live.current.selected;
     const params = new URLSearchParams(location.search);
     live.current.refreshing = true;
-    setRefreshing(true);
     setLoadError(false);
     setSelectDisabled(true);
     setStatus(student ? 'Loading registered events…' : 'Loading assigned events…');
@@ -155,7 +151,17 @@ export function useAttendanceEvents({ student, onChange }) {
       if (error.status === 401) signIn();
     } finally {
       live.current.refreshing = false;
-      setRefreshing(false);
+    }
+  }
+
+  // An event that is added or taken away comes and goes by itself; the same list changes nothing on the page.
+  async function followEvents() {
+    if (live.current.refreshing || status.signIn) return;
+    try {
+      const data = await api('/api/reverse-attendance/' + (student ? 'my-events' : 'managed-events'));
+      if (loadError || JSON.stringify(groupEvents(data.items)) !== JSON.stringify(groups)) await loadEvents();
+    } catch {
+      /* asked again in a while */
     }
   }
 
@@ -200,7 +206,7 @@ export function useAttendanceEvents({ student, onChange }) {
   return {
     live,
     loadEvents,
-    refreshing,
+    followEvents,
     setStatus,
     signIn,
     statusLine,
@@ -309,6 +315,7 @@ export function StudentQr() {
       // Checked in and check-out open: the server sends the check-out QR (available) for staff to scan.
       if (!data.available && (data.attended || data.state === 'closed')) {
         setClock('');
+        if (!data.checkedOutAt) timers.current.timer = setTimeout(loadQr, 15000);
         return;
       }
       if (data.available) {
@@ -349,7 +356,7 @@ export function StudentQr() {
       updatePass({ showing: false });
       setStatus(attendanceError(error));
       if (error.status === 401) events.signIn();
-      else if (!error.status || error.status >= 500) timers.current.timer = setTimeout(loadQr, 5000);
+      else timers.current.timer = setTimeout(loadQr, !error.status || error.status >= 500 ? 5000 : 15000);
     }
   }
   // While the QR is on screen, ask every 4 seconds whether it was read, so the student knows before walking in.
@@ -410,11 +417,15 @@ export function StudentQr() {
   useLifecycle(lifecycle);
   const note = passNote(pass);
   const refresh = () => (parseRef(live.current.selected) ? loadQr() : events.loadEvents());
+  const follow = useRef();
+  follow.current = events.followEvents;
   useEffect(() => {
     void events.loadEvents();
     const onRefresh = () => void refresh();
     window.addEventListener('dashboard:refresh', onRefresh);
+    const timer = setInterval(() => !document.hidden && void follow.current(), 30_000);
     return () => {
+      clearInterval(timer);
       window.removeEventListener('dashboard:refresh', onRefresh);
       stop();
     };
@@ -487,9 +498,6 @@ export function StudentQr() {
           <p data-ra-clock="" className="ra-clock-pill" hidden={!clock}>
             {clock}
           </p>
-          <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing} onClick={() => void refresh()}>
-            Refresh
-          </button>
           {!events.hasEvents && (
             <a className="primary-btn" href="/pages/events.html">
               Explore events

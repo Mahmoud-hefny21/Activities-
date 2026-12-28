@@ -1550,32 +1550,22 @@ button:disabled,
 
 #reviewModal.modal { align-items: center; overflow-y: auto; }
 #reviewModal .modal-card { max-height: min(90dvh, 900px); overscroll-behavior: contain; }
-#reviewModal .modal-header { z-index: 5; }
 #reviewModal .close-btn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 1.25rem; }
-.review-applicant-summary { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }
-.review-applicant-summary .form-row { min-width: 0; gap: 12px; }
-.review-applicant-summary .modal-field { min-width: 0; margin: 0; }
-.review-applicant-summary .modal-field label { margin-bottom: 4px; color: var(--text-muted); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
 .review-applicant-photo, .avatar-box { width: 68px; height: 68px; margin: 0; border: 2px solid var(--bg-panel); border-radius: 50%; object-fit: cover; box-shadow: var(--shadow-sm); }
 .avatar-box { display: grid; place-items: center; background: var(--primary-100); color: var(--primary-800); font-size: 1.55rem; font-weight: 900; }
-.field-value { overflow-wrap: anywhere; color: var(--text-main); font-size: .94rem; font-weight: 650; }
-#reviewModal > .modal-card > .form-row { gap: 12px 16px; margin: 0 0 6px; }
-#reviewModal .modal-field { min-width: 0; margin-bottom: 10px; }
 #reviewModal .modal-field label { margin-bottom: 6px; font-size: .8rem; }
-#reviewModal .modal-field input, #reviewModal .modal-field textarea, #reviewModal .modal-field select { min-height: 44px; padding: 10px 12px; font-size: .9rem; }
-#reviewModal .modal-field textarea { min-height: 84px; resize: vertical; }
-#reviewModal .modal-field.full-width { grid-column: 1 / -1; }
-#reviewModal .photo-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); color: var(--text-muted); font-size: .82rem; }
+#reviewModal :is(.modal-field, .form-field) :is(input:not([type="file"]), textarea, select) { min-height: 44px; padding: 10px 12px; font-size: .9rem; }
+#reviewModal :is(.modal-field, .form-field) textarea { min-height: 84px; resize: vertical; }
+#reviewModal .photo-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 4px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); color: var(--text-muted); font-size: .82rem; }
+#photoName:empty { display: none; }
 #reviewModal .photo-box input { max-width: 100%; font-size: .82rem; }
-.modal-interview-questions { display: grid; gap: 6px; margin: 4px 0 8px; }
 .modal-interview-section { min-width: 0; }
-.modal-interview-section h4 { margin: 0 0 4px; color: var(--primary-700); font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-.modal-interview-question-grid { gap: 0 16px; }
-#reviewModal .modal-interview-section .modal-field { margin-bottom: 4px; }
-.modal-custom-answers { display: grid; gap: 10px; margin: 14px 0; }
-.review-answer { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
-.review-answer strong { color: var(--text-main); font-size: .84rem; }
-.review-answer p { margin: 6px 0 0; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.modal-custom-answers { grid-column: 1 / -1; }
+.review-answer { min-width: 0; }
+/* An answer looks like the fields beside it, tinted because it is only read. */
+html body #reviewModal #modalMotivation { min-height: 0; background: var(--bg-soft); resize: none; field-sizing: content; }
+.review-answer strong { color: var(--text-main); font-size: .82rem; font-weight: 700; }
+.review-answer p { box-sizing: border-box; min-height: 44px; margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); color: var(--text-main); font-size: .9rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 #reviewModal .modal-actions .action-btn { min-width: 104px; }
 
 @media (max-width: 560px) {
