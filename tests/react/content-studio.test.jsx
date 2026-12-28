@@ -305,8 +305,8 @@ test('an approved event that waits for a report says so and links to it, and the
       : answer(url, init);
   render(<EventForm />);
   await settle();
-  expect($('.post-event-block-banner strong').textContent).toBe('Your new events are waiting for a report');
-  expect($('.post-event-block-banner a').textContent).toBe('Expo — Report Required');
+  expect($('.post-event-block-banner strong').textContent).toBe('Event report needed');
+  expect($('.post-event-block-banner a').textContent).toBe('Expo Report Required');
   const labels = [...document.querySelectorAll('.status-badge')].map(node => node.textContent);
   expect(labels).toEqual(['Approved · waiting for your event report', 'Approved & scheduled']);
   expect(document.querySelectorAll('.content-report-wait a')).toHaveLength(1);

@@ -296,9 +296,9 @@ function Overview({ overview, onOpen }) {
     return (
       <div id="perOverview">
         {block.blocked ? (
-          <div className="per-banner is-blocked" role="alert">
-            <strong>Your new events are waiting for a report</strong>
-            <p>{`${block.message}`}</p>
+          <div className="post-event-block-banner" role="alert">
+            <strong>Event report needed</strong>
+            <p>{block.message}</p>
           </div>
         ) : (
           <div className="per-banner is-clear">
@@ -591,7 +591,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
     <form className="per-block per-form" onSubmit={event => event.preventDefault()}>
       <h2>Your report</h2>
       {changes && (
-        <div className="per-banner is-blocked">
+        <div className="post-event-block-banner">
           <strong>Changes requested</strong>
           <p>{changes.note}</p>
         </div>

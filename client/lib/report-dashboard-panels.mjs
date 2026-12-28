@@ -337,7 +337,7 @@ export function connectReportDashboardPanels() {
       panel.replaceChildren(back, document.createTextNode('Loading…'));
       try {
         if (isPostEventReports) {
-          ensureStyle('/assets/css/pages/post-event-reports.css?v=20261227ring1', 'inlinePostEventStyle');
+          ensureStyle('/assets/css/pages/post-event-reports.css?v=20261228notice1', 'inlinePostEventStyle');
           if (!window.MiuCloudinaryUpload) {
             await new Promise(resolve => {
               const script = document.createElement('script');

@@ -11751,27 +11751,6 @@ html[data-theme="dark"] body .per-page .per-banner.is-clear strong {
 html[data-theme="dark"] body .per-page .per-banner.is-clear p {
   color: rgba(209, 250, 229, 0.88) !important;
 }
-html body .per-page .per-banner.is-blocked {
-  background: #fffbeb !important;
-  border-color: rgba(217, 119, 6, 0.28) !important;
-}
-html body .per-page .per-banner.is-blocked::before {
-  background: #d97706;
-}
-html body .per-page .per-banner.is-blocked strong {
-  color: #92400e !important;
-  font-size: 0.94rem !important;
-}
-html[data-theme="dark"] body .per-page .per-banner.is-blocked {
-  background: rgba(245, 158, 11, 0.12) !important;
-  border-color: rgba(251, 191, 36, 0.28) !important;
-}
-html[data-theme="dark"] body .per-page .per-banner.is-blocked::before {
-  background: #fbbf24;
-}
-html[data-theme="dark"] body .per-page .per-banner.is-blocked strong {
-  color: #fde68a !important;
-}
 html body .per-page .per-section-title {
   margin: 12px 0 6px !important;
   font-size: 0.96rem !important;

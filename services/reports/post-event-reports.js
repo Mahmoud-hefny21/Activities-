@@ -26,7 +26,7 @@ const EVALUATION_WINDOW_DAYS = 30;
 const MAX_PHOTOS = 12;
 const MAX_FEED_MEDIA = 10; // the same limit as any feed post
 const MAX_COUNT = 1000000;
-const BLOCKED_MESSAGE = 'New events go live after the Dean of Student Life approves these reports.';
+const BLOCKED_MESSAGE = 'New events go live after the Dean approves it.';
 const SURVEY = [
   { id: 'satisfaction', text: 'How satisfied were you with the event?', kind: 'scale' },
   { id: 'organization', text: 'How well was the event organized?', kind: 'scale' },

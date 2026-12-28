@@ -1182,10 +1182,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 .calendar-day-event-option.is-year-plan { cursor: default; }
 
 /* Event request form: paused until post-event reports are fully approved. */
-.post-event-block-banner { display: grid; gap: 4px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--border-color); border-left: 4px solid #b45309; border-radius: var(--radius-md); background: var(--bg-soft); }
-.post-event-block-banner p, .post-event-block-banner ul { margin: 0; }
-.post-event-block-banner ul { padding-left: 20px; }
-.post-event-block-banner a { color: var(--primary-700); font-weight: 700; }
 
 /* Completed event: photos and student evaluation on the event page. */
 .event-completion { display: grid; gap: 18px; margin-top: 24px; padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); }
@@ -1248,6 +1244,18 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .event-report-stats { grid-template-columns: 1fr 1fr; }
 }
 
+/* A report the club owes: the Content Studio and the reports page. */
+.post-event-block-banner { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; margin: 0 0 16px; padding: 14px; border: 1px solid rgba(217, 119, 6, .28); border-radius: 14px; background: #fffbeb; overflow-wrap: anywhere; }
+.post-event-block-banner::before { content: "!"; display: grid; grid-row: 1 / span 2; place-content: center; align-self: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(217, 119, 6, .16); color: #b45309; font-size: 1.1rem; font-weight: 850; }
+.post-event-block-banner strong { color: #92400e; font-size: .94rem; }
+.post-event-block-banner p { grid-column: 2; margin: 0; color: var(--text-muted); font-size: .84rem; line-height: 1.45; }
+.post-event-block-banner ul { display: grid; grid-column: 1 / -1; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.post-event-block-banner a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); color: var(--text-main); font-size: .88rem; font-weight: 700; }
+.post-event-block-banner a span { flex: none; color: var(--primary-700); font-size: .78rem; }
+.post-event-block-banner a span::after { content: " →"; }
+:root[data-theme="dark"] .post-event-block-banner { border-color: rgba(251, 191, 36, .28); background: rgba(245, 158, 11, .12); }
+:root[data-theme="dark"] .post-event-block-banner::before { background: rgba(251, 191, 36, .18); color: #fbbf24; }
+:root[data-theme="dark"] .post-event-block-banner strong { color: #fde68a; }
 /* ===== Club dashboard (shared by every club): sidebar, header, overview ===== */
 .president-dashboard-layout.is-president { grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start; }
 .president-sidebar { top: calc(var(--sticky-site-header-height, 72px) + 12px); max-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px); overflow-y: auto; overscroll-behavior: contain; gap: 2px; padding: 12px 10px; background: var(--bg-panel); box-shadow: var(--shadow-sm); }

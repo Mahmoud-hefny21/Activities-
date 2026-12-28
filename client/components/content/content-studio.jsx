@@ -757,12 +757,14 @@ export function ContentStudio({
         <p id="sessionMessage">{session.message}</p>{' '}
         {block?.blocked && (
           <div className="post-event-block-banner" role="alert">
-            <strong>Your new events are waiting for a report</strong>
+            <strong>Event report needed</strong>
             <p>{block.message}</p>
             <ul>
               {block.pendingReports.map((pending, index) => (
                 <li key={index}>
-                  <a href={pending.link}>{`${pending.title} — ${pending.statusLabel}`}</a>
+                  <a href={pending.link}>
+                    {pending.title} <span>{pending.statusLabel}</span>
+                  </a>
                 </li>
               ))}
             </ul>

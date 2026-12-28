@@ -10,7 +10,6 @@
 
 .per-banner { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border-color); border-left-width: 4px; border-radius: var(--radius-md); background: var(--bg-soft); }
 .per-banner p { margin: 0; }
-.per-banner.is-blocked { border-left-color: #b45309; }
 .per-banner.is-clear { border-left-color: #15803d; }
 
 .per-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
@@ -101,7 +100,11 @@ label.per-pick { cursor: pointer; }
 
 @media (max-width: 640px) {
   .per-fields { grid-template-columns: 1fr; }
-  .per-card-side { justify-content: flex-start; }
+  /* The state stands next to the title, the button is the last full line. */
+  .per-card { align-items: flex-start; }
+  .per-card-main { flex: 1 1 0; }
+  .per-card-side { display: contents; }
+  .per-card-side > :not(.per-pill) { flex: 1 1 100%; }
   .per-bars li { grid-template-columns: 3.5em 1fr 5em; }
   .per-actions .primary-btn, .per-actions .secondary-btn { flex: 1 1 140px; }
 }
