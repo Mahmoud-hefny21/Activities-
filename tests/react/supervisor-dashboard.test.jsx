@@ -142,7 +142,7 @@ test('loads the assigned club: title, overview counts and the club in the addres
   expect($('#supervisorFeedback').textContent).toBe('');
   expect(content().getAttribute('aria-busy')).toBe('false');
   expect(location.search).toBe('?club=7');
-  expect([...content().querySelectorAll('.overview-stat-card strong')].map(node => node.textContent)).toEqual([
+  expect([...content().querySelectorAll('.overview-stat-card:not(.staff-todo-card *) strong')].map(node => node.textContent)).toEqual([
     '1',
     '1',
     '0',

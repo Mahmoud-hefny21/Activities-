@@ -153,3 +153,26 @@ test('a page that is left closes its menu at once, so Back never finds it open',
   fireEvent.click(link);
   expect(menu.hidden).toBe(true);
 });
+
+test('a page of a dashboard keeps its bar, and drops it for another account', async () => {
+  const labels = () => [...document.querySelectorAll('.bottom-bar .bottom-bar-label')].map(item => item.textContent);
+  window.__miuAccountSession = { email: 'office@miuegypt.edu.eg' };
+  mount(<EnglishDashboard />, '/dashboards/english-dashboard.html');
+  const dashboard = labels();
+  window.dispatchEvent(new Event('pagehide'));
+  act(stop);
+  cleanup();
+  let session = { email: 'office@miuegypt.edu.eg' };
+  window.__miuAccountSessionRequest = async () => session;
+  mount(<p>Reports</p>, '/pages/post-event-reports.html');
+  await act(async () => {});
+  expect(labels()).toEqual(dashboard);
+  act(stop);
+  cleanup();
+  session = { email: 'student@miuegypt.edu.eg' };
+  mount(<p>Reports</p>, '/pages/post-event-reports.html');
+  await waitFor(() => expect(labels()).toContain('MIU Hub'));
+  expect(localStorage.getItem('miu:dashboard-sidebar')).toBeNull();
+  delete window.__miuAccountSession;
+  delete window.__miuAccountSessionRequest;
+});

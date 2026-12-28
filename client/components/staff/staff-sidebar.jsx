@@ -30,6 +30,7 @@ const RULES = [
   [/club members|assigned clubs|add a club/i, 'members'],
   [/graduate students/i, 'cap'],
   [/^events$/i, 'events'],
+  [/^stories$/i, 'photo'],
   [/registrations/i, 'sheet'],
   [/^notifications/i, 'bell'],
   [/feedback|club messages/i, 'feedback'],
@@ -44,7 +45,7 @@ const RULES = [
 const SECTIONS = [
   ['Requests', 'requests', /pending requests|club requests|entry permit|all requests|restart review|approval requests/i],
   ['Attendance', 'attendance', /attendance/i],
-  ['Events', 'events', /^events$|^miu events & posts|registrations/i],
+  ['Events', 'events', /^events$|^miu events & posts|^stories$|registrations/i],
   ['Reports', 'report', /report/i]
 ];
 // The tool that opens first is the one with work to decide on.

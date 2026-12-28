@@ -2,7 +2,7 @@
 import { confirmAction } from '../../components/shared/site-dialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ToolHead } from '../../components/shared/page-head.jsx';
-import { attendancePage, cairoToday } from '../../lib/helpers.js';
+import { attendancePage, cairoToday, MAX_USHERS, plural, teamAssignments } from '../../lib/helpers.js';
 export const htmlProps = { lang: 'en' };
 export const bodyProps = { className: 'miu-attendance-page' };
 
@@ -22,9 +22,8 @@ export function Body() {
 
 // React logic: renders into <main data-react-root>. Dashboards embed it through window.mountMiuAttendance.
 export const panel = 'mountMiuAttendance';
-const MAX_TEAMS = 20;
 let nextTeamId = 1;
-const newTeam = () => ({ id: nextTeamId++, supervisor: '', usher: '' });
+const newTeam = () => ({ id: nextTeamId++, supervisor: '', ushers: [''] });
 
 export function App({ standalone, onReady }) {
   const api = useRef(
@@ -51,7 +50,7 @@ export function App({ standalone, onReady }) {
       const eligible = data.events.filter(event => event.attendanceEnabled === true && event.date === cairoToday());
       setEvents(eligible);
       setEventId('');
-      setFeedback(eligible.length ? 'Choose an event and add teams.' : data.message || 'No MIU events today.');
+      setFeedback('');
     } catch (error) {
       setFeedback(error.message);
     }
@@ -73,7 +72,6 @@ export function App({ standalone, onReady }) {
     setTeams(current => current.map(team => (team.id === id ? { ...team, [key]: value } : team)));
   }
   function addTeam() {
-    if (teams.length >= MAX_TEAMS) return;
     focusNewTeam.current = true;
     setTeams(current => [...current, newTeam()]);
   }
@@ -82,13 +80,12 @@ export function App({ standalone, onReady }) {
     e.preventDefault();
     if (!selectedEvent) return;
     setStarting(true);
-    setFeedback('Validating accounts and assigning attendance teams');
+    setFeedback('');
     try {
-      const assignments = teams.map(team => ({ supervisorEmail: team.supervisor.trim(), attendanceTakerEmail: team.usher.trim() }));
       const response = await api('/api/club/attendance-sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clubId: 0, itemType: 'event', eventRequestId: Number(eventId), assignments })
+        body: JSON.stringify({ clubId: 0, itemType: 'event', eventRequestId: Number(eventId), assignments: teamAssignments(teams) })
       });
       setResult({ eventId: Number(eventId), title: titleOf(selectedEvent), ...response });
       setFeedback('Teams assigned.');
@@ -115,7 +112,7 @@ export function App({ standalone, onReady }) {
         body: '{}'
       });
       setResult(null);
-      setFeedback('Attendance ended and sent to the assigned Faculty Advisors for review.');
+      setFeedback('Attendance ended and sent for review.');
       await load();
     } catch (error) {
       setFeedback(error.message);
@@ -124,7 +121,8 @@ export function App({ standalone, onReady }) {
     }
   }
 
-  const count = result?.assignmentsCreated;
+  const count = result?.assignmentsCreated,
+    full = teamAssignments(teams).length >= MAX_USHERS;
   return (
     <section className="committee-card miu-attendance-card">
       {standalone && (
@@ -132,14 +130,15 @@ export function App({ standalone, onReady }) {
           ← Back
         </a>
       )}
-      <h1>MIU event attendance</h1>
-      <a
-        className="secondary-btn"
-        href={eventId ? attendancePage('attendance-scanner', { clubId: 0, eventRequestId: eventId }) : '/pages/attendance-scanner.html'}
-      >
-        Open attendance scanner
-      </a>
-      <p className="miu-attendance-lead">Advisors approve, ushers scan.</p>
+      <header className="miu-attendance-head">
+        <h1>MIU event attendance</h1>
+        <a
+          className="secondary-btn"
+          href={eventId ? attendancePage('attendance-scanner', { clubId: 0, eventRequestId: eventId }) : '/pages/attendance-scanner.html'}
+        >
+          Open scanner
+        </a>
+      </header>
       <form id="miuAttendanceForm" className="miu-attendance-form" onSubmit={assign}>
         <label>
           MIU event
@@ -161,7 +160,7 @@ export function App({ standalone, onReady }) {
         </label>
         <div className="miu-assignment-heading">
           <h2>Attendance teams</h2>
-          <p>One per entrance, up to 20.</p>
+          <p>One per entrance, up to {MAX_USHERS} ushers.</p>
         </div>
         <div id="miuAttendanceAssignments" className="miu-assignment-list" ref={listRef}>
           {teams.map((team, index) => (
@@ -180,19 +179,54 @@ export function App({ standalone, onReady }) {
                   onChange={e => updateTeam(team.id, 'supervisor', e.target.value)}
                 />
               </label>
-              <label>
-                <span className="miu-role-badge is-usher">Usher</span>
-                <input
-                  data-usher-email
-                  type="email"
-                  required
-                  maxLength={254}
-                  autoComplete="email"
-                  placeholder="student@miuegypt.edu.eg"
-                  value={team.usher}
-                  onChange={e => updateTeam(team.id, 'usher', e.target.value)}
-                />
-              </label>
+              <div className="miu-team-ushers">
+                <span className="miu-role-badge is-usher">Ushers</span>
+                {team.ushers.map((usher, position) => (
+                  <div key={position}>
+                    <input
+                      data-usher-email
+                      type="email"
+                      required
+                      maxLength={254}
+                      autoComplete="email"
+                      aria-label={`Usher ${position + 1} of team ${index + 1}`}
+                      placeholder="student@miuegypt.edu.eg"
+                      value={usher}
+                      onChange={e =>
+                        updateTeam(
+                          team.id,
+                          'ushers',
+                          team.ushers.map((item, at) => (at === position ? e.target.value : item))
+                        )
+                      }
+                    />
+                    {team.ushers.length > 1 && (
+                      <button
+                        type="button"
+                        className="secondary-btn"
+                        aria-label={`Remove usher ${position + 1} of team ${index + 1}`}
+                        onClick={() =>
+                          updateTeam(
+                            team.id,
+                            'ushers',
+                            team.ushers.filter((_, at) => at !== position)
+                          )
+                        }
+                      >
+                        &times;
+                      </button>
+                    )}
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  disabled={full}
+                  onClick={() => updateTeam(team.id, 'ushers', [...team.ushers, ''])}
+                >
+                  + Add usher
+                </button>
+              </div>
               <button
                 className="miu-remove-assignment secondary-btn"
                 type="button"
@@ -206,15 +240,8 @@ export function App({ standalone, onReady }) {
           ))}
         </div>
         <div className="miu-attendance-actions">
-          <button
-            id="miuAttendanceAdd"
-            className="secondary-btn"
-            type="button"
-            disabled={teams.length >= MAX_TEAMS}
-            aria-disabled={String(teams.length >= MAX_TEAMS)}
-            onClick={addTeam}
-          >
-            + Add another attendance team
+          <button id="miuAttendanceAdd" className="secondary-btn" type="button" disabled={full} onClick={addTeam}>
+            + Add team
           </button>
           <button id="miuAttendanceStart" className="primary-btn" type="submit" disabled={!events?.length || starting}>
             Assign teams
@@ -224,16 +251,13 @@ export function App({ standalone, onReady }) {
       <p id="miuAttendanceFeedback" role="status" aria-live="polite">
         {feedback}
       </p>
-      <p className="miu-attendance-note">
-        Ushers open <b>Attendance usher task</b> in their menu. All teams share one list.
-      </p>
       <section id="miuAttendanceQr" className={'attendance-qr-result' + (result ? '' : ' hidden')} aria-live="polite">
         <h2 id="miuAttendanceTitle">{result?.title}</h2>
-        <p id="miuAttendanceAssignmentsResult">{result && `${count} attendance team${count === 1 ? '' : 's'} assigned.`}</p>
+        <p id="miuAttendanceAssignmentsResult">{result && `${plural(count, 'usher')} assigned.`}</p>
         <ul id="miuAttendanceAssignedList">
           {result?.sessions.map((session, index) => (
             <li key={index}>
-              Team {index + 1} · Usher {session.assignedMemberEmail} · Faculty Advisor {session.assignedSupervisorEmail}
+              Usher {session.assignedMemberEmail} · Faculty Advisor {session.assignedSupervisorEmail}
             </li>
           ))}
         </ul>

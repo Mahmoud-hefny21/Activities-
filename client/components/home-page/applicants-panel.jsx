@@ -4,7 +4,6 @@ export const ApplicantsPanel = () => (
   <div id="presidentApplicantsPanel" className="president-applicants-panel">
     <div className="applicant-list-heading">
       <div>
-        <span className="admin-eyebrow">APPLICATIONS</span>
         <h3>Applicants</h3>
       </div>
       <span id="applicantResultsCount" className="admin-club-count" aria-live="polite">

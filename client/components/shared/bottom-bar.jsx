@@ -29,6 +29,60 @@ const ICONS = {
 const svg = name =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
+// Pages a dashboard opens (Content Studio, forms, reports…) have no sidebar of their own. They keep the bar and the menu of the
+// dashboard they came from: a copy of its sidebar, saved when the dashboard is left. A section pressed there opens on the dashboard.
+const TOOL_PAGE =
+  /^\/(?:speaker-request|pages\/(?:club-content|year-plan|(?:event|feed|booth|sponsor|entry-permit)-form|workflow|event-reports|post-event-reports|report-downloads|miu-attendance|attendance-scanner))\.html$/;
+const SAVED_SIDEBAR = 'miu:dashboard-sidebar',
+  ASKED_SECTION = 'miu:dashboard-section';
+function saveSidebar(sidebar) {
+  try {
+    const saved = { who: window.__miuAccountSession?.email, path: location.pathname + location.search, html: sidebar.outerHTML };
+    if (saved.who) localStorage.setItem(SAVED_SIDEBAR, JSON.stringify(saved));
+  } catch {
+    /* Storage is optional: those pages then have the website's bar. */
+  }
+}
+function savedSidebar(labelOf) {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(SAVED_SIDEBAR));
+  } catch {
+    /* Storage is optional. */
+  }
+  if (!saved?.html) return null;
+  const template = document.createElement('template');
+  template.innerHTML = saved.html;
+  const sidebar = document.importNode(template.content, true).firstElementChild;
+  for (const link of sidebar.querySelectorAll('a, button')) {
+    const page = link.getAttribute('href')?.startsWith('/') && link.href;
+    link.classList.remove('is-active');
+    link.removeAttribute('aria-pressed');
+    link.removeAttribute('aria-current');
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      if (!page) sessionStorage.setItem(ASKED_SECTION, JSON.stringify({ label: labelOf(link), at: Date.now() }));
+      location.assign(page || saved.path);
+    });
+  }
+  // This page's own line, or the section it belongs to (the section's button stands before its lines).
+  let here = [...sidebar.querySelectorAll('a[href^="/"]')].find(link => link.href === location.href);
+  while (here?.matches('.is-in-section')) here = here.previousElementSibling;
+  here?.classList.add('is-active');
+  return { sidebar, who: saved.who };
+}
+// Back on the dashboard: the section pressed on one of those pages.
+function openAskedSection(links, labelOf) {
+  const asked = JSON.parse(sessionStorage.getItem(ASKED_SECTION) || 'null');
+  const link = asked && links.find(item => labelOf(item) === asked.label);
+  if (!link) return; // the sidebar may still be arranging its links; the next build looks again
+  sessionStorage.removeItem(ASKED_SECTION);
+  if (Date.now() - asked.at > 20000) return;
+  const open = () => setTimeout(() => link.click());
+  if (document.readyState === 'complete') open();
+  else window.addEventListener('load', open, { once: true });
+}
+
 function matchesActive(source) {
   return Boolean(source?.matches('.is-active, [aria-current="page"]'));
 }
@@ -216,6 +270,7 @@ export function initializeBottomBar() {
       el => !el.matches('.dashboard-drawer-close, .is-in-section') && labelOf(el) && !/log ?out|sign ?out/i.test(labelOf(el))
     );
     if (!links.length) return null;
+    if (sidebar.isConnected) openAskedSection(links, labelOf);
     // Overview plus the next two sections, preferring ones with a count badge (work waiting).
     const overview = links[0];
     const rest = links.slice(1);
@@ -527,10 +582,8 @@ export function initializeBottomBar() {
     return [back(), home, ...shortcuts.map(link), menuButton];
   }
 
-  function build() {
-    if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') closeSiteMenu();
-    const onStudentProfile = document.querySelector('#myFormsView.active .portal-profile:not([hidden])');
-    const sidebar = [
+  const findSidebar = onStudentProfile =>
+    [
       ...document.querySelectorAll(
         '.committee-sidebar, #presidentSidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .ad-sidebar #dashboardNavigation'
       )
@@ -540,6 +593,31 @@ export function initializeBottomBar() {
         !el.closest('[hidden], .view:not(.active)') &&
         !(onStudentProfile && el.matches('.student-dashboard-sidebar'))
     );
+  let remembered = TOOL_PAGE.test(location.pathname) ? savedSidebar(labelOf) : null;
+  // Someone else signed in on this device: not their dashboard.
+  if (remembered)
+    void window.__miuAccountSessionRequest?.().then(
+      session => {
+        if (signal.aborted || !session || session.email === remembered?.who) return;
+        localStorage.removeItem(SAVED_SIDEBAR);
+        remembered = null;
+        rebuild();
+      },
+      () => {}
+    );
+  window.addEventListener(
+    'pagehide',
+    () => {
+      const sidebar = findSidebar();
+      if (sidebar && !sidebar.matches('.student-dashboard-sidebar')) saveSidebar(sidebar);
+    },
+    { signal }
+  );
+
+  function build() {
+    if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') closeSiteMenu();
+    const onStudentProfile = document.querySelector('#myFormsView.active .portal-profile:not([hidden])');
+    const sidebar = findSidebar(onStudentProfile) || remembered?.sidebar;
     const items = (sidebar && dashboardItems(sidebar)) || siteItems(onStudentProfile);
     generation++;
     flushSync(() => root.render(items.map((item, index) => <BottomBarItem key={generation + '-' + index} {...item} />)));

@@ -73,7 +73,6 @@ export const ClubDashboardView = () => (
           <section id="clubRegistrationsPanel" className="committee-head-manager hidden" aria-labelledby="clubRegistrationsTitle">
             <div className="admin-section-heading">
               <div>
-                <span className="admin-eyebrow">EVENT REGISTRATIONS</span>
                 <h3 id="clubRegistrationsTitle">Registrations</h3>
               </div>
               <button id="refreshClubRegistrationsBtn" className="secondary-btn" type="button">

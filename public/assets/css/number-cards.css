@@ -82,12 +82,12 @@ html body .overview-stat-card:hover { border-color: color-mix(in srgb, var(--til
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/%3E%3C/svg%3E");
 }
 /* Reviews waiting: amber clock */
-.overview-stat-card#overviewReviewsBtn {
+.overview-stat-card:is(#overviewReviewsBtn, .staff-todo-card > *) {
   --tile-bg: #fdf4e3; --tile-fg: #c27a12;
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
 }
 /* Attendance and students: green */
-.overview-stat-card#overviewAttendanceBtn {
+.overview-stat-card:is(#overviewAttendanceBtn, [href="/pages/miu-attendance.html"]) {
   --tile-bg: #e9f6ee; --tile-fg: #16794c;
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
 }
@@ -120,8 +120,8 @@ html body .overview-stat-card:hover { border-color: color-mix(in srgb, var(--til
   --tile-bg: #eef0f7; --tile-fg: #1b2340;
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='m21 17-5-5-8 7'/%3E%3C/svg%3E");
 }
-/* PR: students, and the events they attended */
-.overview-stat-card:has([data-sa-overview="students"]) {
+/* Students who came or signed up; the events they attended */
+.overview-stat-card:is(:has([data-sa-overview="students"]), [data-dashboard-panel="miuEventRegistrationsPanel"]) {
   --tile-bg: #e4f4f5; --tile-fg: #0f7280;
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6'/%3E%3C/svg%3E");
 }
@@ -130,26 +130,15 @@ html body .overview-stat-card:hover { border-color: color-mix(in srgb, var(--til
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18M9 15.5l2 2 4-4'/%3E%3C/svg%3E");
 }
 /* MIU Events */
-.overview-stat-card:has(#miuEventsCount) {
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5'/%3E%3C/svg%3E");
-}
 .overview-stat-card:has(#miuUpcomingCount) { --tile-bg: #e8f0fd; --tile-fg: #1d4ed8; }
-.overview-stat-card:has(#miuAnnouncementCount) {
-  --tile-bg: #fdf4e3; --tile-fg: #c27a12;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4h3l9 4V6l-9 4zM8 14.5V19h3M19.5 10a3 3 0 0 1 0 4'/%3E%3C/svg%3E");
-}
-.overview-stat-card:has(#miuFacultyCount) {
-  --tile-bg: #eef0f7; --tile-fg: #1b2340;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5zM6 11.5V16c3 2.7 9 2.7 12 0v-4.5M22 9v6'/%3E%3C/svg%3E");
-}
 /* Custom roles */
 .overview-stat-card:has(#customRequestsTotal) { --tile-bg: #e8f0fd; --tile-fg: #1d4ed8; }
 :root[data-theme="dark"] .overview-stat-card:not(#_a) { --tile-bg: var(--bg-soft); --tile-fg: #f48a97; }
 :root[data-theme="dark"] .overview-stat-card:not(#_a):is([data-entry-permit-overview], [data-panel="events"], :has(#miuUpcomingCount, #customRequestsTotal)) { --tile-fg: #93c5fd; }
-:root[data-theme="dark"] .overview-stat-card:not(#_a):is(#overviewAttendanceBtn, [data-panel="reports"]) { --tile-fg: #86efac; }
-:root[data-theme="dark"] .overview-stat-card:not(#_a):is(#overviewReviewsBtn, :has(#miuAnnouncementCount)) { --tile-fg: #fcd34d; }
-:root[data-theme="dark"] .overview-stat-card:not(#_a):is(#overviewRestartsBtn, [data-panel="speakers"], [data-post-event-card], :has([data-sa-overview="checkIns"], #miuFacultyCount)) { --tile-fg: #a5b4fc; }
-:root[data-theme="dark"] .overview-stat-card:not(#_a):has([data-sa-overview="students"]) { --tile-fg: #67d5e0; }
+:root[data-theme="dark"] .overview-stat-card:not(#_a):is(#overviewAttendanceBtn, [data-panel="reports"], [href="/pages/miu-attendance.html"]) { --tile-fg: #86efac; }
+:root[data-theme="dark"] .overview-stat-card:not(#_a):is(#overviewReviewsBtn, .staff-todo-card > *) { --tile-fg: #fcd34d; }
+:root[data-theme="dark"] .overview-stat-card:not(#_a):is(#overviewRestartsBtn, [data-panel="speakers"], [data-post-event-card], :has([data-sa-overview="checkIns"])) { --tile-fg: #a5b4fc; }
+:root[data-theme="dark"] .overview-stat-card:not(#_a):is(:has([data-sa-overview="students"]), [data-dashboard-panel="miuEventRegistrationsPanel"]) { --tile-fg: #67d5e0; }
 :root[data-theme="dark"] .overview-stat-card:not(#_a)[data-open-chats] { --tile-fg: #c4b5fd; }
 :root[data-theme="dark"] .overview-stat-card > strong:not(#_a) { color: var(--text-main) !important; }
 html body .overview-stat-card > strong:is([data-badge-state="unread"], [data-badge-state="new"]):not(#_a):not(#_b) { background: #b3283a; color: #fff !important; }

@@ -4,7 +4,6 @@ export const ApplicationFormPanel = () => (
   <section id="presidentFormManager" className="committee-head-manager president-form-manager hidden">
     <div className="admin-section-heading">
       <div>
-        <span className="admin-eyebrow">PUBLIC APPLICATION FORM</span>
         <h3>Application form</h3>
       </div>
     </div>

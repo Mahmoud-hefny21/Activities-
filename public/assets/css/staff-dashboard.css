@@ -337,7 +337,7 @@ html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel {
   background: var(--bg-soft, #fdf8f8) !important;
   box-shadow: none !important;
 }
-html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel > :is(.committee-label, #deanSpeakerInviteTitle) {
+html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel > #deanSpeakerInviteTitle {
   display: none !important;
 }
 html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel > .speaker-help {
@@ -383,14 +383,6 @@ html body.approval-dashboard:not(#_a) .speaker-link-panel #deanGenerateSpeakerIn
   padding: 0 18px !important;
   border-radius: 999px !important;
   font-size: .84rem !important;
-}
-html body.approval-dashboard:not(#_a) .speaker-dashboard-panel > .speaker-panel > .committee-label {
-  display: inline-block;
-  margin-bottom: 2px;
-  color: var(--cd-burgundy);
-  font-size: .7rem;
-  font-weight: 800;
-  letter-spacing: .08em;
 }
 html body.approval-dashboard:not(#_a) .speaker-dashboard-panel > .speaker-panel > h2 {
   margin: 2px 0 6px !important;
@@ -475,9 +467,6 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-pane
 html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewExport {
   border-color: var(--border-color) !important;
 }
-html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel > .speaker-panel > .committee-label {
-  color: #f48a97 !important;
-}
 html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewExport {
   color: var(--text-main) !important;
 }
@@ -497,9 +486,18 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-pane
 }
 
 /* MIU Events: its button stays under the number cards, as in the page. */
-html body.staff-dashboard .miu-events-overview-actions { order: 9; margin: 14px 0 0; }
 .staff-dashboard .staff-todo { margin-top: 18px; }
 .staff-dashboard .staff-todo .president-quick-title { margin: 0 0 10px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; }
 :root[data-theme="dark"] .staff-dashboard .staff-todo .president-quick-title { color: var(--text-main); }
+.staff-todo .staff-todo-more { display: flex; margin: 10px auto 0; }
+@media (min-width: 641px) {
+  .staff-todo-card { display: none; }
+  .staff-todo .president-todo-list:not(.is-shown) > :nth-child(n + 4) { display: none; }
+}
+@media (max-width: 640px) {
+  .staff-dashboard .staff-todo { margin-top: 10px; }
+  .staff-todo :is(.president-quick-title, .staff-todo-more), .staff-todo .president-todo-list:not(.is-shown) { display: none; }
+  .staff-todo .president-todo-list { margin-top: 8px; }
+}
 /* The overview panel is a flex column that orders the tiles 4th; the list follows them. */
 .staff-dashboard .staff-todo { order: 5; }

@@ -143,7 +143,6 @@ export function Body() {
         <section id="studentAttendancePanel" className="committee-inline-panel" hidden aria-labelledby="studentAttendanceTitle">
           <header className="student-feedback-inline-header">
             <div>
-              <span className="committee-label">STUDENT ATTENDANCE</span>
               <h2 id="studentAttendanceTitle">Events each student attended</h2>
               <p>Check-ins only</p>
             </div>

@@ -23,12 +23,11 @@ import {
   useData,
   useSave
 } from './admin-ui.jsx';
-import { cairoToday } from '../../lib/helpers.js';
+import { cairoToday, MAX_USHERS, teamAssignments } from '../../lib/helpers.js';
 
 /* ---------- Event teams ---------- */
-const MAX_TEAMS = 20;
 let lastTeam = 0;
-const newTeam = () => ({ id: ++lastTeam, supervisor: '', usher: '' });
+const newTeam = () => ({ id: ++lastTeam, supervisor: '', ushers: [''] });
 const loadToday = async () =>
   (await request('/api/report-downloads/events?clubId=0&period=all&audience=all_students')).events.filter(
     event => event.attendanceEnabled === true && event.date === cairoToday()
@@ -46,6 +45,7 @@ export function EventTeams() {
     [teams, setTeams] = useState(() => [newTeam()]),
     [result, setResult] = useState(null),
     { busy, error, save } = useSave();
+  const full = teamAssignments(teams).length >= MAX_USHERS;
   const edit = (id, patch) => setTeams(list => list.map(team => (team.id === id ? { ...team, ...patch } : team)));
   const end = async () => {
     if (
@@ -75,7 +75,7 @@ export function EventTeams() {
     return (
       <Panel
         title={result.title}
-        note={`${count(result.sessions.length, 'team')} assigned. Ushers start from “Attendance usher task” in their menu.`}
+        note={`${count(result.sessions.length, 'usher')} assigned. They start from “Attendance usher task” in their menu.`}
         actions={
           <Button kind="danger" busy={busy} onClick={end}>
             End attendance
@@ -84,13 +84,12 @@ export function EventTeams() {
       >
         {problem}
         <ul className="ad-lines">
-          {result.sessions.map((session, index) => (
-            <li key={index}>
+          {result.sessions.map(session => (
+            <li key={session.assignedMemberEmail}>
               <div>
                 <strong>{session.assignedMemberEmail}</strong>
                 <span>Faculty Advisor: {session.assignedSupervisorEmail}</span>
               </div>
-              <span className="ad-tag">Team {index + 1}</span>
             </li>
           ))}
         </ul>
@@ -122,7 +121,7 @@ export function EventTeams() {
               clubId: 0,
               itemType: 'event',
               eventRequestId: Number(eventId),
-              assignments: teams.map(team => ({ supervisorEmail: team.supervisor.trim(), attendanceTakerEmail: team.usher.trim() }))
+              assignments: teamAssignments(teams)
             });
             setResult({ eventId: Number(eventId), title: event.title || 'MIU event', sessions: answer.sessions || [] });
             toast('Teams assigned');
@@ -162,15 +161,6 @@ export function EventTeams() {
                         />
                       )}
                     </header>
-                    <Field label="Usher (scans)">
-                      <MiuEmail
-                        pattern={undefined}
-                        title={undefined}
-                        value={team.usher}
-                        list={[...names]}
-                        onChange={change => edit(team.id, { usher: change.target.value })}
-                      />
-                    </Field>
                     <Field label="Faculty Advisor (approves)">
                       <MiuEmail
                         pattern={undefined}
@@ -180,12 +170,35 @@ export function EventTeams() {
                         onChange={change => edit(team.id, { supervisor: change.target.value })}
                       />
                     </Field>
+                    {team.ushers.map((usher, position) => (
+                      <Field key={position} label={position ? `Usher ${position + 1}` : 'Usher (scans)'}>
+                        <MiuEmail
+                          pattern={undefined}
+                          title={undefined}
+                          value={usher}
+                          list={[...names]}
+                          onChange={change =>
+                            edit(team.id, { ushers: team.ushers.map((item, at) => (at === position ? change.target.value : item)) })
+                          }
+                        />
+                      </Field>
+                    ))}
+                    <div className="ad-form-actions">
+                      {team.ushers.length > 1 && (
+                        <Button small onClick={() => edit(team.id, { ushers: team.ushers.slice(0, -1) })}>
+                          Remove last usher
+                        </Button>
+                      )}
+                      <Button small icon="plus" disabled={full} onClick={() => edit(team.id, { ushers: [...team.ushers, ''] })}>
+                        Add usher
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ol>
               {problem}
               <div className="ad-form-actions">
-                <Button icon="plus" disabled={teams.length >= MAX_TEAMS} onClick={() => setTeams([...teams, newTeam()])}>
+                <Button icon="plus" disabled={full} onClick={() => setTeams([...teams, newTeam()])}>
                   Add team
                 </Button>
                 <Button kind="primary" type="submit" busy={busy}>

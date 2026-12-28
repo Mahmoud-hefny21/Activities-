@@ -48,7 +48,7 @@
   .report-filters > label { min-width: 0; }
   .report-filters input { min-width: 0; padding-inline: 10px; font-size: .84rem; }
   .report-filters input[type="date"]::-webkit-calendar-picker-indicator { margin-inline: 0; padding: 1px; }
-  .report-filters > :is(button, #downloadEventLabel, label:has(#reportClub)) { grid-column: 1 / -1; }
+  .report-filters > :is(button, label:has(select)) { grid-column: 1 / -1; }
   .event-report { margin-block: 1rem; padding: 1rem; border-radius: 14px; }
   .report-actions { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .report-actions > button { width: 100%; min-height: 48px; }
@@ -69,9 +69,13 @@ body.miu-attendance-page .committee-card, .miu-attendance-card { min-width: 0; m
 .miu-attendance-card .miu-assignment-heading h2 { margin: 0 0 4px; }
 .miu-attendance-card .miu-assignment-heading p { margin: 0; color: var(--text-muted); }
 .miu-attendance-card .miu-assignment-list { display: grid; gap: 12px; min-width: 0; }
-.miu-attendance-card .miu-assignment-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; }
+.miu-attendance-card .miu-assignment-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: start; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; }
 .miu-attendance-card .miu-assignment-row legend { padding-inline: 6px; font-weight: 750; }
 .miu-attendance-card .miu-assignment-row label { min-width: 0; }
+.miu-team-ushers { display: grid; gap: 8px; min-width: 0; }
+.miu-team-ushers > div { display: flex; gap: 8px; }
+.miu-team-ushers input { flex: 1; min-width: 0; }
+.miu-team-ushers > div > button { flex: none; width: 46px; padding: 0; font-size: 1.2rem; }
 .miu-attendance-card .miu-attendance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .miu-attendance-card .miu-attendance-actions > button { min-height: 46px; }
 .miu-attendance-card #miuAttendanceAssignedList { display: grid; gap: 8px; padding-left: 1.4rem; overflow-wrap: anywhere; }
@@ -121,13 +125,14 @@ main input[type="date"]:focus-visible, main select:focus-visible { outline: 3px 
 body:not(.has-bottom-bar):has(.floating-back-control:not([hidden])) main { padding-top: 58px; }
 
 /* MIU event attendance: three-step guide and role labels for each team. */
-.miu-attendance-lead { margin: 10px 0 12px; }
+.miu-attendance-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.miu-attendance-head h1 { min-width: 0; margin: 0; }
+.miu-attendance-head > a { flex: none; min-height: 36px; padding: 6px 15px; font-size: .8rem; }
 .miu-role-badge { display: inline-block; justify-self: start; width: max-content; margin-right: 6px; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .02em; vertical-align: 1px; }
 .miu-role-badge.is-supervisor { background: #eef2ff; color: #3730a3; }
 .miu-role-badge.is-usher { background: #ecfdf5; color: #047857; }
 :root[data-theme="dark"] .miu-role-badge.is-supervisor { background: rgba(99, 102, 241, .2); color: #c7d2fe; }
 :root[data-theme="dark"] .miu-role-badge.is-usher { background: rgba(16, 185, 129, .2); color: #a7f3d0; }
-.miu-attendance-note { color: var(--text-muted, #64748b); font-size: .88rem; }
 
 /* Usher task: "Take my attendance" and "Open attendance scanner" are the same full width, stacked. */
 #usherTask #usherSelfCheckinForm, #usherTask #usherTaskActions { max-width: 36rem; }

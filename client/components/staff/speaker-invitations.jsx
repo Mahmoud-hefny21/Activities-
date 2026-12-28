@@ -117,7 +117,6 @@ export function SpeakerInvitations({ base, setupClassName = 'speaker-form-action
   }
   return (
     <>
-      <span className="committee-label">SPEAKER INVITATIONS</span>
       <h2 id="deanSpeakerInviteTitle">Create a speaker form link</h2>
       <p className="speaker-help">Choose a host, then share the link.</p>
       <div className={setupClassName}>

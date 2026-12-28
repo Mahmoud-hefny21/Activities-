@@ -47,8 +47,6 @@
   .my-form-card { align-items: stretch; flex-direction: column; gap: 14px; padding: 17px; }
   .my-form-actions { justify-content: flex-start; }
   .my-form-actions > button { flex: 1 1 130px; }
-  .my-forms-panel .member-assignment-heading { align-items: stretch; flex-direction: column; }
-  .my-forms-panel .member-assignment-heading > button { align-self: flex-start; }
 }
 @media (max-width: 420px) {
   .my-forms-panel { padding: 18px 14px; }

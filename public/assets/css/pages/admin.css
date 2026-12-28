@@ -611,7 +611,6 @@
   #toolContent .workflow-panel .workflow-panel { padding: 0; border: 0; box-shadow: none; }
   #toolContent :is(.event-reports, .committee-overview-panel) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .miu-events-dashboard-page) :is(h1, h2, h3) { color: var(--ad-ink); font: 800 16px/1.4 var(--ad-font); letter-spacing: -.01em; }
-  #toolContent .miu-events-section-heading .committee-label { display: none; }
   #toolContent .workflow-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: 12px; margin: 14px 0 16px; }
   #toolContent .workflow-tabs { margin-top: 12px; }
   #toolContent .workflow-toolbar > label { margin: 0; }

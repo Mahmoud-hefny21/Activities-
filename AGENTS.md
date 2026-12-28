@@ -153,6 +153,11 @@ anything users see or do. Read all of this before changing code.
   single pages; a dashboard file only lists its own menu, cards and dialogs. The club dashboard is separate: one page
   (`client/components/home-page/club-dashboard-view.jsx`) for the president, vice president and committee heads; `club-portal.jsx` shows each their tools. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
   (`SECTIONS`); the original links stay in the sidebar, hidden, because panels, badges and Back use them.
+- A page a dashboard opens (Content Studio, forms, reports, attendance: `TOOL_PAGE` in `client/components/shared/bottom-bar.jsx`) has the same bottom bar and Menu as that dashboard:
+  a copy of its sidebar kept in the browser, only for the same account. A new page of this kind adds its address there.
+- "Needs your attention" waits behind its number card on a phone, and shows three lines and "See more" on wide screens (`staff-attention.jsx`).
+- MIU events attendance: a team is one Faculty Advisor with one or more ushers; `teamAssignments` in `client/lib/helpers.js` turns it into the pairs the server saves.
+- A panel starts with its title alone, Refresh as a small pill on the same line: no label above the title.
 - `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
   includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).
 - Page files must not touch `window` at module top level (the build loads them in Node).

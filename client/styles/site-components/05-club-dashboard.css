@@ -63,7 +63,6 @@
 .president-dashboard-main > #presidentClubStatusPanel { display: grid; }
 .president-dashboard-main .admin-section-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; margin: 0 0 12px; }
 .president-dashboard-main .admin-section-heading h3, .president-dashboard-main .president-club-status-copy h3 { margin: 4px 0 0; font-size: 1.2rem; line-height: 1.25; }
-.president-dashboard-main .admin-eyebrow { font-size: .7rem; letter-spacing: .08em; }
 .president-dashboard-main > :is(section, div) > p:first-of-type:not([class]) { margin-top: 0; color: var(--text-muted); }
 #clubRegistrationsMessage { margin: 0 0 12px; text-align: left; color: var(--text-muted); }
 .president-dashboard-main :is(.club-registration-empty, .committee-head-empty, .president-recent-empty, .application-filter-empty) {

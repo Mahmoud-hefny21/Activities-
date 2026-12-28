@@ -9,7 +9,6 @@ export const SpeakerRequestPanel = () => (
   >
     <div className="admin-section-heading">
       <div>
-        <span className="admin-eyebrow">SPEAKERS</span>
         <h3 id="clubSpeakerRequestTitle">External speaker request</h3>
       </div>
     </div>{' '}

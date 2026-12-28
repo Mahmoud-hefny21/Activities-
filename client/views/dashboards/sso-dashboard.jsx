@@ -39,7 +39,7 @@ export function Body() {
       }
       dialogs={
         <>
-          <AttendanceReviewDialog label="PUBLIC RELATIONS APPROVED" title="Lists to approve" note="Final approval" />
+          <AttendanceReviewDialog title="Lists to approve" note="Final approval" />
           <CommitteeAttendancePanel />
         </>
       }

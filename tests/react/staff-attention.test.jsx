@@ -51,8 +51,30 @@ test('a request another office wants back, and a refusal, are listed; opening th
   const { container } = render(<AttentionList waiting={[]} loaded />);
   await waitFor(() => expect(container.querySelectorAll('.is-warning').length).toBe(2));
   expect(container.querySelector('.is-warning').textContent).toBe('Public Relations asks to take this request backClub: NightOpen');
-  fireEvent.click(container.querySelectorAll('button')[1]);
+  fireEvent.click(container.querySelectorAll('.president-todo-action')[1]);
   await waitFor(() => expect(location.hash).toBe('#declined'));
   expect(fetch).toHaveBeenCalledWith('/api/workflow/notifications/n1/read', { method: 'POST' });
+  vi.unstubAllGlobals();
+});
+
+test('a long list opens from its number card on a phone and from See more on a wide screen', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: false }))
+  );
+  const waiting = ['A', 'B', 'C', 'D', 'E'].map(label => ({ label, value: '1', note: '', open() {} }));
+  const { container, rerender } = render(<AttentionList waiting={waiting} loaded />);
+  const list = container.querySelector('ul'),
+    card = container.querySelector('.overview-stat-card'),
+    more = container.querySelector('.staff-todo-more');
+  expect(card.querySelector('strong').textContent).toBe('5');
+  expect(more.textContent).toBe('See more (2)');
+  expect(list.classList.contains('is-shown')).toBe(false);
+  fireEvent.click(more);
+  expect(list.classList.contains('is-shown')).toBe(true);
+  fireEvent.click(card);
+  expect(list.classList.contains('is-shown')).toBe(false);
+  rerender(<AttentionList waiting={waiting.slice(0, 3)} loaded />);
+  expect(container.querySelector('.staff-todo-more')).toBeNull();
   vi.unstubAllGlobals();
 });

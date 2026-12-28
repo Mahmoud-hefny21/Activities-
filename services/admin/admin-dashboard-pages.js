@@ -24,7 +24,7 @@ function renderDashboardPage(root, tool = '') {
   if (tool === 'publishing') {
     // The MIU Events dashboard's React App draws into #miuEventsPanel (client/views/dashboards/miu-events-dashboard.jsx).
     content =
-      '<div class="miu-events-dashboard-page"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' +
+      '<div class="miu-events-dashboard-page"><section id="miuEventsPanel" class="committee-overview-panel"></section>' +
       reactTool('dashboards/miu-events-dashboard', ' hidden') +
       '</div>';
     assets.push('event-reports', 'miu-events-dashboard');

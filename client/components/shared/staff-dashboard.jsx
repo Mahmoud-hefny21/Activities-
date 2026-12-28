@@ -126,15 +126,16 @@ export function MenuStart({ title = 'DASHBOARD', overview = 'committeeOverviewPa
   );
 }
 
-// A number card on the Overview; it opens the panel it counts. count: the counter's name, or its own attributes.
+// A number card on the Overview; it opens the panel it counts, or another page (href). count: the counter's name, or its own attributes.
 export function NumberCard({ label, note, count, panel, ...rest }) {
   const counter = { children: '—', ...(typeof count === 'string' ? { 'data-overview-count': count, 'data-attention': count } : count) };
+  const Tag = rest.href ? 'a' : 'button';
   return (
-    <button className="overview-stat-card" type="button" data-dashboard-panel={panel} {...rest}>
+    <Tag className="overview-stat-card" type={rest.href ? undefined : 'button'} data-dashboard-panel={panel} {...rest}>
       <span>{label}</span>
       <strong {...counter} />
       <small>{note}</small>
-    </button>
+    </Tag>
   );
 }
 
@@ -153,7 +154,7 @@ export const ChatsCard = props => (
   />
 );
 
-export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, chats = true, children }) {
+export function OverviewPanel({ id = 'committeeOverviewPanel', columns, chats = true, children }) {
   return (
     <section id={id} className="committee-overview-panel">
       <h2>Overview</h2>
@@ -161,7 +162,6 @@ export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, c
         {children}
         {chats && <ChatsCard />}
       </div>
-      {after}
     </section>
   );
 }
@@ -186,11 +186,10 @@ export function StudentFeedbackPanel() {
     >
       <header className="student-feedback-inline-header">
         <div>
-          <span className="committee-label">STUDENT FEEDBACK</span>
           <h2 id="studentFeedbackTitle">{'Club ratings & MIU results'}</h2>
         </div>
         <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">
-          Refresh results
+          Refresh
         </button>
       </header>
       <div id="studentFeedbackResults" className="feedback-results student-feedback-results" aria-live="polite">

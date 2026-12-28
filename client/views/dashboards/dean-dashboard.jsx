@@ -126,7 +126,7 @@ export function Body() {
               </section>
             </div>
           </dialog>
-          <AttendanceReviewDialog title="Attendance lists" note="Approval flow: Public Relations → Student Support Office (final)." />
+          <AttendanceReviewDialog title="Attendance lists" note="Final approval: Student Support Office" />
           <CommitteeAttendancePanel />
         </>
       }
@@ -153,7 +153,6 @@ export function Body() {
             <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
           </SpeakerLinkPanel>
           <div className="speaker-panel">
-            <span className="committee-label">FINAL REVIEW</span>
             <h2 id="speakerReviewTitle">External speaker requests</h2>
             <p id="speakerReviewMessage" className="speaker-message" role="status" aria-live="polite">
               Checking reviewer access…

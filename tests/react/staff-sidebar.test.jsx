@@ -88,6 +88,7 @@ test('the MIU Events sidebar uses the same merged sections as the approval dashb
   expect(events.hidden).toBe(false);
   expect([...container.querySelectorAll('.is-in-section')].map(item => item.textContent.trim())).toEqual([
     'MIU events & posts',
+    'Stories',
     'Registrations'
   ]);
 });

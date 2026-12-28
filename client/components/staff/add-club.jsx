@@ -8,7 +8,6 @@ export function AddClubPanel() {
     <section id="addClubPanel" className="committee-inline-panel" hidden aria-labelledby="addClubTitle">
       <header className="student-feedback-inline-header">
         <div>
-          <span className="committee-label">CLUBS</span>
           <h2 id="addClubTitle">Add a club</h2>
           <p>Goes live right away.</p>
         </div>

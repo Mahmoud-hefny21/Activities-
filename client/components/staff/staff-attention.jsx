@@ -92,7 +92,9 @@ function useReturns() {
 }
 
 // waiting: [{ label, value, note, open }]
+// On a phone the list waits behind one number card; on a wide screen the first three show, the rest behind "See more".
 export function AttentionList({ waiting: tools, loaded }) {
+  const [shown, setShown] = useState(false);
   const returns = useReturns(),
     { fresh, open } = useInbox('club'),
     waiting = [
@@ -114,7 +116,14 @@ export function AttentionList({ waiting: tools, loaded }) {
       <h3 id="staffTodoTitle" className="president-quick-title">
         Needs your attention
       </h3>
-      <ul className="president-todo-list" aria-live="polite">
+      <div className="staff-todo-card">
+        <button type="button" className="overview-stat-card" aria-expanded={shown} onClick={() => setShown(!shown)}>
+          <span>Needs your attention</span>
+          <strong data-badge-state={waiting.length ? 'new' : undefined}>{waiting.length || (loaded ? 0 : '—')}</strong>
+          <small>{shown ? 'Hide' : 'Show'}</small>
+        </button>
+      </div>
+      <ul className={'president-todo-list' + (shown ? ' is-shown' : '')} aria-live="polite">
         {waiting.length
           ? waiting.map(({ label, value, note, text, open }, index) => (
               <li key={index} className="president-todo-item is-warning">
@@ -136,6 +145,11 @@ export function AttentionList({ waiting: tools, loaded }) {
               </li>
             )}
       </ul>
+      {waiting.length > 3 && (
+        <button type="button" className="secondary-btn staff-todo-more" aria-expanded={shown} onClick={() => setShown(!shown)}>
+          {shown ? 'See less' : `See more (${waiting.length - 3})`}
+        </button>
+      )}
     </>
   );
 }

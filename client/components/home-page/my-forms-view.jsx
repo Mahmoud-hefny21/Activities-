@@ -345,7 +345,6 @@ export const MyFormsView = () => (
             <section className="member-assignment-panel">
               <div className="member-assignment-heading">
                 <div>
-                  <span className="admin-eyebrow">CLUB MEMBERS</span>
                   <h3 id="memberAssignmentsTitle">Event attendance assignments</h3>
                 </div>
                 <button id="refreshMemberAssignmentsBtn" className="secondary-btn" type="button">

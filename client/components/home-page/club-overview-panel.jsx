@@ -5,7 +5,6 @@ export const ClubOverviewPanel = () => (
   <div id="presidentOverviewPanel" className="president-dashboard-section">
     <div className="admin-section-heading president-overview-heading">
       <div>
-        <span className="admin-eyebrow">CLUB DASHBOARD</span>
         <h3>Overview</h3>
       </div>
       <button
@@ -246,7 +245,6 @@ export const ClubOverviewPanel = () => (
     <section id="presidentRecentApplicants" className="president-recent-applicants" aria-labelledby="presidentRecentApplicantsTitle">
       <div className="president-recent-heading">
         <div>
-          <span className="admin-eyebrow">LATEST ACTIVITY</span>
           <h4 id="presidentRecentApplicantsTitle">Recent applicants</h4>
         </div>
         <button id="presidentOverviewApplicantsBtn" className="secondary-btn" type="button">

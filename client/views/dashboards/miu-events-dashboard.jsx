@@ -45,6 +45,9 @@ export function Body() {
           <MenuItem href="#miuEventsPanel" panel="miuEventsPanel">
             {'MIU events & posts'}
           </MenuItem>
+          <MenuItem href="#miuStoriesPanel" panel="miuStoriesPanel">
+            Stories
+          </MenuItem>
           <MenuItem href="#miuEventRegistrationsPanel" panel="miuEventRegistrationsPanel">
             Registrations
           </MenuItem>
@@ -55,43 +58,28 @@ export function Body() {
     >
       <section id="committee-overview" className="committee-card miu-events-dashboard-content">
         <StaffBanner title="University Events" note="University events and announcements." />
-        <OverviewPanel
-          id="miuEventsOverview"
-          columns="4"
-          after={
-            <p className="miu-events-overview-actions">
-              <a className="secondary-btn" href="/pages/miu-hub.html">
-                Open MIU Hub
-              </a>
-            </p>
-          }
-        >
-          <NumberCard
-            label="Published updates"
-            note="All events and announcements"
-            count={{ id: 'miuEventsCount', children: '' }}
-            panel="miuEventsPanel"
-          />
+        <OverviewPanel id="miuEventsOverview" columns="4">
           <NumberCard
             label="Upcoming events"
-            note="Shown on Home and Calendar"
+            note="Add and edit posts"
             count={{ id: 'miuUpcomingCount', children: '' }}
             panel="miuEventsPanel"
           />
           <NumberCard
-            label="Announcements"
-            note="Listed in MIU Hub"
-            count={{ id: 'miuAnnouncementCount', children: '' }}
-            panel="miuEventsPanel"
+            label="Registrations"
+            note="Events open to sign up"
+            count={{ id: 'miuOpenCount', children: '' }}
+            panel="miuEventRegistrationsPanel"
           />
           <NumberCard
-            label="Faculty posts"
-            note="Published as a faculty"
-            count={{ id: 'miuFacultyCount', children: '' }}
-            panel="miuEventsPanel"
+            label="Attendance today"
+            note="Teams and scanner"
+            count={{ id: 'miuTodayCount', children: '' }}
+            href="/pages/miu-attendance.html"
           />
         </OverviewPanel>
         <section id="miuEventsPanel" className="committee-overview-panel" hidden></section>
+        <section id="miuStoriesPanel" className="committee-overview-panel" hidden></section>
         <section id="miuEventRegistrationsPanel" className="committee-overview-panel" hidden></section>
       </section>
     </ApprovalPage>
@@ -357,10 +345,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   return (
     <>
       <header className="miu-events-section-heading">
-        <div>
-          <span className="committee-label">MIU POSTS</span>
-          <h2>Manage MIU events and posts</h2>
-        </div>
+        <h2>Events and posts</h2>
       </header>
       <p id="miuReadOnlyNotice" className="miu-read-only-notice" hidden={!readOnly}>
         View only
@@ -609,17 +594,12 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                     </article>
                   ))
                 ) : (
-                  <p className="empty">No university posts have been published.</p>
+                  <p className="empty">No posts yet.</p>
                 ))}
             </div>
           </div>
         </details>
-      </section>{' '}
-      {stories ? (
-        <StorySharePanel mode="miu" as="section" className="story-share-panel miu-story-panel" />
-      ) : (
-        <section className="story-share-panel miu-story-panel" data-story-share="miu" hidden></section>
-      )}
+      </section>
     </>
   );
 }
@@ -636,7 +616,7 @@ function RegistrationsPanel({ openRef }) {
       if (current !== version.current) return;
       const list = Array.isArray(rows) ? rows : [];
       const total = list.reduce((sum, event) => sum + (event.registrations?.length || 0), 0);
-      setMessage({ text: `${plural(list.length, 'event')} · ${plural(total, 'registration')}.` });
+      setMessage({ text: list.length ? `${plural(list.length, 'event')} · ${plural(total, 'registration')}` : '' });
       setEvents(list);
     } catch (error) {
       if (current !== version.current) return;
@@ -648,16 +628,10 @@ function RegistrationsPanel({ openRef }) {
   return (
     <>
       <header className="miu-events-section-heading">
-        <div>
-          <span className="committee-label">MIU EVENT REGISTRATIONS</span>
-          <h2>Registrations</h2>
-          <p>Choose an event.</p>
-        </div>
-        <div className="miu-events-section-actions">
-          <button id="refreshMiuRegistrationsBtn" className="secondary-btn" type="button" onClick={load}>
-            Refresh
-          </button>
-        </div>
+        <h2>Registrations</h2>
+        <button id="refreshMiuRegistrationsBtn" className="secondary-btn" type="button" onClick={load}>
+          Refresh
+        </button>
       </header>
       <Message id="miuRegistrationsMessage" message={message}>
         Loading registrations
@@ -666,7 +640,7 @@ function RegistrationsPanel({ openRef }) {
         {events && (
           <RegistrationCards
             events={events}
-            emptyText="No MIU events currently allow registration."
+            emptyText="No events open for registration."
             cardClass="record registration-event"
             headingTag="h3"
             emptyClass="empty"
@@ -677,12 +651,10 @@ function RegistrationsPanel({ openRef }) {
   );
 }
 
-// standalone is false inside the admin dashboard, which has no stories panel.
-export function App({ standalone = true }) {
+export function App() {
   const [posts, setPosts] = useState(null);
   const [readOnly, setReadOnly] = useState(false);
   const [listMessage, setListMessage] = useState({ text: null });
-  const [failed, setFailed] = useState(false);
   const version = useRef(0);
   const openRegistrations = useRef(null);
   const load = async () => {
@@ -700,13 +672,11 @@ export function App({ standalone = true }) {
       const list = Array.isArray(data) ? data : [];
       setReadOnly(response.headers.get('X-Can-Publish') === '0');
       setPosts(list);
-      setFailed(false);
       setListMessage({ text: list.length ? `${plural(list.length, 'update')} published by MIU.` : 'No MIU posts published yet.' });
     } catch (error) {
       if (current === version.current) {
         setListMessage({ text: error.message, error: true });
         setPosts(null);
-        setFailed(true);
       }
     }
   };
@@ -726,29 +696,23 @@ export function App({ standalone = true }) {
 
   const target = id => document.getElementById(id);
   const today = cairoToday();
-  // Scheduled posts are not live yet, so the overview counts only published ones.
-  const count = filter => (posts ? String(posts.filter(post => !post.publishAt && filter(post)).length) : '—');
+  // Scheduled posts are not live yet, so the overview counts only published events.
+  const count = filter => (posts ? String(posts.filter(post => !post.publishAt && post.type === 'event' && filter(post)).length) : '—');
   const counters = {
-    miuEventsCount: failed ? '—' : count(() => true),
-    miuUpcomingCount: count(post => post.type === 'event' && post.date && post.date >= today),
-    miuAnnouncementCount: count(post => post.type === 'announcement'),
-    miuFacultyCount: count(post => post.organization?.type === 'faculty')
+    miuUpcomingCount: count(post => post.date >= today),
+    miuOpenCount: count(post => post.date >= today && post.registrationEnabled),
+    miuTodayCount: count(post => post.date === today && post.attendanceEnabled)
   };
   return (
     <>
       {Object.entries(counters).map(([id, value]) => target(id) && createPortal(value, target(id), id))}
       {target('miuEventsPanel') &&
         createPortal(
-          <PostsPanel
-            posts={posts}
-            readOnly={readOnly}
-            listMessage={listMessage}
-            reload={load}
-            setListMessage={setListMessage}
-            stories={standalone}
-          />,
+          <PostsPanel posts={posts} readOnly={readOnly} listMessage={listMessage} reload={load} setListMessage={setListMessage} />,
           target('miuEventsPanel')
         )}
+      {target('miuStoriesPanel') &&
+        createPortal(<StorySharePanel mode="miu" className="story-share-panel miu-story-panel" />, target('miuStoriesPanel'))}
       {target('miuEventRegistrationsPanel') &&
         createPortal(<RegistrationsPanel openRef={openRegistrations} />, target('miuEventRegistrationsPanel'))}
     </>

@@ -12583,16 +12583,8 @@ html body .student-feedback-inline-panel .student-feedback-inline-header {
   border-bottom: 1px solid var(--ap-line, var(--border-color)) !important;
 }
 html body .student-feedback-inline-panel .student-feedback-inline-header > div {
-  flex: 1 1 220px;
+  flex: 1 1 0;
   min-width: 0;
-}
-html body .student-feedback-inline-panel .student-feedback-inline-header .committee-label {
-  display: inline-block;
-  margin-bottom: 2px;
-  color: var(--primary-700, #8e1b2c);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
 }
 html body .student-feedback-inline-panel .student-feedback-inline-header h2 {
   margin: 2px 0 4px !important;
@@ -12778,9 +12770,6 @@ html body .miu-feedback-option {
   padding: 8px 0 !important;
   font-size: 0.84rem !important;
 }
-html[data-theme="dark"] body .student-feedback-inline-panel .student-feedback-inline-header .committee-label {
-  color: #f48a97 !important;
-}
 html[data-theme="dark"] body .student-feedback-inline-panel .student-feedback-inline-header > button,
 html[data-theme="dark"] body .club-feedback-detail-button {
   border-color: var(--border-color) !important;
@@ -12794,34 +12783,6 @@ html[data-theme="dark"] body .club-feedback-filters {
 html[data-theme="dark"] body .club-feedback-filters input,
 html[data-theme="dark"] body .club-feedback-filters select {
   border-color: var(--border-color) !important;
-}
-@media (max-width: 640px) {
-  html body .student-feedback-inline-panel .student-feedback-inline-header {
-    position: relative !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-    padding-bottom: 12px !important;
-  }
-  html body .student-feedback-inline-panel .student-feedback-inline-header > div {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-  html body .student-feedback-inline-panel .student-feedback-inline-header .committee-label {
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    margin-bottom: 4px;
-    padding-right: 126px;
-  }
-  html body .student-feedback-inline-panel .student-feedback-inline-header > button {
-    position: absolute !important;
-    top: 0 !important;
-    right: 0 !important;
-    min-height: 30px !important;
-    padding: 4px 12px !important;
-    font-size: 0.75rem !important;
-  }
 }
 
 /* Review All Edits popup (dialog#reviewHistoryDialog): match MIU Hub burgundy-header popup design */
@@ -13316,16 +13277,7 @@ html body #headDashboardView .committee-head-manager > .admin-section-heading {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--miu-line, var(--border-color));
 }
-html body #headDashboardView .committee-head-manager > .admin-section-heading .admin-eyebrow,
-html body #headDashboardView .president-club-status-copy .admin-eyebrow {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--primary-700, #8e1b2c);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-html body #headDashboardView .committee-head-manager > .admin-section-heading h3,
+html body #headDashboardView :is(.committee-head-manager > .admin-section-heading, .applicant-list-heading) h3,
 html body #headDashboardView .president-club-status-copy h3 {
   display: flex;
   align-items: center;
@@ -13336,7 +13288,7 @@ html body #headDashboardView .president-club-status-copy h3 {
   font-weight: 850 !important;
   line-height: 1.25 !important;
 }
-html body #headDashboardView .committee-head-manager > .admin-section-heading h3::before,
+html body #headDashboardView :is(.committee-head-manager > .admin-section-heading, .applicant-list-heading) h3::before,
 html body #headDashboardView .president-club-status-copy h3::before {
   content: "";
   display: inline-block;
@@ -13541,10 +13493,6 @@ html body #headDashboardView .committee-availability-settings > .president-form-
   margin-top: 12px !important;
   padding-top: 12px !important;
   border-top: 1px solid var(--miu-line, var(--border-color));
-}
-html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading .admin-eyebrow,
-html[data-theme="dark"] body #headDashboardView .president-club-status-copy .admin-eyebrow {
-  color: #f48a97 !important;
 }
 html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading h3,
 html[data-theme="dark"] body #headDashboardView .president-club-status-copy h3 {

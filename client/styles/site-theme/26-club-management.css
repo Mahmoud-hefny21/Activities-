@@ -11,16 +11,7 @@ html body #headDashboardView .committee-head-manager > .admin-section-heading {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--miu-line, var(--border-color));
 }
-html body #headDashboardView .committee-head-manager > .admin-section-heading .admin-eyebrow,
-html body #headDashboardView .president-club-status-copy .admin-eyebrow {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--primary-700, #8e1b2c);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-html body #headDashboardView .committee-head-manager > .admin-section-heading h3,
+html body #headDashboardView :is(.committee-head-manager > .admin-section-heading, .applicant-list-heading) h3,
 html body #headDashboardView .president-club-status-copy h3 {
   display: flex;
   align-items: center;
@@ -31,7 +22,7 @@ html body #headDashboardView .president-club-status-copy h3 {
   font-weight: 850 !important;
   line-height: 1.25 !important;
 }
-html body #headDashboardView .committee-head-manager > .admin-section-heading h3::before,
+html body #headDashboardView :is(.committee-head-manager > .admin-section-heading, .applicant-list-heading) h3::before,
 html body #headDashboardView .president-club-status-copy h3::before {
   content: "";
   display: inline-block;
@@ -236,10 +227,6 @@ html body #headDashboardView .committee-availability-settings > .president-form-
   margin-top: 12px !important;
   padding-top: 12px !important;
   border-top: 1px solid var(--miu-line, var(--border-color));
-}
-html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading .admin-eyebrow,
-html[data-theme="dark"] body #headDashboardView .president-club-status-copy .admin-eyebrow {
-  color: #f48a97 !important;
 }
 html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading h3,
 html[data-theme="dark"] body #headDashboardView .president-club-status-copy h3 {

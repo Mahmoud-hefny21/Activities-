@@ -26,28 +26,13 @@
   line-height: 1.65;
 }
 
-.miu-events-dashboard-page .miu-events-section-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  margin-bottom: 22px;
-}
-
-.miu-events-dashboard-page .miu-events-section-heading h2 {
-  margin: 4px 0 8px;
-}
-
-.miu-events-dashboard-page .miu-events-section-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.miu-events-dashboard-page .miu-events-section-actions > * {
-  min-height: 44px;
-}
+/* A panel's title, with its Refresh at the end of the same line, on a phone too. */
+.miu-events-dashboard-page .miu-events-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.miu-events-dashboard-page .miu-events-section-heading h2 { margin: 0; }
+.miu-events-dashboard-page .miu-events-section-heading > button { flex: none; width: auto; min-height: 36px; padding: 6px 15px; font-size: .8rem; }
+.miu-events-dashboard-page .miu-story-panel { margin-top: 0; }
+.miu-events-dashboard-page .message:empty { display: none; }
+.miu-events-dashboard-page .records .empty { margin: 0; padding: 18px; border-radius: 12px; background: var(--bg-soft); color: var(--text-muted); text-align: center; }
 
 .miu-events-dashboard-page .miu-events-management-grid {
   display: grid;
@@ -195,21 +180,6 @@
 }
 
 @media (max-width: 640px) {
-  .miu-events-dashboard-page .miu-events-section-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .miu-events-dashboard-page .miu-events-section-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-content: stretch;
-  }
-
-  .miu-events-dashboard-page .miu-events-section-actions > * {
-    width: 100%;
-  }
-
   .miu-events-dashboard-page .university-publisher-form,
   .miu-events-dashboard-page .university-publisher-preview,
   .miu-events-dashboard-page .miu-post-records {
@@ -281,7 +251,6 @@
 .miu-record-publisher img { width: 22px; height: 22px; border-radius: 50%; object-fit: contain; background: #fff; border: 1px solid var(--border-color); }
 .miu-read-only-notice { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f59e0b; border-radius: 12px; background: #fffbeb; color: #78350f; font-weight: 600; }
 :root[data-theme="dark"] .miu-read-only-notice { background: rgba(217, 119, 6, .14); color: #fde68a; }
-.miu-events-overview-actions { margin: 14px 0 0; }
 .university-publisher-preview .miu-publisher-chip img { flex: none; width: 32px !important; height: 32px !important; max-width: 32px !important; margin: 0 !important; padding: 0 !important; border: 1px solid var(--border-color) !important; border-radius: 50% !important; box-shadow: none !important; object-fit: contain; }
 .university-publisher-preview .miu-publisher-chip strong { display: block; color: var(--text-main); }
 .miu-events-management-grid > * { min-width: 0; }

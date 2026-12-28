@@ -344,7 +344,7 @@ function registerReportDownloads(app, deps) {
             ? ''
             : clubId === '0'
               ? allDates
-                ? 'MIU has no published events in the connected database. Add an Event under MIU Posts; announcements are not events.'
+                ? 'No published MIU events yet.'
                 : 'MIU has no published events within the selected dates.'
               : 'No published events match this club and period.'
         });

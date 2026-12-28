@@ -418,7 +418,6 @@
 .sidebar-unread-badge[data-badge-state="pending"] { background: #f8dc94; color: #6b4400; }
 .committee-overview-panel { padding: 5px 0 2px; }
 .committee-overview-panel:not(.sso-hero) { display: flex; flex-direction: column; }
-.committee-overview-panel > .committee-label { display: inline-block; margin-bottom: 4px; color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .09em; }
 .committee-overview-panel h2 { margin: 4px 0; color: #172033; font-size: 1.5rem; letter-spacing: -.02em; }
 .committee-overview-panel > p { margin: 0; color: var(--text-muted); font-size: .96rem; }
 .president-dashboard-section .stat-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: center; column-gap: 12px; row-gap: 0; }
@@ -804,7 +803,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .attendance-delegation-details > summary { align-items: flex-start; padding: 14px; }
   .attendance-delegation-tag { display: none; }
   .attendance-delegation-content { padding: 14px; }
-  .member-assignment-heading { align-items: flex-start; flex-direction: column; }
   .member-assignment-card { grid-template-columns: 1fr; }
   .member-assignment-status { justify-self: start; }
   .member-assignment-actions > button { width: 100%; }
@@ -898,8 +896,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .my-form-card { align-items: stretch; flex-direction: column; gap: 14px; padding: 17px; }
   .my-form-actions { justify-content: flex-start; }
   .my-form-actions > button { flex: 1 1 130px; }
-  .my-forms-panel .member-assignment-heading { align-items: stretch; flex-direction: column; }
-  .my-forms-panel .member-assignment-heading > button { align-self: flex-start; }
 }
 @media (max-width: 420px) {
   .my-forms-panel { padding: 18px 14px; }
@@ -1317,7 +1313,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 .president-dashboard-main > #presidentClubStatusPanel { display: grid; }
 .president-dashboard-main .admin-section-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; margin: 0 0 12px; }
 .president-dashboard-main .admin-section-heading h3, .president-dashboard-main .president-club-status-copy h3 { margin: 4px 0 0; font-size: 1.2rem; line-height: 1.25; }
-.president-dashboard-main .admin-eyebrow { font-size: .7rem; letter-spacing: .08em; }
 .president-dashboard-main > :is(section, div) > p:first-of-type:not([class]) { margin-top: 0; color: var(--text-muted); }
 #clubRegistrationsMessage { margin: 0 0 12px; text-align: left; color: var(--text-muted); }
 .president-dashboard-main :is(.club-registration-empty, .committee-head-empty, .president-recent-empty, .application-filter-empty) {

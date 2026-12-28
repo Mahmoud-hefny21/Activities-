@@ -480,14 +480,13 @@ test('MIU event selection works without loading unrelated club images or records
   assert.equal(result.status, 200);
   assert.equal(JSON.parse(result.text).events[0].title, 'MIU Day');
 });
-test('no published MIU events returns an empty list with an actionable explanation', async t => {
+test('no published MIU events returns an empty list and says so', async t => {
   const { request } = await harness(t, { UniversityContent: { find: () => q([]) } });
   const result = await request('/events?clubId=0&period=all', 'admin');
   assert.equal(result.status, 200);
   const data = JSON.parse(result.text);
   assert.deepEqual(data.events, []);
-  assert.match(data.message, /MIU has no published events/);
-  assert.match(data.message, /MIU Posts/);
+  assert.equal(data.message, 'No published MIU events yet.');
 });
 test('events with recorded attendance remain downloadable when absent from the published list', async t => {
   const records = [

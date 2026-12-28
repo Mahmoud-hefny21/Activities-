@@ -78,3 +78,10 @@ export function activeComment(item) {
     .at(-1);
   return text ? { role, text } : null;
 }
+
+// Teams of a university event: one Faculty Advisor with one usher or more. The server takes one pair for each usher.
+export const MAX_USHERS = 20;
+export const teamAssignments = teams =>
+  teams.flatMap(({ supervisor, ushers }) =>
+    ushers.map(usher => ({ supervisorEmail: supervisor.trim(), attendanceTakerEmail: usher.trim() }))
+  );

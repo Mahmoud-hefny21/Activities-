@@ -21,8 +21,9 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
   const load = async () => {
     try {
       setData({ canPost: mode === 'club', ...(await request(base)) });
-    } catch {
+    } catch (error) {
       setData(null);
+      setStatus(error.message);
     }
     setConfirming('');
     setBusy('');
@@ -88,7 +89,13 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
       setStatus('Posted to the MIU story.');
     });
 
-  if (!data) return <Tag className={className} data-story-share={mode} hidden></Tag>;
+  // In the MIU dashboard this is a whole section, so a failure is said there; in a form it stays out of the way.
+  if (!data)
+    return (
+      <Tag className={className} data-story-share={mode} hidden={mode !== 'miu' || !status}>
+        {status}
+      </Tag>
+    );
   return (
     <Tag className={className} data-story-share={mode}>
       <header className="story-share-heading">

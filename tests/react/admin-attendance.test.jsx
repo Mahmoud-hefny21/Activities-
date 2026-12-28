@@ -41,10 +41,12 @@ it('assigns teams for today only, then ends the attendance after asking', async 
     <EventTeams />
   );
   expect([...host.querySelectorAll('option')].map(text)).toEqual(['Choose an event', 'Open Day']);
+  await press('Add usher');
   await press('Add team');
   type(/^Usher/, 'a@miuegypt.edu.eg');
   type(/^Faculty/, 'f@miuegypt.edu.eg');
-  type(/^Usher/, 'b@miuegypt.edu.eg', 1);
+  type(/^Usher/, 'c@miuegypt.edu.eg', 1);
+  type(/^Usher/, 'b@miuegypt.edu.eg', 2);
   type(/^Faculty/, 'g@miuegypt.edu.eg', 1);
   await act(async () => fireEvent.submit(host.querySelector('form')));
   await settle();
@@ -54,6 +56,7 @@ it('assigns teams for today only, then ends the attendance after asking', async 
     eventRequestId: 5,
     assignments: [
       { supervisorEmail: 'f@miuegypt.edu.eg', attendanceTakerEmail: 'a@miuegypt.edu.eg' },
+      { supervisorEmail: 'f@miuegypt.edu.eg', attendanceTakerEmail: 'c@miuegypt.edu.eg' },
       { supervisorEmail: 'g@miuegypt.edu.eg', attendanceTakerEmail: 'b@miuegypt.edu.eg' }
     ]
   });

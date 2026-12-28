@@ -4,7 +4,6 @@ export const InterviewQuestionsPanel = () => (
   <section id="interviewFormManager" className="committee-head-manager interview-form-panel hidden">
     <div className="admin-section-heading">
       <div>
-        <span className="admin-eyebrow">INTERVIEW EVALUATION</span>
         <h3 id="interviewFormHeading">Manage interview questions</h3>
       </div>
     </div>{' '}

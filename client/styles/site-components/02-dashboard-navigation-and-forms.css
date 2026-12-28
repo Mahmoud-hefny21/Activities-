@@ -69,7 +69,6 @@
 .sidebar-unread-badge[data-badge-state="pending"] { background: #f8dc94; color: #6b4400; }
 .committee-overview-panel { padding: 5px 0 2px; }
 .committee-overview-panel:not(.sso-hero) { display: flex; flex-direction: column; }
-.committee-overview-panel > .committee-label { display: inline-block; margin-bottom: 4px; color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .09em; }
 .committee-overview-panel h2 { margin: 4px 0; color: #172033; font-size: 1.5rem; letter-spacing: -.02em; }
 .committee-overview-panel > p { margin: 0; color: var(--text-muted); font-size: .96rem; }
 .president-dashboard-section .stat-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: center; column-gap: 12px; row-gap: 0; }
@@ -455,7 +454,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .attendance-delegation-details > summary { align-items: flex-start; padding: 14px; }
   .attendance-delegation-tag { display: none; }
   .attendance-delegation-content { padding: 14px; }
-  .member-assignment-heading { align-items: flex-start; flex-direction: column; }
   .member-assignment-card { grid-template-columns: 1fr; }
   .member-assignment-status { justify-self: start; }
   .member-assignment-actions > button { width: 100%; }

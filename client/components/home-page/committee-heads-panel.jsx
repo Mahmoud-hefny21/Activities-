@@ -4,7 +4,6 @@ export const CommitteeHeadsPanel = () => (
   <section id="presidentHeadManager" className="committee-head-manager hidden" data-team-tab="heads">
     <div className="admin-section-heading">
       <div>
-        <span className="admin-eyebrow">TEAM</span>
         <h3>Committee heads</h3>
       </div>
       <span id="committeeHeadCount" className="admin-club-count">
