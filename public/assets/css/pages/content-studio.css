@@ -3,7 +3,7 @@
 .panel h2 { margin: 0 0 12px; font-size: 1.05rem; }
 .status-badge { display: inline-block; padding: 2px 8px; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
 .status-draft { background: #f3f4f6; color: #374151; }
-.status-pending_pr, .status-pending_english, .status-pending_dean { background: #fff1d5; color: #92400e; }
+.status-pending_supervisor, .status-pending_security, .status-pending_pr, .status-pending_english, .status-pending_dean { background: #fff1d5; color: #92400e; }
 .status-changes_requested { background: #fde8e8; color: #b71c1c; }
 .status-rejected { background: #fee2e2; color: #991b1b; }
 .status-published { background: #dcfce7; color: #166534; }
@@ -38,3 +38,17 @@ body.embed .page-shell { padding: 0; }
   .module-nav::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 999px; }
   .module-nav::-webkit-scrollbar-thumb { background: var(--primary-700); border-radius: 999px; }
 }
+
+/* A list that waits closed under its title. */
+.content-published-collapse { margin-top: 12px; border: 1px solid var(--border-color, #eee); border-radius: 14px; background: var(--bg-soft, #faf7f7); overflow: hidden; }
+.content-published-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; font-weight: 700; font-size: .88rem; color: var(--text-main, #1f2937); cursor: pointer; list-style: none; user-select: none; }
+.content-list-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; cursor: pointer; list-style: none; user-select: none; }
+.content-list-collapse > summary h2 { margin: 0; }
+.content-list-collapse[open] > summary { margin-bottom: 12px; }
+:is(.content-published-collapse, .content-list-collapse) > summary::-webkit-details-marker { display: none; }
+:is(.content-published-collapse, .content-list-collapse) > summary::after { content: 'Show'; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-color, #e5cfd0); background: var(--bg-panel, #fff); color: var(--primary-700, #8e1b2c); font-size: .74rem; font-weight: 700; }
+:is(.content-published-collapse, .content-list-collapse)[open] > summary::after { content: 'Hide'; }
+.content-published-collapse[open] > summary { border-bottom: 1px solid var(--border-color, #eee); }
+.content-published-collapse .content-published-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.content-list-collapse > summary > .status-badge { margin-left: auto; border-radius: 999px; }
+#formFeedback:empty { display: none; }

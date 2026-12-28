@@ -8,8 +8,6 @@
       .content-task-assignment { box-sizing: border-box; grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; color: #4b5563; font-weight: 700; overflow-wrap: normal; word-break: normal; }
       .content-task-assignment select { box-sizing: border-box; padding: 7px 10px; border: 1px solid #d8e0ea; background: #fff; font: inherit; font-weight: 600; }
       .content-task-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; margin-top: 6px; }
-      .content-form-assignment { display: grid; gap: 6px; margin-top: 14px; color: #172033; font-size: .9rem; font-weight: 700; }
-      .content-form-assignment select { box-sizing: border-box; width: 100%; padding: 8px 11px; border: 1px solid #d8e0ea; background: #fff; font: inherit; font-weight: 600; }
       @media (max-width: 640px) {
         .content-card > img, .content-card > .content-card-type { width: 56px; height: 56px; flex-basis: 56px; }
         .content-card-body { width: calc(100% - 65px); }
@@ -130,4 +128,10 @@ html:not([data-no-ring]) .year-plan-upload:focus-within { outline: 3px solid var
   .content-card .content-task-assignment select { min-width: 140px; }
   .content-card-body > .meta { grid-column: 1; }
   .content-card .content-review-update:not([open]) { grid-column: 1; }
+}
+/* On a phone the status goes under the title, which keeps the whole row. */
+@media (max-width: 600px) {
+  .content-card { align-items: start; }
+  .content-card-body > div:has(> .status-badge) { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+  .module-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

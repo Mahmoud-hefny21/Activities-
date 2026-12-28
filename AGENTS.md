@@ -137,6 +137,8 @@ anything users see or do. Read all of this before changing code.
 - Back: one swipe or press is one step. A step inside a page (a dashboard section, a club over the list, one open report) calls `miuAddStep()`, which gives it a history entry;
   `stepBack` in `client/scripts/layout/01-back-and-session.js` undoes it. The site's own swipe is for Android only: the iPhone has one, and two at once went back two pages.
 - The ring around what is selected (`:focus-visible`) shows only for whoever moves with Tab: `theme.js` puts `data-no-ring` on `<html>` after touch or mouse, and `foundation.css` hides it. Never draw one with `:focus` or `!important`.
+- Long forms are made of `FormSection` and `Field` (`client/components/shared/form-section.jsx`): titled sections, two fields side by side; a choice of two is `.choice-cards`. The quick chips under a date or time come by themselves
+  (`client/scripts/shared/08-date-and-time-fields.js`): equal, in full rows; the chosen one pressed again empties the field. A list next to a form waits closed (`.content-list-collapse`).
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.

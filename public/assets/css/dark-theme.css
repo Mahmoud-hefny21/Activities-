@@ -263,12 +263,12 @@
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }
-:root[data-theme="dark"] body :is(.mini-btn, .date-time-picker button, .content-form-assignment select, .content-task-assignment select, .module-nav a:not(.is-active)) {
+:root[data-theme="dark"] body :is(.mini-btn, .content-task-assignment select, .module-nav a:not(.is-active)) {
   background-color: var(--bg-soft) !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }
-:root[data-theme="dark"] body :is(.content-form-assignment, .content-card, .module-card) { color: var(--text-main) !important; }
+:root[data-theme="dark"] body :is(.content-card, .module-card) { color: var(--text-main) !important; }
 :root[data-theme="dark"] body .content-card-type { background: var(--bg-strong) !important; color: var(--text-muted) !important; }
 :root[data-theme="dark"] body .content-card .meta { color: var(--text-muted) !important; }
 :root[data-theme="dark"] body .content-review-update { border-color: rgba(255, 210, 121, .24) !important; border-left-color: #f0b648 !important; background: rgba(217, 119, 6, .12) !important; color: #e5edf7 !important; }

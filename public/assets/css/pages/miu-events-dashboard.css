@@ -1,4 +1,7 @@
 .university-publisher-form [hidden] { display: none !important; }
+#universityEventFields { display: contents; }
+.university-publisher-form .form-section { margin: 0; }
+.university-publisher-form .message:empty { display: none; }
 
 .miu-events-dashboard-page .miu-events-dashboard-content {
   width: 100%;
@@ -74,13 +77,6 @@
   margin: 0;
 }
 
-.miu-events-dashboard-page .university-publisher-form label {
-  display: grid;
-  min-width: 0;
-  gap: 7px;
-  font-weight: 650;
-}
-
 .miu-events-dashboard-page .university-publisher-form input:not([type="radio"]):not([type="file"]),
 .miu-events-dashboard-page .university-publisher-form select,
 .miu-events-dashboard-page .university-publisher-form textarea {
@@ -112,40 +108,7 @@
   outline-offset: 1px;
 }
 
-.miu-events-dashboard-page .university-publisher-form .form-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.miu-events-dashboard-page .university-image-choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 18px;
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-}
-
-.miu-events-dashboard-page .university-image-choice label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
-
-.miu-events-dashboard-page .university-image-choice input {
-  accent-color: var(--primary-700);
-}
-
-/* Scheduled publishing: the time field takes the full row; scheduled posts carry a badge in the list. */
-.miu-events-dashboard-page .miu-publish-timing label[for="universityPublishAt"] {
-  flex-basis: 100%;
-  display: grid;
-  gap: 6px;
-}
-
+/* Scheduled posts carry a badge in the list. */
 .miu-events-dashboard-page .miu-record-scheduled .status-badge {
   display: inline-block;
   margin-right: 6px;
@@ -182,8 +145,7 @@
   font-size: 1.05rem;
 }
 
-.miu-events-dashboard-page .university-publisher-preview p,
-.miu-events-dashboard-page .publisher-help {
+.miu-events-dashboard-page .university-publisher-preview p {
   margin: 0;
   color: var(--text-muted);
   line-height: 1.6;
@@ -246,10 +208,6 @@
 
   .miu-events-dashboard-page .miu-events-section-actions > * {
     width: 100%;
-  }
-
-  .miu-events-dashboard-page .university-publisher-form .form-row {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .miu-events-dashboard-page .university-publisher-form,
@@ -316,8 +274,6 @@
 }
 
 /* Published as + publisher identity */
-.miu-publish-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; }
-.miu-publish-row small { display: block; margin-top: 4px; color: var(--text-muted); font-size: .76rem; font-weight: 500; }
 .miu-publisher-chip { display: flex; align-items: center; gap: 10px; margin: 12px 0 6px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-panel); }
 .miu-publisher-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: contain; background: #fff; }
 .miu-publisher-chip strong { min-width: 0; overflow: hidden; font-size: .88rem; white-space: nowrap; text-overflow: ellipsis; }
@@ -326,11 +282,8 @@
 .miu-read-only-notice { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f59e0b; border-radius: 12px; background: #fffbeb; color: #78350f; font-weight: 600; }
 :root[data-theme="dark"] .miu-read-only-notice { background: rgba(217, 119, 6, .14); color: #fde68a; }
 .miu-events-overview-actions { margin: 14px 0 0; }
-@media (max-width: 640px) { .miu-publish-row { grid-template-columns: 1fr; } }
 .university-publisher-preview .miu-publisher-chip img { flex: none; width: 32px !important; height: 32px !important; max-width: 32px !important; margin: 0 !important; padding: 0 !important; border: 1px solid var(--border-color) !important; border-radius: 50% !important; box-shadow: none !important; object-fit: contain; }
 .university-publisher-preview .miu-publisher-chip strong { display: block; color: var(--text-main); }
-.miu-publish-row { align-items: start; }
-.miu-publish-row select { height: 48px; }
 .miu-events-management-grid > * { min-width: 0; }
 .university-publisher-preview { min-width: 0; overflow: hidden; }
 .university-publisher-preview > img { max-width: 100%; height: auto; }
@@ -355,14 +308,6 @@
 .miu-events-dashboard-page .university-publisher-preview { grid-template-columns: minmax(0, 1fr); }
 .miu-events-dashboard-page .university-publisher-preview .miu-publisher-chip { min-width: 0; margin: 0; }
 .miu-events-dashboard-page .university-publisher-preview p { overflow-wrap: anywhere; }
-/* Fields in a row keep their natural height: a neighbour with help text (e.g. the audience field)
-   no longer stretches the "Attendance tracking" select or pushes it below its label. */
-.miu-events-dashboard-page .university-publisher-form .form-row { align-items: start; }
-.miu-events-dashboard-page .university-publisher-form .form-row > label { align-content: start; }
-.miu-events-dashboard-page .university-publisher-form .form-row select { height: 46px; }
-.miu-events-dashboard-page .university-publisher-form .form-row small,
-.miu-events-dashboard-page .university-publisher-form label small { white-space: normal; overflow-wrap: anywhere; font-weight: 500; font-size: .82rem; color: var(--text-muted); line-height: 1.45; }
-
 /* Collapsible Published MIU updates so the page stays compact */
 .miu-events-dashboard-page .miu-records-collapse > summary {
   display: flex;

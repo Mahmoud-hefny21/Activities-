@@ -14,6 +14,7 @@ import {
   StaffBanner,
   StaffHead
 } from '../../components/shared/staff-dashboard.jsx';
+import { Field, FormSection } from '../../components/shared/form-section.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 import { cairoToday, plural } from '../../lib/helpers.js';
 export const htmlProps = { lang: 'en' };
@@ -374,9 +375,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           onReset={onReset}
         >
           <h3 id="universityPostFormTitle">{editing ? 'Edit university update' : 'New university update'}</h3>
-          <div className="form-row miu-publish-row">
-            <label htmlFor="universityPostType">
-              Post type
+          <FormSection title="Post">
+            <Field input="universityPostType" label="Post type">
               <select
                 id="universityPostType"
                 name="type"
@@ -389,9 +389,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <option value="event">Event</option>
                 <option value="announcement">Announcement</option>
               </select>
-            </label>
-            <label htmlFor="universityPublishedAs">
-              Published as
+            </Field>
+            <Field input="universityPublishedAs" label="Published as">
               <select
                 id="universityPublishedAs"
                 name="publishedAs"
@@ -410,106 +409,108 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                   </optgroup>
                 )}
               </select>
-              <small id="universityPublishedAsHint">Shown as the post author.</small>
-            </label>
+            </Field>
+            <Field input="universityPostTitle" label="Title" wide>
+              <input id="universityPostTitle" name="title" required maxLength="140" placeholder="e.g. University welcome event" />
+            </Field>
+            <Field input="universityPostDescription" label="Details" wide>
+              <textarea id="universityPostDescription" name="description" required maxLength="2000" />
+            </Field>
+          </FormSection>
+          <div id="universityEventFields" hidden={!isEvent}>
+            <FormSection title="Date and place">
+              <Field input="universityPostDate" label="Date (optional)">
+                <input id="universityPostDate" name="date" type="date" />
+              </Field>
+              <Field input="universityPostTime" label="Time (optional)">
+                <input id="universityPostTime" name="time" type="time" />
+              </Field>
+              <Field input="universityPostLocation" label="Location" wide>
+                <input id="universityPostLocation" name="location" maxLength="160" placeholder="Building or venue" />
+              </Field>
+            </FormSection>
+            <FormSection title="Students">
+              <Field input="universityPostAudience" label="Who can attend" id="universityAudienceField" wide>
+                <select id="universityPostAudience" name="attendanceAudience" defaultValue="" required={isEvent}>
+                  <option value="" disabled>
+                    Choose the event audience
+                  </option>
+                  <option value="all_students">All university students</option>
+                  <option value="members">Club members only</option>
+                </select>
+              </Field>
+              <Field input="universityPostRegistration" label="Registration">
+                <select id="universityPostRegistration" name="registrationEnabled">
+                  <option value="false">Not needed</option>
+                  <option value="true">Students register</option>
+                </select>
+              </Field>
+              {/* Attendance can be taken with or without registration. */}
+              <Field input="universityPostAttendance" label="Attendance" id="universityAttendanceField">
+                <select id="universityPostAttendance" name="attendanceEnabled">
+                  <option value="false">Not recorded</option>
+                  <option value="true">Recorded</option>
+                </select>
+              </Field>
+            </FormSection>
           </div>
-          <label htmlFor="universityPostTitle">
-            Title
-            <input id="universityPostTitle" name="title" required maxLength="140" placeholder="e.g. University welcome event" />
-          </label>
-          <label htmlFor="universityPostDescription">
-            Details
-            <textarea
-              id="universityPostDescription"
-              name="description"
-              required
-              maxLength="2000"
-              placeholder="Write the information students need to know"
-            />
-          </label>
-          <label>
-            Student response
-            <select id="universityInteraction" onChange={event => change('interaction', event.target.value)}>
-              <option value="none">No response</option>
-              <option value="poll">Poll — choose one option</option>
-              <option value="evaluation">Evaluation — rate from 1 to 5</option>
-            </select>
-          </label>
-          <label id="universityQuestionField" hidden={fields.interaction === 'none'}>
-            Poll or evaluation question
-            <input id="universityQuestion" maxLength="300" required={fields.interaction !== 'none'} />
-          </label>
-          <label id="universityOptionsField" hidden={fields.interaction !== 'poll'}>
-            Poll options (one per line, 2–20)
-            <textarea id="universityOptions" required={fields.interaction === 'poll'} />
-          </label>
-          <p className="publisher-help">Admin and Public Relations only</p>
-          <div className="form-row" id="universityEventFields" hidden={!isEvent}>
-            <label htmlFor="universityPostDate">
-              Event date (optional)
-              <input id="universityPostDate" name="date" type="date" />
-            </label>
-            <label htmlFor="universityPostTime">
-              Time (optional)
-              <input id="universityPostTime" name="time" type="time" />
-            </label>
-            <label htmlFor="universityPostLocation">
-              Location
-              <input id="universityPostLocation" name="location" maxLength="160" placeholder="Building or venue" />
-            </label>
-            <label htmlFor="universityPostRegistration">
-              Event registration
-              <select id="universityPostRegistration" name="registrationEnabled">
-                <option value="false">No registration</option>
-                <option value="true">Allow students to register</option>
+          <FormSection title="Student response">
+            <Field input="universityInteraction" label="Response" wide>
+              <select id="universityInteraction" onChange={event => change('interaction', event.target.value)}>
+                <option value="none">No response</option>
+                <option value="poll">Poll — choose one option</option>
+                <option value="evaluation">Evaluation — rate from 1 to 5</option>
               </select>
-            </label>
-            <label id="universityAudienceField" htmlFor="universityPostAudience" hidden={!isEvent}>
-              Who can register and check in?
-              <select id="universityPostAudience" name="attendanceAudience" defaultValue="" required={isEvent}>
-                <option value="" disabled>
-                  Choose the event audience
-                </option>
-                <option value="all_students">All university students</option>
-                <option value="members">Club members only</option>
-              </select>
-            </label>{' '}
-            {/* Attendance can be taken with or without registration. */}
-            <label id="universityAttendanceField" htmlFor="universityPostAttendance" hidden={!isEvent}>
-              Attendance tracking
-              <select id="universityPostAttendance" name="attendanceEnabled">
-                <option value="false">Attendance will not be recorded</option>
-                <option value="true">Attendance will be recorded</option>
-              </select>
-            </label>
-          </div>
-          <fieldset className="university-image-choice">
-            <legend>Image shown with the post</legend>
-            <label>
-              <input type="radio" name="imageChoice" value="logo" defaultChecked onChange={() => chooseImage('logo')} /> MIU logo
-            </label>
-            <label>
-              <input type="radio" name="imageChoice" value="custom" onChange={() => chooseImage('custom')} /> Upload my image
-            </label>
-          </fieldset>
-          <label id="universityImageField" htmlFor="universityPostImage" hidden={fields.imageChoice !== 'custom'}>
-            Upload image
-            <input id="universityPostImage" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
-          </label>{' '}
+              {fields.interaction !== 'none' && <small>Admin and Public Relations only</small>}
+            </Field>
+            <Field
+              input="universityQuestion"
+              label="Poll or evaluation question"
+              id="universityQuestionField"
+              wide
+              hidden={fields.interaction === 'none'}
+            >
+              <input id="universityQuestion" maxLength="300" required={fields.interaction !== 'none'} />
+            </Field>
+            <Field
+              input="universityOptions"
+              label="Poll options (one per line, 2–20)"
+              id="universityOptionsField"
+              wide
+              hidden={fields.interaction !== 'poll'}
+            >
+              <textarea id="universityOptions" required={fields.interaction === 'poll'} />
+            </Field>
+          </FormSection>
+          <FormSection title="Image">
+            <fieldset className="choice-cards" aria-label="Image shown with the post">
+              <label>
+                <input type="radio" name="imageChoice" value="logo" defaultChecked onChange={() => chooseImage('logo')} />
+                <strong>MIU logo</strong>
+              </label>
+              <label>
+                <input type="radio" name="imageChoice" value="custom" onChange={() => chooseImage('custom')} />
+                <strong>My image</strong>
+              </label>
+            </fieldset>
+            <Field input="universityPostImage" label="Upload image" id="universityImageField" wide hidden={fields.imageChoice !== 'custom'}>
+              <input id="universityPostImage" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
+            </Field>
+          </FormSection>
           {canSchedule && (
-            <fieldset className="university-image-choice miu-publish-timing">
-              <legend>When should it go live?</legend>
-              <label>
-                <input type="radio" name="publishTiming" value="now" checked={!publishLater} onChange={() => setPublishLater(false)} />
-                Publish now
-              </label>
-              <label>
-                <input type="radio" name="publishTiming" value="later" checked={publishLater} onChange={() => setPublishLater(true)} />
-                Schedule for later
-              </label>
+            <FormSection title="Publishing">
+              <fieldset className="choice-cards" aria-label="When should it go live?">
+                <label>
+                  <input type="radio" name="publishTiming" value="now" checked={!publishLater} onChange={() => setPublishLater(false)} />
+                  <strong>Now</strong>
+                </label>
+                <label>
+                  <input type="radio" name="publishTiming" value="later" checked={publishLater} onChange={() => setPublishLater(true)} />
+                  <strong>Later</strong>
+                </label>
+              </fieldset>
               {publishLater && (
-                <label htmlFor="universityPublishAt">
-                  Publication date and time
+                <Field input="universityPublishAt" label="Publication date and time" wide>
                   <input
                     id="universityPublishAt"
                     type="datetime-local"
@@ -519,9 +520,9 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                     onChange={event => setPublishAt(event.target.value)}
                   />
                   <small>Hidden until then.</small>
-                </label>
+                </Field>
               )}
-            </fieldset>
+            </FormSection>
           )}
           <button id="publishUniversityPostBtn" className="primary-btn" type="submit" disabled={busy}>
             {editing ? 'Save changes' : publishLater ? 'Schedule update' : wasReset ? 'Publish update' : 'Publish to website'}

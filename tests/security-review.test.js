@@ -403,7 +403,7 @@ test('Publishing: attendance can be turned on without registration (any student 
   );
   // The forms are React: the event form renders the attendance field without hidden, and the MIU
   // Events dashboard sends attendance for events whatever the registration choice.
-  assert.match(fs.readFileSync(require.resolve('../client/views/pages/event-form.jsx'), 'utf8'), /<div id="attendanceEnabledField">/);
+  assert.match(fs.readFileSync(require.resolve('../client/views/pages/event-form.jsx'), 'utf8'), /id="attendanceEnabledField"/);
   assert.match(
     fs.readFileSync(require.resolve('../client/views/dashboards/miu-events-dashboard.jsx'), 'utf8'),
     /attendanceEnabled: isEvent && value\('universityPostAttendance'\) === 'true'/

@@ -288,14 +288,6 @@ html[data-theme="dark"] body dialog.feed-share-dialog .feed-share-options > [dat
 .entry-permit-fields { align-items: start; }
 .entry-permit-field { grid-template-columns: minmax(0, 1fr); }
 .entry-permit-picker input::-webkit-calendar-picker-indicator { display: none; }
-html body :is(.entry-permit-field, .date-time-picker + .miu-dt-presets) .miu-dt-chip {
-  width: auto !important;
-  min-width: 0;
-  min-height: 32px;
-  height: auto;
-  padding: 5px 10px;
-  white-space: nowrap;
-}
 .entry-permit-field .miu-dt-presets { margin: 0; }
 html[data-theme="dark"] .entry-permit-picker > button { color: var(--miu-dark-accent); }
 

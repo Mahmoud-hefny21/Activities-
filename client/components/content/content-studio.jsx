@@ -1,5 +1,5 @@
 // The club content studio shared by the Event, Feed, Sponsor, Booth and Entry Permit forms and the
-// "All content" hub (React port of content-studio.js, content-studio-summary.js and date-time-picker.js).
+// "All content" hub (React port of content-studio.js and content-studio-summary.js).
 // Each form page assigns its own content type; the user never picks one.
 // Form fields stay plain (uncontrolled) inputs: a page's collect(form) reads them, fill(form, item)
 // writes them, reset() clears the page's own extras (uploaded media, rows).
@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
 import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
+import { Field, FormSection } from '../shared/form-section.jsx';
 import { SiteHead } from '../shared/page-head.jsx';
 import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
 import { activeComment, plainWords } from '../../lib/helpers.js';
@@ -72,67 +73,6 @@ function contentMeta(item) {
   if (item.type === 'booth') return [item.boothLocation, item.boothSize, item.boothOpenDate].filter(Boolean).join(' · ');
   if (item.type === 'feed') return [item.date, siteTime(item.time)].filter(Boolean).join(' · ');
   return [item.date, [item.time, item.endTime].filter(Boolean).map(siteTime).join(' – '), item.location].filter(Boolean).join(' · ');
-}
-
-// The opener of a date or time input's native picker (also Alt+ArrowDown in the field).
-export function openPicker(input) {
-  if (!input) return;
-  try {
-    if (typeof input.showPicker === 'function') input.showPicker();
-    else {
-      input.focus();
-      input.click();
-    }
-  } catch {
-    input.focus();
-    input.click();
-  }
-}
-const PICKER_ICONS = {
-  date: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect>
-      <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"></path>
-    </svg>
-  ),
-  time: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5"></circle>
-      <path d="M12 7v5l3.5 2"></path>
-    </svg>
-  )
-};
-export const PickerIcon = ({ kind }) => PICKER_ICONS[kind];
-
-// A date or time input with its calendar/clock button, as date-time-picker.js built it.
-export function PickerInput({ id, type = 'date', label, ...props }) {
-  const ref = useRef(null);
-  return (
-    <div className="date-time-picker">
-      <input
-        ref={ref}
-        id={id}
-        type={type}
-        {...props}
-        onKeyDown={event => {
-          if (event.altKey && event.key === 'ArrowDown') {
-            event.preventDefault();
-            openPicker(ref.current);
-          }
-        }}
-      />
-      <button
-        type="button"
-        data-open-picker={id}
-        aria-label={`Choose ${type}${label ? ` for ${label}` : ''}`}
-        title={`Choose ${type}`}
-        data-picker-ready="true"
-        onClick={() => openPicker(ref.current)}
-      >
-        {PICKER_ICONS[type]}
-      </button>
-    </div>
-  );
 }
 
 function PermitItems({ item }) {
@@ -787,6 +727,8 @@ export function ContentStudio({
       </div>
     );
   };
+  // The list is closed: its title says how many wait for the club.
+  const waiting = Array.isArray(items) ? items.filter(item => GROUPS[0].test(item.status, item) && item.status !== 'draft').length : 0;
   const studioTitle = !session.ready
     ? pageTitle
     : role === 'head'
@@ -855,35 +797,31 @@ export function ContentStudio({
                   <CollaboratorPicker value={collaborators} onChange={setCollaborators} />
                 )}{' '}
                 {SCHEDULABLE.includes(type) && (
-                  <fieldset className="feed-format-choice publish-timing-choice">
-                    <legend>Publishing</legend>
-                    <label>
-                      <input
-                        type="radio"
-                        name="publishTiming"
-                        value="approval"
-                        checked={!publishLater}
-                        onChange={() => setPublishLater(false)}
-                      />
-                      <span>
-                        <strong>Publish on approval</strong> <small>Goes live once approved</small>
-                      </span>
-                    </label>
-                    <label>
-                      <input
-                        type="radio"
-                        name="publishTiming"
-                        value="later"
-                        checked={publishLater}
-                        onChange={() => setPublishLater(true)}
-                      />
-                      <span>
-                        <strong>Schedule for later</strong> <small>Goes live at chosen time</small>
-                      </span>
-                    </label>
+                  <FormSection title="Publishing">
+                    <fieldset className="choice-cards" aria-label="Publishing">
+                      <label>
+                        <input
+                          type="radio"
+                          name="publishTiming"
+                          value="approval"
+                          checked={!publishLater}
+                          onChange={() => setPublishLater(false)}
+                        />
+                        <strong>On approval</strong>
+                      </label>
+                      <label>
+                        <input
+                          type="radio"
+                          name="publishTiming"
+                          value="later"
+                          checked={publishLater}
+                          onChange={() => setPublishLater(true)}
+                        />
+                        <strong>Later</strong>
+                      </label>
+                    </fieldset>
                     {publishLater && (
-                      <label className="publish-timing-time" htmlFor="publishAtInput">
-                        Publication date and time
+                      <Field input="publishAtInput" label="Publication date and time" wide>
                         <input
                           id="publishAtInput"
                           type="datetime-local"
@@ -893,24 +831,23 @@ export function ContentStudio({
                           onChange={event => setPublishAt(event.target.value)}
                         />
                         <small>Hidden until then.</small>
-                      </label>
+                      </Field>
                     )}
-                  </fieldset>
+                  </FormSection>
                 )}{' '}
                 {role === 'president' && type !== 'entry_permit' && (
-                  <label
-                    className="content-form-assignment"
-                    htmlFor="assignedHeadInput"
+                  <Field
+                    input="assignedHeadInput"
+                    label="Assigned committee head (optional)"
                     title={heads.length ? '' : 'Add a committee head to your club before assigning a request.'}
                   >
-                    Assigned committee head (optional)
                     <select id="assignedHeadInput" value={assigned} onChange={event => setAssigned(event.target.value)}>
                       <option value="">No committee head selected</option>
                       {heads.map(head => (
                         <option key={head.email} value={head.email}>{`${head.committee} · ${head.email}`}</option>
                       ))}
                     </select>
-                  </label>
+                  </Field>
                 )}
                 <div className="content-form-actions">
                   <button className="primary-btn" type="submit" name="action" value="draft">
@@ -937,10 +874,9 @@ export function ContentStudio({
               </form>
             </div>
           )}{' '}
-          {summary || role === 'head' ? (
+          {role === 'head' ? (
             <div className="panel">
-              <h2>{type === null && role === 'head' ? 'Assigned tasks' : listTitle}</h2>{' '}
-              {summary ? <SummaryList items={items} render={cards} /> : cards()}
+              <h2>{type === null ? 'Assigned tasks' : listTitle}</h2> {summary ? <SummaryList items={items} render={cards} /> : cards()}
             </div>
           ) : (
             <details className="panel content-list-collapse">
@@ -949,8 +885,9 @@ export function ContentStudio({
                   {listTitle}
                   {Array.isArray(items) && items.length > 0 ? ` (${items.length})` : ''}
                 </h2>
+                {waiting > 0 && <span className="status-badge status-changes_requested">{`${waiting} for you`}</span>}
               </summary>
-              {cards()}
+              {summary ? <SummaryList items={items} render={cards} /> : cards()}
             </details>
           )}
         </div>

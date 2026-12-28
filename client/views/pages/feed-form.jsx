@@ -1,7 +1,8 @@
 // The page at /pages/feed-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { ContentStudio, StudioHead, PickerInput } from '../../components/content/content-studio.jsx';
+import { ContentStudio, StudioHead } from '../../components/content/content-studio.jsx';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
+import { Field, FormSection } from '../../components/shared/form-section.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { lang: 'en' };
 
@@ -142,73 +143,75 @@ export function App() {
     >
       {say => (
         <>
-          <fieldset className="feed-format-choice">
-            <legend>Share as</legend>
-            <label>
-              <input type="radio" name="feedFormat" value="post" checked={!story} onChange={() => setFormat('post')} />
-              <span>
+          <FormSection title="Share as">
+            <fieldset className="choice-cards" aria-label="Share as">
+              <label>
+                <input type="radio" name="feedFormat" value="post" checked={!story} onChange={() => setFormat('post')} />
                 <strong>Post</strong>
-                <small>Stays on the Feed</small>
-              </span>
-            </label>
-            <label>
-              <input type="radio" name="feedFormat" value="story" checked={story} onChange={() => setFormat('story')} />
-              <span>
+              </label>
+              <label>
+                <input type="radio" name="feedFormat" value="story" checked={story} onChange={() => setFormat('story')} />
                 <strong>Story</strong>
-                <small>24 hours</small>
-              </span>
-            </label>
-          </fieldset>
-          <label htmlFor="titleInput" id="titleLabel">
-            {story ? 'Caption (optional)' : 'Title'}
-          </label>
-          <input id="titleInput" required={!story} />
-          <label htmlFor="dateInput">Post date (optional)</label>
-          <PickerInput id="dateInput" label="Post date" />
-          <label htmlFor="timeInput">Time (optional)</label>
-          <PickerInput id="timeInput" type="time" label="Time" />
-          <label htmlFor="descInput">Description (optional)</label>
-          <textarea id="descInput" />
-          <label htmlFor="imageInput">Photos or videos (required for review)</label>
-          <input
-            id="imageInput"
-            type="file"
-            multiple
-            accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
-            aria-describedby="feedMediaHint"
-            disabled={items.length >= MAX_ITEMS}
-            onChange={event => add(event, say)}
-          />{' '}
-          <small id="feedMediaHint" className="meta">
-            Up to 10 photos or videos.
-          </small>
-          <div id="feedMediaPreview">
-            {items.map((item, index) => {
-              const video = item.file ? isVideoFile(item.file) : window.FeedMedia.isVideo(item.url);
-              const src = item.previewUrl || item.url;
-              return (
-                <div className="feed-form-tile" key={src}>
-                  {video ? (
-                    <video className="feed-form-media" src={src} muted playsInline preload="metadata" />
-                  ) : (
-                    <img className="feed-form-media" src={src} alt={`Post media ${index + 1}`} />
-                  )}
-                  <button
-                    type="button"
-                    className="feed-form-remove"
-                    aria-label={`Remove item ${index + 1}`}
-                    onClick={() => {
-                      release(item);
-                      setItems(list => list.filter(entry => entry !== item));
-                    }}
-                  >
-                    ×
-                  </button>
-                  {index === 0 && <span className="feed-form-first">Cover</span>}
-                </div>
-              );
-            })}
-          </div>
+              </label>
+            </fieldset>
+          </FormSection>
+          <FormSection title={story ? 'Story' : 'Post'}>
+            <Field input="titleInput" label={story ? 'Caption (optional)' : 'Title'} wide>
+              <input id="titleInput" required={!story} />
+            </Field>
+            <Field input="descInput" label="Description (optional)" wide>
+              <textarea id="descInput" />
+            </Field>
+            <Field input="imageInput" label="Photos or videos (required for review)" wide>
+              <input
+                id="imageInput"
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+                aria-describedby="feedMediaHint"
+                disabled={items.length >= MAX_ITEMS}
+                onChange={event => add(event, say)}
+              />
+              <small id="feedMediaHint" className="meta">
+                Up to 10
+              </small>
+              <div id="feedMediaPreview">
+                {items.map((item, index) => {
+                  const video = item.file ? isVideoFile(item.file) : window.FeedMedia.isVideo(item.url);
+                  const src = item.previewUrl || item.url;
+                  return (
+                    <div className="feed-form-tile" key={src}>
+                      {video ? (
+                        <video className="feed-form-media" src={src} muted playsInline preload="metadata" />
+                      ) : (
+                        <img className="feed-form-media" src={src} alt={`Post media ${index + 1}`} />
+                      )}
+                      <button
+                        type="button"
+                        className="feed-form-remove"
+                        aria-label={`Remove item ${index + 1}`}
+                        onClick={() => {
+                          release(item);
+                          setItems(list => list.filter(entry => entry !== item));
+                        }}
+                      >
+                        ×
+                      </button>
+                      {index === 0 && <span className="feed-form-first">Cover</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </Field>
+          </FormSection>
+          <FormSection title="Date (optional)">
+            <Field input="dateInput" label="Post date">
+              <input id="dateInput" type="date" />
+            </Field>
+            <Field input="timeInput" label="Time">
+              <input id="timeInput" type="time" />
+            </Field>
+          </FormSection>
         </>
       )}
     </ContentStudio>

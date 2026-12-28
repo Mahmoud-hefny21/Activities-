@@ -1,21 +1,11 @@
 
-      .content-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 18px; align-items: start; }
+      .content-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 20px; margin-top: 18px; align-items: start; }
       .content-layout[hidden] { display: none !important; }
       .content-layout > .panel { min-width: 0; max-width: 100%; overflow: hidden; }
       @media (max-width: 900px) { .content-layout { grid-template-columns: minmax(0, 1fr); } }
       .panel label { display: block; font-weight: 700; font-size: .82rem; margin: 10px 0 4px; }
       .panel input:not([type="radio"]):not([type="checkbox"]), .panel select, .panel textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #e5cfd0; border-radius: 10px; font: inherit; }
-      .date-time-picker { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
-      .date-time-picker input { min-width: 0; min-height: 46px; cursor: pointer; -webkit-appearance: none; appearance: none; }
-      .date-time-picker input::-webkit-calendar-picker-indicator { width: 0; margin: 0; padding: 0; opacity: 0; }
-      .date-time-picker button { display: grid; width: 44px; min-height: 44px; place-items: center; border: 1px solid #e5cfd0; border-radius: 10px; background: #fff8f8; color: #9f2028; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
-      .date-time-picker button:hover { border-color: #9f2028; background: #fff0f0; transform: translateY(-1px); }
-      .date-time-picker button:focus-visible { outline: 3px solid rgba(159,32,40,.24); outline-offset: 2px; }
-      .date-time-picker svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-      :root[data-theme="dark"] .date-time-picker button { border-color: var(--border-color); background: var(--bg-soft); color: var(--miu-dark-accent); }
       .panel textarea { min-height: 90px; }
-      .content-form-assignment { display: grid !important; gap: 6px; margin: 14px 0 8px !important; font-size: .9rem !important; }
-      .content-form-assignment select { box-sizing: border-box; }
       .content-form-actions > button {
         cursor: pointer;
       }
@@ -31,7 +21,6 @@
       @media (max-width: 760px) {
         .content-layout, .content-layout > .panel { min-width: 0; max-width: 100%; }
         .panel input, .panel select, .panel textarea { min-height: 44px; font-size: 16px; }
-        .content-form-assignment, .content-form-assignment select { box-sizing: border-box; width: 100%; min-width: 0; }
         .content-list, .content-card, .content-card-body { min-width: 0; max-width: 100%; }
         .content-card { flex-wrap: wrap; overflow-wrap: anywhere; }
         .content-card-body { flex: 1 1 100%; }
@@ -44,26 +33,4 @@
 .feed-form-remove { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .62); color: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; }
 .feed-form-first { position: absolute; left: 5px; bottom: 5px; padding: 2px 8px; border-radius: 999px; background: rgb(0 0 0 / .62); color: #fff; font-size: .66rem; font-weight: 700; }
 
-/* Feed Studio: Post or Story choice as two cards. */
-.feed-format-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; padding: 0; border: 0; }
-.feed-format-choice legend { margin-bottom: 6px; font-weight: 700; }
-.feed-format-choice label { display: flex; align-items: flex-start; gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); cursor: pointer; }
-.feed-format-choice label:has(input:checked) { border-color: var(--miu-burgundy, #8e1b2c); box-shadow: 0 0 0 2px rgb(142 27 44 / .15); }
-.feed-format-choice input[type="radio"] { width: auto !important; min-width: 0; min-height: 0 !important; padding: 0 !important; margin: 3px 0 0; flex: 0 0 auto; accent-color: var(--miu-burgundy, #8e1b2c); }
-.feed-format-choice span { display: grid; gap: 2px; min-width: 0; }
-.feed-format-choice small { color: var(--text-muted); font-size: .76rem; }
-:root[data-theme="dark"] .feed-format-choice label:has(input:checked) { border-color: var(--miu-dark-accent); }
-.publish-timing-choice .publish-timing-time { grid-column: 1 / -1; display: grid; gap: 6px; padding: 0; border: 0; box-shadow: none; font-weight: 600; }
-.publish-timing-choice .publish-timing-time small { font-weight: 400; }
 .content-publish-time { margin: 6px 0 0; }
-.content-published-collapse { margin-top: 12px; border: 1px solid var(--border-color, #eee); border-radius: 14px; background: var(--bg-soft, #faf7f7); overflow: hidden; }
-.content-published-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; font-weight: 700; font-size: .88rem; color: var(--text-main, #1f2937); cursor: pointer; list-style: none; user-select: none; }
-.content-list-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; cursor: pointer; list-style: none; user-select: none; }
-.content-list-collapse > summary h2 { margin: 0; }
-.content-list-collapse[open] > summary { margin-bottom: 12px; }
-:is(.content-published-collapse, .content-list-collapse) > summary::-webkit-details-marker { display: none; }
-:is(.content-published-collapse, .content-list-collapse) > summary::after { content: 'Show'; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-color, #e5cfd0); background: var(--bg-panel, #fff); color: var(--primary-700, #8e1b2c); font-size: .74rem; font-weight: 700; }
-:is(.content-published-collapse, .content-list-collapse)[open] > summary::after { content: 'Hide'; }
-.content-published-collapse[open] > summary { border-bottom: 1px solid var(--border-color, #eee); }
-.content-published-collapse .content-published-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
-@media (max-width: 560px) { .publish-timing-choice { grid-template-columns: 1fr; } }

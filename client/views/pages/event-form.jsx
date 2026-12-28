@@ -1,6 +1,7 @@
 // The page at /pages/event-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef } from 'react';
-import { ContentStudio, StudioHead, PickerInput } from '../../components/content/content-studio.jsx';
+import { ContentStudio, StudioHead } from '../../components/content/content-studio.jsx';
+import { Field, FormSection } from '../../components/shared/form-section.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { lang: 'en' };
 
@@ -70,42 +71,57 @@ export function App() {
         image.current = '';
       }}
     >
-      <label htmlFor="titleInput">Title</label>
-      <input id="titleInput" required />
-      <label htmlFor="dateInput">Event date</label>
-      <PickerInput id="dateInput" label="Event date" />
-      <label htmlFor="timeInput">Start time</label>
-      <PickerInput id="timeInput" type="time" label="Start time" />
-      <label htmlFor="endTimeInput">End time</label>
-      <PickerInput id="endTimeInput" type="time" label="End time" />
-      <label htmlFor="locationInput">Location</label>
-      <input id="locationInput" />
-      <label htmlFor="registrationEnabledInput">Does this event have registration?</label>
-      <select id="registrationEnabledInput" defaultValue="false">
-        <option value="false">No, registration is not needed</option>
-        <option value="true">Yes, let students register</option>
-      </select>
-      <label htmlFor="eventAudienceInput">Who can attend this event?</label>
-      <select id="eventAudienceInput" defaultValue="">
-        <option value="" disabled>
-          Choose the event audience
-        </option>
-        <option value="all_students">All university students</option>
-        <option value="members">Club members only</option>
-      </select>
-      <div id="attendanceEnabledField">
-        <label htmlFor="attendanceEnabledInput">Will attendance be recorded?</label>
-        <select id="attendanceEnabledInput" defaultValue="false">
-          <option value="false">No, attendance will not be recorded</option>
-          <option value="true">Yes, attendance will be recorded</option>
-        </select>
-      </div>
-      <label htmlFor="budgetInput">Budget</label>
-      <input id="budgetInput" type="text" placeholder="Optional" />
-      <label htmlFor="descInput">Description</label>
-      <textarea id="descInput" />
-      <label htmlFor="imageInput">Image (required for review)</label>
-      <input id="imageInput" type="file" accept="image/*" /> <small className="meta">Required to submit; optional for drafts.</small>
+      <FormSection title="Event">
+        <Field input="titleInput" label="Title" wide>
+          <input id="titleInput" required />
+        </Field>
+        <Field input="descInput" label="Description" wide>
+          <textarea id="descInput" />
+        </Field>
+        <Field input="imageInput" label="Image (required for review)" wide>
+          <input id="imageInput" type="file" accept="image/*" />
+        </Field>
+      </FormSection>
+      <FormSection title="Date and place">
+        <Field input="dateInput" label="Event date" wide>
+          <input id="dateInput" type="date" />
+        </Field>
+        <Field input="timeInput" label="Start time" half>
+          <input id="timeInput" type="time" />
+        </Field>
+        <Field input="endTimeInput" label="End time" half>
+          <input id="endTimeInput" type="time" />
+        </Field>
+        <Field input="locationInput" label="Location" wide>
+          <input id="locationInput" />
+        </Field>
+      </FormSection>
+      <FormSection title="Students">
+        <Field input="eventAudienceInput" label="Who can attend">
+          <select id="eventAudienceInput" defaultValue="">
+            <option value="" disabled>
+              Choose the event audience
+            </option>
+            <option value="all_students">All university students</option>
+            <option value="members">Club members only</option>
+          </select>
+        </Field>
+        <Field input="registrationEnabledInput" label="Registration">
+          <select id="registrationEnabledInput" defaultValue="false">
+            <option value="false">Not needed</option>
+            <option value="true">Students register</option>
+          </select>
+        </Field>
+        <Field input="attendanceEnabledInput" label="Attendance" id="attendanceEnabledField">
+          <select id="attendanceEnabledInput" defaultValue="false">
+            <option value="false">Not recorded</option>
+            <option value="true">Recorded</option>
+          </select>
+        </Field>
+        <Field input="budgetInput" label="Budget (optional)">
+          <input id="budgetInput" type="text" />
+        </Field>
+      </FormSection>
     </ContentStudio>
   );
 }

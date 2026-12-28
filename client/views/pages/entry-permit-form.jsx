@@ -1,6 +1,7 @@
 // The page at /pages/entry-permit-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef, useState } from 'react';
-import { ContentStudio, StudioHead, PickerIcon, fileToDataUrl, openPicker } from '../../components/content/content-studio.jsx';
+import { ContentStudio, StudioHead, fileToDataUrl } from '../../components/content/content-studio.jsx';
+import { Field, FormSection } from '../../components/shared/form-section.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { lang: 'en' };
 
@@ -49,7 +50,6 @@ export function App() {
     image.current = '';
     setRows([newRow()]);
   };
-  const picker = id => () => openPicker(document.getElementById(id));
   return (
     <ContentStudio
       type="entry_permit"
@@ -67,40 +67,20 @@ export function App() {
       fill={fill}
       reset={reset}
     >
-      <label htmlFor="titleInput">Request title</label>
-      <input id="titleInput" required maxLength="140" />
-      <div className="entry-permit-field">
-        <label htmlFor="dateInput">Requested date</label>
-        <div className="entry-permit-picker">
+      <FormSection title="Visit">
+        <Field input="titleInput" label="Request title" wide>
+          <input id="titleInput" required maxLength="140" />
+        </Field>
+        <Field input="dateInput" label="Requested date">
           <input id="dateInput" type="date" />
-          <button
-            type="button"
-            data-open-picker="dateInput"
-            aria-label="Choose requested date"
-            title="Choose date"
-            onClick={picker('dateInput')}
-          >
-            <PickerIcon kind="date" />
-          </button>
-        </div>
-      </div>
-      <div className="entry-permit-field">
-        <label htmlFor="timeInput">Entry time</label>
-        <div className="entry-permit-picker">
+        </Field>
+        <Field input="timeInput" label="Entry time">
           <input id="timeInput" type="time" />
-          <button
-            type="button"
-            data-open-picker="timeInput"
-            aria-label="Choose entry time"
-            title="Choose time"
-            onClick={picker('timeInput')}
-          >
-            <PickerIcon kind="time" />
-          </button>
-        </div>
-      </div>
-      <label htmlFor="locationInput">Campus location / destination</label>
-      <input id="locationInput" maxLength="120" />
+        </Field>
+        <Field input="locationInput" label="Campus location / destination" wide>
+          <input id="locationInput" maxLength="120" />
+        </Field>
+      </FormSection>
       <section className="entry-permit-items-section" aria-labelledby="permitItemsTitle">
         <div className="entry-permit-items-heading">
           <div>
@@ -168,16 +148,17 @@ export function App() {
           </table>
         </div>
       </section>
-      <label htmlFor="imageInput">Supporting image (optional)</label>
-      <input
-        id="imageInput"
-        type="file"
-        accept="image/*"
-        onChange={async event => {
-          const file = event.currentTarget.files[0];
-          if (file) image.current = await fileToDataUrl(file);
-        }}
-      />
+      <Field input="imageInput" label="Supporting image (optional)">
+        <input
+          id="imageInput"
+          type="file"
+          accept="image/*"
+          onChange={async event => {
+            const file = event.currentTarget.files[0];
+            if (file) image.current = await fileToDataUrl(file);
+          }}
+        />
+      </Field>
     </ContentStudio>
   );
 }

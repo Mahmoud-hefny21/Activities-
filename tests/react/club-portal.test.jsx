@@ -50,8 +50,15 @@ test('entry permit presets sit outside the two-column picker and update the time
     expect(picker.children).toHaveLength(2);
     expect(picker.nextElementSibling.className).toBe('miu-dt-presets');
   }
-  doc.querySelector('#dashboardPermitTime').parentElement.nextElementSibling.querySelector('button').click();
-  expect(doc.getElementById('dashboardPermitTime').value).toBe('10:00');
+  const chip = doc.querySelector('#dashboardPermitTime').parentElement.nextElementSibling.querySelector('button');
+  chip.click();
+  expect(doc.getElementById('dashboardPermitTime').value).toBe('08:00');
+  // The field is required there: pressing the chosen time again keeps it, and in an optional field empties it.
+  chip.click();
+  expect(doc.getElementById('dashboardPermitTime').value).toBe('08:00');
+  doc.getElementById('dashboardPermitTime').required = false;
+  chip.click();
+  expect(doc.getElementById('dashboardPermitTime').value).toBe('');
 });
 
 test('club dashboard offers retry and renders registration results and errors', async () => {

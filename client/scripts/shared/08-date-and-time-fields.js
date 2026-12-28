@@ -24,11 +24,12 @@
     { label: '+1 week', value: () => isoDateOffset(7) }
   ];
   const TIME_PRESETS = [
-    { label: '10:00 AM', value: () => '10:00' },
-    { label: '12:00 PM', value: () => '12:00' },
-    { label: '2:00 PM', value: () => '14:00' },
-    { label: '4:00 PM', value: () => '16:00' },
-    { label: '6:00 PM', value: () => '18:00' }
+    { label: '8 AM', value: () => '08:00' },
+    { label: '10 AM', value: () => '10:00' },
+    { label: '12 PM', value: () => '12:00' },
+    { label: '2 PM', value: () => '14:00' },
+    { label: '4 PM', value: () => '16:00' },
+    { label: '6 PM', value: () => '18:00' }
   ];
   const formatLocalDateTime = d =>
     `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
@@ -122,8 +123,6 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    const clearBtn = bar.querySelector('button[data-dt-clear]');
-    if (clearBtn) clearBtn.hidden = !current || input.required;
   };
 
   const attach = input => {
@@ -135,6 +134,7 @@
     }
     const bar = document.createElement('div');
     bar.className = 'miu-dt-presets';
+    bar.dataset.for = input.type;
     bar.setAttribute('role', 'group');
     bar.setAttribute(
       'aria-label',
@@ -153,29 +153,17 @@
         event.stopPropagation();
         const val = item.value();
         btn.dataset.dtValue = val;
-        setNativeValue(input, val);
+        // Pressing the chosen one again empties the field.
+        setNativeValue(input, input.value === val && !input.required ? '' : val);
         syncBar(input, bar);
         input.blur();
       });
       bar.append(btn);
     });
-    const clearBtn = document.createElement('button');
-    clearBtn.type = 'button';
-    clearBtn.className = 'miu-dt-chip is-clear';
-    clearBtn.dataset.dtClear = '1';
-    clearBtn.textContent = 'Clear';
-    clearBtn.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      setNativeValue(input, '');
-      syncBar(input, bar);
-      input.blur();
-    });
-    bar.append(clearBtn);
 
     bar._miuInput = input;
     bars.set(input, bar);
-    (input.closest('.date-time-picker, .entry-permit-picker') || input).after(bar);
+    (input.closest('.entry-permit-picker') || input).after(bar);
     input.addEventListener('input', () => syncBar(input, bar));
     input.addEventListener('change', () => syncBar(input, bar));
     syncBar(input, bar);
